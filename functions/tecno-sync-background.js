@@ -21,16 +21,7 @@ async function setMeta(db, status, message, total = 0, chunks = 0, finished = fa
     .bind(status, total, chunks, message, finished ? new Date().toISOString() : null).run();
 }
 
-export async function onRequestPost(context) {
-  const request = context.request;
-  const env = context.env;
-
-  const headers = {};
-  request.headers.forEach((v, k) => { headers[k] = v; });
-  const auth = await session.requireAuth({ headers }, env.SESSION_SECRET || "", env);
-  if (auth.error) return auth.error;
-
-  const db = env.DB;
+async function runTecnoSync(env, db) {
   try {
     await ensure(db);
     await setMeta(db, "running", "Descargando catálogo de Tecnosinergia...");
@@ -38,7 +29,7 @@ export async function onRequestPost(context) {
     const token = settings.get("TECNO_API_TOKEN") || env.TECNO_API_TOKEN || "";
     if (!token) {
       await setMeta(db, "error", "No hay variable TECNO_API_TOKEN en Cloudflare.", 0, 0, true);
-      return new Response("ok");
+      return;
     }
 
     const ctl = new AbortController();
@@ -59,17 +50,17 @@ export async function onRequestPost(context) {
     try { parsed = JSON.parse(text); } catch (e) { /* no JSON */ }
     if (!parsed) {
       await setMeta(db, "error", "Tecnosinergia respondió HTTP " + r.status + " sin JSON válido: " + String(text).replace(/\s+/g, " ").slice(0, 160), 0, 0, true);
-      return new Response("ok");
+      return;
     }
     if (parsed.status === false) {
       await setMeta(db, "error", "Tecnosinergia: " + (parsed.message || parsed.messsage || "error") + " (código " + parsed.code + ")", 0, 0, true);
-      return new Response("ok");
+      return;
     }
 
     const items = slimList(parsed);
     if (!items || !items.length) {
       await setMeta(db, "error", "Tecnosinergia respondió, pero sin lista de productos.", 0, 0, true);
-      return new Response("ok");
+      return;
     }
 
     await db.prepare("DELETE FROM gaso_tecno_chunks").run();
@@ -96,5 +87,26 @@ export async function onRequestPost(context) {
       );
     } catch (e2) { /* sin DB */ }
   }
-  return new Response("ok");
+}
+
+export async function onRequestPost(context) {
+  const request = context.request;
+  const env = context.env;
+
+  const headers = {};
+  request.headers.forEach((v, k) => { headers[k] = v; });
+  const auth = await session.requireAuth({ headers }, env.SESSION_SECRET || "", env);
+  if (auth.error) return auth.error;
+
+  const db = env.DB;
+  if (context.waitUntil) {
+    context.waitUntil(runTecnoSync(env, db));
+    return new Response(JSON.stringify({ status: true, started: true }), {
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+    });
+  }
+  await runTecnoSync(env, db);
+  return new Response(JSON.stringify({ status: true, started: false }), {
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+  });
 }

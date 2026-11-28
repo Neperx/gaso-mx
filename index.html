@@ -6060,27 +6060,54 @@ CLABE: 722969010514249300</textarea>
     // Los catálogos de Syscom/CT ya NO viajan en el HTML: se piden al servidor por partes y requieren sesión.
     // Caché local diaria (CDMX) para no saturar el plan gratis de Cloudflare en cada login.
     const CAT_CACHE_KEY = 'gaso_cat_cache_v1';
-    const TECNO_CACHE_KEY = 'gaso_tecno_cache_v1';
+    const TECNO_CACHE_KEY = 'gaso_tecno_cache_v2';
 
-    function readTecnoDayCache() {
+    async function readTecnoDayCache() {
+      const today = catalogCacheDayKey();
+      try {
+        const db = await _openCatDB();
+        if (db) {
+          const val = await new Promise((res) => {
+            const tx = db.transaction(IDB_CAT_STORE, 'readonly');
+            const r = tx.objectStore(IDB_CAT_STORE).get('tecno_day_v2');
+            r.onsuccess = () => res(r.result);
+            r.onerror = () => res(null);
+          });
+          if (val && val.day === today && Array.isArray(val.items) && val.items.length) {
+            return val.items;
+          }
+        }
+      } catch (e) {}
       try {
         const raw = safeStorage.getItem(TECNO_CACHE_KEY);
         if (!raw) return null;
         const d = JSON.parse(raw);
-        if (!d || d.day !== catalogCacheDayKey()) return null;
+        if (!d || d.day !== today) return null;
         if (!Array.isArray(d.items) || !d.items.length) return null;
         return d.items;
       } catch (e) { return null; }
     }
 
-    function writeTecnoDayCache(items) {
+    async function writeTecnoDayCache(items) {
+      if (!items || !items.length) return;
+      const payload = {
+        day: catalogCacheDayKey(),
+        at: new Date().toISOString(),
+        items: items
+      };
       try {
-        if (!items || !items.length) return;
-        safeStorage.setItem(TECNO_CACHE_KEY, JSON.stringify({
-          day: catalogCacheDayKey(),
-          at: new Date().toISOString(),
-          items: items
-        }));
+        const db = await _openCatDB();
+        if (db) {
+          await new Promise((res) => {
+            const tx = db.transaction(IDB_CAT_STORE, 'readwrite');
+            tx.objectStore(IDB_CAT_STORE).put(payload, 'tecno_day_v2');
+            tx.oncomplete = () => res(true);
+            tx.onerror = () => res(false);
+          });
+        }
+      } catch (e) {}
+      try {
+        safeStorage.setItem(TECNO_CACHE_KEY, JSON.stringify(payload));
       } catch (e) {
         try { safeStorage.removeItem(TECNO_CACHE_KEY); } catch (e2) {}
       }
@@ -8202,7 +8229,7 @@ function updateDashboardKPIs() { renderDashboard(); }
     function ensureStoreSearchIndex() {
       for (let i = 0; i < storeProducts.length; i++) {
         const p = storeProducts[i];
-        if (!p._indexed) {
+        if (!p._indexed || p._fullClean === undefined) {
           p.category = decodeHtmlEntities(p.category || "General").trim();
           p.desc = decodeHtmlEntities(p.desc || "").trim();
           p.brand = decodeHtmlEntities(p.brand || "N/A").trim();
@@ -8218,6 +8245,7 @@ function updateDashboardKPIs() { renderDashboard(); }
           p._descNorm = normText(p.desc);
           p._firstWords = p._descNorm.split(/\s+/).slice(0, 4).join(" ");
           p._fullNorm = `${p._skuNorm} ${p._skuClean} ${p._codeNorm} ${p._codeClean} ${p._modelNorm} ${p._modelClean} ${p._brandNorm} ${p._catNorm} ${p._descNorm} ${p.satCode || ""} ${normText(p.satDesc)}`;
+          p._fullClean = p._fullNorm.replace(/[^a-z0-9]/g, "");
           p._isAccessory = /\b(cable|conector|funda|mochila|maletin|cubierta|refaccion|tornillo|soporte|montaje|bracket|protector|jack|plug|coples|tapa|etiqueta|limpiador|aire comprimido|mousepad|tapete)\b/.test(p._firstWords);
           p._indexed = true;
         }
@@ -8334,7 +8362,15 @@ function updateDashboardKPIs() { renderDashboard(); }
       "ram": ["memoria", "ddr4", "ddr5", "dimm", "sodimm"],
       "motherboard": ["motherboard", "tarjeta madre", "mainboard"],
       "camara": ["camara", "bala", "domo", "turret", "ptz", "ip", "hdcvi", "turbohd"],
-      "grabador": ["dvr", "nvr", "xvr", "grabador"],
+      "grabador": ["dvr", "nvr", "xvr", "grabador", "videograbador"],
+      "nvr": ["nvr", "grabador", "videograbador", "ip"],
+      "dvr": ["dvr", "xvr", "grabador", "pentahibrido"],
+      "xvr": ["xvr", "dvr", "grabador", "pentahibrido"],
+      "canal": ["canal", "canales", "ch"],
+      "canales": ["canales", "canal", "ch"],
+      "ch": ["ch", "canales", "canal"],
+      "poe": ["poe", "poe+", "802.3af", "802.3at"],
+      "iq": ["iq", "ia", "ai", "inteligencia artificial"],
       "impresora": ["impresora", "multifuncional", "laserjet", "ecotank", "smart tank", "pixma", "brother"],
       "multifuncional": ["multifuncional", "impresora", "ecotank", "smart tank", "laserjet"],
       "nobreak": ["no-break", "no break", "ups", "respaldo"],
@@ -8347,75 +8383,98 @@ function updateDashboardKPIs() { renderDashboard(); }
       "telefono": ["telefono", "ip", "conmutador", "ucm", "grandstream"]
     };
 
-    function renderStoreProducts() {
-      ensureStoreSearchIndex();
-      updateStoreCounts();
-
-      const catSelect = document.getElementById("store-category-filter");
-      if (catSelect && catSelect.options.length <= 1) {
-        populateDynamicStoreCategories();
+    function singularizeSearchToken(term) {
+      if (!term || term.length <= 4) return term;
+      if (/(canales|conectores|sensores|repetidores|adaptadores|interruptores|lectores|monitores|grabadores|discos|puertos|switches)$/i.test(term)) {
+        return term.endsWith("es") && !/(discos|puertos)$/i.test(term) ? term.slice(0, -2) : term.slice(0, -1);
       }
+      if (term.endsWith("ces") && term.length > 5) return term.slice(0, -3) + "z";
+      if (term.endsWith("es") && term.length > 5 && !/[aeiou]es$/i.test(term)) return term.slice(0, -2);
+      if (term.endsWith("s")) return term.slice(0, -1);
+      return term;
+    }
 
-      const rawQuery = document.getElementById("store-search-query") ? document.getElementById("store-search-query").value : "";
-      const normQuery = normText(rawQuery).trim();
-      const catFilter = catSelect ? catSelect.value : "ALL";
-      const sortOrder = document.getElementById("store-sort-order") ? document.getElementById("store-sort-order").value : "relevance";
-      const markupPct = parseFloat(document.getElementById("store-markup-pct").value) || 30;
-      // Precio calculado mediante fórmula fija Costo / (1 - %Margen)
-      const rate = exchangeRate;
-      const tbody = document.getElementById("store-products-body");
-      if (!tbody) return;
-      tbody.innerHTML = "";
+    function matchesSingleStoreToken(p, token) {
+      if (!token) return true;
+      const clean = token.replace(/[^a-z0-9]/g, "");
+      const singular = singularizeSearchToken(token);
+      if (
+        p._fullNorm.includes(token) ||
+        (clean.length >= 2 && p._fullClean.includes(clean)) ||
+        (singular !== token && p._fullNorm.includes(singular))
+      ) {
+        return true;
+      }
+      // Equivalencia directa canales <-> ch (ej. "32-canales" / "32 canales" <-> "32ch")
+      const chMatch = token.match(/^(\d+)-?(canales|canal|ch)$/);
+      if (chMatch) {
+        const num = chMatch[1];
+        if (p._fullClean.includes(num + "ch") || p._fullClean.includes(num + "canales") || p._fullClean.includes(num + "canal")) {
+          return true;
+        }
+      }
+      const syns = SEARCH_SYNONYMS[token] || SEARCH_SYNONYMS[singular];
+      if (syns) {
+        for (let s = 0; s < syns.length; s++) {
+          const syn = syns[s];
+          const synClean = syn.replace(/[^a-z0-9]/g, "");
+          if (p._fullNorm.includes(syn) || (synClean.length >= 2 && p._fullClean.includes(synClean))) {
+            return true;
+          }
+        }
+      }
+      // Sub-partes si el término lleva guiones, diagonales o paréntesis (ej. "32-canales", "nvr304-32b-p16-iq")
+      if (/[-_\/()]/.test(token)) {
+        const parts = token.split(/[-_\/()]+/).filter(x => x.length >= 2 || /^\d+$/.test(x));
+        if (parts.length > 1 && parts.every(sub => matchesSingleStoreToken(p, sub))) {
+          return true;
+        }
+      }
+      return false;
+    }
 
+    function queryStoreProducts(rawQuery, storeFilter, catFilter, sortOrder) {
+      ensureStoreSearchIndex();
+      let normQuery = normText(rawQuery).trim();
+      // Convertir patrones "32 canales" -> "32-canales" adicionalmente en la evaluación sin romper otras búsquedas
       const terms = normQuery ? normQuery.split(/\s+/).filter(t => t.length > 0) : [];
       const userAskedAccessory = terms.some(t => ["cable","conector","funda","mochila","maletin","cubierta","refaccion","soporte","montaje","bracket","jack","plug","tapa","etiqueta","mousepad"].includes(t));
-
+      const filterStoreLower = !storeFilter || storeFilter === "ALL" ? "" : storeFilter.toLowerCase();
+      const rate = exchangeRate;
       const matched = [];
-      const filterStoreLower = currentStoreFilter === "ALL" ? "" : currentStoreFilter.toLowerCase();
+
+      // También pre-detectar pares "<num> canales|ch" en términos adyacentes ("32 canales" -> "32ch")
+      const joinedPairTerms = [];
+      for (let t = 0; t < terms.length; t++) {
+        if (/^\d+$/.test(terms[t]) && terms[t + 1] && /^(canales|canal|ch)$/i.test(terms[t + 1])) {
+          joinedPairTerms.push(terms[t] + "-" + terms[t + 1]);
+          t++;
+        } else {
+          joinedPairTerms.push(terms[t]);
+        }
+      }
 
       for (let i = 0; i < storeProducts.length; i++) {
         const p = storeProducts[i];
+        if (!p) continue;
         if (filterStoreLower && !p.store.toLowerCase().includes(filterStoreLower)) continue;
-        if (catFilter !== "ALL" && p.category !== catFilter) continue;
+        if (catFilter && catFilter !== "ALL" && p.category !== catFilter) continue;
 
         let score = 0;
-        if (terms.length > 0) {
+        if (joinedPairTerms.length > 0) {
           let allMatched = true;
-          for (let tIdx = 0; tIdx < terms.length; tIdx++) {
-            const term = terms[tIdx];
-            const termClean = term.replace(/[^a-z0-9]/g, "");
-            const termSingular = term.length > 4 && term.endsWith("s") ? term.slice(0, -1) : term;
-
-            let tokenMatched = false;
-            if (
-              p._fullNorm.includes(term) ||
-              (termClean.length >= 2 && (
-                p._skuClean.includes(termClean) ||
-                (p._codeClean && p._codeClean.includes(termClean)) ||
-                (p._modelClean && p._modelClean.includes(termClean))
-              )) ||
-              (termSingular !== term && p._fullNorm.includes(termSingular))
-            ) {
-              tokenMatched = true;
-            } else if (SEARCH_SYNONYMS[term] || SEARCH_SYNONYMS[termSingular]) {
-              const syns = SEARCH_SYNONYMS[term] || SEARCH_SYNONYMS[termSingular];
-              for (let s = 0; s < syns.length; s++) {
-                if (p._fullNorm.includes(syns[s])) {
-                  tokenMatched = true;
-                  break;
-                }
-              }
-            }
-
-            if (!tokenMatched) {
+          for (let tIdx = 0; tIdx < joinedPairTerms.length; tIdx++) {
+            const term = joinedPairTerms[tIdx];
+            if (!matchesSingleStoreToken(p, term)) {
               allMatched = false;
               break;
             }
+            const termClean = term.replace(/[^a-z0-9]/g, "");
+            const termSingular = singularizeSearchToken(term);
 
-            // Relevance Scoring
-            if (p._skuNorm === term || p._skuClean === termClean) score += 2000;
-            else if (p._skuNorm.startsWith(term) || (termClean.length >= 3 && p._skuClean.startsWith(termClean))) score += 900;
-            else if (p._skuNorm.includes(term)) score += 450;
+            if (p._skuNorm === term || p._skuClean === termClean || p._codeNorm === term || p._codeClean === termClean || p._modelNorm === term || p._modelClean === termClean) score += 2000;
+            else if (p._skuNorm.startsWith(term) || (termClean.length >= 3 && (p._skuClean.startsWith(termClean) || p._codeClean.startsWith(termClean) || p._modelClean.startsWith(termClean)))) score += 900;
+            else if (p._skuNorm.includes(term) || p._codeNorm.includes(term) || p._modelNorm.includes(term)) score += 450;
 
             if (p._brandNorm === term) score += 350;
             if (p._firstWords.includes(term) || p._firstWords.includes(termSingular)) score += 320;
@@ -8425,7 +8484,7 @@ function updateDashboardKPIs() { renderDashboard(); }
 
           if (!allMatched) continue;
 
-          if (terms.length > 1 && p._descNorm.includes(normQuery)) {
+          if (joinedPairTerms.length > 1 && p._descNorm.includes(normQuery)) {
             score += 450;
           }
           if (!userAskedAccessory && p._isAccessory) {
@@ -8450,9 +8509,32 @@ function updateDashboardKPIs() { renderDashboard(); }
         });
       } else if (sortOrder === "sku_asc") {
         matched.sort((a, b) => a.p.sku.localeCompare(b.p.sku));
-      } else if (terms.length > 0) {
+      } else if (joinedPairTerms.length > 0) {
         matched.sort((a, b) => b.score - a.score);
       }
+
+      return matched;
+    }
+
+    function renderStoreProducts() {
+      ensureStoreSearchIndex();
+      updateStoreCounts();
+
+      const catSelect = document.getElementById("store-category-filter");
+      if (catSelect && catSelect.options.length <= 1) {
+        populateDynamicStoreCategories();
+      }
+
+      const rawQuery = document.getElementById("store-search-query") ? document.getElementById("store-search-query").value : "";
+      const catFilter = catSelect ? catSelect.value : "ALL";
+      const sortOrder = document.getElementById("store-sort-order") ? document.getElementById("store-sort-order").value : "relevance";
+      const markupPct = parseFloat(document.getElementById("store-markup-pct").value) || 30;
+      const rate = exchangeRate;
+      const tbody = document.getElementById("store-products-body");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+
+      const matched = queryStoreProducts(rawQuery, currentStoreFilter, catFilter, sortOrder);
 
       const countBadge = document.getElementById("store-count-badge");
       if (countBadge) {
@@ -8462,7 +8544,8 @@ function updateDashboardKPIs() { renderDashboard(); }
       }
 
       if (matched.length === 0) {
-        if (currentStoreFilter === "Tecnosinergia" && storeProducts.filter(p => p.store === "Tecnosinergia").length === 0) {
+        const tecnoCount = storeProducts.filter(p => p.store === "Tecnosinergia").length;
+        if (currentStoreFilter === "Tecnosinergia" && tecnoCount === 0) {
           tbody.innerHTML = `
             <tr>
               <td colspan="6" style="text-align:center; padding:2.5rem 1.5rem; background:#fffbeb;">
@@ -8470,14 +8553,28 @@ function updateDashboardKPIs() { renderDashboard(); }
                   <span style="font-size:1.6rem;">🛡️</span>
                   <strong style="font-size:0.98rem; color:#92400e;">Catálogo de Tecnosinergia sin productos cargados</strong>
                   <p style="font-size:0.82rem; color:#78350f; line-height:1.45; margin:0;">
-                    Aún no se han descargado los productos. Revisa la conexión en ⚙️ Configuración → Tecnosinergia.
+                    Aún no se han descargado los productos. Pulsa el botón para sincronizar Tecnosinergia ahora:
                   </p>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="quickSyncTecnosinergia(true)">🔄 Actualizar Tecnosinergia ahora</button>
                 </div>
               </td>
             </tr>
           `;
         } else {
-          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--gray-500); padding:2.5rem;">No se encontraron productos coincidentes con los filtros seleccionados. Intenta con otros términos o cambia a "Todas las Categorías".</td></tr>';
+          let extraHint = '';
+          if (catFilter !== "ALL" && rawQuery.trim()) {
+            const allCatMatches = queryStoreProducts(rawQuery, currentStoreFilter, "ALL", "relevance").length;
+            if (allCatMatches > 0) {
+              extraHint = `<div style="margin-top:0.65rem;"><button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('store-category-filter').value='ALL'; resetStoreLimitAndRender();" style="font-weight:700;">📂 Ver ${allCatMatches} coincidencia(s) en "Todas las Categorías"</button></div>`;
+            }
+          }
+          if (!extraHint && currentStoreFilter !== "ALL" && rawQuery.trim()) {
+            const allStoreMatches = queryStoreProducts(rawQuery, "ALL", "ALL", "relevance").length;
+            if (allStoreMatches > 0) {
+              extraHint = `<div style="margin-top:0.65rem;"><button type="button" class="btn btn-outline btn-sm" onclick="setStoreFilter('ALL'); document.getElementById('store-category-filter').value='ALL'; resetStoreLimitAndRender();" style="font-weight:700;">🌐 Ver ${allStoreMatches} coincidencia(s) en "Todas las Tiendas"</button></div>`;
+            }
+          }
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--gray-500); padding:2.5rem;">No se encontraron productos coincidentes con los filtros seleccionados. Intenta con otros términos o cambia a "Todas las Categorías".${extraHint}</td></tr>`;
         }
         return;
       }
@@ -8496,18 +8593,21 @@ function updateDashboardKPIs() { renderDashboard(); }
           baseCostMxn = p.rawPrice * rate;
         }
 
-        let finalSellPrice = calcPriceByMarginFormula(baseCostMxn, markupPct);
+        const hasPrice = baseCostMxn > 0;
+        let finalSellPrice = hasPrice ? calcPriceByMarginFormula(baseCostMxn, markupPct) : 0;
 
-        const rawPriceLabel = p.currency === "USD"
-          ? `$${p.rawPrice.toLocaleString("es-MX", {minimumFractionDigits:2, maximumFractionDigits:2})} USD`
-          : `$${p.rawPrice.toLocaleString("es-MX", {minimumFractionDigits:2, maximumFractionDigits:2})} MXN`;
+        const rawPriceLabel = !hasPrice
+          ? `Precio sujeto a cotización`
+          : (p.currency === "USD"
+              ? `$${p.rawPrice.toLocaleString("es-MX", {minimumFractionDigits:2, maximumFractionDigits:2})} USD`
+              : `$${p.rawPrice.toLocaleString("es-MX", {minimumFractionDigits:2, maximumFractionDigits:2})} MXN`);
 
         tr.innerHTML = `
           <td class="store-c-sku"><strong style="color:var(--primary-dark); font-family:monospace; font-size:0.88rem;">${escapeHtml(p.sku)}</strong><div style="margin-top:3px;"><span class="store-badge ${storeBadgeClass}">${p.store}</span></div>${stockBadgeHtml(p)}</td>
           <td class="store-c-brand"><strong>${escapeHtml(p.brand || "N/A")}</strong></td>
-          <td class="store-c-desc" style="max-width:360px; font-size:0.8rem; color:var(--gray-700);">${escapeHtml(p.desc)}${p.taxNote === 'sin_iva_usd' ? '<div style="font-size:0.68rem;color:#64748b;margin-top:2px;">Precio distribuidor USD (sin IVA)</div>' : ''}</td>
-          <td class="store-c-cost" style="text-align:right;"><div style="font-weight:600; color:var(--gray-800);">$${baseCostMxn.toLocaleString("es-MX", {minimumFractionDigits:2, maximumFractionDigits:2})} MXN</div><div style="font-family:monospace; font-size:0.7rem; color:var(--gray-500);">${rawPriceLabel}</div></td>
-          <td class="store-c-price" style="text-align:right; font-weight:800; color:var(--primary-dark); font-size:0.95rem;">$${finalSellPrice.toLocaleString("es-MX", {minimumFractionDigits:2, maximumFractionDigits:2})} MXN</td>
+          <td class="store-c-desc" style="max-width:360px; font-size:0.8rem; color:var(--gray-700);">${escapeHtml(p.desc)}${p.taxNote === 'sin_iva_usd' ? '<div style="font-size:0.68rem;color:#64748b;margin-top:2px;">Precio distribuidor USD (sin IVA)</div>' : (!hasPrice ? '<div style="font-size:0.68rem;color:#b45309;margin-top:2px;font-weight:700;">Venta en línea restringida / Consultar precio en distribuidor</div>' : '')}</td>
+          <td class="store-c-cost" style="text-align:right;"><div style="font-weight:600; color:var(--gray-800);">${hasPrice ? ('$' + baseCostMxn.toLocaleString("es-MX", {minimumFractionDigits:2, maximumFractionDigits:2}) + ' MXN') : 'Consultar'}</div><div style="font-family:monospace; font-size:0.7rem; color:var(--gray-500);">${rawPriceLabel}</div></td>
+          <td class="store-c-price" style="text-align:right; font-weight:800; color:var(--primary-dark); font-size:0.95rem;">${hasPrice ? ('$' + finalSellPrice.toLocaleString("es-MX", {minimumFractionDigits:2, maximumFractionDigits:2}) + ' MXN') : 'Cotizar'}</td>
           <td class="store-col-action" style="text-align:center;">
             <button class="btn btn-success btn-sm" data-sku="${escapeHtml(p.sku)}" onclick="insertStoreProductToQuote(this.dataset.sku, ${finalSellPrice.toFixed(2)})">+ Agregar</button>
           </td>
@@ -8607,15 +8707,7 @@ function updateDashboardKPIs() { renderDashboard(); }
 
       const markupPct = parseFloat(document.getElementById('modal-cat-markup') ? document.getElementById('modal-cat-markup').value : 30) || 30;
 
-      let matched = storeProducts.filter(p => {
-        if (!p) return false;
-        if (_modalCatStoreFilter !== 'ALL' && p.store !== _modalCatStoreFilter) return false;
-        if (!term) return true;
-        const sSku = (p.sku || '').toLowerCase();
-        const sBrand = (p.brand || '').toLowerCase();
-        const sDesc = (p.desc || '').toLowerCase();
-        return sSku.includes(term) || sBrand.includes(term) || sDesc.includes(term);
-      });
+      const matched = queryStoreProducts(input ? input.value : '', _modalCatStoreFilter, 'ALL', 'relevance');
 
       if (countInfo) {
         countInfo.textContent = 'Encontrados: ' + matched.length.toLocaleString('es-MX') + ' productos';
@@ -8635,10 +8727,11 @@ function updateDashboardKPIs() { renderDashboard(); }
       const displayList = matched.slice(0, 100);
       let html = '<div style="display:flex; flex-direction:column; gap:0.6rem;">';
 
-      displayList.forEach(p => {
+      displayList.forEach(({ p }) => {
         const isUsd = p.currency === 'USD';
         const costMxn = isUsd ? (p.rawPrice * exchangeRate) : p.rawPrice;
-        const salePriceMxn = calcPriceByMarginFormula(costMxn, markupPct);
+        const hasPrice = costMxn > 0;
+        const salePriceMxn = hasPrice ? calcPriceByMarginFormula(costMxn, markupPct) : 0;
         const storeBadgeColor = p.store === 'CT Internacional' ? '#d97706' : (p.store === 'Syscom' ? '#2563eb' : '#059669');
 
         html += `
@@ -8659,7 +8752,7 @@ function updateDashboardKPIs() { renderDashboard(); }
                 ${escapeHtml(p.desc)}
               </div>
               <div style="font-size:0.72rem; color:#64748b; display:flex; gap:0.6rem; flex-wrap:wrap;">
-                <span>Costo: <strong>${p.currency} $${Number(p.rawPrice).toLocaleString('es-MX', {minimumFractionDigits:2, maximumFractionDigits:2})}</strong></span>
+                <span>Costo: <strong>${hasPrice ? (p.currency + ' $' + Number(p.rawPrice).toLocaleString('es-MX', {minimumFractionDigits:2, maximumFractionDigits:2})) : 'Consultar en distribuidor'}</strong></span>
                 <span>Margen: <strong>${markupPct}%</strong></span>
               </div>
             </div>
@@ -8667,7 +8760,7 @@ function updateDashboardKPIs() { renderDashboard(); }
             <div style="text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:0.35rem; min-width:130px;">
               <div>
                 <span style="font-size:0.66rem; text-transform:uppercase; font-weight:700; color:#64748b; display:block;">Precio Cotizado (MXN):</span>
-                <span style="font-size:1.15rem; font-weight:900; color:#0284c7;">$${salePriceMxn.toLocaleString('es-MX', {minimumFractionDigits:2, maximumFractionDigits:2})}</span>
+                <span style="font-size:1.15rem; font-weight:900; color:#0284c7;">${hasPrice ? ('$' + salePriceMxn.toLocaleString('es-MX', {minimumFractionDigits:2, maximumFractionDigits:2})) : 'Cotizar'}</span>
               </div>
               <button type="button" class="btn btn-primary btn-sm" onclick="modalAddProductToQuote('${escapeHtml(p.sku)}')" style="background:#0284c7; border:none; font-weight:800; font-size:0.78rem; padding:0.4rem 0.8rem; border-radius:6px; box-shadow:0 1px 3px rgba(2,132,199,0.3);">
                 ➕ Agregar
@@ -9005,6 +9098,25 @@ function updateDashboardKPIs() { renderDashboard(); }
       event.target.value = '';
     }
 
+    function parseStoreNumPrice(val) {
+      if (val == null || val === '') return 0;
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+      if (typeof val === 'object') {
+        val = val.precio_distribuidor || val.precio_descuento || val.precio || val.price || val.amount || val.valor || val.value || val.regular || 0;
+      }
+      let s = String(val).trim().replace(/[^0-9,.\-]/g, '');
+      if (!s) return 0;
+      if (s.includes(',') && s.includes('.')) {
+        if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+        else s = s.replace(/,/g, '');
+      } else if (s.includes(',')) {
+        if (/,\d{1,2}$/.test(s)) s = s.replace(',', '.');
+        else s = s.replace(/,/g, '');
+      }
+      const n = parseFloat(s);
+      return Number.isFinite(n) ? n : 0;
+    }
+
     function parseAndImportStoreJSON(data, preferredStore = 'auto') {
       let rawList = [];
       if (Array.isArray(data)) {
@@ -9022,21 +9134,28 @@ function updateDashboardKPIs() { renderDashboard(); }
       rawList.forEach((item, i) => {
         if (!item || typeof item !== 'object') return;
         let storeName = preferredStore === 'auto' ? 'Tecnosinergia' : preferredStore;
-        // Tecno: model/sku = modelo de fabricante (XVR-104G3); code = clave interna (DV104UNI02).
-        // Preferir modelo para búsqueda/cotización; conservar code en la descripción.
-        const internalCode = decodeHtmlEntities(item.code || item.item_code || item.codigo || item.clave || item.part_number || '').trim();
+        // Tecno: model/sku = modelo de fabricante (NVR304-32B-P16-IQ); code = clave interna (NV321UNV14).
+        // Preferir modelo para búsqueda/cotización; conservar code y ficha técnica completa en la descripción.
+        const internalCode = decodeHtmlEntities(item.code || item.item_code || item.codigo || item.clave || item.part_number || item.partNumber || item.mpn || '').trim();
         const modelSku = decodeHtmlEntities(item.sku || item.model || item.modelo || '').trim();
         let sku = (modelSku || internalCode || String(item.item_id || item.producto_id || ('ITEM-' + (i + 1)))).trim();
-        // name = título comercial (trae modelo); description suele ser ficha genérica sin la clave buscable.
-        let desc = decodeHtmlEntities(item.name || item.titulo || item.nombre || item.producto || item.descripcion || item.description || sku).trim();
+
+        const titlePart = decodeHtmlEntities(item.name || item.titulo || item.title || item.nombre || item.producto || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        const detailPart = decodeHtmlEntities(item.descripcion || item.description || item.short_description || item.specs || item.especificaciones || item.resumen || item.subtitulo || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        let desc = titlePart || detailPart || sku;
+        if (titlePart && detailPart && !titlePart.toUpperCase().includes(detailPart.slice(0, 32).toUpperCase()) && !detailPart.toUpperCase().includes(titlePart.slice(0, 32).toUpperCase())) {
+          desc = `${titlePart} · ${detailPart}`;
+        } else if (detailPart && detailPart.length > titlePart.length) {
+          desc = detailPart;
+        }
         if (internalCode && modelSku && internalCode.toUpperCase() !== modelSku.toUpperCase() && !desc.toUpperCase().includes(internalCode.toUpperCase())) {
           desc = modelSku + ' · ' + internalCode + ' — ' + desc;
         } else if (internalCode && !modelSku && !desc.toUpperCase().includes(internalCode.toUpperCase())) {
           desc = internalCode + ' — ' + desc;
         }
+
         let brand = decodeHtmlEntities(item.marca || item.brand || item.brand_name || item.trademark || item.fabricante || '').trim();
         if (!brand || brand === 'TECNOSINERGIA' || brand === 'TECNOSINERIA') {
-          // Try to detect brand from description if missing in JSON
           const descUp = (desc + ' ' + sku).toUpperCase();
           const commonBrands = ["DAHUA","ZKTECO","HIKVISION","UNIARCH","UNV","GRANDSTREAM","AJAX","SECO-LARM","ENSON","BELDEN","VIGITRON","UBIQUITI","TP-LINK","MIKROTIK","SAXXON","EPCOM","EZVIZ","IMOU","WESTERN DIGITAL","WD","KINGSTON","TRIPP LITE","APC","CYBERPOWER","SONOFF","FLUKE","HONEYWELL","DSC","PARADOX","YONUSA","GARRETT","HUAWEI","CISCO","AXCEZE"];
           for (let b of commonBrands) {
@@ -9045,23 +9164,34 @@ function updateDashboardKPIs() { renderDashboard(); }
           if (!brand) brand = "TECNOSINERGIA";
         }
         let category = decodeHtmlEntities(item.categoria || item.category || item.category_name || item.linea || item.line || 'Seguridad y Redes').trim();
-        // Skip purely promotional printed catalog brochures if price < 2
         let satCode = String(item.satCode || item.sat_code || item.clave_sat || item.sat_key || item.codigo_sat || item.sat || '46171610').trim();
         if (!/^[0-9]{8}$/.test(satCode)) satCode = '46171610';
         let satDesc = decodeHtmlEntities(item.satDesc || item.descripcion_sat || category || 'Equipo de seguridad y tecnología').trim();
 
-        let price = parseFloat(item.precio_distribuidor || item.precio_descuento || item.sale_price || item.regular_price || item.price || item.precio_lista || item.precio || item.precio_1 || item.costo || 0);
+        const priceCandidates = [
+          item.precio_distribuidor, item.precio_descuento, item.sale_price, item.precio_especial,
+          item.precio_neto, item.net_price, item.distributor_price, item.special_price, item.final_price,
+          item.regular_price, item.price, item.precio_lista, item.precio, item.precio_1, item.costo,
+          item.precios, item.prices, item.pricing
+        ];
+        let price = 0;
+        for (let cIdx = 0; cIdx < priceCandidates.length; cIdx++) {
+          const val = parseStoreNumPrice(priceCandidates[cIdx]);
+          if (val > 0) { price = val; break; }
+        }
+
         let defaultCurr = (storeName === 'Tecnosinergia') ? 'MXN' : 'USD';
         let curr = String(item.moneda || item.currency || item.currency_code || defaultCurr).toUpperCase();
         if (curr.includes('MX') || curr.includes('PESO') || curr === 'MN') curr = 'MXN';
         else if (curr.includes('US') || curr.includes('DOL') || curr.includes('DÓL')) curr = 'USD';
         else curr = defaultCurr;
-        if (storeName === 'Tecnosinergia') curr = 'MXN'; // Tecnosinergia entrega sus precios en pesos
+        if (storeName === 'Tecnosinergia') curr = 'MXN';
 
         if (item.clave && item.existencia !== undefined && preferredStore === 'auto') storeName = 'CT Internacional';
         if ((item.link_privado || item.puntos) && preferredStore === 'auto') storeName = 'Syscom';
 
-        if (!isNaN(price) && price > 0) {
+        const isActive = item.active !== 0 && item.active !== false && item.active !== '0';
+        if (price > 0 || (storeName === 'Tecnosinergia' && isActive && (modelSku || internalCode))) {
           imported.push({
             store: storeName,
             category: category,
@@ -10328,6 +10458,7 @@ function updateDashboardKPIs() { renderDashboard(); }
       }
       if (!all.length) throw new Error('El catálogo llegó vacío.');
       parseAndImportStoreJSON({ status: true, items: all }, 'Tecnosinergia');
+      await writeTecnoDayCache(all);
       return storeProducts.filter(p => p.store === 'Tecnosinergia').length;
     }
     async function cfgSyncTecno() {
@@ -14288,7 +14419,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           paintOk(localCount);
           return;
         }
-        const cachedItems = readTecnoDayCache();
+        const cachedItems = await readTecnoDayCache();
         if (cachedItems && cachedItems.length) {
           parseAndImportStoreJSON({ status: true, items: cachedItems }, 'Tecnosinergia');
           const countTec = storeProducts.filter(p => p.store === "Tecnosinergia").length;
@@ -14324,7 +14455,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
             for (let i = 0; i < st.chunks; i++) all = all.concat((await tecnoCatalogApi('?chunk=' + i)).items || []);
             if (all.length) {
               parseAndImportStoreJSON({ status: true, items: all }, 'Tecnosinergia');
-              writeTecnoDayCache(all);
+              await writeTecnoDayCache(all);
             }
           }
         }
