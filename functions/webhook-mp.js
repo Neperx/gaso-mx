@@ -33,6 +33,51 @@ async function verifyMercadoPagoSignature(request, dataId, webhookSecret) {
   return hex.toLowerCase() === hash.toLowerCase();
 }
 
+function round2(n) {
+  return Math.round((Number(n) || 0) * 100) / 100;
+}
+
+function recomputeProjectServer(p) {
+  p.items = Array.isArray(p.items) ? p.items : [];
+  p.payments = Array.isArray(p.payments) ? p.payments : [];
+  p.expenses = Array.isArray(p.expenses) ? p.expenses : [];
+  let sub = 0;
+  p.items.forEach((it) => {
+    const qty = parseFloat(it.qty) || 0;
+    const up = parseFloat(it.unitPrice) || 0;
+    it.total = round2(qty * up);
+    sub += it.total;
+  });
+  sub = round2(sub);
+  const iva = p.useIva ? round2(sub * 0.16) : 0;
+  const resico = p.useIva && p.useResico ? round2(sub * 0.0125) : 0;
+  const prevBal = round2(parseFloat(p.prevBalanceAmount) || 0);
+  const total = round2(sub + iva - resico + prevBal);
+  let paid = 0;
+  p.payments.forEach((pay) => { paid += parseFloat(pay.amount) || 0; });
+  paid = round2(paid);
+  let expTotal = 0;
+  p.expenses.forEach((ex) => { expTotal += parseFloat(ex.amount) || 0; });
+  expTotal = round2(expTotal);
+  const rawBalance = round2(total - paid);
+  p.subtotalAmount = sub;
+  p.ivaAmount = iva;
+  p.resicoAmount = resico;
+  p.prevBalanceAmount = prevBal;
+  p.totalAmount = total;
+  p.paidAmount = paid;
+  p.expensesTotal = expTotal;
+  p.netRevenue = round2(sub + prevBal - resico);
+  p.netProfit = round2(p.netRevenue - expTotal);
+  if (p.status === "Corte Cerrado") {
+    p.carriedOverBalance = p.carriedOverBalance !== undefined ? round2(p.carriedOverBalance) : rawBalance;
+    p.balanceAmount = 0;
+  } else {
+    p.balanceAmount = rawBalance;
+  }
+  return p;
+}
+
 /**
  * Webhook para recibir notificaciones de Mercado Pago (IPN / Webhooks v2)
  * URL: https://gaso-mx.pages.dev/webhook-mp (o /api/webhook-mp)
@@ -88,12 +133,82 @@ export async function onRequestPost(context) {
         const externalRef = paymentData.external_reference; // Folio de la cotización, ej: COT-2026-001
 
         if (status === "approved" && externalRef && env.DB) {
-          // Actualizar estado de la cotización en D1 a 'approved' si existe
+          const ref = String(externalRef).trim();
+          const paymentId = String(paymentData.id || id);
+          const txAmount = round2(paymentData.transaction_amount || 0);
+          const payDate = String(paymentData.date_approved || paymentData.date_created || new Date().toISOString()).slice(0, 10);
+          const payMethod = paymentData.payment_method_id ? " (" + String(paymentData.payment_method_id).toUpperCase() + ")" : "";
+          const nowTs = Date.now();
+
+          // 1. Actualizar cotización en D1 (columna status + data JSON)
           try {
-            await env.DB.prepare(
-              "UPDATE gaso_quotes SET status = 'approved', updated_at = datetime('now') WHERE number = ?1"
-            ).bind(externalRef).run();
+            const qRow = await env.DB.prepare(
+              "SELECT number, status, data FROM gaso_quotes WHERE number = ?1 OR json_extract(data, '$.refCotFolio') = ?1 LIMIT 1"
+            ).bind(ref).first();
+            if (qRow && qRow.data) {
+              const qObj = JSON.parse(qRow.data);
+              qObj.mpPayments = Array.isArray(qObj.mpPayments) ? qObj.mpPayments : [];
+              if (!qObj.mpPayments.some((m) => String(m.id || "") === paymentId)) {
+                qObj.mpPayments.push({ id: paymentId, date: payDate, amount: txAmount, method: paymentData.payment_method_id || "" });
+              }
+              if (qObj.status === "draft" || qObj.status === "sent") qObj.status = "approved";
+              qObj._u = Math.max(Number(qObj._u) || 0, nowTs);
+              qObj.updatedAt = new Date().toISOString();
+              await env.DB.prepare(
+                "UPDATE gaso_quotes SET status = ?1, data = ?2, updated_at = CURRENT_TIMESTAMP WHERE number = ?3"
+              ).bind(qObj.status, JSON.stringify(qObj), qRow.number).run();
+            }
           } catch (eDb) {}
+
+          // 2. Registrar abono automático e idempotente en el proyecto correspondiente (gaso_projects)
+          try {
+            const notaMatch = ref.match(/^(?:NOTA-|COT-(?:[A-Z0-9]+-)?\d{4}-|NV-(?:[A-Z0-9]+-)?\d{4}-)(\d+)$/i);
+            const fallbackNum = notaMatch ? parseInt(notaMatch[1], 10) : 0;
+            const pRow = await env.DB.prepare(
+              `SELECT id, data FROM gaso_projects
+               WHERE json_extract(data, '$.folioCode') = ?1
+                  OR json_extract(data, '$.refCotFolio') = ?1
+                  OR ('NOTA-' || folio_num) = ?1
+                  OR (?2 > 0 AND folio_num = ?2)
+               ORDER BY updated_at DESC LIMIT 1`
+            ).bind(ref, fallbackNum).first();
+
+            if (pRow && pRow.data && txAmount > 0) {
+              const pObj = JSON.parse(pRow.data);
+              pObj.payments = Array.isArray(pObj.payments) ? pObj.payments : [];
+              const already = pObj.payments.some((pay) => String(pay.mpPaymentId || "") === paymentId);
+              if (!already) {
+                pObj.payments.push({
+                  id: "mp-" + paymentId,
+                  mpPaymentId: paymentId,
+                  date: payDate,
+                  concept: `Pago en línea Mercado Pago${payMethod} #${paymentId}`,
+                  amount: txAmount
+                });
+                recomputeProjectServer(pObj);
+                if (pObj.status !== "Corte Cerrado" && pObj.status !== "Cancelado") {
+                  if (pObj.balanceAmount <= 0.01 && pObj.totalAmount > 0) {
+                    pObj.status = "Liquidado";
+                  } else if (pObj.paidAmount > 0) {
+                    pObj.status = "En ejecución / Con saldo";
+                  }
+                }
+                pObj._u = Math.max(Number(pObj._u) || 0, nowTs);
+                await env.DB.prepare(
+                  `UPDATE gaso_projects
+                   SET status = ?1, total = ?2, paid = ?3, balance = ?4, data = ?5, updated_at = CURRENT_TIMESTAMP
+                   WHERE id = ?6`
+                ).bind(
+                  pObj.status,
+                  pObj.totalAmount,
+                  pObj.paidAmount,
+                  pObj.balanceAmount,
+                  JSON.stringify(pObj),
+                  pRow.id
+                ).run();
+              }
+            }
+          } catch (ePrj) {}
         }
       }
     } catch (err) {

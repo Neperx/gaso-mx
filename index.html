@@ -4332,6 +4332,9 @@ CLABE: 722969010514249300</textarea>
             </div>
           </div>
 
+          <!-- Banner de Aprobación / Firma Digital del Cliente (si aprobó desde su Link Único) -->
+          <div id="prj-det-approval-banner" class="prj-card" style="display:none; background:#ecfdf5; border:1.5px solid #16a34a; padding:0.75rem 1rem;"></div>
+
           <!-- Banner de Saldo de Nota Anterior (si proviene de un Corte) -->
           <div id="prj-det-prev-cut-banner" class="prj-card" style="display:none; background:#fffbeb; border:1.5px solid #f59e0b; padding:0.75rem 1rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
@@ -4465,6 +4468,40 @@ CLABE: 722969010514249300</textarea>
               </div>
               <div class="prj-wa-preview" id="prj-det-wa-preview"></div>
             </div>
+          </div>
+
+          <!-- 3. CONTROL INTERNO DE GASTOS Y UTILIDAD REAL (USO EXCLUSIVO GASO - NO SE EXPORTA AL CLIENTE) -->
+          <div class="prj-card" id="prj-det-expenses-card" style="border:1.5px solid #a855f7; background:linear-gradient(180deg, #faf5ff 0%, #ffffff 70px);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+              <div>
+                <h3 style="margin:0; font-size:0.98rem; color:#6b21a8;">3. CONTROL INTERNO DE GASTOS Y UTILIDAD REAL</h3>
+                <div style="font-size:0.73rem; color:#7e22ce; font-weight:700;">🔒 Uso privado de GASO Ingeniería — Nunca se muestra al cliente en PDF ni en su Link Único.</div>
+              </div>
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                <button type="button" id="btn-prj-import-costs" class="btn btn-outline btn-sm" onclick="importExpensesFromQuote()" style="display:none; color:#6b21a8; border-color:#d8b4fe; font-weight:700;">
+                  📥 Traer Costos de Cotización
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="addProjectExpense()" style="background:#7e22ce; border-color:#7e22ce; font-weight:700;">
+                  + Registrar Gasto / Compra
+                </button>
+              </div>
+            </div>
+            <div class="prj-table-wrap" style="margin-bottom:0.85rem;">
+              <table class="crm-table" style="width:100%; font-size:0.79rem;">
+                <thead>
+                  <tr>
+                    <th style="width:128px;">Fecha</th>
+                    <th style="width:155px;">Categoría</th>
+                    <th style="width:150px;">Proveedor</th>
+                    <th>Concepto / Referencia</th>
+                    <th style="width:115px; text-align:right;">Costo MXN</th>
+                    <th style="width:46px; text-align:center;"></th>
+                  </tr>
+                </thead>
+                <tbody id="prj-det-expenses-tbody"></tbody>
+              </table>
+            </div>
+            <div id="prj-det-profit-box" style="background:#f5f3ff; border:1px solid #d8b4fe; border-radius:10px; padding:0.85rem 1rem; font-size:0.84rem;"></div>
           </div>
         </div>
       </div>
@@ -16212,6 +16249,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       if (!p) return p;
       p.items = Array.isArray(p.items) ? p.items : [];
       p.payments = Array.isArray(p.payments) ? p.payments : [];
+      p.expenses = Array.isArray(p.expenses) ? p.expenses : [];
       let sub = 0;
       p.items.forEach(it => {
         const qty = parseFloat(it.qty) || 0;
@@ -16227,6 +16265,9 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       let paid = 0;
       p.payments.forEach(pay => { paid += parseFloat(pay.amount) || 0; });
       paid = round2(paid);
+      let expTotal = 0;
+      p.expenses.forEach(ex => { expTotal += parseFloat(ex.amount) || 0; });
+      expTotal = round2(expTotal);
       const rawBalance = round2(total - paid);
       p.subtotalAmount = sub;
       p.ivaAmount = iva;
@@ -16234,6 +16275,10 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       p.prevBalanceAmount = prevBal;
       p.totalAmount = total;
       p.paidAmount = paid;
+      p.expensesTotal = expTotal;
+      p.netRevenue = round2(sub + prevBal - resico);
+      p.netProfit = round2(p.netRevenue - expTotal);
+      p.cashFlow = round2(paid - expTotal);
       if (p.status === 'Corte Cerrado') {
         p.carriedOverBalance = p.carriedOverBalance !== undefined ? round2(p.carriedOverBalance) : rawBalance;
         p.balanceAmount = 0;
@@ -16547,7 +16592,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       updateProjectsBadge();
       const list = (projectsHistory || []).map(p => recomputeProjectTotals(p));
 
-      let totalPend = 0, totalExecDue = 0, totalExecCount = 0, totalContracted = 0, totalPaid = 0;
+      let totalPend = 0, totalExecDue = 0, totalExecCount = 0, totalContracted = 0, totalPaid = 0, totalExpenses = 0, totalNetRev = 0;
       const execDueNames = [];
       list.forEach(p => {
         if (p.status === 'Cancelado') return;
@@ -16558,12 +16603,17 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           totalContracted += p.subtotalAmount + (p.ivaAmount || 0) - (p.resicoAmount || 0);
         }
         totalPaid += p.paidAmount || 0;
+        totalExpenses += p.expensesTotal || 0;
+        totalNetRev += p.netRevenue || 0;
         if (p.status === 'Ejecutado / Por cobrar' && (p.balanceAmount || 0) > 0.01) {
           totalExecDue += p.balanceAmount;
           totalExecCount++;
           execDueNames.push(`#${p.folioNum} ${p.clientName} (${fmtMXN(p.balanceAmount)})`);
         }
       });
+
+      const totalNetProfit = round2(totalNetRev - totalExpenses);
+      const avgRealMargin = totalNetRev > 0 ? round2((totalNetProfit / totalNetRev) * 100) : 0;
 
       const kpiGrid = document.getElementById('prj-kpi-grid');
       if (kpiGrid) {
@@ -16587,6 +16637,11 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
             <div class="prj-kpi-label">✅ Total Cobrado / Abonos</div>
             <div class="prj-kpi-val" style="color:#15803d;">${fmtMXN(totalPaid)}</div>
             <div class="prj-kpi-sub">Anticipos, abonos y pagos a cuenta aplicados</div>
+          </div>
+          <div class="prj-kpi-card" style="border-left:4px solid #7e22ce;">
+            <div class="prj-kpi-label">📈 Utilidad Real Neta (Interno)</div>
+            <div class="prj-kpi-val" style="color:#6b21a8;">${fmtMXN(totalNetProfit)}</div>
+            <div class="prj-kpi-sub">Gastos: ${fmtMXN(totalExpenses)} · Margen: ${avgRealMargin.toFixed(1)}%</div>
           </div>`;
       }
 
@@ -16749,8 +16804,36 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       if (approveBtn) {
         approveBtn.style.display = p.status === 'Cotizado' ? 'inline-flex' : 'none';
       }
+      const approveBanner = document.getElementById('prj-det-approval-banner');
+      if (approveBanner) {
+        if (p.clientApproval && p.clientApproval.approvedAt) {
+          approveBanner.style.display = 'block';
+          approveBanner.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+              <div>
+                <div style="font-weight:900; color:#15803d; font-size:0.9rem;">✅ APROBADO Y FIRMADO POR EL CLIENTE DESDE LINK ÚNICO</div>
+                <div style="font-size:0.8rem; color:#065f46; margin-top:0.15rem;">
+                  <strong>Autorizó:</strong> ${escPrj(p.clientApproval.signerName)} · <strong>Fecha:</strong> ${escPrj(String(p.clientApproval.approvedAt).slice(0, 16).replace('T', ' '))}
+                  ${p.clientApproval.comment ? ` · <em>"${escPrj(p.clientApproval.comment)}"</em>` : ''}
+                </div>
+              </div>
+              ${p.clientApproval.signatureDataUrl ? `<img src="${escPrj(p.clientApproval.signatureDataUrl)}" alt="Firma cliente" style="height:54px; background:#fff; border:1px solid #86efac; border-radius:6px; padding:3px;">` : ''}
+            </div>`;
+        } else {
+          approveBanner.style.display = 'none';
+          approveBanner.innerHTML = '';
+        }
+      }
+
+      const importCostBtn = document.getElementById('btn-prj-import-costs');
+      if (importCostBtn) {
+        const hasSrcQuote = !!(p.refCotFolio && (quotesHistory || []).some(q => q && q.number === p.refCotFolio));
+        importCostBtn.style.display = hasSrcQuote ? 'inline-flex' : 'none';
+      }
+
       renderProjectItems();
       renderProjectPayments();
+      renderProjectExpenses();
       renderProjectFinancialSummary();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -17025,6 +17108,131 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       }
       const waPrev = document.getElementById('prj-det-wa-preview');
       if (waPrev) waPrev.textContent = buildProjectWhatsAppText(p);
+      renderProjectProfitSummary();
+    }
+
+    function renderProjectExpenses() {
+      const p = getActiveProject();
+      const tbody = document.getElementById('prj-det-expenses-tbody');
+      if (!p || !tbody) return;
+      p.expenses = Array.isArray(p.expenses) ? p.expenses : [];
+      if (!p.expenses.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#7e22ce; padding:0.9rem;">Sin gastos o compras capturadas aún. Usa "+ Registrar Gasto / Compra" para calcular tu utilidad real neta.</td></tr>`;
+        return;
+      }
+      const cats = ['Equipo / Material', 'Mano de Obra / Ayudante', 'Viáticos / Envío', 'Subcontrato / Otros'];
+      tbody.innerHTML = p.expenses.map((ex, idx) => `
+        <tr>
+          <td><input type="date" class="form-input" value="${escPrj(ex.date || '')}" onchange="updateProjectExpense(${idx}, 'date', this.value)" style="font-size:0.78rem; padding:0.25rem 0.35rem; width:100%;"></td>
+          <td>
+            <select class="form-select" onchange="updateProjectExpense(${idx}, 'category', this.value)" style="font-size:0.77rem; padding:0.25rem 0.35rem; width:100%;">
+              ${cats.map(c => `<option value="${escPrj(c)}"${ex.category === c ? ' selected' : ''}>${escPrj(c)}</option>`).join('')}
+            </select>
+          </td>
+          <td><input type="text" class="form-input no-uppercase" value="${escPrj(ex.vendor || '')}" onchange="updateProjectExpense(${idx}, 'vendor', this.value)" placeholder="Syscom / CT / Tecno..." style="font-size:0.78rem; width:100%;"></td>
+          <td><input type="text" class="form-input no-uppercase" value="${escPrj(ex.concept || '')}" onchange="updateProjectExpense(${idx}, 'concept', this.value)" placeholder="Descripción del gasto..." style="font-size:0.78rem; width:100%;"></td>
+          <td><input type="number" class="form-input" min="0" step="10" value="${Number(ex.amount) || 0}" oninput="updateProjectExpense(${idx}, 'amount', this.value)" style="font-size:0.8rem; width:100%; text-align:right; font-weight:800; color:#7e22ce;"></td>
+          <td style="text-align:center;"><button type="button" class="btn btn-outline btn-sm" onclick="removeProjectExpense(${idx})" style="color:#dc2626; padding:0.2rem 0.45rem;" title="Eliminar gasto">✕</button></td>
+        </tr>`).join('');
+    }
+
+    function addProjectExpense(preset) {
+      const p = getActiveProject();
+      if (!p) return;
+      p.expenses = Array.isArray(p.expenses) ? p.expenses : [];
+      const today = new Date().toISOString().slice(0, 10);
+      p.expenses.push({
+        id: 'exp-' + Date.now().toString(36) + '-' + p.expenses.length,
+        date: (preset && preset.date) || today,
+        category: (preset && preset.category) || 'Equipo / Material',
+        vendor: (preset && preset.vendor) || '',
+        concept: (preset && preset.concept) || 'Compra de equipo / material',
+        amount: (preset && preset.amount) || 0
+      });
+      p._u = Date.now();
+      recomputeProjectTotals(p);
+      renderProjectExpenses();
+      renderProjectProfitSummary();
+      persistProjects();
+    }
+
+    function updateProjectExpense(idx, field, val) {
+      const p = getActiveProject();
+      if (!p || !p.expenses || !p.expenses[idx]) return;
+      p.expenses[idx][field] = field === 'amount' ? (parseFloat(val) || 0) : val;
+      p._u = Date.now();
+      recomputeProjectTotals(p);
+      renderProjectProfitSummary();
+      clearTimeout(window._prjSaveDeb);
+      window._prjSaveDeb = setTimeout(() => persistProjects(), 700);
+    }
+
+    function removeProjectExpense(idx) {
+      const p = getActiveProject();
+      if (!p || !p.expenses) return;
+      p.expenses.splice(idx, 1);
+      p._u = Date.now();
+      recomputeProjectTotals(p);
+      renderProjectExpenses();
+      renderProjectProfitSummary();
+      persistProjects();
+    }
+
+    function importExpensesFromQuote() {
+      const p = getActiveProject();
+      if (!p || !p.refCotFolio) return;
+      const q = (quotesHistory || []).find(x => x && x.number === p.refCotFolio);
+      if (!q || !Array.isArray(q.items)) {
+        showToast('No se encontró la cotización origen para importar costos.');
+        return;
+      }
+      const fx = q.currency === 'USD' ? (parseFloat(exchangeRate) || 1) : 1;
+      const totalBaseMxn = round2(q.items.reduce((sum, it) => {
+        const c = parseFloat(it.baseCost) || 0;
+        const qty = parseFloat(it.quantity) || 0;
+        return sum + (c > 0 ? c * qty * fx : 0);
+      }, 0));
+      if (totalBaseMxn <= 0) {
+        showToast('La cotización origen no tiene costos base capturados; registra tus gastos manualmente.');
+        return;
+      }
+      addProjectExpense({
+        date: q.date || p.date,
+        category: 'Equipo / Material',
+        vendor: 'Costo base cotizado',
+        concept: `Costo estimado de equipos/materiales (${q.number})`,
+        amount: totalBaseMxn
+      });
+      showToast(`📥 Costo base importado: ${fmtMXN(totalBaseMxn)} MXN.`);
+    }
+
+    function renderProjectProfitSummary() {
+      const p = getActiveProject();
+      const box = document.getElementById('prj-det-profit-box');
+      if (!p || !box) return;
+      recomputeProjectTotals(p);
+      const marginPct = p.netRevenue > 0 ? round2((p.netProfit / p.netRevenue) * 100) : 0;
+      const profitPositive = p.netProfit >= 0;
+      const cashPositive = p.cashFlow >= 0;
+      box.innerHTML = `
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:0.75rem;">
+          <div>
+            <div style="font-size:0.74rem; color:#6b21a8; font-weight:700;">Ingreso Neto (sin IVA):</div>
+            <div style="font-size:1.05rem; font-weight:900; color:#0f172a;">${fmtMXN(p.netRevenue)} MXN</div>
+          </div>
+          <div>
+            <div style="font-size:0.74rem; color:#6b21a8; font-weight:700;">(-) Gastos y Compras (${(p.expenses || []).length}):</div>
+            <div style="font-size:1.05rem; font-weight:900; color:#b91c1c;">-${fmtMXN(p.expensesTotal)} MXN</div>
+          </div>
+          <div>
+            <div style="font-size:0.74rem; color:#6b21a8; font-weight:700;">= Utilidad Real Neta (${marginPct.toFixed(1)}%):</div>
+            <div style="font-size:1.1rem; font-weight:900; color:${profitPositive ? '#15803d' : '#dc2626'};">${fmtMXN(p.netProfit)} MXN</div>
+          </div>
+          <div>
+            <div style="font-size:0.74rem; color:#6b21a8; font-weight:700;">Flujo de Caja (Cobrado − Gastado):</div>
+            <div style="font-size:1.05rem; font-weight:900; color:${cashPositive ? '#0284c7' : '#d97706'};">${fmtMXN(p.cashFlow)} MXN</div>
+          </div>
+        </div>`;
     }
 
     function fmtShortDateEs(iso) {
@@ -17330,7 +17538,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            quoteNumber: `NOTA-${p.folioNum}`,
+            quoteNumber: p.folioCode || `NOTA-${p.folioNum}`,
             clientName: p.clientName || 'Cliente',
             clientEmail: '',
             total: amount,
@@ -17963,6 +18171,22 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       const conceptSummary = (conceptTitles.length ? conceptTitles.join(' + ') : `Proyecto aprobado (${q.number})`)
         + (prjItems.length > 3 ? ` (+${prjItems.length - 3} partidas)` : '');
 
+      const estimatedBaseCost = round2(rawItems.reduce((sum, it) => {
+        const c = parseFloat(it && it.baseCost) || 0;
+        const qty = parseFloat(it && it.quantity) || 0;
+        return sum + (c > 0 ? c * qty * fx : 0);
+      }, 0));
+      const initialExpenses = estimatedBaseCost > 0
+        ? [{
+            id: 'exp-' + Date.now().toString(36),
+            date: q.date || today,
+            category: 'Equipo / Material',
+            vendor: 'Costo base cotizado',
+            concept: `Costo estimado de equipos/partidas (${q.number})`,
+            amount: estimatedBaseCost
+          }]
+        : [];
+
       const newPrj = recomputeProjectTotals({
         id: 'prj-' + folioCode.replace(/[^a-zA-Z0-9_-]/g, '') + '-' + Date.now().toString(36),
         folioNum,
@@ -17978,6 +18202,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         useResico,
         items: prjItems,
         payments,
+        expenses: initialExpenses,
         mercadopagoUrl: q.mercadopagoUrl || '',
         _u: Date.now()
       });

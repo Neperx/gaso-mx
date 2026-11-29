@@ -58,6 +58,14 @@ function sanitizeProjectForClient(p) {
     paidAmount: Number(p.paidAmount) || 0,
     balanceAmount: Number(p.balanceAmount) || 0,
     mercadopagoUrl: String(p.mercadopagoUrl || ""),
+    clientApproval: p.clientApproval && typeof p.clientApproval === "object"
+      ? {
+          approvedAt: String(p.clientApproval.approvedAt || ""),
+          signerName: String(p.clientApproval.signerName || ""),
+          comment: String(p.clientApproval.comment || ""),
+          signatureDataUrl: String(p.clientApproval.signatureDataUrl || "")
+        }
+      : null,
     items,
     payments
   };
@@ -168,15 +176,18 @@ export async function onRequestPost(context) {
 
     const token = String(body.token || "").trim();
     const pin = String(body.pin || "").trim();
+    const action = String(body.action || "view").trim();
     const link = await lookupToken(db, token);
     if (!link) {
       return resp(404, { ok: false, message: "Este enlace no es válido, ha expirado o fue revocado." });
     }
 
+    const headers = {};
+    context.request.headers.forEach((v, k) => { headers[k] = v; });
+    const reqIp = clientIp({ headers });
+
     if (link.pin_hash) {
-      const headers = {};
-      context.request.headers.forEach((v, k) => { headers[k] = v; });
-      const rlKey = clientIp({ headers }) + ":" + token.slice(0, 12);
+      const rlKey = reqIp + ":" + token.slice(0, 12);
       const now = Date.now();
       const rec = pinAttempts.get(rlKey);
       if (rec && rec.until > now) {
@@ -200,6 +211,70 @@ export async function onRequestPost(context) {
         });
       }
       pinAttempts.delete(rlKey);
+    }
+
+    if (action === "approve") {
+      const projectId = String(body.projectId || "").trim();
+      const signerName = String(body.signerName || "").trim().slice(0, 120);
+      const comment = String(body.comment || "").trim().slice(0, 300);
+      const rawSig = String(body.signatureDataUrl || "").trim();
+      const signatureDataUrl = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(rawSig) && rawSig.length <= 120000 ? rawSig : "";
+
+      if (!projectId) return resp(400, { ok: false, message: "Falta el proyecto a autorizar." });
+      if (signerName.length < 2) return resp(400, { ok: false, message: "Ingresa tu nombre completo para autorizar el presupuesto." });
+
+      const pRow = await db.prepare("SELECT id, data FROM gaso_projects WHERE id = ?1").bind(projectId).first();
+      if (!pRow || !pRow.data) return resp(404, { ok: false, message: "Proyecto no encontrado." });
+      const pObj = JSON.parse(pRow.data);
+      if (normalizeClientKey(pObj.clientName) !== link.client_key) {
+        return resp(403, { ok: false, message: "No autorizado para este proyecto." });
+      }
+      if (pObj.clientApproval && pObj.clientApproval.approvedAt) {
+        const projects = await loadClientProjects(db, link.client_key);
+        return resp(200, { ok: true, approved: true, alreadyApproved: true, clientName: link.client_name, projects });
+      }
+
+      const nowIso = new Date().toISOString();
+      pObj.clientApproval = {
+        approvedAt: nowIso,
+        signerName,
+        comment,
+        signatureDataUrl,
+        ip: reqIp,
+        viaTokenPrefix: token.slice(0, 8)
+      };
+      if (pObj.status === "Cotizado") {
+        pObj.status = (Number(pObj.paidAmount) || 0) > 0 ? "En ejecución / Con saldo" : "En ejecución / Por cobrar";
+      }
+      pObj._u = Math.max(Number(pObj._u) || 0, Date.now());
+
+      await db.prepare(
+        "UPDATE gaso_projects SET status = ?1, data = ?2, updated_at = CURRENT_TIMESTAMP WHERE id = ?3"
+      ).bind(pObj.status, JSON.stringify(pObj), pRow.id).run();
+
+      // Si proviene de una cotización, marcarla como aprobada en D1 también
+      if (pObj.refCotFolio) {
+        try {
+          const qRow = await db.prepare("SELECT number, data FROM gaso_quotes WHERE number = ?1").bind(pObj.refCotFolio).first();
+          if (qRow && qRow.data) {
+            const qObj = JSON.parse(qRow.data);
+            if (qObj.status === "draft" || qObj.status === "sent") qObj.status = "approved";
+            qObj.clientApproval = pObj.clientApproval;
+            qObj._u = Math.max(Number(qObj._u) || 0, Date.now());
+            await db.prepare("UPDATE gaso_quotes SET status = ?1, data = ?2, updated_at = CURRENT_TIMESTAMP WHERE number = ?3")
+              .bind(qObj.status, JSON.stringify(qObj), qRow.number).run();
+          }
+        } catch (eQ) {}
+      }
+
+      const projects = await loadClientProjects(db, link.client_key);
+      return resp(200, {
+        ok: true,
+        approved: true,
+        locked: false,
+        clientName: link.client_name,
+        projects
+      });
     }
 
     const projects = await loadClientProjects(db, link.client_key);

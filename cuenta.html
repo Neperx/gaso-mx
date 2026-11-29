@@ -181,6 +181,8 @@
   <script>
     const urlParams = new URLSearchParams(window.location.search);
     const PORTAL_TOKEN = (urlParams.get("t") || "").trim();
+    let _verifiedPortalPin = "";
+    const _sigPads = {};
 
     function esc(s) {
       return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -283,6 +285,46 @@
             </div>
             ${(!isClosed && p.mercadopagoUrl && p.balanceAmount > 0.01) ? `<div class="no-print" style="margin-top:0.75rem; text-align:right;"><a href="${esc(p.mercadopagoUrl)}" target="_blank" rel="noopener" class="btn btn-primary">💳 Pagar Saldo en Línea (Mercado Pago)</a></div>` : ""}
           </div>
+
+          ${p.clientApproval ? `
+            <div style="margin-top:0.9rem; background:#ecfdf5; border:1.5px solid #16a34a; border-radius:10px; padding:0.85rem 1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+              <div>
+                <div style="font-weight:900; color:#15803d; font-size:0.92rem;">✅ PRESUPUESTO AUTORIZADO Y FIRMADO POR EL CLIENTE</div>
+                <div style="font-size:0.8rem; color:#065f46; margin-top:0.2rem;">
+                  <strong>Autorizó:</strong> ${esc(p.clientApproval.signerName)} · <strong>Fecha:</strong> ${esc(String(p.clientApproval.approvedAt || "").slice(0, 16).replace("T", " "))}
+                </div>
+                ${p.clientApproval.comment ? `<div style="font-size:0.78rem; color:#047857; margin-top:0.15rem;">"${esc(p.clientApproval.comment)}"</div>` : ""}
+              </div>
+              ${p.clientApproval.signatureDataUrl ? `<img src="${esc(p.clientApproval.signatureDataUrl)}" alt="Firma cliente" style="height:58px; background:#fff; border:1px solid #86efac; border-radius:6px; padding:3px;">` : ""}
+            </div>
+          ` : (p.status === "Cotizado" ? `
+            <div class="no-print" style="margin-top:0.95rem; background:#f8fafc; border:2px dashed #0284c7; border-radius:10px; padding:0.95rem 1rem;">
+              <div style="font-weight:900; color:#023e8a; font-size:0.94rem; margin-bottom:0.25rem;">✍️ Autorización de Presupuesto e Inicio de Proyecto</div>
+              <div class="muted" style="margin-bottom:0.65rem;">Si estás de acuerdo con las partidas y montos, firma y autoriza para iniciar la ejecución con GASO Ingeniería.</div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.65rem; margin-bottom:0.65rem;">
+                <div>
+                  <label style="font-size:0.76rem; font-weight:700; display:block; margin-bottom:0.2rem;">Nombre completo de quien autoriza *</label>
+                  <input type="text" id="approve-name-${esc(p.id)}" value="${esc(p.clientName || "")}" placeholder="Tu nombre completo" style="width:100%; padding:0.5rem 0.65rem; border:1px solid #cbd5e1; border-radius:8px; font-weight:700;">
+                </div>
+                <div>
+                  <label style="font-size:0.76rem; font-weight:700; display:block; margin-bottom:0.2rem;">Comentarios o fecha sugerida (opcional)</label>
+                  <input type="text" id="approve-comment-${esc(p.id)}" placeholder="Ej. Autorizado para iniciar esta semana" style="width:100%; padding:0.5rem 0.65rem; border:1px solid #cbd5e1; border-radius:8px;">
+                </div>
+              </div>
+              <div style="margin-bottom:0.65rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
+                  <label style="font-size:0.76rem; font-weight:700; color:#334155;">Firma digital (dibuja con tu dedo o ratón):</label>
+                  <button type="button" class="btn" onclick="clearPortalSig('${esc(p.id)}')" style="padding:0.25rem 0.55rem; font-size:0.74rem;">🗑️ Limpiar firma</button>
+                </div>
+                <canvas id="approve-sig-${esc(p.id)}" width="460" height="120" style="width:100%; max-width:460px; height:110px; background:#fff; border:1.5px solid #94a3b8; border-radius:8px; touch-action:none; cursor:crosshair; display:block;"></canvas>
+              </div>
+              <div style="text-align:right;">
+                <button type="button" id="btn-approve-${esc(p.id)}" class="btn btn-green" onclick="submitPortalApproval('${esc(p.id)}')">
+                  ✅ Aprobar Presupuesto e Iniciar Proyecto
+                </button>
+              </div>
+            </div>
+          ` : "")}
         </div>`;
     }
 
@@ -323,6 +365,76 @@
         document.getElementById("portal-closed-list").innerHTML = closed.map(renderNoteCard).join("");
       } else {
         closedWrap.style.display = "none";
+      }
+      active.filter(p => !p.clientApproval && p.status === "Cotizado").forEach(p => initPortalSigPad(p.id));
+    }
+
+    function initPortalSigPad(pid) {
+      const canvas = document.getElementById("approve-sig-" + pid);
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#0f172a";
+      let drawing = false, hasDrawn = false;
+      _sigPads[pid] = { canvas, ctx, hasDrawn: () => hasDrawn, clear: () => { ctx.clearRect(0, 0, canvas.width, canvas.height); hasDrawn = false; } };
+      const pt = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const t = e.touches ? e.touches[0] : e;
+        return { x: (t.clientX - r.left) * (canvas.width / r.width), y: (t.clientY - r.top) * (canvas.height / r.height) };
+      };
+      const start = (e) => { drawing = true; hasDrawn = true; const q = pt(e); ctx.beginPath(); ctx.moveTo(q.x, q.y); if (e.cancelable) e.preventDefault(); };
+      const move = (e) => { if (!drawing) return; const q = pt(e); ctx.lineTo(q.x, q.y); ctx.stroke(); if (e.cancelable) e.preventDefault(); };
+      const end = () => { drawing = false; };
+      canvas.addEventListener("mousedown", start);
+      canvas.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", end);
+      canvas.addEventListener("touchstart", start, { passive: false });
+      canvas.addEventListener("touchmove", move, { passive: false });
+      canvas.addEventListener("touchend", end);
+    }
+
+    function clearPortalSig(pid) {
+      if (_sigPads[pid]) _sigPads[pid].clear();
+    }
+
+    async function submitPortalApproval(pid) {
+      const nameEl = document.getElementById("approve-name-" + pid);
+      const commentEl = document.getElementById("approve-comment-" + pid);
+      const btn = document.getElementById("btn-approve-" + pid);
+      const signerName = (nameEl ? nameEl.value : "").trim();
+      const comment = (commentEl ? commentEl.value : "").trim();
+      if (signerName.length < 2) {
+        alert("Por favor escribe tu nombre completo para autorizar el presupuesto.");
+        if (nameEl) nameEl.focus();
+        return;
+      }
+      const pad = _sigPads[pid];
+      const signatureDataUrl = pad && pad.hasDrawn() ? pad.canvas.toDataURL("image/png") : "";
+      if (!confirm(`¿Confirmas autorizar este proyecto a nombre de "${signerName}"?`)) return;
+
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Registrando autorización..."; }
+      try {
+        const res = await fetch("/portal", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            token: PORTAL_TOKEN,
+            pin: _verifiedPortalPin,
+            action: "approve",
+            projectId: pid,
+            signerName,
+            comment,
+            signatureDataUrl
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.message || "No se pudo registrar la autorización.");
+        renderPortal(data);
+        alert("✅ ¡Presupuesto autorizado con éxito! GASO Ingeniería ha recibido tu confirmación.");
+      } catch (err) {
+        alert("❌ " + (err.message || "Error al enviar autorización."));
+        if (btn) { btn.disabled = false; btn.textContent = "✅ Aprobar Presupuesto e Iniciar Proyecto"; }
       }
     }
 
@@ -378,6 +490,7 @@
           inp.value = ""; inp.focus();
           return;
         }
+        _verifiedPortalPin = pin;
         renderPortal(data);
       } catch (err) {
         errEl.textContent = "Error de conexión. Intenta de nuevo.";
