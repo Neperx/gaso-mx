@@ -6,6 +6,7 @@ import settings from "../lib/settings.js";
 const CACHE_TTL_MS = 5 * 60 * 1000;
 let _catalogCache = null;
 let _catalogLoadedAt = 0;
+let _catalogCacheSig = "";
 
 const orderRateMap = new Map();
 const ORDER_WINDOW_MS = 10 * 60 * 1000;
@@ -147,10 +148,6 @@ function extractTecnoItem(it, idx) {
 }
 
 async function loadPublicCatalog(db, env) {
-  if (_catalogCache && (Date.now() - _catalogLoadedAt < CACHE_TTL_MS)) {
-    return _catalogCache;
-  }
-
   let fxRate = 19.5;
   try {
     const fx = await loadFx(db);
@@ -161,8 +158,13 @@ async function loadPublicCatalog(db, env) {
   try {
     await settings.load(db, false, env.SESSION_SECRET || "", env);
     const mCfg = Number(settings.get("SHOP_MARGIN_PCT") || env.SHOP_MARGIN_PCT || 30);
-    if (Number.isFinite(mCfg) && mCfg >= 5 && mCfg <= 80) marginPct = mCfg;
+    if (Number.isFinite(mCfg) && mCfg >= 10 && mCfg <= 75) marginPct = mCfg;
   } catch (e) {}
+
+  const sig = `${fxRate}:${marginPct}`;
+  if (_catalogCache && _catalogCacheSig === sig && (Date.now() - _catalogLoadedAt < CACHE_TTL_MS)) {
+    return _catalogCache;
+  }
 
   const byKey = new Map();
   const addNormalized = (raw) => {
@@ -274,6 +276,7 @@ async function loadPublicCatalog(db, env) {
     .map(([name, count]) => ({ name, count }));
 
   _catalogCache = { items, byId: byKey, categories, topBrands };
+  _catalogCacheSig = sig;
   _catalogLoadedAt = Date.now();
   return _catalogCache;
 }
@@ -298,13 +301,41 @@ export async function onRequestGet(context) {
 
     const catData = await loadPublicCatalog(db, context.env);
     const url = new URL(context.request.url);
+
+    const detailId = normSearch(url.searchParams.get("detail") || "").replace(/[^a-z0-9]/g, "");
+    if (detailId) {
+      const target = catData.byId.get(detailId);
+      if (!target) return resp(404, { ok: false, message: "Producto no encontrado." });
+      const relCat = target.category === "Videovigilancia CCTV"
+        ? "Redes, Wi-Fi y Enlaces"
+        : (target.category === "Redes, Wi-Fi y Enlaces" ? "Energía, UPS y Protección" : target.category);
+      const related = [];
+      for (const it of catData.items) {
+        if (it.id === target.id) continue;
+        if ((it.category === target.category || it.category === relCat) && !it._isAcc && it.priceMxn >= 350) {
+          related.push(it);
+          if (related.length >= 4) break;
+        }
+      }
+      return resp(200, { ok: true, item: publicDto(target), related: related.map(publicDto) });
+    }
+
     const q = normSearch(url.searchParams.get("q") || "").trim();
     const cat = (url.searchParams.get("cat") || "ALL").trim();
     const brand = (url.searchParams.get("brand") || "ALL").trim();
     const avail = (url.searchParams.get("avail") || "all").trim();
     const sort = (url.searchParams.get("sort") || "relevance").trim();
+    const minPrice = Math.max(0, Number(url.searchParams.get("minPrice") || 0) || 0);
+    const maxPrice = Math.max(0, Number(url.searchParams.get("maxPrice") || 0) || 0);
+    const idsParam = (url.searchParams.get("ids") || "").trim();
     const page = Math.max(1, parseInt(url.searchParams.get("page") || "1", 10) || 1);
     const pageSize = 24;
+
+    if (idsParam) {
+      const idSet = idsParam.split(",").map(x => normSearch(x).replace(/[^a-z0-9]/g, "")).filter(Boolean).slice(0, 50);
+      const items = idSet.map(id => catData.byId.get(id)).filter(Boolean).map(publicDto);
+      return resp(200, { ok: true, total: items.length, totalCatalog: catData.items.length, page: 1, totalPages: 1, categories: catData.categories, topBrands: catData.topBrands, items });
+    }
 
     const tokens = q.split(/\s+/).filter(Boolean);
     const qClean = q.replace(/[^a-z0-9]/g, "");
@@ -315,6 +346,8 @@ export async function onRequestGet(context) {
       if (brand !== "ALL" && it.brand.toLowerCase() !== brand.toLowerCase()) continue;
       if (avail === "puebla" && it.avail !== "puebla") continue;
       if (avail === "fast" && it.avail === "pedido") continue;
+      if (minPrice > 0 && it.priceMxn < minPrice) continue;
+      if (maxPrice > 0 && it.priceMxn > maxPrice) continue;
 
       let score = it._rank * 14 + (it._core ? 65 : 0) + (it._isAcc ? -25 : 15) + (it.priceMxn >= 600 && it.priceMxn <= 35000 ? 18 : 0);
       if (tokens.length) {

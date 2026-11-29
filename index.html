@@ -5983,6 +5983,20 @@ CLABE: 722969010514249300</textarea>
           <div id="cfg-result-mp" style="font-size:0.8rem; line-height:1.5; margin-top:0.5rem;"></div>
         </div>
 
+        <!-- 🛒 TIENDA VIRTUAL PÚBLICA (/tienda) -->
+        <div class="cfg-card" style="background:#fff; border:1px solid var(--gray-200); border-radius:10px; padding:1rem; margin-bottom:1rem;">
+          <h3 style="font-size:0.95rem; margin:0 0 0.45rem; color:#023e8a;">🛒 Tienda Virtual Pública (<code>/tienda</code>)</h3>
+          <p style="font-size:0.78rem; color:#64748b; margin:0 0 0.7rem;">Publica tus catálogos en MXN aplicando automáticamente el tipo de cambio vigente y tu margen comercial (sin mostrar costos ni mayoristas).</p>
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:flex-end;">
+            <label style="font-size:0.78rem; font-weight:700;">Margen comercial público (%):
+              <input type="number" id="cfg-SHOP_MARGIN_PCT" class="form-input" min="10" max="75" step="1" placeholder="30" style="width:120px; font-weight:800; margin-top:0.25rem;">
+            </label>
+            <button type="button" class="btn btn-primary btn-sm" onclick="cfgSaveShopMargin()" style="font-weight:700;">💾 Guardar Margen Tienda</button>
+            <a href="/tienda" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="text-decoration:none; font-weight:700;">🛒 Abrir Tienda Virtual</a>
+          </div>
+          <div id="cfg-result-shop" style="font-size:0.8rem; margin-top:0.45rem;"></div>
+        </div>
+
         <div class="cfg-card" style="background:#fff; border:1px solid var(--gray-200); border-radius:10px; padding:1rem; margin-bottom:1rem;">
           <h3 style="font-size:0.95rem; margin:0 0 0.6rem;">🧠 Inteligencia Artificial (Google Gemini, gratis)</h3>
           <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:0.7rem;">
@@ -11189,7 +11203,7 @@ function updateDashboardKPIs() { renderDashboard(); }
       }
     }
 
-    const CFG_NAMES = ['AI_PROVIDER', 'GEMINI_API_KEY', 'GEMINI_MODEL', 'ANTHROPIC_API_KEY', 'AI_MODEL', 'TECNO_API_TOKEN', 'SYSCOM_CSV_URL', 'MP_ACCESS_TOKEN'];
+    const CFG_NAMES = ['AI_PROVIDER', 'GEMINI_API_KEY', 'GEMINI_MODEL', 'ANTHROPIC_API_KEY', 'AI_MODEL', 'TECNO_API_TOKEN', 'SYSCOM_CSV_URL', 'MP_ACCESS_TOKEN', 'SHOP_MARGIN_PCT'];
     const CFG_SRC = { panel: 'guardada en el panel', env: 'definida en Cloudflare', none: 'sin configurar' };
     async function cfgApi(body) {
       const res = await fetch('/config', {
@@ -11443,6 +11457,23 @@ function updateDashboardKPIs() { renderDashboard(); }
     function cfgToggleMPManual() {
       const box = document.getElementById('cfg-mp-manual-input-box');
       if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    async function cfgSaveShopMargin() {
+      const inp = document.getElementById('cfg-SHOP_MARGIN_PCT');
+      const box = document.getElementById('cfg-result-shop');
+      const val = Math.round(Number(inp ? inp.value : 30) || 30);
+      if (val < 10 || val > 75) {
+        if (box) box.innerHTML = '<span style="color:#dc2626; font-weight:700;">Ingresa un margen entre 10% y 75%.</span>';
+        return;
+      }
+      const res = await cfgApi({ op: 'save', values: { SHOP_MARGIN_PCT: String(val) } });
+      if (res && res.settings) {
+        if (box) box.innerHTML = `<span style="color:#16a34a; font-weight:700;">✅ Margen público actualizado al ${val}%.</span>`;
+        showToast(`✅ Margen de Tienda Virtual guardado en ${val}%.`);
+      } else if (box) {
+        box.innerHTML = `<span style="color:#dc2626;">❌ ${escapeHtml((res && res.message) || 'No se pudo guardar')}</span>`;
+      }
     }
 
     function stampPaymentOnDocument(checkoutUrl, isProduction) {

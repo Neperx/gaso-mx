@@ -21,18 +21,19 @@
       position: sticky;
       top: 0;
       z-index: 60;
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid #cbd5e1;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
     }
     .shop-nav-inner {
       max-width: 1240px;
       margin: 0 auto;
-      padding: 0.7rem 1.25rem;
+      padding: 0.65rem 1.25rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 0.85rem;
+      gap: 0.75rem;
       flex-wrap: wrap;
     }
     .shop-brand {
@@ -42,11 +43,11 @@
       text-decoration: none;
       color: #0f172a;
     }
-    .shop-brand img { height: 38px; width: auto; }
+    .shop-brand img { height: 36px; width: auto; }
     .shop-hero {
       background: linear-gradient(135deg, #0f172a 0%, #023e8a 100%);
       color: #ffffff;
-      padding: 1.65rem 1.25rem;
+      padding: 1.45rem 1.25rem;
     }
     .shop-hero-inner {
       max-width: 1240px;
@@ -62,72 +63,60 @@
       width: 100%;
       flex: 1 0 auto;
       margin: 0 auto;
-      padding: 1.25rem 1.25rem 3rem;
-    }
-    .prod-visual-band {
-      height: 74px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%);
-      border: 1px solid #dbeafe;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 0.9rem;
-      margin-bottom: 0.55rem;
-    }
-    .prod-visual-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      background: #ffffff;
-      border: 1px solid #bfdbfe;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #023e8a;
-      box-shadow: 0 2px 6px rgba(2, 62, 138, 0.08);
-    }
-    .shop-footer {
-      background: #0f172a;
-      color: #cbd5e1;
-      padding: 1.5rem 1.25rem;
-      border-top: 1px solid #1e293b;
-      margin-top: auto;
+      padding: 1.15rem 1.25rem 3.5rem;
     }
     .shop-search-bar {
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 12px;
-      padding: 0.85rem 1rem;
+      padding: 0.8rem 0.95rem;
       display: flex;
       flex-wrap: wrap;
-      gap: 0.6rem;
+      gap: 0.55rem;
       align-items: center;
-      margin-bottom: 1rem;
+      margin-bottom: 0.75rem;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
     .shop-input, .shop-select {
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      padding: 0.52rem 0.75rem;
-      font-size: 0.86rem;
+      padding: 0.5rem 0.72rem;
+      font-size: 0.84rem;
       font-family: inherit;
       background: #ffffff;
       color: #0f172a;
     }
+    .shop-quick-chips {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .quick-chip {
+      border: 1px dashed #93c5fd;
+      background: #eff6ff;
+      color: #0369a1;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .quick-chip:hover { background: #dbeafe; }
     .shop-cats {
       display: flex;
       gap: 0.45rem;
       flex-wrap: wrap;
-      margin-bottom: 1rem;
+      margin-bottom: 0.9rem;
     }
     .shop-cat-pill {
       border: 1px solid #cbd5e1;
       background: #ffffff;
       color: #334155;
-      padding: 0.42rem 0.8rem;
+      padding: 0.4rem 0.78rem;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -136,6 +125,27 @@
       background: #023e8a;
       border-color: #023e8a;
       color: #ffffff;
+    }
+    .shop-toolbar-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 0.85rem;
+    }
+    .iva-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 0.36rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #0f172a;
+      cursor: pointer;
     }
     .shop-grid {
       display: grid;
@@ -146,45 +156,71 @@
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 12px;
-      padding: 1rem;
+      padding: 0.95rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 0.7rem;
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     .prod-card:hover {
       transform: translateY(-2px);
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
     }
+    .prod-visual-band {
+      height: 70px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%);
+      border: 1px solid #dbeafe;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 0.85rem;
+      margin-bottom: 0.55rem;
+      cursor: pointer;
+    }
+    .prod-visual-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #023e8a;
+      box-shadow: 0 2px 6px rgba(2, 62, 138, 0.08);
+    }
     .prod-avail {
       display: inline-block;
-      font-size: 0.71rem;
+      font-size: 0.7rem;
       font-weight: 800;
-      padding: 0.22rem 0.55rem;
+      padding: 0.2rem 0.52rem;
       border-radius: 999px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
     }
     .prod-sku {
       font-family: monospace;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 800;
       color: #0284c7;
-      margin-top: 0.25rem;
+      margin-top: 0.3rem;
+      cursor: pointer;
     }
     .prod-desc {
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: #334155;
       line-height: 1.45;
-      margin: 0.35rem 0 0;
+      margin: 0.3rem 0 0;
       display: -webkit-box;
-      -webkit-line-clamp: 4;
+      -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      cursor: pointer;
     }
     .prod-price {
-      font-size: 1.25rem;
+      font-size: 1.24rem;
       font-weight: 900;
       color: #0f172a;
     }
@@ -192,29 +228,50 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.38rem;
+      gap: 0.35rem;
       border: 1px solid #cbd5e1;
       background: #ffffff;
       color: #0f172a;
       border-radius: 8px;
-      padding: 0.48rem 0.85rem;
-      font-size: 0.82rem;
+      padding: 0.45rem 0.8rem;
+      font-size: 0.8rem;
       font-weight: 800;
       cursor: pointer;
       text-decoration: none;
     }
+    .btn-sm { padding: 0.34rem 0.58rem; font-size: 0.75rem; }
     .btn-primary { background: #023e8a; border-color: #023e8a; color: #ffffff; }
     .btn-green { background: #16a34a; border-color: #16a34a; color: #ffffff; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .cart-drawer-backdrop {
+    .icon-pill-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 7px;
+      padding: 0.28rem 0.48rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #334155;
+    }
+    .icon-pill-btn.active {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #dc2626;
+    }
+    .icon-pill-btn.cmp-active {
+      background: #eff6ff;
+      border-color: #60a5fa;
+      color: #1d4ed8;
+    }
+    .cart-drawer-backdrop, .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 90;
-      background: rgba(15, 23, 42, 0.58);
-      justify-content: flex-end;
+      background: rgba(15, 23, 42, 0.62);
     }
-    .cart-drawer-backdrop.open { display: flex; }
+    .cart-drawer-backdrop.open { display: flex; justify-content: flex-end; }
+    .modal-backdrop.open { display: flex; align-items: center; justify-content: center; padding: 1rem; }
     .cart-drawer {
       width: 100%;
       max-width: 460px;
@@ -224,10 +281,21 @@
       flex-direction: column;
       box-shadow: -12px 0 36px rgba(15, 23, 42, 0.25);
     }
-    .cart-body {
+    .modal-card {
+      background: #ffffff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.35);
+    }
+    .cart-body, .modal-body {
       flex: 1;
       overflow-y: auto;
-      padding: 1rem;
+      padding: 1rem 1.15rem;
     }
     .cart-item {
       border: 1px solid #e2e8f0;
@@ -236,6 +304,25 @@
       margin-bottom: 0.55rem;
       background: #f8fafc;
     }
+    .compare-dock {
+      display: none;
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 75;
+      background: #0f172a;
+      color: #ffffff;
+      border: 1.5px solid #38bdf8;
+      border-radius: 999px;
+      padding: 0.52rem 1rem;
+      gap: 0.65rem;
+      align-items: center;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.38);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .compare-dock.open { display: inline-flex; }
     .pagination {
       display: flex;
       justify-content: center;
@@ -243,6 +330,16 @@
       gap: 0.6rem;
       margin-top: 1.5rem;
     }
+    .shop-footer {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 1.5rem 1.25rem;
+      border-top: 1px solid #1e293b;
+      margin-top: auto;
+    }
+    .cmp-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .cmp-table th, .cmp-table td { border: 1px solid #e2e8f0; padding: 0.55rem 0.65rem; vertical-align: top; text-align: left; }
+    .cmp-table th { background: #f8fafc; font-weight: 800; color: #334155; width: 140px; }
   </style>
 </head>
 <body>
@@ -251,13 +348,16 @@
       <a href="/" class="shop-brand">
         <img src="logo.png" alt="GASO INGENIERÍA">
         <div>
-          <div style="font-weight:900; font-size:0.98rem;">TIENDA VIRTUAL GASO</div>
-          <div style="font-size:0.72rem; color:#64748b;">Equipos Originales · Garantía Directa · Puebla</div>
+          <div style="font-weight:900; font-size:0.96rem;">TIENDA VIRTUAL GASO</div>
+          <div style="font-size:0.71rem; color:#64748b;">Equipos Originales · Garantía Directa · Puebla</div>
         </div>
       </a>
-      <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
-        <a href="/" class="btn">← Página Principal</a>
-        <button type="button" class="btn btn-primary" onclick="openCartDrawer(true)">
+      <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+        <a href="/" class="btn btn-sm">← Inicio</a>
+        <button type="button" id="btn-shop-favs" class="btn btn-sm" onclick="toggleSavedFilter()">
+          ❤️ Guardados (<span id="shop-fav-count">0</span>)
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openCartDrawer(true)">
           🛒 Carrito (<span id="shop-cart-count">0</span>)
         </button>
       </div>
@@ -267,13 +367,13 @@
   <section class="shop-hero">
     <div class="shop-hero-inner">
       <div>
-        <div style="font-size:0.74rem; font-weight:800; color:#7dd3fc; text-transform:uppercase; letter-spacing:0.05em;">Catálogo Tecnológico Directo</div>
-        <h1 style="margin:0.2rem 0 0.35rem; font-size:1.55rem; font-weight:900;">Equipos de Videovigilancia, Redes, Domótica y Cómputo</h1>
-        <div style="font-size:0.84rem; color:#cbd5e1;">Precios en MXN (antes de IVA). Agrega al carrito para comprar en línea o solicitar instalación profesional llave en mano.</div>
+        <div style="font-size:0.72rem; font-weight:800; color:#7dd3fc; text-transform:uppercase; letter-spacing:0.05em;">Catálogo Tecnológico Directo</div>
+        <h1 style="margin:0.2rem 0 0.3rem; font-size:1.5rem; font-weight:900;">Equipos de Videovigilancia, Redes, Domótica y Cómputo</h1>
+        <div style="font-size:0.83rem; color:#cbd5e1;">Compara modelos, consulta ficha técnica y agrega al carrito con o sin instalación profesional llave en mano.</div>
       </div>
-      <div style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25); padding:0.6rem 0.9rem; border-radius:10px; font-size:0.78rem;">
+      <div style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25); padding:0.55rem 0.9rem; border-radius:10px; font-size:0.77rem;">
         <div>🟢 Entrega rápida en Puebla y zona metro</div>
-        <div>🧾 Facturación CFDI 4.0 disponible</div>
+        <div>🧾 Facturación CFDI 4.0 · 💳 Pago en línea o SPEI</div>
       </div>
     </div>
   </section>
@@ -283,6 +383,13 @@
       <input type="search" id="shop-search" class="shop-input" style="flex:1; min-width:220px;" placeholder="🔎 Buscar por modelo, marca o equipo (ej. NVR 32 canales, TP-Link, cámara, UPS...)" oninput="debouncedLoadShop()">
       <select id="shop-brand" class="shop-select" onchange="loadShopProducts(1)">
         <option value="ALL">Todas las Marcas</option>
+      </select>
+      <select id="shop-price-range" class="shop-select" onchange="loadShopProducts(1)">
+        <option value="all">Cualquier precio</option>
+        <option value="0-1500">Hasta $1,500 MXN</option>
+        <option value="1500-5000">$1,500 – $5,000 MXN</option>
+        <option value="5000-15000">$5,000 – $15,000 MXN</option>
+        <option value="15000-999999">Más de $15,000 MXN</option>
       </select>
       <select id="shop-avail" class="shop-select" onchange="loadShopProducts(1)">
         <option value="all">Toda disponibilidad</option>
@@ -297,11 +404,29 @@
       </select>
     </div>
 
+    <div class="shop-quick-chips">
+      <span style="font-size:0.73rem; font-weight:800; color:#475569;">Búsquedas rápidas:</span>
+      <button type="button" class="quick-chip" onclick="quickSearchShop('camara ip')">📹 Cámaras IP</button>
+      <button type="button" class="quick-chip" onclick="quickSearchShop('nvr')">🎞️ Grabadores NVR</button>
+      <button type="button" class="quick-chip" onclick="quickSearchShop('disco duro purple')">💾 Discos Vigilancia</button>
+      <button type="button" class="quick-chip" onclick="quickSearchShop('access point wifi')">📡 Wi-Fi Empresarial</button>
+      <button type="button" class="quick-chip" onclick="quickSearchShop('switch poe')">🔌 Switch PoE</button>
+      <button type="button" class="quick-chip" onclick="quickSearchShop('no break ups')">🔋 No-Break UPS</button>
+      <button type="button" class="quick-chip" onclick="quickSearchShop('zkteco')">🕒 Reloj Checador</button>
+      <button type="button" class="quick-chip" onclick="quickSearchShop('apagador smart')">🏠 Apagadores Smart</button>
+    </div>
+
     <div class="shop-cats" id="shop-cats">
       <button type="button" class="shop-cat-pill active" data-cat="ALL" onclick="selectShopCat('ALL', this)">Todos los productos</button>
     </div>
 
-    <div id="shop-meta-bar" style="font-size:0.8rem; color:#475569; font-weight:700; margin-bottom:0.75rem;">⏳ Cargando catálogo...</div>
+    <div class="shop-toolbar-meta">
+      <div id="shop-meta-bar" style="font-size:0.8rem; color:#475569; font-weight:700;">⏳ Cargando catálogo...</div>
+      <label class="iva-toggle-pill">
+        <input type="checkbox" id="shop-show-iva" onchange="onShowIvaChanged()">
+        <span>Mostrar precios con IVA (+16%)</span>
+      </label>
+    </div>
 
     <div class="shop-grid" id="shop-grid"></div>
     <div class="pagination" id="shop-pagination"></div>
@@ -311,15 +436,47 @@
     <div style="max-width:1240px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; font-size:0.82rem;">
       <div>
         <strong style="color:#ffffff;">GASO INGENIERÍA</strong> · Tienda Virtual de Ingeniería, Seguridad y Tecnología<br>
-        <span style="color:#94a3b8;">Cuautlancingo, Puebla y Zona Metropolitana · Facturación CFDI 4.0</span>
+        <span style="color:#cbd5e1;">Cuautlancingo, Puebla y Zona Metropolitana · Facturación CFDI 4.0</span>
       </div>
       <div style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
-        <a href="/" style="color:#cbd5e1; text-decoration:underline;">← Página Principal</a>
-        <a href="aviso-privacidad.html" target="_blank" rel="noopener" style="color:#cbd5e1; text-decoration:underline;">Aviso de Privacidad</a>
+        <a href="/" style="color:#e2e8f0; text-decoration:underline;">← Página Principal</a>
+        <a href="aviso-privacidad.html" target="_blank" rel="noopener" style="color:#e2e8f0; text-decoration:underline;">Aviso de Privacidad</a>
         <a href="https://wa.me/522223763195?text=Hola%20GASO%20INGENIER%C3%8DA%2C%20tengo%20duda%20sobre%20un%20equipo%20de%20la%20Tienda%20Virtual." target="_blank" rel="noopener" style="color:#4ade80; font-weight:800; text-decoration:none;">📲 WhatsApp: (222) 376-3195</a>
       </div>
     </div>
   </footer>
+
+  <!-- Barra Flotante Comparador -->
+  <div id="compare-dock" class="compare-dock">
+    <span>⚖️ <span id="cmp-count-lbl">0</span>/3 seleccionados</span>
+    <button type="button" class="btn btn-primary btn-sm" style="background:#0284c7; border-color:#38bdf8;" onclick="openCompareModal()">Comparar ahora</button>
+    <button type="button" class="btn btn-sm" style="background:transparent; color:#cbd5e1; border-color:#475569;" onclick="clearCompare()">Limpiar</button>
+  </div>
+
+  <!-- Modal Ficha Técnica de Producto -->
+  <div id="detail-backdrop" class="modal-backdrop" onclick="if(event.target===this) closeDetailModal()">
+    <div class="modal-card">
+      <div style="background:linear-gradient(135deg,#0f172a,#023e8a); color:#fff; padding:0.9rem 1.15rem; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div id="det-brand-cat" style="font-size:0.74rem; color:#7dd3fc; font-weight:800; text-transform:uppercase;"></div>
+          <div id="det-sku" style="font-family:monospace; font-size:1.05rem; font-weight:900;"></div>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeDetailModal()">✕ Cerrar</button>
+      </div>
+      <div class="modal-body" id="detail-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal Comparador Lado a Lado -->
+  <div id="compare-backdrop" class="modal-backdrop" onclick="if(event.target===this) closeCompareModal()">
+    <div class="modal-card" style="max-width:920px;">
+      <div style="background:#0f172a; color:#fff; padding:0.85rem 1.15rem; display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-weight:900; font-size:0.98rem;">⚖️ Comparativa Técnica de Equipos</div>
+        <button type="button" class="btn btn-sm" onclick="closeCompareModal()">✕ Cerrar</button>
+      </div>
+      <div class="modal-body" id="compare-body" style="overflow-x:auto;"></div>
+    </div>
+  </div>
 
   <!-- Drawer Carrito & Checkout -->
   <div id="cart-backdrop" class="cart-drawer-backdrop" onclick="if(event.target===this) openCartDrawer(false)">
@@ -329,38 +486,31 @@
           <div style="font-weight:900; font-size:0.98rem;">🛒 Tu Carrito de Compra</div>
           <div style="font-size:0.73rem; color:#bae6fd;">Confirma tu pedido o solicita instalación</div>
         </div>
-        <button type="button" class="btn" style="padding:0.25rem 0.55rem;" onclick="openCartDrawer(false)">✕</button>
+        <button type="button" class="btn btn-sm" onclick="openCartDrawer(false)">✕</button>
       </div>
-
       <div class="cart-body" id="cart-body"></div>
-
       <div id="cart-footer" style="border-top:1px solid #cbd5e1; padding:0.9rem 1rem; background:#f8fafc;"></div>
     </div>
   </div>
 
   <script>
     const SHOP_CART_KEY = "gaso_public_shop_cart_v1";
+    const SHOP_FAVS_KEY = "gaso_public_shop_favs_v1";
+    const SHOP_IVA_KEY = "gaso_public_shop_iva_v1";
     let _shopCat = "ALL";
     let _shopPage = 1;
     let _shopTimer = null;
     let _shopItemsById = {};
+    let _lastPageData = null;
+    let _favIds = [];
+    let _compareMap = {};
+    let _showingFavsOnly = false;
+    let _showWithIva = false;
     let _cart = [];
 
-    try {
-      _cart = JSON.parse(localStorage.getItem(SHOP_CART_KEY) || "[]") || [];
-    } catch (e) { _cart = []; }
-
-    function catIconSvg(cat) {
-      const c = String(cat || "");
-      if (c.includes("Videovigilancia")) return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>';
-      if (c.includes("Redes")) return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>';
-      if (c.includes("Energía")) return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
-      if (c.includes("Almacenamiento")) return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>';
-      if (c.includes("Control")) return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="2.5"/></svg>';
-      if (c.includes("Impresión")) return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>';
-      if (c.includes("Cómputo")) return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>';
-      return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>';
-    }
+    try { _cart = JSON.parse(localStorage.getItem(SHOP_CART_KEY) || "[]") || []; } catch (e) { _cart = []; }
+    try { _favIds = JSON.parse(localStorage.getItem(SHOP_FAVS_KEY) || "[]") || []; } catch (e) { _favIds = []; }
+    try { _showWithIva = localStorage.getItem(SHOP_IVA_KEY) === "1"; } catch (e) {}
 
     function esc(s) {
       return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -368,11 +518,98 @@
     function mxn(n) {
       return "$" + (Number(n) || 0).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
+    function displayUnitPrice(baseMxn) {
+      const val = Number(baseMxn) || 0;
+      return _showWithIva ? Math.round(val * 1.16 * 100) / 100 : val;
+    }
+
+    function catIconSvg(cat) {
+      const c = String(cat || "");
+      if (c.includes("Videovigilancia")) return '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>';
+      if (c.includes("Redes")) return '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>';
+      if (c.includes("Energía")) return '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+      if (c.includes("Almacenamiento")) return '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>';
+      if (c.includes("Control")) return '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="2.5"/></svg>';
+      if (c.includes("Impresión")) return '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>';
+      if (c.includes("Cómputo")) return '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>';
+      return '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>';
+    }
+
     function saveCart() {
       try { localStorage.setItem(SHOP_CART_KEY, JSON.stringify(_cart)); } catch (e) {}
       const totalQty = _cart.reduce((s, x) => s + (Number(x.qty) || 1), 0);
       const badge = document.getElementById("shop-cart-count");
       if (badge) badge.textContent = totalQty;
+    }
+
+    function updateFavBadge() {
+      const b = document.getElementById("shop-fav-count");
+      if (b) b.textContent = _favIds.length;
+      const btn = document.getElementById("btn-shop-favs");
+      if (btn) {
+        btn.style.background = _showingFavsOnly ? "#fef2f2" : "#ffffff";
+        btn.style.borderColor = _showingFavsOnly ? "#fca5a5" : "#cbd5e1";
+        btn.style.color = _showingFavsOnly ? "#dc2626" : "#0f172a";
+      }
+    }
+
+    function toggleFavorite(id) {
+      const i = _favIds.indexOf(id);
+      if (i >= 0) _favIds.splice(i, 1);
+      else _favIds.push(id);
+      try { localStorage.setItem(SHOP_FAVS_KEY, JSON.stringify(_favIds)); } catch (e) {}
+      updateFavBadge();
+      if (_showingFavsOnly) loadShopProducts(1);
+      else if (_lastPageData) renderProductGrid(_lastPageData);
+    }
+
+    function toggleSavedFilter() {
+      _showingFavsOnly = !_showingFavsOnly;
+      updateFavBadge();
+      loadShopProducts(1);
+    }
+
+    function toggleCompare(id) {
+      if (_compareMap[id]) {
+        delete _compareMap[id];
+      } else {
+        const keys = Object.keys(_compareMap);
+        if (keys.length >= 3) {
+          alert("Puedes comparar hasta 3 equipos al mismo tiempo.");
+          return;
+        }
+        if (_shopItemsById[id]) _compareMap[id] = _shopItemsById[id];
+      }
+      updateCompareDock();
+      if (_lastPageData) renderProductGrid(_lastPageData);
+    }
+
+    function clearCompare() {
+      _compareMap = {};
+      updateCompareDock();
+      if (_lastPageData) renderProductGrid(_lastPageData);
+    }
+
+    function updateCompareDock() {
+      const n = Object.keys(_compareMap).length;
+      const dock = document.getElementById("compare-dock");
+      const lbl = document.getElementById("cmp-count-lbl");
+      if (lbl) lbl.textContent = n;
+      if (dock) dock.classList.toggle("open", n >= 1);
+    }
+
+    function onShowIvaChanged() {
+      _showWithIva = !!document.getElementById("shop-show-iva")?.checked;
+      try { localStorage.setItem(SHOP_IVA_KEY, _showWithIva ? "1" : "0"); } catch (e) {}
+      if (_lastPageData) renderProductGrid(_lastPageData);
+    }
+
+    function quickSearchShop(term) {
+      const inp = document.getElementById("shop-search");
+      if (inp) inp.value = term;
+      _showingFavsOnly = false;
+      updateFavBadge();
+      loadShopProducts(1);
     }
 
     function debouncedLoadShop() {
@@ -382,8 +619,20 @@
 
     function selectShopCat(cat, btn) {
       _shopCat = cat || "ALL";
+      _showingFavsOnly = false;
+      updateFavBadge();
       document.querySelectorAll("#shop-cats .shop-cat-pill").forEach(b => b.classList.toggle("active", b.dataset.cat === _shopCat));
       loadShopProducts(1);
+    }
+
+    function syncUrlParams(q, cat, avail) {
+      try {
+        const u = new URL(window.location.href);
+        if (q) u.searchParams.set("q", q); else u.searchParams.delete("q");
+        if (cat && cat !== "ALL") u.searchParams.set("cat", cat); else u.searchParams.delete("cat");
+        if (avail && avail !== "all") u.searchParams.set("avail", avail); else u.searchParams.delete("avail");
+        window.history.replaceState({}, "", u.pathname + (u.search || ""));
+      } catch (e) {}
     }
 
     let _filtersInitialized = false;
@@ -393,13 +642,33 @@
       const brand = document.getElementById("shop-brand")?.value || "ALL";
       const avail = document.getElementById("shop-avail")?.value || "all";
       const sort = document.getElementById("shop-sort")?.value || "relevance";
+      const prRange = document.getElementById("shop-price-range")?.value || "all";
+      let minPrice = "", maxPrice = "";
+      if (prRange !== "all" && prRange.includes("-")) {
+        const parts = prRange.split("-");
+        minPrice = parts[0]; maxPrice = parts[1];
+      }
+      syncUrlParams(q, _shopCat, avail);
 
       const metaBar = document.getElementById("shop-meta-bar");
       const grid = document.getElementById("shop-grid");
       metaBar.textContent = "⏳ Buscando productos...";
 
+      if (_showingFavsOnly && !_favIds.length) {
+        metaBar.textContent = "❤️ No tienes productos guardados aún.";
+        grid.innerHTML = `<div style="grid-column:1/-1; background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:2rem; text-align:center; color:#64748b;">Usa el botón <strong>♡</strong> en cualquier equipo para guardarlo en tu lista.</div>`;
+        document.getElementById("shop-pagination").innerHTML = "";
+        return;
+      }
+
       try {
-        const qs = new URLSearchParams({ q, cat: _shopCat, brand, avail, sort, page: String(_shopPage) });
+        const qs = new URLSearchParams({
+          q, cat: _shopCat, brand, avail, sort,
+          page: String(_shopPage),
+          ...(minPrice ? { minPrice } : {}),
+          ...(maxPrice ? { maxPrice } : {}),
+          ...(_showingFavsOnly ? { ids: _favIds.join(",") } : {})
+        });
         const res = await fetch("/shop?" + qs.toString());
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.message || "Error");
@@ -408,8 +677,8 @@
           _filtersInitialized = true;
           const catEl = document.getElementById("shop-cats");
           if (catEl && Array.isArray(data.categories)) {
-            catEl.innerHTML = `<button type="button" class="shop-cat-pill active" data-cat="ALL" onclick="selectShopCat('ALL', this)">Todos (${data.totalCatalog})</button>` +
-              data.categories.map(c => `<button type="button" class="shop-cat-pill" data-cat="${esc(c.name)}" onclick="selectShopCat('${esc(c.name)}', this)">${esc(c.name)} (${c.count})</button>`).join("");
+            catEl.innerHTML = `<button type="button" class="shop-cat-pill ${_shopCat === "ALL" ? "active" : ""}" data-cat="ALL" onclick="selectShopCat('ALL', this)">Todos (${data.totalCatalog})</button>` +
+              data.categories.map(c => `<button type="button" class="shop-cat-pill ${_shopCat === c.name ? "active" : ""}" data-cat="${esc(c.name)}" onclick="selectShopCat('${esc(c.name)}', this)">${esc(c.name)} (${c.count})</button>`).join("");
           }
           const brandEl = document.getElementById("shop-brand");
           if (brandEl && Array.isArray(data.topBrands)) {
@@ -418,56 +687,208 @@
           }
         }
 
+        _lastPageData = data;
         _shopItemsById = {};
         (data.items || []).forEach(it => { _shopItemsById[it.id] = it; });
-
-        metaBar.textContent = `Mostrando ${data.items.length} de ${data.total.toLocaleString("es-MX")} producto(s) encontrado(s) (Página ${data.page} de ${data.totalPages})`;
-
-        if (!data.items.length) {
-          grid.innerHTML = `<div style="grid-column:1/-1; background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:2rem; text-align:center; color:#64748b;">No encontramos productos con esos filtros. Intenta otra palabra o selecciona "Todos los productos".</div>`;
-          document.getElementById("shop-pagination").innerHTML = "";
-          return;
-        }
-
-        grid.innerHTML = data.items.map(it => `
-          <div class="prod-card">
-            <div>
-              <div class="prod-visual-band">
-                <div class="prod-visual-icon">${catIconSvg(it.category)}</div>
-                <div style="text-align:right;">
-                  <div style="font-size:0.74rem; font-weight:900; color:#0f172a; text-transform:uppercase;">${esc(it.brand)}</div>
-                  <div style="font-size:0.69rem; color:#475569; font-weight:700;">${esc(it.category)}</div>
-                </div>
-              </div>
-              <span class="prod-avail">${esc(it.availLabel)}</span>
-              <div class="prod-sku">${esc(it.sku)}</div>
-              <p class="prod-desc" title="${esc(it.desc)}">${esc(it.desc)}</p>
-            </div>
-            <div style="border-top:1px dashed #e2e8f0; padding-top:0.65rem;">
-              <div class="prod-price">${mxn(it.priceMxn)} <span style="font-size:0.74rem; font-weight:700; color:#64748b;">MXN</span></div>
-              <div style="font-size:0.7rem; color:#64748b; margin-bottom:0.5rem;">Precio público antes de IVA</div>
-              <div style="display:flex; gap:0.45rem; align-items:center;">
-                <input type="number" id="qty-${esc(it.id)}" value="1" min="1" max="99" class="shop-input" style="width:62px; text-align:center; padding:0.42rem;">
-                <button type="button" class="btn btn-primary" style="flex:1;" onclick="addToShopCart('${esc(it.id)}')">🛒 Agregar</button>
-              </div>
-            </div>
-          </div>`).join("");
-
-        const pag = document.getElementById("shop-pagination");
-        pag.innerHTML = `
-          <button type="button" class="btn" ${data.page <= 1 ? "disabled" : ""} onclick="loadShopProducts(${data.page - 1})">← Anterior</button>
-          <span style="font-size:0.82rem; font-weight:800;">Página ${data.page} / ${data.totalPages}</span>
-          <button type="button" class="btn" ${data.page >= data.totalPages ? "disabled" : ""} onclick="loadShopProducts(${data.page + 1})">Siguiente →</button>`;
+        renderProductGrid(data);
       } catch (err) {
         metaBar.textContent = "❌ Error al cargar catálogo.";
         grid.innerHTML = `<div style="grid-column:1/-1; background:#fef2f2; border:1px solid #fecaca; border-radius:12px; padding:1.5rem; text-align:center; color:#b91c1c;">No pudimos consultar el catálogo en este momento. Intenta recargar o contáctanos por WhatsApp.</div>`;
       }
     }
 
+    function renderProductGrid(data) {
+      const metaBar = document.getElementById("shop-meta-bar");
+      const grid = document.getElementById("shop-grid");
+      metaBar.textContent = _showingFavsOnly
+        ? `❤️ Mostrando ${data.items.length} producto(s) guardado(s)`
+        : `Mostrando ${data.items.length} de ${data.total.toLocaleString("es-MX")} producto(s) encontrado(s) (Página ${data.page} de ${data.totalPages})`;
+
+      if (!data.items.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:2rem; text-align:center; color:#64748b;">No encontramos productos con esos filtros. Intenta otra palabra o selecciona "Todos los productos".</div>`;
+        document.getElementById("shop-pagination").innerHTML = "";
+        return;
+      }
+
+      grid.innerHTML = data.items.map(it => {
+        const isFav = _favIds.includes(it.id);
+        const isCmp = !!_compareMap[it.id];
+        const unitShown = displayUnitPrice(it.priceMxn);
+        return `
+          <div class="prod-card">
+            <div>
+              <div class="prod-visual-band" onclick="openProductDetail('${esc(it.id)}')">
+                <div class="prod-visual-icon">${catIconSvg(it.category)}</div>
+                <div style="text-align:right;">
+                  <div style="font-size:0.74rem; font-weight:900; color:#0f172a; text-transform:uppercase;">${esc(it.brand)}</div>
+                  <div style="font-size:0.69rem; color:#475569; font-weight:700;">${esc(it.category)}</div>
+                </div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.35rem;">
+                <span class="prod-avail">${esc(it.availLabel)}</span>
+                <div style="display:flex; gap:0.25rem;">
+                  <button type="button" class="icon-pill-btn ${isFav ? "active" : ""}" onclick="toggleFavorite('${esc(it.id)}')" title="Guardar en favoritos">${isFav ? "❤️" : "♡"}</button>
+                  <button type="button" class="icon-pill-btn ${isCmp ? "cmp-active" : ""}" onclick="toggleCompare('${esc(it.id)}')" title="Comparar hasta 3 equipos">⚖️</button>
+                </div>
+              </div>
+              <div class="prod-sku" onclick="openProductDetail('${esc(it.id)}')">${esc(it.sku)}</div>
+              <p class="prod-desc" onclick="openProductDetail('${esc(it.id)}')" title="${esc(it.desc)}">${esc(it.desc)}</p>
+            </div>
+            <div style="border-top:1px dashed #e2e8f0; padding-top:0.6rem;">
+              <div class="prod-price">${mxn(unitShown)} <span style="font-size:0.74rem; font-weight:700; color:#64748b;">MXN</span></div>
+              <div style="font-size:0.7rem; color:#64748b; margin-bottom:0.48rem;">${_showWithIva ? "IVA incluido (16%)" : "Precio público antes de IVA"}</div>
+              <div style="display:flex; gap:0.4rem; align-items:center;">
+                <input type="number" id="qty-${esc(it.id)}" value="1" min="1" max="99" class="shop-input" style="width:56px; text-align:center; padding:0.4rem;">
+                <button type="button" class="btn btn-sm" onclick="openProductDetail('${esc(it.id)}')" title="Ver ficha completa">🔍 Ficha</button>
+                <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="addToShopCart('${esc(it.id)}')">🛒 Agregar</button>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+
+      const pag = document.getElementById("shop-pagination");
+      pag.innerHTML = _showingFavsOnly ? "" : `
+        <button type="button" class="btn" ${data.page <= 1 ? "disabled" : ""} onclick="loadShopProducts(${data.page - 1})">← Anterior</button>
+        <span style="font-size:0.82rem; font-weight:800;">Página ${data.page} / ${data.totalPages}</span>
+        <button type="button" class="btn" ${data.page >= data.totalPages ? "disabled" : ""} onclick="loadShopProducts(${data.page + 1})">Siguiente →</button>`;
+    }
+
+    async function openProductDetail(id) {
+      const baseItem = _shopItemsById[id] || _compareMap[id];
+      const backdrop = document.getElementById("detail-backdrop");
+      const body = document.getElementById("detail-body");
+      if (!backdrop || !body) return;
+      backdrop.classList.add("open");
+      if (baseItem) {
+        document.getElementById("det-brand-cat").textContent = `${baseItem.brand} · ${baseItem.category}`;
+        document.getElementById("det-sku").textContent = baseItem.sku;
+      }
+      body.innerHTML = `<div style="text-align:center; padding:1.5rem; color:#64748b;">⏳ Cargando ficha técnica...</div>`;
+
+      try {
+        const res = await fetch("/shop?detail=" + encodeURIComponent(id));
+        const data = await res.json();
+        const it = (res.ok && data.ok && data.item) ? data.item : baseItem;
+        if (!it) throw new Error("No encontrado");
+        _shopItemsById[it.id] = it;
+
+        const specs = String(it.desc || "").split(/\s*[\/·]\s*|\s+-\s+/).map(x => x.trim()).filter(Boolean);
+        const unitShown = displayUnitPrice(it.priceMxn);
+        const withIvaVal = Math.round(it.priceMxn * 1.16 * 100) / 100;
+        const waText = `Hola GASO INGENIERÍA, me interesa el equipo ${it.sku} (${it.brand}) de ${mxn(it.priceMxn)} MXN (+ IVA opcional). ¿Me confirmas disponibilidad o cotización con instalación?`;
+        const rel = Array.isArray(data.related) ? data.related : [];
+        rel.forEach(r => { _shopItemsById[r.id] = r; });
+
+        body.innerHTML = `
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:1rem; align-items:start;">
+            <div>
+              <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:0.9rem; margin-bottom:0.8rem;">
+                <span class="prod-avail">${esc(it.availLabel)}</span>
+                <div style="font-size:1.45rem; font-weight:900; color:#023e8a; margin-top:0.45rem;">${mxn(unitShown)} <span style="font-size:0.82rem;">MXN</span></div>
+                <div style="font-size:0.76rem; color:#475569; margin-top:0.15rem;">Sin IVA: <strong>${mxn(it.priceMxn)}</strong> · Con IVA (16%): <strong>${mxn(withIvaVal)}</strong></div>
+              </div>
+              <div style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.65rem;">
+                <input type="number" id="det-qty-${esc(it.id)}" value="1" min="1" max="99" class="shop-input" style="width:74px; text-align:center; font-weight:800;">
+                <button type="button" class="btn btn-primary" style="flex:1;" onclick="addToShopCartFromDetail('${esc(it.id)}')">🛒 Agregar al Carrito</button>
+              </div>
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                <a href="https://wa.me/522223763195?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener" class="btn btn-green btn-sm" style="flex:1;">📲 Consultar por WhatsApp</a>
+                <button type="button" class="btn btn-sm" onclick="copyShopProductLink('${esc(it.sku)}')">🔗 Copiar enlace</button>
+              </div>
+            </div>
+            <div>
+              <div style="font-weight:800; font-size:0.86rem; color:#0f172a; margin-bottom:0.45rem;">Especificaciones Técnicas</div>
+              <ul style="margin:0; padding-left:1.15rem; font-size:0.82rem; color:#334155; line-height:1.6;">
+                ${specs.map(s => `<li>${esc(s)}</li>`).join("")}
+              </ul>
+            </div>
+          </div>
+          ${rel.length ? `
+            <div style="margin-top:1.2rem; padding-top:0.9rem; border-top:1px dashed #cbd5e1;">
+              <div style="font-weight:800; font-size:0.85rem; color:#023e8a; margin-bottom:0.55rem;">🔌 Equipos Relacionados y Complementarios</div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(165px, 1fr)); gap:0.6rem;">
+                ${rel.map(r => `
+                  <div style="border:1px solid #e2e8f0; border-radius:9px; padding:0.65rem; background:#f8fafc; cursor:pointer;" onclick="openProductDetail('${esc(r.id)}')">
+                    <div style="font-family:monospace; font-size:0.74rem; font-weight:800; color:#0284c7;">${esc(r.sku)}</div>
+                    <div style="font-size:0.73rem; color:#334155; margin:0.2rem 0; height:32px; overflow:hidden;">${esc(r.desc)}</div>
+                    <div style="font-size:0.88rem; font-weight:900; color:#0f172a;">${mxn(displayUnitPrice(r.priceMxn))}</div>
+                  </div>`).join("")}
+              </div>
+            </div>` : ""}`;
+      } catch (e) {
+        body.innerHTML = `<div style="color:#b91c1c; text-align:center; padding:1rem;">No se pudo cargar el detalle técnico de este equipo.</div>`;
+      }
+    }
+
+    function closeDetailModal() {
+      document.getElementById("detail-backdrop")?.classList.remove("open");
+    }
+
+    function copyShopProductLink(sku) {
+      const link = window.location.origin + "/tienda?q=" + encodeURIComponent(sku);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(() => alert("🔗 Enlace copiado: " + link)).catch(() => prompt("Copia el enlace:", link));
+      } else {
+        prompt("Copia el enlace:", link);
+      }
+    }
+
+    function openCompareModal() {
+      const items = Object.values(_compareMap);
+      if (!items.length) return;
+      const body = document.getElementById("compare-body");
+      body.innerHTML = `
+        <table class="cmp-table">
+          <tr>
+            <th>Modelo / SKU</th>
+            ${items.map(it => `<td style="font-family:monospace; font-weight:900; color:#023e8a;">${esc(it.sku)}</td>`).join("")}
+          </tr>
+          <tr>
+            <th>Marca</th>
+            ${items.map(it => `<td><strong>${esc(it.brand)}</strong></td>`).join("")}
+          </tr>
+          <tr>
+            <th>Categoría</th>
+            ${items.map(it => `<td>${esc(it.category)}</td>`).join("")}
+          </tr>
+          <tr>
+            <th>Disponibilidad</th>
+            ${items.map(it => `<td>${esc(it.availLabel)}</td>`).join("")}
+          </tr>
+          <tr>
+            <th>Precio MXN</th>
+            ${items.map(it => `<td style="font-size:1rem; font-weight:900; color:#15803d;">${mxn(displayUnitPrice(it.priceMxn))} MXN<div style="font-size:0.7rem; color:#64748b; font-weight:600;">${_showWithIva ? "IVA incl." : "Antes de IVA"}</div></td>`).join("")}
+          </tr>
+          <tr>
+            <th>Especificaciones</th>
+            ${items.map(it => `<td style="font-size:0.77rem;">${esc(it.desc)}</td>`).join("")}
+          </tr>
+          <tr>
+            <th>Acción</th>
+            ${items.map(it => `<td><button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="addToShopCartDirect('${esc(it.id)}'); closeCompareModal();">🛒 Agregar</button></td>`).join("")}
+          </tr>
+        </table>`;
+      document.getElementById("compare-backdrop")?.classList.add("open");
+    }
+
+    function closeCompareModal() {
+      document.getElementById("compare-backdrop")?.classList.remove("open");
+    }
+
     function addToShopCart(id) {
-      const it = _shopItemsById[id];
-      if (!it) return;
       const qty = Math.max(1, parseInt(document.getElementById("qty-" + id)?.value || "1", 10) || 1);
+      addToShopCartDirect(id, qty);
+    }
+
+    function addToShopCartFromDetail(id) {
+      const qty = Math.max(1, parseInt(document.getElementById("det-qty-" + id)?.value || "1", 10) || 1);
+      closeDetailModal();
+      addToShopCartDirect(id, qty);
+    }
+
+    function addToShopCartDirect(id, qty = 1) {
+      const it = _shopItemsById[id] || _compareMap[id];
+      if (!it) return;
       const existing = _cart.find(c => c.id === id);
       if (existing) existing.qty += qty;
       else _cart.push({ id: it.id, sku: it.sku, brand: it.brand, desc: it.desc, priceMxn: it.priceMxn, qty });
@@ -540,9 +961,9 @@
               <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.45rem;">
                 <span style="font-size:0.74rem; color:#64748b;">${mxn(it.priceMxn)} c/u</span>
                 <div style="display:flex; gap:0.35rem; align-items:center;">
-                  <button type="button" class="btn" style="padding:0.15rem 0.5rem;" onclick="updateCartQty(${idx}, -1)">-</button>
+                  <button type="button" class="btn btn-sm" onclick="updateCartQty(${idx}, -1)">-</button>
                   <strong style="font-size:0.82rem; min-width:20px; text-align:center;">${it.qty}</strong>
-                  <button type="button" class="btn" style="padding:0.15rem 0.5rem;" onclick="updateCartQty(${idx}, 1)">+</button>
+                  <button type="button" class="btn btn-sm" onclick="updateCartQty(${idx}, 1)">+</button>
                 </div>
               </div>
             </div>`).join("")}
@@ -558,9 +979,9 @@
             <input type="checkbox" id="chk-install"> 🔧 Quiero agregar servicio de instalación profesional
           </label>
           <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; font-weight:700; color:#0f172a; cursor:pointer;">
-            <input type="checkbox" id="chk-iva" onchange="refreshCartTotalsDisplay()"> 🧾 Requiero Factura CFDI (+16% IVA)
+            <input type="checkbox" id="chk-iva" ${_showWithIva ? "checked" : ""} onchange="refreshCartTotalsDisplay()"> 🧾 Requiero Factura CFDI (+16% IVA)
           </label>
-          <div id="chk-rfc-wrap" style="display:none;">
+          <div id="chk-rfc-wrap" style="display:${_showWithIva ? "block" : "none"};">
             <input type="text" id="chk-rfc" class="shop-input" placeholder="Tu RFC (12 o 13 caracteres)" maxlength="13" oninput="this.value=this.value.toUpperCase(); refreshCartTotalsDisplay()" style="width:100%; font-family:monospace;">
           </div>
           <textarea id="chk-notes" class="shop-input" rows="2" placeholder="Notas o detalles de entrega / instalación..."></textarea>
@@ -630,8 +1051,19 @@
       }
     }
 
-    saveCart();
-    loadShopProducts(1);
+    (function initShopBoot() {
+      const ivaChk = document.getElementById("shop-show-iva");
+      if (ivaChk) ivaChk.checked = _showWithIva;
+      try {
+        const up = new URLSearchParams(window.location.search);
+        if (up.get("q") && document.getElementById("shop-search")) document.getElementById("shop-search").value = up.get("q");
+        if (up.get("cat")) _shopCat = up.get("cat");
+        if (up.get("avail") && document.getElementById("shop-avail")) document.getElementById("shop-avail").value = up.get("avail");
+      } catch (e) {}
+      saveCart();
+      updateFavBadge();
+      loadShopProducts(1);
+    })();
   </script>
 </body>
 </html>

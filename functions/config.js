@@ -137,6 +137,10 @@ function status(env) {
 function validate(name, v) {
   if (name === "AI_PROVIDER") return v === "gemini" || v === "anthropic" ? "" : "Proveedor inválido";
   if (name === "GEMINI_MODEL" || name === "AI_MODEL") return MODEL_RE.test(v) ? "" : "Nombre de modelo inválido";
+  if (name === "SHOP_MARGIN_PCT") {
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 10 && n <= 75 ? "" : "El margen de tienda debe ser entre 10% y 75%";
+  }
   if (name === "SYSCOM_CSV_URL") {
     try {
       const u = new URL(v);
