@@ -4268,6 +4268,7 @@ CLABE: 722969010514249300</textarea>
                 <button type="button" class="prj-pill" data-filter="pending" onclick="setProjectFilter('pending')">💰 Con Saldo Pendiente</button>
                 <button type="button" class="prj-pill" data-filter="exec_due" onclick="setProjectFilter('exec_due')">🚨 Ejecutado / Por Cobrar</button>
                 <button type="button" class="prj-pill" data-filter="quoted" onclick="setProjectFilter('quoted')">📝 Cotizados</button>
+                <button type="button" class="prj-pill" data-filter="recurring" onclick="setProjectFilter('recurring')">🔁 Pólizas</button>
                 <button type="button" class="prj-pill" data-filter="paid" onclick="setProjectFilter('paid')">✅ Liquidados</button>
                 <button type="button" class="prj-pill" data-filter="cuts" onclick="setProjectFilter('cuts')">✂️ Cortes Cerrados</button>
               </div>
@@ -4323,6 +4324,7 @@ CLABE: 722969010514249300</textarea>
             <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" onclick="saveActiveProjectNow(true)" style="font-weight:700; color:#15803d; border-color:#86efac;">💾 Guardar</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="cutProjectToNewNote()" style="font-weight:800; color:#9a3412; border-color:#fdba74; background:#fff7ed;" title="Cerrar esta nota y abrir una nueva arrastrando el saldo pendiente">✂️ Hacer Corte / Nueva Nota</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openProjectSurtidoModal()" style="font-weight:800; color:#0369a1; border-color:#7dd3fc; background:#f0f9ff;" title="Agrupar partidas por proveedor (Syscom, CT, Tecnosinergia) para compra y surtido">📦 Surtido Proveedores</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="convertProjectToSalesNote()" style="font-weight:700; color:#0f172a; border-color:#94a3b8;" title="Enviar partidas y saldo al Cotizador como Nota de Venta oficial (NV)">🧾 Pasar a Nota de Venta</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="openProjectPortalModal()" style="font-weight:800; color:#6d28d9; border-color:#c4b5fd; background:#f5f3ff;" title="Generar o administrar link único seguro para que tu cliente vea sus cuentas">🔗 Link Único Cliente</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="openProjectMercadoPago()" style="font-weight:700; color:#0284c7; border-color:#7dd3fc;">💳 Link Mercado Pago</button>
@@ -4381,6 +4383,18 @@ CLABE: 722969010514249300</textarea>
                 <label id="prj-det-resico-wrap" style="display:none; align-items:center; gap:0.35rem; font-weight:700; color:#b45309; cursor:pointer;">
                   <input type="checkbox" id="prj-det-use-resico" onchange="onProjectMetaChanged()"> Ret. ISR RESICO (-1.25%)
                 </label>
+                <label style="display:inline-flex; align-items:center; gap:0.35rem; font-weight:700; color:#0369a1; cursor:pointer;">
+                  <input type="checkbox" id="prj-det-is-recurring" onchange="onProjectMetaChanged()"> 🔁 Póliza / Cobro Recurrente
+                </label>
+                <span id="prj-det-recurring-opts" style="display:none; align-items:center; gap:0.4rem; flex-wrap:wrap; background:#f0f9ff; border:1px solid #bae6fd; padding:0.25rem 0.55rem; border-radius:8px;">
+                  <select id="prj-det-recurring-period" class="form-input" onchange="onProjectMetaChanged()" style="font-size:0.75rem; padding:0.2rem 0.4rem; font-weight:700;">
+                    <option value="Mensual">Mensual</option>
+                    <option value="Bimestral">Bimestral</option>
+                    <option value="Trimestral">Trimestral</option>
+                  </select>
+                  <label style="font-size:0.74rem; color:#0369a1; font-weight:700;">Día cobro:</label>
+                  <input type="number" id="prj-det-recurring-day" min="1" max="28" value="1" class="form-input" onchange="onProjectMetaChanged()" style="width:58px; font-size:0.76rem; padding:0.2rem 0.35rem; text-align:center; font-weight:800;">
+                </span>
               </div>
               <div id="prj-det-mp-badge" style="display:none; font-size:0.76rem; background:#ecfdf5; border:1px solid #86efac; color:#15803d; padding:0.25rem 0.6rem; border-radius:6px; font-weight:700;"></div>
             </div>
@@ -4502,6 +4516,32 @@ CLABE: 722969010514249300</textarea>
               </table>
             </div>
             <div id="prj-det-profit-box" style="background:#f5f3ff; border:1px solid #d8b4fe; border-radius:10px; padding:0.85rem 1rem; font-size:0.84rem;"></div>
+          </div>
+
+          <!-- 4. BITÁCORA Y EVIDENCIA FOTOGRÁFICA DE OBRA -->
+          <div class="prj-card" id="prj-det-evidences-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.75rem;">
+              <div>
+                <h3 style="margin:0; font-size:0.98rem; color:#023e8a;">4. BITÁCORA Y EVIDENCIA FOTOGRÁFICA DE OBRA</h3>
+                <div style="font-size:0.74rem; color:#64748b;">Sube fotos de instalación, antes/después o entrega. Puedes decidir cuáles ve tu cliente en su Link Único.</div>
+              </div>
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+                <select id="prj-ev-stage" class="form-input" style="font-size:0.78rem; padding:0.32rem 0.5rem; font-weight:700;">
+                  <option value="Antes">📷 Antes</option>
+                  <option value="Instalación">🔧 Instalación</option>
+                  <option value="Terminado / Entregado" selected>✅ Terminado / Entregado</option>
+                </select>
+                <input type="text" id="prj-ev-caption" class="form-input no-uppercase" placeholder="Nota breve de la foto..." style="font-size:0.78rem; padding:0.32rem 0.55rem; width:190px;">
+                <label style="display:inline-flex; align-items:center; gap:0.3rem; font-size:0.76rem; font-weight:700; color:#0369a1; cursor:pointer;">
+                  <input type="checkbox" id="prj-ev-visible-client" checked> 👁️ Visible a cliente
+                </label>
+                <label class="btn btn-primary btn-sm" style="background:#0284c7; border-color:#0284c7; font-weight:800; cursor:pointer; margin:0;">
+                  📸 Subir / Tomar Foto
+                  <input type="file" id="prj-ev-file-input" accept="image/*" multiple style="display:none;" onchange="handleProjectEvidenceUpload(event)">
+                </label>
+              </div>
+            </div>
+            <div id="prj-det-evidences-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:0.75rem;"></div>
           </div>
         </div>
       </div>
@@ -5570,6 +5610,27 @@ CLABE: 722969010514249300</textarea>
       </div>
       <div class="modal-footer" style="padding:0.75rem 1rem; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:flex-end;">
         <button type="button" class="btn btn-outline" onclick="closeModal('modal-labor-catalog')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LISTA DE SURTIDO Y COMPRA POR PROVEEDOR -->
+  <div class="modal-backdrop no-print" id="modal-project-surtido">
+    <div class="modal-box" style="max-width:780px; background:#ffffff; border-radius:14px; overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg, #0369a1, #023e8a); color:#ffffff;">
+        <div>
+          <h3 style="color:#ffffff; margin:0; font-size:1.05rem;">📦 Lista de Surtido y Compra por Proveedor</h3>
+          <div id="surtido-modal-sub" style="font-size:0.75rem; color:#bae6fd;">Agrupa equipos por Syscom, CT Internacional y Tecnosinergia con stock Puebla</div>
+        </div>
+        <button class="modal-close" onclick="closeModal('modal-project-surtido')" style="color:#ffffff;">✕</button>
+      </div>
+      <div class="modal-body" id="surtido-modal-body" style="padding:1rem; max-height:72vh; overflow-y:auto;"></div>
+      <div class="modal-footer" style="padding:0.75rem 1rem; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyProjectSurtidoList()" style="font-weight:700;">📋 Copiar Lista de Compra</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="applySurtidoToExpenses()" style="background:#7e22ce; border-color:#7e22ce; font-weight:800;">💸 Pasar Compra a Gastos del Proyecto</button>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-project-surtido')">Cerrar</button>
       </div>
     </div>
   </div>
@@ -16647,16 +16708,57 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
 
       const alertBox = document.getElementById('prj-collection-alerts');
       if (alertBox) {
+        const curYm = new Date().toISOString().slice(0, 7);
+        const dueRecurring = list.filter(p => p && p.isRecurring && p.status !== 'Cancelado' && p.status !== 'Corte Cerrado' && p.lastBilledMonth !== curYm);
+        const todayMs = Date.now();
+        const agedDue = list
+          .filter(p => p && p.status !== 'Cancelado' && p.status !== 'Corte Cerrado' && (p.balanceAmount || 0) > 0.01)
+          .map(p => {
+            const refDate = (p.payments && p.payments.length && p.payments[p.payments.length - 1].date) || p.date || '';
+            const ts = refDate ? new Date(refDate + 'T12:00:00').getTime() : todayMs;
+            const days = Math.max(0, Math.floor((todayMs - ts) / 86400000));
+            return { p, days };
+          })
+          .filter(x => x.days >= 15)
+          .sort((a, b) => b.days - a.days);
+
+        const blocks = [];
         if (execDueNames.length > 0) {
-          alertBox.style.display = 'block';
-          alertBox.innerHTML = `
+          blocks.push(`
             <div style="background:#fef2f2; border:1px solid #fca5a5; border-radius:10px; padding:0.7rem 0.95rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
               <div style="font-size:0.82rem; color:#991b1b;">
                 <strong>🔔 Recordatorio de Cobranza (${fmtMXN(totalExecDue)} listos para cobrar):</strong>
                 Trabajos ya terminados pendientes de cobro: ${escPrj(execDueNames.join(' · '))}
               </div>
               <button type="button" class="btn btn-outline btn-sm" onclick="setProjectFilter('exec_due')" style="color:#b91c1c; border-color:#f87171; font-weight:800;">Ver por cobrar</button>
-            </div>`;
+            </div>`);
+        }
+        if (agedDue.length > 0) {
+          blocks.push(`
+            <div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:0.65rem 0.95rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <div style="font-size:0.8rem; color:#92400e;">
+                <strong>⏱️ Radar +15 días sin abono:</strong>
+                ${agedDue.slice(0, 4).map(x => `${escPrj(x.p.clientName)} (${x.days} días · ${fmtMXN(x.p.balanceAmount)})`).join(' · ')}
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openProjectWhatsApp('${escPrj(agedDue[0].p.id)}', true)" style="color:#15803d; border-color:#86efac; font-weight:800;">📲 Recordar a ${escPrj((agedDue[0].p.clientName || '').split(' ')[0])}</button>
+            </div>`);
+        }
+        if (dueRecurring.length > 0) {
+          blocks.push(`
+            <div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; padding:0.65rem 0.95rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <div style="font-size:0.8rem; color:#1e3a8a;">
+                <strong>🔁 Pólizas pendientes de cobro este mes (${curYm}):</strong>
+                ${dueRecurring.map(x => `${escPrj(x.clientName)} (${fmtMXN(x.subtotalAmount || x.totalAmount)})`).join(' · ')}
+              </div>
+              <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                ${dueRecurring.slice(0, 2).map(x => `<button type="button" class="btn btn-primary btn-sm" onclick="generateRecurringBillingNote('${escPrj(x.id)}')" style="background:#0284c7; border-color:#0284c7; font-weight:800;">⚡ Generar cobro: ${escPrj((x.clientName || '').split(' ')[0])}</button>`).join('')}
+              </div>
+            </div>`);
+        }
+
+        if (blocks.length > 0) {
+          alertBox.style.display = 'block';
+          alertBox.innerHTML = `<div style="display:flex; flex-direction:column; gap:0.5rem;">${blocks.join('')}</div>`;
         } else {
           alertBox.style.display = 'none';
         }
@@ -16669,10 +16771,11 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         if (projectFilterMode === 'pending' && !(p.status !== 'Cancelado' && p.status !== 'Corte Cerrado' && (p.balanceAmount || 0) > 0.01)) return false;
         if (projectFilterMode === 'exec_due' && p.status !== 'Ejecutado / Por cobrar') return false;
         if (projectFilterMode === 'quoted' && p.status !== 'Cotizado') return false;
+        if (projectFilterMode === 'recurring' && !p.isRecurring) return false;
         if (projectFilterMode === 'paid' && p.status !== 'Liquidado') return false;
         if (projectFilterMode === 'cuts' && p.status !== 'Corte Cerrado') return false;
         if (q) {
-          const hay = `${p.folioNum} ${p.clientName} ${p.concept} ${p.status}`.toLowerCase();
+          const hay = `${p.folioNum} ${p.folioCode || ''} ${p.clientName} ${p.concept} ${p.status}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -16778,6 +16881,12 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       document.getElementById('prj-det-use-iva').checked = !!p.useIva;
       document.getElementById('prj-det-use-resico').checked = !!p.useResico;
       document.getElementById('prj-det-resico-wrap').style.display = p.useIva ? 'inline-flex' : 'none';
+      const recChk = document.getElementById('prj-det-is-recurring');
+      const recOpts = document.getElementById('prj-det-recurring-opts');
+      if (recChk) recChk.checked = !!p.isRecurring;
+      if (recOpts) recOpts.style.display = p.isRecurring ? 'inline-flex' : 'none';
+      if (document.getElementById('prj-det-recurring-period')) document.getElementById('prj-det-recurring-period').value = p.recurringPeriod || 'Mensual';
+      if (document.getElementById('prj-det-recurring-day')) document.getElementById('prj-det-recurring-day').value = p.recurringDay || 1;
 
       const prevBanner = document.getElementById('prj-det-prev-cut-banner');
       if (prevBanner) {
@@ -16834,6 +16943,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       renderProjectItems();
       renderProjectPayments();
       renderProjectExpenses();
+      renderProjectEvidences();
       renderProjectFinancialSummary();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -16903,6 +17013,11 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       } else {
         p.useResico = !!document.getElementById('prj-det-use-resico').checked;
       }
+      p.isRecurring = !!document.getElementById('prj-det-is-recurring')?.checked;
+      p.recurringPeriod = document.getElementById('prj-det-recurring-period')?.value || 'Mensual';
+      p.recurringDay = Math.min(28, Math.max(1, parseInt(document.getElementById('prj-det-recurring-day')?.value || '1', 10) || 1));
+      const recOpts = document.getElementById('prj-det-recurring-opts');
+      if (recOpts) recOpts.style.display = p.isRecurring ? 'inline-flex' : 'none';
       p._u = Date.now();
       recomputeProjectTotals(p);
       const approveBtn = document.getElementById('btn-prj-approve-to-cobrar');
@@ -18121,8 +18236,14 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         .map((it, i) => {
           const isAnnex = it.itemCategory === 'ANEXO';
           const unitPrice = isAnnex ? 0 : round2((parseFloat(it.price) || 0) * fx * discFactor);
+          const skuStr = String(it.sku || '').trim();
+          const stMatch = skuStr ? (storeProducts || []).find(sp => sp && sp.sku === skuStr) : null;
+          const unitCostMxn = it.baseCost > 0 ? round2((parseFloat(it.baseCost) || 0) * fx) : (stMatch ? round2(stMatch.currency === 'USD' ? stMatch.rawPrice * fx : stMatch.rawPrice) : 0);
           return {
             id: 'pi-' + Date.now().toString(36) + '-' + i,
+            sku: skuStr,
+            store: stMatch ? stMatch.store : (it.itemCategory === 'MANO_OBRA' || it.itemCategory === 'SERVICIO' ? 'Mano de Obra / Servicio' : ''),
+            baseCostMxn: unitCostMxn,
             title: String(it.concept || it.sku || `Partida ${i + 1}`).trim(),
             desc: String(it.description || '').trim(),
             qty: isAnnex ? 1 : (parseFloat(it.quantity) || 1),
@@ -18249,6 +18370,293 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         return;
       }
       loadQuoteFromHistory(idx);
+    }
+
+    /* ---- Nivel 2: Surtido por Proveedor, Evidencias Fotográficas y Pólizas Recurrentes ---- */
+    function resolveSurtidoGroups(p) {
+      const groups = {
+        'Syscom': [],
+        'CT Internacional': [],
+        'Tecnosinergia': [],
+        'Mano de Obra / Otros': []
+      };
+      (p.items || []).forEach((it, idx) => {
+        let storeMatch = null;
+        if (it.sku) {
+          storeMatch = (storeProducts || []).find(sp => sp && sp.sku === it.sku);
+        }
+        if (!storeMatch && it.title) {
+          const tNorm = normText(it.title);
+          const firstSku = (it.title.match(/[A-Z0-9]{3,}[-A-Z0-9]+/i) || [])[0];
+          if (firstSku) {
+            storeMatch = (storeProducts || []).find(sp => sp && (sp.sku === firstSku || sp.code === firstSku));
+          } else if (tNorm.length >= 6) {
+            storeMatch = (storeProducts || []).find(sp => sp && sp._descNorm && sp._descNorm === tNorm);
+          }
+        }
+        const provider = (storeMatch && storeMatch.store)
+          || (it.store && groups[it.store] ? it.store : '')
+          || 'Mano de Obra / Otros';
+        const bucket = groups[provider] ? provider : 'Mano de Obra / Otros';
+        const qty = parseFloat(it.qty) || 1;
+        let costUnit = parseFloat(it.baseCostMxn) || 0;
+        if (!costUnit && storeMatch && storeMatch.rawPrice > 0) {
+          costUnit = round2(storeMatch.currency === 'USD' ? storeMatch.rawPrice * exchangeRate : storeMatch.rawPrice);
+        }
+        groups[bucket].push({
+          idx,
+          item: it,
+          sku: it.sku || (storeMatch && storeMatch.sku) || '—',
+          stock: (storeMatch && storeMatch.stockLabel) || '',
+          qty,
+          costUnit,
+          costTotal: round2(costUnit * qty),
+          sellTotal: round2((parseFloat(it.unitPrice) || 0) * qty)
+        });
+      });
+      return groups;
+    }
+
+    function openProjectSurtidoModal() {
+      const p = getActiveProject();
+      if (!p) return;
+      const groups = resolveSurtidoGroups(p);
+      document.getElementById('surtido-modal-sub').textContent = `${getProjectDisplayFolio(p)} · ${p.clientName || 'Cliente'} (${(p.items || []).length} partidas)`;
+      const body = document.getElementById('surtido-modal-body');
+      const icons = { 'Syscom': '📡', 'CT Internacional': '🏢', 'Tecnosinergia': '🛡️', 'Mano de Obra / Otros': '🔧' };
+      let grandCost = 0;
+      const sections = Object.keys(groups).map(name => {
+        const list = groups[name];
+        if (!list.length) return '';
+        const grpCost = round2(list.reduce((s, r) => s + r.costTotal, 0));
+        if (name !== 'Mano de Obra / Otros') grandCost += grpCost;
+        return `
+          <div style="border:1px solid #cbd5e1; border-radius:10px; margin-bottom:0.85rem; overflow:hidden;">
+            <div style="background:#f8fafc; padding:0.55rem 0.85rem; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+              <strong style="color:#023e8a; font-size:0.9rem;">${icons[name] || '📦'} ${escPrj(name)} (${list.length})</strong>
+              <span style="font-size:0.82rem; font-weight:800; color:#475569;">Inversión est.: ${fmtMXN(grpCost)} MXN</span>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="crm-table" style="width:100%; font-size:0.78rem;">
+                <thead>
+                  <tr>
+                    <th style="width:36px; text-align:center;">✓</th>
+                    <th style="width:120px;">SKU / Clave</th>
+                    <th>Concepto / Existencia</th>
+                    <th style="width:60px; text-align:center;">Cant.</th>
+                    <th style="width:105px; text-align:right;">Costo Est.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.map(r => `
+                    <tr style="${r.item.procured ? 'opacity:0.6; background:#f0fdf4;' : ''}">
+                      <td style="text-align:center;"><input type="checkbox" ${r.item.procured ? 'checked' : ''} onchange="toggleSurtidoItem(${r.idx}, this.checked)"></td>
+                      <td style="font-family:monospace; font-weight:800; color:#0f172a;">${escPrj(r.sku)}</td>
+                      <td>
+                        <div style="font-weight:700;">${escPrj(r.item.title)}</div>
+                        ${r.stock ? `<div style="font-size:0.7rem; color:#0369a1; font-weight:700;">📦 ${escPrj(r.stock)}</div>` : ''}
+                      </td>
+                      <td style="text-align:center; font-weight:800;">${r.qty}</td>
+                      <td style="text-align:right; font-weight:800; color:#6b21a8;">${r.costTotal > 0 ? fmtMXN(r.costTotal) : '—'}</td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }).filter(Boolean).join('');
+
+      body.innerHTML = sections
+        ? sections + `<div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:8px; padding:0.65rem 0.9rem; display:flex; justify-content:space-between; font-weight:900; color:#023e8a;"><span>Total inversión estimada en proveedores:</span><span>${fmtMXN(grandCost)} MXN</span></div>`
+        : '<div style="text-align:center; color:#64748b; padding:1.5rem;">Este proyecto no tiene partidas registradas aún.</div>';
+      openModal('modal-project-surtido');
+    }
+
+    function toggleSurtidoItem(idx, checked) {
+      const p = getActiveProject();
+      if (!p || !p.items || !p.items[idx]) return;
+      p.items[idx].procured = !!checked;
+      p._u = Date.now();
+      persistProjects();
+      openProjectSurtidoModal();
+    }
+
+    function copyProjectSurtidoList() {
+      const p = getActiveProject();
+      if (!p) return;
+      const groups = resolveSurtidoGroups(p);
+      const lines = [`LISTA DE SURTIDO — ${getProjectDisplayFolio(p)} (${p.clientName || 'Cliente'})`, ''];
+      Object.keys(groups).forEach(name => {
+        const list = groups[name];
+        if (!list.length) return;
+        lines.push(`=== ${name.toUpperCase()} ===`);
+        list.forEach(r => {
+          lines.push(`[${r.item.procured ? 'x' : ' '}] ${r.qty}x ${r.sku !== '—' ? r.sku + ' · ' : ''}${r.item.title}${r.costTotal > 0 ? ' (' + fmtMXN(r.costTotal) + ')' : ''}`);
+        });
+        lines.push('');
+      });
+      copyTextWithFallback(lines.join('\n'), '📋 Lista de surtido por proveedor copiada.');
+    }
+
+    function applySurtidoToExpenses() {
+      const p = getActiveProject();
+      if (!p) return;
+      const groups = resolveSurtidoGroups(p);
+      const today = new Date().toISOString().slice(0, 10);
+      let added = 0;
+      ['Syscom', 'CT Internacional', 'Tecnosinergia'].forEach(prov => {
+        const list = groups[prov];
+        const sumCost = round2(list.reduce((s, r) => s + r.costTotal, 0));
+        if (sumCost > 0) {
+          addProjectExpense({
+            date: today,
+            category: 'Equipo / Material',
+            vendor: prov,
+            concept: `Compra surtido ${prov} (${list.length} partidas · ${getProjectDisplayFolio(p)})`,
+            amount: sumCost
+          });
+          added++;
+        }
+      });
+      if (!added) {
+        showToast('No hay costos de catálogo detectados en Syscom/CT/Tecnosinergia para pasar a gastos.');
+        return;
+      }
+      closeModal('modal-project-surtido');
+      showToast(`💸 Se agregaron ${added} compra(s) por proveedor a Gastos del Proyecto.`);
+    }
+
+    function generateRecurringBillingNote(id) {
+      const src = (projectsHistory || []).find(x => x && x.id === id);
+      if (!src) return;
+      const curYm = new Date().toISOString().slice(0, 7);
+      if (!confirm(`¿Generar el cobro recurrente (${src.recurringPeriod || 'Mensual'}) de ${src.clientName} correspondiente a ${curYm}?`)) return;
+      const { folioCode, folioNum } = reserveNextUnifiedFolio();
+      const now = Date.now();
+      const today = new Date().toISOString().slice(0, 10);
+      const newNote = recomputeProjectTotals({
+        id: 'prj-' + folioNum + '-' + now.toString(36),
+        folioNum,
+        folioCode,
+        date: today,
+        clientName: src.clientName || '',
+        clientPhone: src.clientPhone || '',
+        concept: `${src.recurringPeriod || 'Mensual'} ${curYm} — ${src.concept || 'Póliza de servicio'}`,
+        status: 'En ejecución / Por cobrar',
+        useIva: !!src.useIva,
+        useResico: !!src.useResico,
+        items: (src.items || []).map((it, i) => Object.assign({}, it, { id: 'pi-' + now.toString(36) + '-' + i, procured: false })),
+        payments: [],
+        expenses: [],
+        recurringParentId: src.id,
+        _u: now
+      });
+      src.lastBilledMonth = curYm;
+      src._u = now;
+      projectsHistory.push(newNote);
+      persistProjects(`🔁 Cobro recurrente ${folioCode} generado para ${src.clientName}.`);
+      openProjectDetail(newNote.id);
+    }
+
+    function renderProjectEvidences() {
+      const p = getActiveProject();
+      const grid = document.getElementById('prj-det-evidences-grid');
+      if (!p || !grid) return;
+      p.evidences = Array.isArray(p.evidences) ? p.evidences : [];
+      if (!p.evidences.length) {
+        grid.innerHTML = `<div style="grid-column:1 / -1; text-align:center; color:#64748b; padding:1rem; border:1px dashed #cbd5e1; border-radius:8px; font-size:0.8rem;">Sin fotografías cargadas. Usa "📸 Subir / Tomar Foto" para documentar avances o entregas.</div>`;
+        return;
+      }
+      grid.innerHTML = p.evidences.map((ev, idx) => `
+        <div style="border:1px solid #cbd5e1; border-radius:10px; overflow:hidden; background:#fff; display:flex; flex-direction:column;">
+          <a href="${escPrj(ev.dataUrl)}" target="_blank" rel="noopener" title="Abrir imagen">
+            <img src="${escPrj(ev.dataUrl)}" alt="${escPrj(ev.caption || ev.stage)}" style="width:100%; height:135px; object-fit:cover; display:block;">
+          </a>
+          <div style="padding:0.5rem 0.65rem; font-size:0.75rem; flex:1; display:flex; flex-direction:column; gap:0.25rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.35rem;">
+              <strong style="color:#023e8a;">${escPrj(ev.stage || 'Avance')}</strong>
+              <span style="color:#64748b;">${escPrj(ev.date || '')}</span>
+            </div>
+            ${ev.caption ? `<div style="color:#334155;">${escPrj(ev.caption)}</div>` : ''}
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:0.35rem; border-top:1px solid #f1f5f9;">
+              <label style="display:inline-flex; align-items:center; gap:0.25rem; cursor:pointer; font-weight:700; color:${ev.visibleToClient ? '#15803d' : '#64748b'};">
+                <input type="checkbox" ${ev.visibleToClient ? 'checked' : ''} onchange="toggleProjectEvidenceVisible(${idx}, this.checked)"> Portal cliente
+              </label>
+              <button type="button" class="btn btn-outline btn-sm" onclick="removeProjectEvidence(${idx})" style="color:#dc2626; padding:0.15rem 0.4rem;">🗑️</button>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    function compressImageFileToJpeg(file, maxDim = 760, quality = 0.68) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Archivo de imagen inválido.'));
+          img.onload = () => {
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            const ctx = cv.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(cv.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleProjectEvidenceUpload(event) {
+      const p = getActiveProject();
+      const files = Array.from(event.target?.files || []);
+      if (!p || !files.length) return;
+      p.evidences = Array.isArray(p.evidences) ? p.evidences : [];
+      const stage = document.getElementById('prj-ev-stage')?.value || 'Avance';
+      const caption = (document.getElementById('prj-ev-caption')?.value || '').trim();
+      const visibleToClient = !!document.getElementById('prj-ev-visible-client')?.checked;
+      const today = new Date().toISOString().slice(0, 10);
+
+      let added = 0;
+      for (const f of files.slice(0, 6)) {
+        if (p.evidences.length >= 16) {
+          showToast('Máximo 16 fotografías por proyecto para mantener la sincronización rápida.');
+          break;
+        }
+        try {
+          const dataUrl = await compressImageFileToJpeg(f, 760, 0.68);
+          p.evidences.push({ id: 'ev-' + Date.now().toString(36) + '-' + added, date: today, stage, caption, visibleToClient, dataUrl });
+          added++;
+        } catch (e) {}
+      }
+      if (event.target) event.target.value = '';
+      if (document.getElementById('prj-ev-caption')) document.getElementById('prj-ev-caption').value = '';
+      if (added > 0) {
+        p._u = Date.now();
+        renderProjectEvidences();
+        persistProjects(`📸 ${added} foto(s) agregada(s) a la bitácora del proyecto.`);
+      }
+    }
+
+    function toggleProjectEvidenceVisible(idx, visible) {
+      const p = getActiveProject();
+      if (!p || !p.evidences || !p.evidences[idx]) return;
+      p.evidences[idx].visibleToClient = !!visible;
+      p._u = Date.now();
+      renderProjectEvidences();
+      persistProjects();
+    }
+
+    function removeProjectEvidence(idx) {
+      const p = getActiveProject();
+      if (!p || !p.evidences) return;
+      p.evidences.splice(idx, 1);
+      p._u = Date.now();
+      renderProjectEvidences();
+      persistProjects('🗑️ Fotografía eliminada.');
     }
 
     function openResetProjectsControlModal() {

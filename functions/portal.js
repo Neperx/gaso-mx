@@ -66,6 +66,15 @@ function sanitizeProjectForClient(p) {
           signatureDataUrl: String(p.clientApproval.signatureDataUrl || "")
         }
       : null,
+    evidences: (Array.isArray(p.evidences) ? p.evidences : [])
+      .filter((ev) => ev && ev.visibleToClient && typeof ev.dataUrl === "string" && ev.dataUrl.startsWith("data:image/"))
+      .slice(0, 12)
+      .map((ev) => ({
+        date: String(ev.date || ""),
+        stage: String(ev.stage || "Avance"),
+        caption: String(ev.caption || ""),
+        dataUrl: ev.dataUrl
+      })),
     items,
     payments
   };

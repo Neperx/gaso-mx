@@ -286,6 +286,24 @@
             ${(!isClosed && p.mercadopagoUrl && p.balanceAmount > 0.01) ? `<div class="no-print" style="margin-top:0.75rem; text-align:right;"><a href="${esc(p.mercadopagoUrl)}" target="_blank" rel="noopener" class="btn btn-primary">💳 Pagar Saldo en Línea (Mercado Pago)</a></div>` : ""}
           </div>
 
+          ${(Array.isArray(p.evidences) && p.evidences.length) ? `
+            <div style="margin-top:0.95rem;">
+              <div style="font-weight:800; font-size:0.86rem; color:#023e8a; margin-bottom:0.45rem;">📸 Evidencia Fotográfica de Trabajos (${p.evidences.length})</div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:0.6rem;">
+                ${p.evidences.map(ev => `
+                  <div style="border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; background:#fff;">
+                    <a href="${esc(ev.dataUrl)}" target="_blank" rel="noopener" title="Ver imagen completa">
+                      <img src="${esc(ev.dataUrl)}" alt="${esc(ev.caption || ev.stage)}" style="width:100%; height:130px; object-fit:cover; display:block;">
+                    </a>
+                    <div style="padding:0.4rem 0.55rem; font-size:0.74rem;">
+                      <div style="font-weight:800; color:#023e8a;">${esc(ev.stage || "Avance")} · ${esc(ev.date || "")}</div>
+                      ${ev.caption ? `<div class="muted">${esc(ev.caption)}</div>` : ""}
+                    </div>
+                  </div>`).join("")}
+              </div>
+            </div>
+          ` : ""}
+
           ${p.clientApproval ? `
             <div style="margin-top:0.9rem; background:#ecfdf5; border:1.5px solid #16a34a; border-radius:10px; padding:0.85rem 1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
               <div>
