@@ -22,8 +22,33 @@ function normSearch(str) {
     .toLowerCase();
 }
 
+const HTML_ENT_MAP = {
+  aacute: "á", eacute: "é", iacute: "í", oacute: "ó", uacute: "ú",
+  Aacute: "Á", Eacute: "É", Iacute: "Í", Oacute: "Ó", Uacute: "Ú",
+  ntilde: "ñ", Ntilde: "Ñ", uuml: "ü", Uuml: "Ü",
+  iexcl: "¡", iquest: "¿", deg: "°", nbsp: " ", amp: "&",
+  lt: "<", gt: ">", quot: '"', apos: "'", rdquo: '"', ldquo: '"'
+};
+
+function decodeHtmlEntities(str) {
+  let s = String(str || "");
+  for (let pass = 0; pass < 2; pass++) {
+    s = s
+      .replace(/&#(\d+);/g, (_, n) => {
+        const c = parseInt(n, 10);
+        return c >= 32 && c <= 65535 ? String.fromCharCode(c) : " ";
+      })
+      .replace(/&#x([0-9a-f]+);/gi, (_, h) => {
+        const c = parseInt(h, 16);
+        return c >= 32 && c <= 65535 ? String.fromCharCode(c) : " ";
+      })
+      .replace(/&([a-z]+);/gi, (m, k) => (HTML_ENT_MAP[k] !== undefined ? HTML_ENT_MAP[k] : m));
+  }
+  return s;
+}
+
 function stripWholesalerNoise(str) {
-  return String(str || "")
+  return decodeHtmlEntities(str)
     .replace(/<[^>]+>/g, " ")
     .replace(/precio\s+distribuidor[^.,;\n]*/gi, "")
     .replace(/venta\s+en\s+l[ií]nea\s+(no\s+)?permitida/gi, "")
@@ -53,14 +78,24 @@ function cleanPublicBrand(rawBrand, desc, sku) {
 
 function mapPublicCategory(rawCat, desc) {
   const t = normSearch(`${rawCat} ${desc}`);
-  if (/camara|cctv|nvr|dvr|videovigilancia|lente|domo|bala|ptz|colorvu|alarma/.test(t)) return "Videovigilancia CCTV";
-  if (/wifi|wi-fi|router|switch|access point|antena|fibra|utp|cat6|enlace|red|conectividad|patch|rack/.test(t)) return "Redes, Wi-Fi y Enlaces";
+  if (/camara|cctv|nvr|dvr|videovigilancia|domo|bala|ptz|colorvu|alarma/.test(t)) return "Videovigilancia CCTV";
+  if (/wifi|wi-fi|router|switch|access point|antena|fibra|utp|cat6|enlace|conectividad|patch|rack/.test(t)) return "Redes, Wi-Fi y Enlaces";
   if (/biometrico|checador|control de acceso|chapa|cerradura|domotica|smart|apagador|interfon|videoportero/.test(t)) return "Control de Acceso y Domótica";
   if (/ups|no break|regulador|bateria|energia|inversor|supresor|fuente de poder|poe/.test(t)) return "Energía, UPS y Protección";
-  if (/disco duro|ssd|nvme|memoria|ram|microsd|nas|almacenamiento|purple|skyhawk/.test(t)) return "Almacenamiento y Memorias";
-  if (/impresora|escaner|toner|tinta|multifuncional|ticket|codigo de barras|punto de venta|pos/.test(t)) return "Impresión y Punto de Venta";
-  if (/laptop|computadora|pc |monitor|servidor|procesador|tarjeta madre|teclado|mouse|software|licencia/.test(t)) return "Cómputo, Laptops y Servidores";
+  if (/disco duro|\bssd\b|\bnvme\b|memoria ram|microsd|\bnas\b|almacenamiento|purple|skyhawk/.test(t)) return "Almacenamiento y Memorias";
+  if (/impresora|escaner|toner|multifuncional|miniprinter|codigo de barras|punto de venta|\bpos\b/.test(t)) return "Impresión y Punto de Venta";
+  if (/laptop|computadora|desktop|mini pc|monitor|servidor|procesador|tarjeta madre|teclado|mouse|licencia/.test(t)) return "Cómputo, Laptops y Servidores";
   return "Accesorios y Cableado";
+}
+
+function isStoreJunkItem(sku, desc, sellMxn) {
+  const n = normSearch(`${sku} ${desc}`);
+  if (/\b(poster publicitario|catalogo tecnosin|flyer|folleto|calcomania|cubrebocas|kn95|pegamento|resistol|bota plastica|sin costo por promocion)\b/.test(n)) {
+    return true;
+  }
+  if (sellMxn < 25) return true;
+  if (sellMxn < 55 && !/\b(cable|conector|jack|rj45|patch|capuchon|bnc|cople)\b/.test(n)) return true;
+  return false;
 }
 
 function parsePriceNum(v) {
@@ -140,8 +175,12 @@ async function loadPublicCatalog(db, env) {
     if (prev && prev._rank === availRank && prev.priceMxn <= sell) return;
 
     const cleanDesc = stripWholesalerNoise(raw.desc || cleanSku);
+    if (isStoreJunkItem(cleanSku, cleanDesc, sell)) return;
+
     const cat = mapPublicCategory(raw.rawCat, cleanDesc);
     const brand = cleanPublicBrand(raw.brand, cleanDesc, cleanSku);
+    const descNorm = normSearch(`${cleanSku} ${cleanDesc}`);
+    const isCoreGear = /\b(camara|nvr|dvr|switch|access point|router|ups|no break|disco duro|ssd|biometrico|checador|apagador|smart|laptop|servidor|antena|colorvu)\b/.test(descNorm) && sell >= 450;
 
     byKey.set(key, {
       id: key,
@@ -155,9 +194,10 @@ async function loadPublicCatalog(db, env) {
         ? "🟢 Entrega rápida en Puebla"
         : (avail === "envio" ? "🔵 Disponible 24–48h" : "🟡 Disponible bajo pedido"),
       _rank: availRank,
+      _core: isCoreGear ? 1 : 0,
       _norm: normSearch(`${cleanSku} ${key} ${brand} ${cat} ${cleanDesc}`),
       _normClean: normSearch(`${cleanSku} ${brand} ${cleanDesc}`).replace(/[^a-z0-9]/g, ""),
-      _isAcc: /\b(cable|conector|tornillo|soporte|bracket|plug|cople|etiqueta|limpiador|mousepad)\b/.test(normSearch(cleanDesc.slice(0, 40)))
+      _isAcc: /\b(cable|conector|tornillo|soporte|bracket|plug|cople|etiqueta|limpiador|mousepad|adaptador|eliminador|garantia extendida)\b/.test(normSearch(cleanDesc.slice(0, 65)))
     });
   };
 
@@ -269,7 +309,7 @@ export async function onRequestGet(context) {
       if (avail === "puebla" && it.avail !== "puebla") continue;
       if (avail === "fast" && it.avail === "pedido") continue;
 
-      let score = it._rank * 10 + (it._isAcc ? 0 : 12);
+      let score = it._rank * 14 + (it._core ? 65 : 0) + (it._isAcc ? -25 : 15) + (it.priceMxn >= 600 && it.priceMxn <= 35000 ? 18 : 0);
       if (tokens.length) {
         let ok = true;
         for (const tk of tokens) {

@@ -1998,31 +1998,35 @@
       z-index: 80;
     }
     .exec-nav-inner {
-      max-width: 1180px;
+      max-width: 1240px;
+      width: 100%;
       margin: 0 auto;
-      padding: 0.75rem 1.5rem;
+      padding: 0.68rem 1.35rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
+      gap: 0.9rem;
+      flex-wrap: nowrap;
+      box-sizing: border-box;
     }
     .exec-logo-img {
-      height: 46px;
+      height: 40px;
       width: auto;
       object-fit: contain;
     }
     .exec-nav-links {
       display: flex;
       align-items: center;
-      gap: 1.75rem;
+      gap: 1.25rem;
+      white-space: nowrap;
     }
     .exec-nav-links a {
       text-decoration: none;
       color: #334155;
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.85rem;
+      font-weight: 700;
       transition: color 0.15s ease;
+      white-space: nowrap;
     }
     .exec-nav-links a:hover {
       color: #0284c7;
@@ -2030,20 +2034,23 @@
     .exec-nav-actions {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.5rem;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
     }
     .btn-exec-cotizador {
       background: #0f172a;
       color: #ffffff;
       border: 1px solid #0f172a;
-      padding: 0.58rem 1.15rem;
+      padding: 0.48rem 0.9rem;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.38rem;
+      white-space: nowrap;
       transition: all 0.2s ease;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
     }
@@ -2199,9 +2206,18 @@
 
     /* Services Section */
     .exec-section {
+      width: 100%;
       max-width: 1180px;
       margin: 0 auto;
-      padding: 3rem 1.5rem;
+      padding: 2.5rem 1.5rem;
+      box-sizing: border-box;
+    }
+    #public-landing-page > section,
+    #public-landing-page > nav,
+    #public-landing-page > footer {
+      width: 100%;
+      box-sizing: border-box;
+      min-width: 0;
     }
     .exec-section-header {
       text-align: center;
@@ -2607,13 +2623,13 @@
       padding: 1.35rem 1.5rem;
     }
     .exec-darkgrey-brands-inner {
-      max-width: 1180px;
+      max-width: 1040px;
       margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-around;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      justify-items: center;
       align-items: center;
-      gap: 1.5rem;
+      gap: 1.15rem 1.5rem;
     }
     .brand-logo {
       height: 44px;
@@ -2753,12 +2769,15 @@
       margin-bottom: 0.55rem;
     }
     .exec-faq-item {
+      width: 100%;
+      box-sizing: border-box;
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 10px;
-      padding: 0.85rem 1rem;
+      padding: 0.9rem 1.1rem;
     }
     .exec-faq-item summary {
+      width: 100%;
       font-weight: 800;
       font-size: 0.88rem;
       color: #0f172a;
@@ -2767,6 +2786,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 1rem;
     }
     .exec-faq-item p {
       margin: 0.55rem 0 0;
@@ -2775,9 +2795,19 @@
       line-height: 1.55;
     }
     @media (max-width: 900px) {
-      .exec-sim-card { grid-template-columns: 1fr; padding: 1.2rem; }
+      .exec-sim-card { grid-template-columns: 1fr; padding: 1.1rem; }
       .exec-topbar-strip { display: none; }
       .exec-nav-mobile-btn { display: inline-flex !important; }
+      .exec-nav-mobile-hide { display: none !important; }
+      .exec-nav-mobile-shop { display: inline-flex !important; }
+      .exec-nav-inner { padding: 0.55rem 0.95rem !important; gap: 0.5rem !important; }
+      .exec-logo-img { height: 34px !important; }
+      .exec-steps-grid,
+      .exec-pkg-grid,
+      .exec-tier-grid { grid-template-columns: 1fr !important; }
+      .exec-section { padding: 1.75rem 1rem !important; }
+      .exec-hero-split { grid-template-columns: 1fr !important; padding: 1.4rem 1rem 1.75rem !important; gap: 1.25rem !important; }
+      .exec-footer-right { align-items: flex-start !important; }
     }
     .exec-nav-mobile-btn {
       display: none;
@@ -2990,10 +3020,10 @@
 
   </style>
   <style>
-    /* Botones flotantes más arriba: no quedan tapados por el aviso "Powered by Netlify" del plan gratuito */
-    .public-floating-dock { bottom: 76px !important; }
-    #floating-ai-btn { bottom: 76px !important; }
-    #public-ai-chat-window { bottom: 140px !important; }
+    .public-floating-dock { bottom: 16px !important; right: 16px !important; }
+    .exec-footer { padding: 2.5rem 1.5rem 4.75rem !important; }
+    #floating-ai-btn { bottom: 20px !important; }
+    #public-ai-chat-window { bottom: 78px !important; }
     /* Barra superior simétrica dentro de la retícula exacta (1050px) - SIN SALTOS DE LÍNEA */
     .top-bar-inner {
       display: flex !important;
@@ -3229,14 +3259,13 @@
       opacity: 0.85;
     }
 
-    .public-floating-dock { bottom: 18px !important; right: 14px !important; }
-    .pub-fab-btn { width: 46px; height: 46px; padding: 0 !important; justify-content: center; border-radius: 50%; gap: 0; }
-    .pub-fab-btn span:last-child { display: none; }
-    .pub-fab-btn span:first-child { font-size: 1.3rem; }
+    .public-floating-dock { bottom: 14px !important; right: 14px !important; }
+    .pub-fab-btn { width: auto; height: auto; padding: 0.62rem 0.95rem !important; justify-content: center; border-radius: 999px; gap: 0.35rem; font-size: 0.82rem; }
+    .pub-fab-btn span:first-child { font-size: 1.05rem; }
     body.menu-open #floating-ai-btn { display: none !important; }
     .user-chip-top { display: none !important; }
     body.app-authenticated { padding-bottom: 80px; }
-    #public-landing-page { padding-bottom: 80px; }
+    #public-landing-page { padding-bottom: 0; }
     .btn-exec-wa, .btn-exec-secondary { min-height: 48px; }
   }
 
@@ -3422,25 +3451,25 @@
         </a>
 
         <div class="exec-nav-links">
-          <a href="javascript:void(0)" onclick="scrollToPublicSection('inicio')">Inicio</a>
           <a href="javascript:void(0)" onclick="scrollToPublicSection('servicios')">Servicios</a>
           <a href="/tienda" style="color:#0284c7; font-weight:800;">🛒 Tienda</a>
-          <a href="javascript:void(0)" onclick="scrollToPublicSection('simulador')">Cotizador Rápido</a>
+          <a href="javascript:void(0)" onclick="scrollToPublicSection('simulador')">Simulador</a>
           <a href="javascript:void(0)" onclick="scrollToPublicSection('soluciones')">Paquetes</a>
-          <a href="javascript:void(0)" onclick="scrollToPublicSection('proceso')">Proceso</a>
-          <a href="javascript:void(0)" onclick="scrollToPublicSection('nosotros')">Nosotros</a>
           <a href="javascript:void(0)" onclick="scrollToPublicSection('contacto')">Contacto</a>
         </div>
 
-        <div class="exec-nav-actions" style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
+        <div class="exec-nav-actions">
+          <a href="/tienda" class="btn-exec-secondary exec-nav-mobile-shop" style="display:none; padding:0.4rem 0.68rem; font-size:0.78rem; text-decoration:none; background:#eff6ff; border-color:#93c5fd; color:#023e8a;">
+            🛒 Tienda
+          </a>
           <button type="button" class="exec-nav-mobile-btn" onclick="togglePublicMobileMenu()" aria-label="Abrir menú">
             ☰ Menú
           </button>
-          <button type="button" class="btn-exec-secondary" style="padding:0.44rem 0.78rem; font-size:0.78rem; background:#ffffff; border-color:#cbd5e1;" onclick="openPublicPortalAccessModal()" title="Consulta tu estado de cuenta y avance de obra con tu enlace o código">
-            🔑 Portal de Clientes
+          <button type="button" class="btn-exec-secondary exec-nav-mobile-hide" style="padding:0.44rem 0.72rem; font-size:0.78rem; background:#ffffff; border-color:#cbd5e1;" onclick="openPublicPortalAccessModal()" title="Consulta tu estado de cuenta y avance de obra con tu enlace o código">
+            🔑 Clientes
           </button>
-          <button type="button" class="btn-exec-cotizador" style="background:#0284c7; border-color:#0284c7;" onclick="openCotizadorLogin()" title="Acceso exclusivo para personal de GASO INGENIERÍA">
-            🔒 Ingresar al Cotizador
+          <button type="button" class="btn-exec-cotizador exec-nav-mobile-hide" style="background:#0284c7; border-color:#0284c7;" onclick="openCotizadorLogin()" title="Acceso exclusivo para personal de GASO INGENIERÍA">
+            🔒 Cotizador
           </button>
         </div>
       </div>
@@ -3449,11 +3478,19 @@
           <a href="javascript:void(0)" onclick="scrollToPublicSection('inicio'); togglePublicMobileMenu(false)">Inicio</a>
           <a href="/tienda" style="background:#eff6ff; border-color:#93c5fd; color:#023e8a;">🛒 Tienda Virtual</a>
           <a href="javascript:void(0)" onclick="scrollToPublicSection('servicios'); togglePublicMobileMenu(false)">Servicios</a>
-          <a href="javascript:void(0)" onclick="scrollToPublicSection('simulador'); togglePublicMobileMenu(false)">Cotizador Rápido</a>
+          <a href="javascript:void(0)" onclick="scrollToPublicSection('simulador'); togglePublicMobileMenu(false)">Simulador</a>
           <a href="javascript:void(0)" onclick="scrollToPublicSection('soluciones'); togglePublicMobileMenu(false)">Paquetes</a>
           <a href="javascript:void(0)" onclick="scrollToPublicSection('especialidades'); togglePublicMobileMenu(false)">Ficha Técnica</a>
           <a href="javascript:void(0)" onclick="scrollToPublicSection('cobertura'); togglePublicMobileMenu(false)">Cobertura</a>
           <a href="javascript:void(0)" onclick="scrollToPublicSection('contacto'); togglePublicMobileMenu(false)">Contacto</a>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-top:0.65rem;">
+          <button type="button" class="btn-exec-secondary" style="justify-content:center; padding:0.52rem; font-size:0.8rem;" onclick="togglePublicMobileMenu(false); openPublicPortalAccessModal()">
+            🔑 Portal Clientes
+          </button>
+          <button type="button" class="btn-exec-cotizador" style="justify-content:center; background:#0284c7; border-color:#0284c7; padding:0.52rem; font-size:0.8rem;" onclick="togglePublicMobileMenu(false); openCotizadorLogin()">
+            🔒 Cotizador
+          </button>
         </div>
       </div>
     </nav>
@@ -3472,22 +3509,22 @@
           Proyectos integrales de automatización residencial, instalaciones eléctricas industriales y residenciales, videovigilancia CCTV, redes estructuradas y administración de servidores en Puebla y zona metropolitana.
         </p>
 
-        <div style="display:flex; flex-wrap:wrap; gap:0.7rem;">
-          <a href="/tienda" class="btn-exec-wa" style="text-decoration:none; background:#023e8a; border:none;">
-            🛒 Explorar Tienda Virtual
+        <div style="display:flex; flex-wrap:wrap; gap:0.55rem; align-items:center;">
+          <a href="/tienda" class="btn-exec-wa" style="text-decoration:none; background:#023e8a; border:none; padding:0.62rem 1.05rem; font-size:0.84rem;">
+            🛒 Tienda Virtual
           </a>
-          <button type="button" class="btn-exec-secondary" style="background:#ffffff; border-color:#cbd5e1;" onclick="scrollToPublicSection('simulador')">
+          <button type="button" class="btn-exec-secondary" style="background:#ffffff; border-color:#cbd5e1; padding:0.62rem 0.95rem; font-size:0.84rem;" onclick="scrollToPublicSection('simulador')">
             ⚡ Calcular Proyecto
           </button>
-          <button type="button" class="btn-exec-secondary" style="background:#ffffff;" onclick="togglePublicRegistration(true)">
+          <button type="button" class="btn-exec-secondary" style="background:#ffffff; padding:0.62rem 0.95rem; font-size:0.84rem;" onclick="togglePublicRegistration(true)">
             📋 Registrarme
           </button>
         </div>
 
-        <div class="exec-trust-row">
-          <span class="exec-trust-pill">✅ Ingeniería Especializada y Garantizada</span>
-          <span class="exec-trust-pill">📱 Portal en Vivo con Avance y Fotos</span>
-          <span class="exec-trust-pill">🧾 Facturación CFDI 4.0</span>
+        <div class="exec-trust-row" style="gap:0.45rem;">
+          <span class="exec-trust-pill" style="font-size:0.72rem; padding:0.28rem 0.58rem;">✅ Ingeniería Garantizada</span>
+          <span class="exec-trust-pill" style="font-size:0.72rem; padding:0.28rem 0.58rem;">📱 Portal en Vivo</span>
+          <span class="exec-trust-pill" style="font-size:0.72rem; padding:0.28rem 0.58rem;">🧾 CFDI 4.0</span>
         </div>
       </div>
 
@@ -3640,7 +3677,7 @@
         <span style="font-size:0.72rem; font-weight:800; color:#0284c7; text-transform:uppercase; letter-spacing:0.06em;">Paquetes Más Solicitados</span>
         <h2 style="font-size:1.35rem; font-weight:900; color:#0f172a; margin:0.25rem 0 0;">Soluciones Listas para Implementar</h2>
       </div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:1rem; max-width:1180px; margin:0 auto;">
+      <div class="exec-pkg-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:1rem; max-width:1180px; margin:0 auto;">
         <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:1.15rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.75rem;">
           <div>
             <span style="display:inline-block; background:#eff6ff; color:#0369a1; font-size:0.7rem; font-weight:800; padding:0.2rem 0.55rem; border-radius:999px;">📹 Videovigilancia</span>
@@ -3680,7 +3717,7 @@
       </div>
 
       <!-- Comparativa por Segmento: Residencial vs PyME vs Industrial + Pólizas -->
-      <div style="max-width:1180px; margin:1.35rem auto 0; display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:1rem;">
+      <div class="exec-tier-grid" style="max-width:1180px; margin:1.35rem auto 0; display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:1rem;">
         <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:1.15rem;">
           <div style="font-size:0.72rem; font-weight:800; color:#0284c7; text-transform:uppercase;">Nivel Residencial</div>
           <h4 style="margin:0.25rem 0 0.5rem; font-size:1rem; color:#0f172a;">🏡 Casa Segura y Conectada</h4>
@@ -3808,7 +3845,7 @@
       <div style="text-align:center; margin-bottom:1.15rem;">
         <h3 style="font-size:1.25rem; font-weight:900; color:#0f172a; margin:0;">Preguntas Frecuentes</h3>
       </div>
-      <div style="max-width:920px; margin:0 auto; display:grid; gap:0.6rem;">
+      <div style="max-width:920px; width:100%; margin:0 auto; display:grid; grid-template-columns:1fr; gap:0.65rem;">
         <details class="exec-faq-item">
           <summary><span>¿Emiten factura fiscal y trabajan con empresas (Persona Moral)?</span><span>➕</span></summary>
           <p>Sí. Emitimos factura CFDI 4.0 con desglose de IVA y retenciones aplicables según tu constancia fiscal.</p>
@@ -3855,15 +3892,16 @@
           </div>
         </div>
 
-        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.5rem;">
-          <div style="display:flex; gap:0.85rem; flex-wrap:wrap; font-size:0.82rem;">
-            <a href="aviso-privacidad.html" target="_blank" rel="noopener" style="color:#cbd5e1; text-decoration:underline;">Aviso de Privacidad</a>
-            <a href="javascript:void(0)" onclick="openPublicPortalAccessModal()" style="color:#cbd5e1; text-decoration:underline;">Portal de Clientes</a>
-            <a href="https://wa.me/522223763195?text=Hola%20GASO%20INGENIER%C3%8DA%2C%20solicito%20informaci%C3%B3n%20sobre%20un%20proyecto." target="_blank" rel="noopener" style="color:#38bdf8; text-decoration:none; font-weight:700;">
+        <div class="exec-footer-right" style="display:flex; flex-direction:column; align-items:flex-end; gap:0.5rem;">
+          <div style="display:flex; gap:0.95rem; flex-wrap:wrap; font-size:0.82rem;">
+            <a href="/tienda" style="color:#7dd3fc; text-decoration:underline; font-weight:700;">Tienda Virtual</a>
+            <a href="aviso-privacidad.html" target="_blank" rel="noopener" style="color:#e2e8f0; text-decoration:underline;">Aviso de Privacidad</a>
+            <a href="javascript:void(0)" onclick="openPublicPortalAccessModal()" style="color:#e2e8f0; text-decoration:underline;">Portal de Clientes</a>
+            <a href="https://wa.me/522223763195?text=Hola%20GASO%20INGENIER%C3%8DA%2C%20solicito%20informaci%C3%B3n%20sobre%20un%20proyecto." target="_blank" rel="noopener" style="color:#4ade80; text-decoration:none; font-weight:800;">
               📲 WhatsApp: (222) 376-3195
             </a>
           </div>
-          <span style="font-size:0.75rem; color:#64748b;">Horario: Lun–Sáb 9:00–19:00 · © 2026 GASO INGENIERÍA.</span>
+          <span style="font-size:0.78rem; color:#cbd5e1;">Horario: Lun–Sáb 9:00–19:00 · © 2026 GASO INGENIERÍA.</span>
         </div>
       </div>
     </footer>
@@ -3982,10 +4020,6 @@
     </div>
 
     <div class="public-floating-dock">
-      <button type="button" class="pub-fab-btn" style="background:#023e8a; color:#ffffff; border:2px solid #7dd3fc;" onclick="togglePublicRegistration()">
-        <span>📋</span>
-        <span>Cotizar / Registrarme</span>
-      </button>
       <a href="https://wa.me/522223763195?text=Hola%20GASO%20INGENIER%C3%8DA%2C%20me%20gustar%C3%ADa%20solicitar%20una%20cotizaci%C3%B3n." target="_blank" rel="noopener" class="pub-fab-btn pub-fab-wa">
         <span>📲</span>
         <span>WhatsApp</span>
