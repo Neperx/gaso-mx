@@ -111,6 +111,25 @@
       margin-top: 0.85rem;
     }
     .muted { color: #64748b; font-size: 0.8rem; }
+    .lightbox-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.88);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .lightbox-backdrop.open { display: flex; }
+    .lightbox-box {
+      max-width: 860px;
+      width: 100%;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+    }
     @media print {
       .no-print { display: none !important; }
       body { background: #fff; }
@@ -174,6 +193,21 @@
       <div id="portal-closed-wrap" style="display:none;">
         <h3 style="font-size:1rem; color:#475569; margin:1.25rem 0 0.5rem;">📂 Cortes Anteriores Cerrados (Historial)</h3>
         <div id="portal-closed-list"></div>
+      </div>
+    </div>
+
+    <div id="portal-lightbox" class="lightbox-backdrop no-print" onclick="if(event.target===this) closePortalPhoto()">
+      <div class="lightbox-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem 1rem; background:#0f172a; color:#fff;">
+          <div>
+            <div id="lb-title" style="font-weight:800; font-size:0.9rem;"></div>
+            <div id="lb-sub" style="font-size:0.76rem; color:#cbd5e1;"></div>
+          </div>
+          <button type="button" class="btn" onclick="closePortalPhoto()" style="background:#334155; color:#fff; border-color:#475569;">✕ Cerrar</button>
+        </div>
+        <div style="background:#0f172a; text-align:center; padding:0.5rem;">
+          <img id="lb-img" src="" alt="Evidencia" style="max-width:100%; max-height:76vh; object-fit:contain; border-radius:6px;">
+        </div>
       </div>
     </div>
   </main>
@@ -283,18 +317,72 @@
               <span>${isClosed ? "SALDO TRASPASADO AL CORTE (N.º " + (p.closedToFolio || "-") + "):" : "SALDO PENDIENTE:"}</span>
               <span>${mxn(isClosed ? p.carriedOverBalance : p.balanceAmount)} MXN</span>
             </div>
-            ${(!isClosed && p.mercadopagoUrl && p.balanceAmount > 0.01) ? `<div class="no-print" style="margin-top:0.75rem; text-align:right;"><a href="${esc(p.mercadopagoUrl)}" target="_blank" rel="noopener" class="btn btn-primary">💳 Pagar Saldo en Línea (Mercado Pago)</a></div>` : ""}
+            ${(!isClosed && p.balanceAmount > 0.01) ? `
+              <div class="no-print" style="margin-top:0.75rem; display:flex; justify-content:flex-end; gap:0.5rem; flex-wrap:wrap;">
+                <button type="button" class="btn" style="border-color:#0284c7; color:#0369a1; background:#fff;" onclick="togglePayReportBox('${esc(p.id)}')">🏦 Notificar Transferencia / Pago</button>
+                ${p.mercadopagoUrl ? `<a href="${esc(p.mercadopagoUrl)}" target="_blank" rel="noopener" class="btn btn-primary">💳 Pagar Saldo en Línea (Mercado Pago)</a>` : ""}
+              </div>
+              <div id="pay-report-box-${esc(p.id)}" class="no-print" style="display:none; margin-top:0.7rem; background:#fff; border:1px solid #93c5fd; border-radius:8px; padding:0.75rem;">
+                <div style="font-weight:800; font-size:0.84rem; color:#023e8a; margin-bottom:0.45rem;">📤 Reportar Transferencia SPEI o Pago Realizado</div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:0.5rem; margin-bottom:0.5rem;">
+                  <div>
+                    <label style="font-size:0.73rem; font-weight:700; display:block; margin-bottom:0.15rem;">Monto pagado (MXN) *</label>
+                    <input type="number" id="rp-amt-${esc(p.id)}" value="${Number(p.balanceAmount || 0).toFixed(2)}" min="1" step="0.01" style="width:100%; padding:0.42rem 0.55rem; border:1px solid #cbd5e1; border-radius:6px; font-weight:800;">
+                  </div>
+                  <div>
+                    <label style="font-size:0.73rem; font-weight:700; display:block; margin-bottom:0.15rem;">Método</label>
+                    <select id="rp-method-${esc(p.id)}" style="width:100%; padding:0.42rem 0.55rem; border:1px solid #cbd5e1; border-radius:6px; font-weight:700;">
+                      <option value="Transferencia SPEI">Transferencia SPEI</option>
+                      <option value="Depósito Bancario">Depósito Bancario</option>
+                      <option value="Efectivo">Efectivo</option>
+                      <option value="Otro">Otro</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="font-size:0.73rem; font-weight:700; display:block; margin-bottom:0.15rem;">Clave de rastreo / Referencia</label>
+                    <input type="text" id="rp-ref-${esc(p.id)}" placeholder="Ej. Folio 482910 o Banco" style="width:100%; padding:0.42rem 0.55rem; border:1px solid #cbd5e1; border-radius:6px;">
+                  </div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:0.45rem; flex-wrap:wrap;">
+                  <button type="button" class="btn" onclick="togglePayReportBox('${esc(p.id)}')" style="font-size:0.76rem; padding:0.35rem 0.65rem;">Cancelar</button>
+                  <button type="button" id="btn-rp-${esc(p.id)}" class="btn btn-green" onclick="submitReportedPayment('${esc(p.id)}')" style="font-size:0.78rem; padding:0.38rem 0.8rem;">✅ Enviar Aviso de Pago a GASO</button>
+                </div>
+              </div>
+            ` : ""}
+            ${((p.reportedPayments || []).filter(rp => rp.status === "pending").length) ? `
+              <div style="margin-top:0.65rem; background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; padding:0.55rem 0.75rem; font-size:0.79rem; color:#92400e;">
+                ${(p.reportedPayments || []).filter(rp => rp.status === "pending").map(rp => `<div>⏳ <strong>Aviso de pago en revisión:</strong> ${mxn(rp.amount)} MXN (${esc(rp.method)}${rp.reference ? " · Ref: " + esc(rp.reference) : ""}) — ${esc(rp.date)}</div>`).join("")}
+              </div>
+            ` : ""}
           </div>
+
+          ${(Array.isArray(p.tasks) && p.tasks.length) ? (() => {
+            const doneN = p.tasks.filter(t => t && t.done).length;
+            const pct = Math.round((doneN / p.tasks.length) * 100);
+            return `
+              <div style="margin-top:0.95rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:0.8rem 0.95rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.45rem;">
+                  <div style="font-weight:800; font-size:0.86rem; color:#023e8a;">🔧 Avance Técnico de Instalación</div>
+                  <div style="font-size:0.78rem; font-weight:800; color:${doneN === p.tasks.length ? '#15803d' : '#0369a1'};">${doneN} de ${p.tasks.length} pasos (${pct}%)</div>
+                </div>
+                <div style="height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-bottom:0.6rem;">
+                  <div style="height:100%; width:${pct}%; background:linear-gradient(90deg,#0284c7,#16a34a);"></div>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.35rem 0.75rem; font-size:0.79rem;">
+                  ${p.tasks.map(t => `<div style="color:${t.done ? '#15803d' : '#475569'}; font-weight:${t.done ? '700' : '500'};">${t.done ? '✅' : '⏳'} ${esc(t.title)}</div>`).join("")}
+                </div>
+              </div>`;
+          })() : ""}
 
           ${(Array.isArray(p.evidences) && p.evidences.length) ? `
             <div style="margin-top:0.95rem;">
               <div style="font-weight:800; font-size:0.86rem; color:#023e8a; margin-bottom:0.45rem;">📸 Evidencia Fotográfica de Trabajos (${p.evidences.length})</div>
               <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:0.6rem;">
-                ${p.evidences.map(ev => `
+                ${p.evidences.map((ev, evIdx) => `
                   <div style="border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; background:#fff;">
-                    <a href="${esc(ev.dataUrl)}" target="_blank" rel="noopener" title="Ver imagen completa">
+                    <button type="button" onclick="openPortalPhoto('${esc(p.id)}', ${evIdx})" title="Ampliar fotografía" style="display:block; width:100%; border:none; padding:0; background:#0f172a; cursor:zoom-in;">
                       <img src="${esc(ev.dataUrl)}" alt="${esc(ev.caption || ev.stage)}" style="width:100%; height:130px; object-fit:cover; display:block;">
-                    </a>
+                    </button>
                     <div style="padding:0.4rem 0.55rem; font-size:0.74rem;">
                       <div style="font-weight:800; color:#023e8a;">${esc(ev.stage || "Avance")} · ${esc(ev.date || "")}</div>
                       ${ev.caption ? `<div class="muted">${esc(ev.caption)}</div>` : ""}
@@ -346,6 +434,7 @@
         </div>`;
     }
 
+    let _portalProjectsById = {};
     function renderPortal(data) {
       document.getElementById("portal-loading").style.display = "none";
       document.getElementById("portal-pin-gate").style.display = "none";
@@ -353,6 +442,8 @@
       document.getElementById("portal-client-title").textContent = data.clientName || "Cliente";
 
       const all = Array.isArray(data.projects) ? data.projects : [];
+      _portalProjectsById = {};
+      all.forEach(p => { if (p && p.id) _portalProjectsById[p.id] = p; });
       const active = all.filter(p => p.status !== "Corte Cerrado");
       const closed = all.filter(p => p.status === "Corte Cerrado");
 
@@ -414,6 +505,61 @@
 
     function clearPortalSig(pid) {
       if (_sigPads[pid]) _sigPads[pid].clear();
+    }
+
+    function openPortalPhoto(pid, idx) {
+      const p = _portalProjectsById[pid];
+      const ev = p && Array.isArray(p.evidences) ? p.evidences[idx] : null;
+      if (!ev || !ev.dataUrl) return;
+      document.getElementById("lb-img").src = ev.dataUrl;
+      document.getElementById("lb-title").textContent = `${ev.stage || "Avance"} · ${ev.date || ""}`;
+      document.getElementById("lb-sub").textContent = ev.caption || "";
+      document.getElementById("portal-lightbox").classList.add("open");
+    }
+
+    function closePortalPhoto() {
+      document.getElementById("portal-lightbox").classList.remove("open");
+      document.getElementById("lb-img").src = "";
+    }
+
+    function togglePayReportBox(pid) {
+      const box = document.getElementById("pay-report-box-" + pid);
+      if (!box) return;
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    async function submitReportedPayment(pid) {
+      const amt = parseFloat(document.getElementById("rp-amt-" + pid)?.value || "0");
+      const method = (document.getElementById("rp-method-" + pid)?.value || "Transferencia SPEI").trim();
+      const reference = (document.getElementById("rp-ref-" + pid)?.value || "").trim();
+      const btn = document.getElementById("btn-rp-" + pid);
+      if (!amt || amt <= 0) {
+        alert("Ingresa un monto válido mayor a $0.00 MXN.");
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Enviando aviso..."; }
+      try {
+        const res = await fetch("/portal", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            token: PORTAL_TOKEN,
+            pin: _verifiedPortalPin,
+            action: "report_payment",
+            projectId: pid,
+            amount: amt,
+            method,
+            reference
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.message || "No se pudo enviar el aviso.");
+        renderPortal(data);
+        alert("✅ Aviso enviado a GASO Ingeniería. Validaremos el movimiento para acreditarlo en tu cuenta.");
+      } catch (err) {
+        alert("❌ " + (err.message || "Error al enviar aviso de pago."));
+        if (btn) { btn.disabled = false; btn.textContent = "✅ Enviar Aviso de Pago a GASO"; }
+      }
     }
 
     async function submitPortalApproval(pid) {

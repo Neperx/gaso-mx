@@ -4353,6 +4353,9 @@ CLABE: 722969010514249300</textarea>
           <!-- Banner de Aprobación / Firma Digital del Cliente (si aprobó desde su Link Único) -->
           <div id="prj-det-approval-banner" class="prj-card" style="display:none; background:#ecfdf5; border:1.5px solid #16a34a; padding:0.75rem 1rem;"></div>
 
+          <!-- Banner de Avisos de Pago / Transferencias reportadas por el Cliente -->
+          <div id="prj-det-reported-payments-banner" class="prj-card hide-for-tecnico" style="display:none; background:#fffbeb; border:1.5px solid #f59e0b; padding:0.75rem 1rem;"></div>
+
           <!-- Banner de Saldo de Nota Anterior (si proviene de un Corte) -->
           <div id="prj-det-prev-cut-banner" class="prj-card" style="display:none; background:#fffbeb; border:1.5px solid #f59e0b; padding:0.75rem 1rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
@@ -8316,6 +8319,43 @@ function updateDashboardKPIs() { renderDashboard(); }
         kpi('Por facturar', m.toInvoiceN, dashFmt(m.toInvoiceAmt) + ' ganado sin factura', m.toInvoiceN ? '#b45309' : '') + '</div>' +
 
         '<div class="dash-card" style="margin-bottom:0.9rem; background:#f0f9ff; border-color:#bae6fd;"><h3>🎯 Qué hacer hoy para crecer</h3>' + tips.map(t => '<div class="dash-row" style="border-color:#e0f2fe;"><span>' + t + '</span></div>').join('') + '</div>' +
+
+        (() => {
+          const actPrjs = (projectsHistory || []).filter(p => p && p.status !== 'Cancelado' && p.status !== 'Corte Cerrado');
+          if (!actPrjs.length) return '';
+          let prjPorCobrar = 0, prjCobrado = 0, prjGastos = 0, prjNetProfit = 0, prjSub = 0, pendingReportsN = 0;
+          const withBal = [];
+          actPrjs.forEach(p => {
+            recomputeProjectTotals(p);
+            prjPorCobrar += Number(p.balanceAmount || 0);
+            prjCobrado += Number(p.paidAmount || 0);
+            prjGastos += Number(p.totalExpenses || 0);
+            prjSub += Number(p.subtotalAmount || 0);
+            prjNetProfit += Number(p.netProfit ?? ((p.subtotalAmount || 0) - (p.totalExpenses || 0)));
+            const rpPend = (Array.isArray(p.reportedPayments) ? p.reportedPayments : []).filter(rp => rp && rp.status === 'pending');
+            pendingReportsN += rpPend.length;
+            if ((p.balanceAmount || 0) > 0.01) withBal.push(p);
+          });
+          withBal.sort((a, b) => (b.balanceAmount || 0) - (a.balanceAmount || 0));
+          const prjMargin = prjSub > 0 ? ((prjNetProfit / prjSub) * 100).toFixed(1) : '0.0';
+          return '<div class="dash-card" style="margin-bottom:0.9rem; border:1.5px solid #93c5fd; background:linear-gradient(180deg,#f8fbff 0%,#ffffff 120px);">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">' +
+            '<h3 style="margin:0; color:#023e8a;">💼 Salud Financiera de Proyectos y Cartera Activa</h3>' +
+            '<div style="display:flex; gap:0.4rem; flex-wrap:wrap;">' +
+            (pendingReportsN ? '<span style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:0.2rem 0.55rem; border-radius:999px; font-size:0.74rem; font-weight:800;">🔔 ' + pendingReportsN + ' transferencia(s) por validar</span>' : '') +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'projects\')" style="font-size:0.74rem;">📋 Ir a Cuentas / Proyectos</button>' +
+            '</div></div>' +
+            '<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:0.65rem; margin-bottom:0.75rem;">' +
+            kpi('Por cobrar activo', dashFmt(prjPorCobrar), withBal.length + ' cuenta(s) con saldo', '#b45309') +
+            kpi('Cobrado en proyectos', dashFmt(prjCobrado), actPrjs.length + ' proyecto(s) vigentes', '#15803d') +
+            kpi('Gastos / compras obras', dashFmt(prjGastos), 'Costo interno acumulado', '#7e22ce') +
+            kpi('Utilidad neta real', dashFmt(prjNetProfit), 'Margen real: ' + prjMargin + '% s/ subtotal', prjNetProfit >= 0 ? '#023e8a' : '#dc2626') +
+            '</div>' +
+            (withBal.length ? '<div style="font-size:0.78rem; font-weight:800; color:#334155; margin-bottom:0.35rem;">Top cuentas por cobrar:</div>' +
+              withBal.slice(0, 5).map(p => '<div class="dash-row"><span><b>' + E(getProjectDisplayFolio(p)) + '</b> · ' + E(p.clientName || '') + ' <span style="color:#64748b;">(' + E(p.status || '') + ')</span></span><span style="white-space:nowrap;"><b style="color:#b45309; margin-right:0.45rem;">' + dashFmt(p.balanceAmount) + '</b><button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'projects\'); openProjectDetail(\'' + escPrj(p.id) + '\')" style="padding:0.18rem 0.45rem; font-size:0.72rem;">📂 Abrir</button></span></div>').join('')
+            : '<div style="font-size:0.78rem; color:#15803d; font-weight:700;">✅ Sin saldos pendientes en proyectos activos.</div>') +
+            '</div>';
+        })() +
 
         '<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:0.9rem; margin-bottom:0.9rem;">' +
         '<div class="dash-card"><h3>📈 Últimos 6 meses (cotizado vs ganado)</h3>' + m.monthly.map(x => '<div style="margin-bottom:0.5rem;"><div style="display:flex; justify-content:space-between; font-size:0.72rem; color:#475569;"><b>' + x.m + '</b><span>' + dashFmt(x.quoted) + ' / <b style="color:#15803d;">' + dashFmt(x.won) + '</b></span></div><div class="dash-bar"><i style="width:' + Math.round(x.quoted / maxM * 100) + '%; background:#7dd3fc;"></i></div><div class="dash-bar" style="margin-top:2px;"><i style="width:' + Math.round(x.won / maxM * 100) + '%; background:#16a34a;"></i></div></div>').join('') + '</div>' +
@@ -16866,12 +16906,16 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         const taskPill = tasksArr.length
           ? `<div style="font-size:0.68rem; font-weight:700; color:${tasksDone === tasksArr.length ? '#15803d' : '#0369a1'}; margin-top:0.2rem;">🔧 Avance: ${tasksDone}/${tasksArr.length} (${Math.round((tasksDone / tasksArr.length) * 100)}%)</div>`
           : '';
+        const pendingRpN = (Array.isArray(p.reportedPayments) ? p.reportedPayments : []).filter(rp => rp && rp.status === 'pending').length;
+        const rpPill = pendingRpN
+          ? `<div class="hide-for-tecnico" style="font-size:0.68rem; font-weight:800; color:#b45309; margin-top:0.2rem;">🔔 ${pendingRpN} pago reportado</div>`
+          : '';
         return `
           <tr style="cursor:pointer; ${isCut ? 'opacity:0.78;' : ''}" onclick="openProjectDetail('${escPrj(p.id)}')">
             <td style="text-align:center; font-weight:900; color:#023e8a; white-space:nowrap; font-size:0.74rem; font-family:monospace;">${escPrj(dispFolio)}</td>
             <td style="font-weight:800; color:#0f172a; line-height:1.28;">${escPrj(p.clientName)}</td>
             <td title="${escPrj(scope)}"><div class="prj-scope-clamp">${p.prevFolioRef ? `<span style="color:#b45309; font-weight:700;">[De ${escPrj(p.prevFolioCode || ('N.º ' + p.prevFolioRef))}]</span> ` : ''}${escPrj(scope)}</div></td>
-            <td>${getProjectStatusBadge(p.status)}${taskPill}</td>
+            <td>${getProjectStatusBadge(p.status)}${taskPill}${rpPill}</td>
             <td class="prj-money-cell hide-for-tecnico" style="font-weight:700;">${fmtMXN(p.totalAmount)}</td>
             <td class="prj-money-cell hide-for-tecnico" style="color:${p.paidAmount > 0 ? '#15803d' : '#64748b'}; font-weight:700;">${paidTxt}</td>
             <td class="prj-money-cell hide-for-tecnico" style="font-weight:900; color:${!isCut && p.balanceAmount > 0.01 ? '#b45309' : '#15803d'};">${balCell}</td>
@@ -17009,6 +17053,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       renderProjectExpenses();
       renderProjectEvidences();
       renderProjectTasks();
+      renderReportedPaymentsBanner(p);
       renderProjectFinancialSummary();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -18948,6 +18993,68 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
       showToast(`📊 Reporte contable exportado (${list.length} proyectos).`);
+    }
+
+    function renderReportedPaymentsBanner(p) {
+      const box = document.getElementById('prj-det-reported-payments-banner');
+      if (!box) return;
+      const pend = (p && Array.isArray(p.reportedPayments) ? p.reportedPayments : []).filter(rp => rp && rp.status === 'pending');
+      if (!pend.length) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      box.style.display = 'block';
+      box.innerHTML = `
+        <div style="font-weight:900; color:#92400e; font-size:0.9rem; margin-bottom:0.45rem;">🔔 PAGOS / TRANSFERENCIAS REPORTADOS POR EL CLIENTE (${pend.length})</div>
+        <div style="display:flex; flex-direction:column; gap:0.45rem;">
+          ${pend.map(rp => `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; background:#fff; border:1px solid #fcd34d; border-radius:8px; padding:0.55rem 0.75rem;">
+              <div style="font-size:0.81rem; color:#451a03;">
+                <strong>${fmtMXN(rp.amount)} MXN</strong> · ${escPrj(rp.method || 'Transferencia')}
+                ${rp.reference ? ` · Ref: <code>${escPrj(rp.reference)}</code>` : ''}
+                <span style="color:#78350f;"> (${escPrj(rp.date || '')})</span>
+              </div>
+              <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                <button type="button" class="btn btn-success btn-sm" onclick="validateReportedPayment('${escPrj(rp.id)}')" style="background:#16a34a; border-color:#16a34a; font-weight:800;">✅ Validar y Aplicar Abono</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="dismissReportedPayment('${escPrj(rp.id)}')" style="color:#dc2626; border-color:#fca5a5;">✕ Descartar</button>
+              </div>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    function validateReportedPayment(rpId) {
+      const p = getActiveProject();
+      if (!p || !Array.isArray(p.reportedPayments)) return;
+      const rp = p.reportedPayments.find(x => x && x.id === rpId && x.status === 'pending');
+      if (!rp) return;
+      p.payments = Array.isArray(p.payments) ? p.payments : [];
+      p.payments.push({
+        date: rp.date || new Date().toISOString().slice(0, 10),
+        concept: `${rp.method || 'Transferencia'}${rp.reference ? ' (Ref: ' + rp.reference + ')' : ''} — Validado del Portal`,
+        amount: Number(rp.amount) || 0
+      });
+      rp.status = 'applied';
+      rp.appliedAt = new Date().toISOString();
+      p._u = Date.now();
+      recomputeProjectTotals(p);
+      renderProjectPayments();
+      renderReportedPaymentsBanner(p);
+      renderProjectFinancialSummary();
+      const statusSel = document.getElementById('prj-det-status');
+      if (statusSel) statusSel.value = p.status;
+      persistProjects(`✅ Abono de ${fmtMXN(rp.amount)} MXN acreditado en la cuenta.`);
+    }
+
+    function dismissReportedPayment(rpId) {
+      const p = getActiveProject();
+      if (!p || !Array.isArray(p.reportedPayments)) return;
+      const rp = p.reportedPayments.find(x => x && x.id === rpId);
+      if (!rp) return;
+      rp.status = 'dismissed';
+      p._u = Date.now();
+      renderReportedPaymentsBanner(p);
+      persistProjects('Aviso de pago descartado.');
     }
 
     function openResetProjectsControlModal() {

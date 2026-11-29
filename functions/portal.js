@@ -75,6 +75,23 @@ function sanitizeProjectForClient(p) {
         caption: String(ev.caption || ""),
         dataUrl: ev.dataUrl
       })),
+    tasks: (Array.isArray(p.tasks) ? p.tasks : [])
+      .filter((t) => t && t.title)
+      .slice(0, 30)
+      .map((t) => ({
+        title: String(t.title || ""),
+        done: !!t.done
+      })),
+    reportedPayments: (Array.isArray(p.reportedPayments) ? p.reportedPayments : [])
+      .slice(-10)
+      .map((rp) => ({
+        id: String(rp.id || ""),
+        date: String(rp.date || ""),
+        amount: Number(rp.amount) || 0,
+        method: String(rp.method || "Transferencia"),
+        reference: String(rp.reference || ""),
+        status: String(rp.status || "pending")
+      })),
     items,
     payments
   };
@@ -280,6 +297,53 @@ export async function onRequestPost(context) {
       return resp(200, {
         ok: true,
         approved: true,
+        locked: false,
+        clientName: link.client_name,
+        projects
+      });
+    }
+
+    if (action === "report_payment") {
+      const projectId = String(body.projectId || "").trim();
+      const amount = Number(body.amount);
+      const method = String(body.method || "Transferencia SPEI").trim().slice(0, 40);
+      const reference = String(body.reference || "").trim().slice(0, 160);
+      const note = String(body.note || "").trim().slice(0, 240);
+
+      if (!projectId) return resp(400, { ok: false, message: "Falta identificar el proyecto." });
+      if (!Number.isFinite(amount) || amount <= 0) return resp(400, { ok: false, message: "Ingresa un monto mayor a $0.00 MXN." });
+
+      const pRow = await db.prepare("SELECT id, data FROM gaso_projects WHERE id = ?1").bind(projectId).first();
+      if (!pRow || !pRow.data) return resp(404, { ok: false, message: "Proyecto no encontrado." });
+      const pObj = JSON.parse(pRow.data);
+      if (normalizeClientKey(pObj.clientName) !== link.client_key) {
+        return resp(403, { ok: false, message: "No autorizado para este proyecto." });
+      }
+
+      const nowIso = new Date().toISOString();
+      pObj.reportedPayments = Array.isArray(pObj.reportedPayments) ? pObj.reportedPayments : [];
+      if (pObj.reportedPayments.length >= 20) pObj.reportedPayments = pObj.reportedPayments.slice(-19);
+      pObj.reportedPayments.push({
+        id: "rp-" + Date.now().toString(36),
+        date: nowIso.slice(0, 10),
+        reportedAt: nowIso,
+        amount: Math.round(amount * 100) / 100,
+        method,
+        reference,
+        note,
+        status: "pending",
+        viaTokenPrefix: token.slice(0, 8)
+      });
+      pObj._u = Math.max(Number(pObj._u) || 0, Date.now());
+
+      await db.prepare(
+        "UPDATE gaso_projects SET data = ?1, updated_at = CURRENT_TIMESTAMP WHERE id = ?2"
+      ).bind(JSON.stringify(pObj), pRow.id).run();
+
+      const projects = await loadClientProjects(db, link.client_key);
+      return resp(200, {
+        ok: true,
+        paymentReported: true,
         locked: false,
         clientName: link.client_name,
         projects
