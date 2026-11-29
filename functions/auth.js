@@ -11,16 +11,19 @@ function loadUsers(env) {
   };
   add(env.ADMIN_USER, env.ADMIN_PASSWORD, "SUPERADMIN", "Superusuario — Dirección General", env.ADMIN_EMAIL);
   add(env.VENTAS_USER, env.VENTAS_PASSWORD, "VENTAS", "Ejecutivo de Ventas");
+  add(env.TECNICO_USER, env.TECNICO_PASSWORD, "TECNICO", "Técnico / Instalador en Campo");
+  const ALLOWED_ROLES = ["SUPERADMIN", "VENTAS", "COTIZADOR", "TECNICO"];
   try {
-    (JSON.parse(env.USERS_JSON || "[]") || []).forEach((u) =>
+    (JSON.parse(env.USERS_JSON || "[]") || []).forEach((u) => {
+      const r = String(u.role || "VENTAS").toUpperCase();
       add(
         u.username,
         u.password,
-        u.role === "SUPERADMIN" ? "SUPERADMIN" : (u.role || "VENTAS"),
+        ALLOWED_ROLES.includes(r) ? r : "VENTAS",
         u.fullName || u.username,
         u.email
-      )
-    );
+      );
+    });
   } catch (e) { /* USERS_JSON inválido: se ignora */ }
   return users;
 }

@@ -1606,6 +1606,19 @@
     .role-superadmin { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
     .role-ventas { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
     .role-cotizador { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .role-tecnico { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    body.role-is-tecnico .hide-for-tecnico,
+    body.role-is-tecnico .nav-tab-btn:not(#tab-btn-projects),
+    body.role-is-tecnico .bottom-nav-item:not(#bnav-btn-projects),
+    body.role-is-tecnico #prj-kpi-grid,
+    body.role-is-tecnico #prj-collection-alerts,
+    body.role-is-tecnico #prj-det-expenses-card,
+    body.role-is-tecnico #prj-det-payments-card,
+    body.role-is-tecnico #prj-det-wa-card,
+    body.role-is-tecnico #prj-det-fiscal-row,
+    body.role-is-tecnico .prj-ai-box {
+      display: none !important;
+    }
     .user-chip-top {
       display: inline-flex;
       align-items: center;
@@ -4225,13 +4238,16 @@ CLABE: 722969010514249300</textarea>
               <p style="font-size:0.84rem; color:var(--gray-500); margin:0.2rem 0 0;">Cuentas abiertas por proyecto, partidas acumuladas con IA, historial multi-abono, WhatsApp de cobro y Estado de Cuenta PDF.</p>
             </div>
             <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="openResetProjectsControlModal()" title="Reiniciar control o numeración de notas" style="color:#475569;">
+              <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="exportProjectsAccountingCSV()" title="Exportar reporte contable y rentabilidad real de proyectos a CSV / Excel" style="color:#15803d; border-color:#86efac; background:#f0fdf4; font-weight:700;">
+                📊 Reporte Contable (CSV)
+              </button>
+              <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="openResetProjectsControlModal()" title="Reiniciar control o numeración de notas" style="color:#475569;">
                 🔄 Reiniciar Control
               </button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="openLaborCatalogModal()" title="Administrar tabulador rápido de precios de mano de obra">
+              <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="openLaborCatalogModal()" title="Administrar tabulador rápido de precios de mano de obra">
                 ⚡ Tabulador Mano de Obra
               </button>
-              <button type="button" class="btn btn-primary" onclick="createNewProjectAccount()" style="background:#023e8a; border-color:#023e8a; font-weight:800;">
+              <button type="button" class="btn btn-primary hide-for-tecnico" onclick="createNewProjectAccount()" style="background:#023e8a; border-color:#023e8a; font-weight:800;">
                 + Nuevo Proyecto / Cuenta
               </button>
             </div>
@@ -4265,19 +4281,19 @@ CLABE: 722969010514249300</textarea>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
               <div class="prj-pill-bar" id="prj-filter-pills">
                 <button type="button" class="prj-pill active" data-filter="all" onclick="setProjectFilter('all')">Todos</button>
-                <button type="button" class="prj-pill" data-filter="pending" onclick="setProjectFilter('pending')">💰 Con Saldo Pendiente</button>
-                <button type="button" class="prj-pill" data-filter="exec_due" onclick="setProjectFilter('exec_due')">🚨 Ejecutado / Por Cobrar</button>
+                <button type="button" class="prj-pill hide-for-tecnico" data-filter="pending" onclick="setProjectFilter('pending')">💰 Con Saldo Pendiente</button>
+                <button type="button" class="prj-pill hide-for-tecnico" data-filter="exec_due" onclick="setProjectFilter('exec_due')">🚨 Ejecutado / Por Cobrar</button>
                 <button type="button" class="prj-pill" data-filter="quoted" onclick="setProjectFilter('quoted')">📝 Cotizados</button>
-                <button type="button" class="prj-pill" data-filter="recurring" onclick="setProjectFilter('recurring')">🔁 Pólizas</button>
-                <button type="button" class="prj-pill" data-filter="paid" onclick="setProjectFilter('paid')">✅ Liquidados</button>
-                <button type="button" class="prj-pill" data-filter="cuts" onclick="setProjectFilter('cuts')">✂️ Cortes Cerrados</button>
+                <button type="button" class="prj-pill hide-for-tecnico" data-filter="recurring" onclick="setProjectFilter('recurring')">🔁 Pólizas</button>
+                <button type="button" class="prj-pill hide-for-tecnico" data-filter="paid" onclick="setProjectFilter('paid')">✅ Liquidados</button>
+                <button type="button" class="prj-pill hide-for-tecnico" data-filter="cuts" onclick="setProjectFilter('cuts')">✂️ Cortes Cerrados</button>
               </div>
               <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
                 <input type="text" id="prj-search-input" class="form-input no-uppercase" oninput="renderProjectsDashboard()" placeholder="🔍 Buscar N.º, cliente o alcance..." style="min-width:220px; font-size:0.82rem; padding:0.4rem 0.65rem;">
                 <select id="prj-sort-select" class="form-input" onchange="renderProjectsDashboard()" style="font-size:0.82rem; padding:0.4rem 0.6rem; font-weight:700;">
                   <option value="folio_asc">Orden: Folio N.º ↑</option>
                   <option value="folio_desc">Orden: Folio N.º ↓</option>
-                  <option value="balance_desc">Mayor Saldo Pendiente</option>
+                  <option value="balance_desc" class="hide-for-tecnico">Mayor Saldo Pendiente</option>
                 </select>
               </div>
             </div>
@@ -4292,9 +4308,9 @@ CLABE: 722969010514249300</textarea>
                   <th style="width:14%;">Cliente / Proyecto</th>
                   <th>Alcance Principal</th>
                   <th style="width:148px;">Estatus</th>
-                  <th style="text-align:right; width:98px;">Monto Total</th>
-                  <th style="text-align:right; width:106px;">Abonos / A cuenta</th>
-                  <th style="text-align:right; width:106px;">Saldo Pendiente</th>
+                  <th class="hide-for-tecnico" style="text-align:right; width:98px;">Monto Total</th>
+                  <th class="hide-for-tecnico" style="text-align:right; width:106px;">Abonos / A cuenta</th>
+                  <th class="hide-for-tecnico" style="text-align:right; width:106px;">Saldo Pendiente</th>
                   <th style="text-align:center; width:112px;">Acciones</th>
                 </tr>
               </thead>
@@ -4319,18 +4335,18 @@ CLABE: 722969010514249300</textarea>
                 <option value="Corte Cerrado">✂️ Corte Cerrado</option>
                 <option value="Cancelado">⛔ Cancelado</option>
               </select>
-              <button type="button" id="btn-prj-approve-to-cobrar" class="btn btn-success btn-sm" onclick="approveQuotedProjectToCobrar()" style="display:none; font-weight:800; background:#16a34a; border-color:#16a34a;" title="Aprobar este proyecto cotizado y pasarlo a ejecución / cuentas por cobrar">✅ Aprobar → Por Cobrar</button>
+              <button type="button" id="btn-prj-approve-to-cobrar" class="btn btn-success btn-sm hide-for-tecnico" onclick="approveQuotedProjectToCobrar()" style="display:none; font-weight:800; background:#16a34a; border-color:#16a34a;" title="Aprobar este proyecto cotizado y pasarlo a ejecución / cuentas por cobrar">✅ Aprobar → Por Cobrar</button>
             </div>
             <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" onclick="saveActiveProjectNow(true)" style="font-weight:700; color:#15803d; border-color:#86efac;">💾 Guardar</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="cutProjectToNewNote()" style="font-weight:800; color:#9a3412; border-color:#fdba74; background:#fff7ed;" title="Cerrar esta nota y abrir una nueva arrastrando el saldo pendiente">✂️ Hacer Corte / Nueva Nota</button>
+              <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="cutProjectToNewNote()" style="font-weight:800; color:#9a3412; border-color:#fdba74; background:#fff7ed;" title="Cerrar esta nota y abrir una nueva arrastrando el saldo pendiente">✂️ Hacer Corte / Nueva Nota</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="openProjectSurtidoModal()" style="font-weight:800; color:#0369a1; border-color:#7dd3fc; background:#f0f9ff;" title="Agrupar partidas por proveedor (Syscom, CT, Tecnosinergia) para compra y surtido">📦 Surtido Proveedores</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="convertProjectToSalesNote()" style="font-weight:700; color:#0f172a; border-color:#94a3b8;" title="Enviar partidas y saldo al Cotizador como Nota de Venta oficial (NV)">🧾 Pasar a Nota de Venta</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="openProjectPortalModal()" style="font-weight:800; color:#6d28d9; border-color:#c4b5fd; background:#f5f3ff;" title="Generar o administrar link único seguro para que tu cliente vea sus cuentas">🔗 Link Único Cliente</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="openProjectMercadoPago()" style="font-weight:700; color:#0284c7; border-color:#7dd3fc;">💳 Link Mercado Pago</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="openProjectWhatsApp(null, true)" style="font-weight:700; color:#16a34a; border-color:#86efac;">📲 WhatsApp</button>
-              <button type="button" class="btn btn-primary btn-sm" id="btn-prj-export-pdf" onclick="exportProjectPDF()" style="background:#023e8a; border-color:#023e8a; font-weight:800;">📥 Descargar PDF</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="deleteActiveProject()" style="color:#dc2626; border-color:#fca5a5;" title="Eliminar proyecto">🗑️</button>
+              <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="convertProjectToSalesNote()" style="font-weight:700; color:#0f172a; border-color:#94a3b8;" title="Enviar partidas y saldo al Cotizador como Nota de Venta oficial (NV)">🧾 Pasar a Nota de Venta</button>
+              <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="openProjectPortalModal()" style="font-weight:800; color:#6d28d9; border-color:#c4b5fd; background:#f5f3ff;" title="Generar o administrar link único seguro para que tu cliente vea sus cuentas">🔗 Link Único Cliente</button>
+              <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="openProjectMercadoPago()" style="font-weight:700; color:#0284c7; border-color:#7dd3fc;">💳 Link Mercado Pago</button>
+              <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="openProjectWhatsApp(null, true)" style="font-weight:700; color:#16a34a; border-color:#86efac;">📲 WhatsApp</button>
+              <button type="button" class="btn btn-primary btn-sm hide-for-tecnico" id="btn-prj-export-pdf" onclick="exportProjectPDF()" style="background:#023e8a; border-color:#023e8a; font-weight:800;">📥 Descargar PDF</button>
+              <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="deleteActiveProject()" style="color:#dc2626; border-color:#fca5a5;" title="Eliminar proyecto">🗑️</button>
             </div>
           </div>
 
@@ -4375,7 +4391,7 @@ CLABE: 722969010514249300</textarea>
               <label style="font-size:0.75rem; font-weight:700; color:var(--gray-600); display:block; margin-bottom:0.2rem;">Concepto / Alcance Principal del Proyecto:</label>
               <textarea id="prj-det-concept" class="form-input no-uppercase" rows="2" onchange="onProjectMetaChanged()" placeholder="Ej. Servicios Integrales de Telecomunicaciones RF, Redes Wi-Fi, Videovigilancia..." style="width:100%; font-size:0.84rem;"></textarea>
             </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; padding-top:0.5rem; border-top:1px dashed var(--gray-200);">
+            <div id="prj-det-fiscal-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; padding-top:0.5rem; border-top:1px dashed var(--gray-200);">
               <div style="display:flex; gap:1rem; flex-wrap:wrap; align-items:center; font-size:0.8rem;">
                 <label style="display:inline-flex; align-items:center; gap:0.35rem; font-weight:700; color:#0f172a; cursor:pointer;">
                   <input type="checkbox" id="prj-det-use-iva" onchange="onProjectMetaChanged()"> 🧾 Con Factura (+16% IVA opcional)
@@ -4418,7 +4434,7 @@ CLABE: 722969010514249300</textarea>
           <div class="prj-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
               <h3 style="margin:0; font-size:1rem; color:#023e8a;">1. DETALLE TÉCNICO Y DESGLOSE DE PARTIDAS (<span id="prj-det-items-count">0</span> SERVICIOS)</h3>
-              <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+              <div class="hide-for-tecnico" style="display:flex; gap:0.45rem; flex-wrap:wrap;">
                 <button type="button" class="btn btn-outline btn-sm" onclick="openLaborCatalogModal(true)" style="font-weight:700; color:#0369a1; border-color:#7dd3fc;">
                   ⚡ Tabulador Rápido
                 </button>
@@ -4428,16 +4444,16 @@ CLABE: 722969010514249300</textarea>
               </div>
             </div>
             <div class="prj-table-wrap">
-              <table class="crm-table" style="width:100%; font-size:0.8rem;">
+              <table class="crm-table" id="prj-det-items-table" style="width:100%; font-size:0.8rem;">
                 <thead>
                   <tr>
                     <th style="width:52px; text-align:center;">N.º</th>
                     <th style="min-width:280px;">Título y Descripción del Servicio Técnico</th>
                     <th style="width:74px; text-align:center;">Cant.</th>
                     <th style="width:78px; text-align:center;">Unidad</th>
-                    <th style="width:110px; text-align:right;">P. Unitario</th>
-                    <th style="width:115px; text-align:right;">Importe Total</th>
-                    <th style="width:92px; text-align:center;">Acciones</th>
+                    <th class="hide-for-tecnico" style="width:110px; text-align:right;">P. Unitario</th>
+                    <th class="hide-for-tecnico" style="width:115px; text-align:right;">Importe Total</th>
+                    <th class="hide-for-tecnico" style="width:92px; text-align:center;">Acciones</th>
                   </tr>
                 </thead>
                 <tbody id="prj-det-items-tbody"></tbody>
@@ -4448,7 +4464,7 @@ CLABE: 722969010514249300</textarea>
           <!-- 2. HISTORIAL DE ABONOS + WHATSAPP ACTUALIZADO -->
           <div class="prj-detail-grid">
             <!-- Historial de abonos y balance -->
-            <div class="prj-card">
+            <div class="prj-card" id="prj-det-payments-card">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
                 <h3 style="margin:0; font-size:0.98rem; color:#023e8a;">2. CONTROL FINANCIERO E HISTORIAL DE ABONOS</h3>
                 <button type="button" class="btn btn-primary btn-sm" onclick="addProjectPayment()" style="background:#16a34a; border-color:#16a34a; font-weight:700;">
@@ -4472,7 +4488,7 @@ CLABE: 722969010514249300</textarea>
             </div>
 
             <!-- WhatsApp actualizado -->
-            <div class="prj-card">
+            <div class="prj-card" id="prj-det-wa-card">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
                 <h3 style="margin:0; font-size:0.98rem; color:#15803d;">📲 MENSAJE DE WHATSAPP ACTUALIZADO</h3>
                 <div style="display:flex; gap:0.4rem;">
@@ -4542,6 +4558,32 @@ CLABE: 722969010514249300</textarea>
               </div>
             </div>
             <div id="prj-det-evidences-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:0.75rem;"></div>
+          </div>
+
+          <!-- 5. CHECKLIST TÉCNICO DE INSTALACIÓN Y AVANCE EN CAMPO -->
+          <div class="prj-card" id="prj-det-tasks-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.75rem;">
+              <div>
+                <h3 style="margin:0; font-size:0.98rem; color:#023e8a;">5. CHECKLIST TÉCNICO DE INSTALACIÓN Y AVANCE EN CAMPO</h3>
+                <div style="font-size:0.74rem; color:#64748b;">Control operativo por hitos de obra para técnicos en sitio y supervisión.</div>
+              </div>
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+                <span id="prj-tasks-progress-label" style="font-size:0.78rem; font-weight:800; color:#0369a1; background:#f0f9ff; border:1px solid #bae6fd; padding:0.26rem 0.6rem; border-radius:999px;">0/0 (0%)</span>
+                <button type="button" class="btn btn-outline btn-sm" onclick="addDefaultInstallTasks()" style="font-weight:700; color:#0369a1; border-color:#7dd3fc;">
+                  ⚡ Plantilla Obra Estándar
+                </button>
+              </div>
+            </div>
+            <div style="height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-bottom:0.75rem;">
+              <div id="prj-tasks-progress-bar" style="height:100%; width:0%; background:linear-gradient(90deg,#0284c7,#16a34a); transition:width 0.25s;"></div>
+            </div>
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+              <input type="text" id="prj-task-new-input" class="form-input no-uppercase" placeholder="Ej: Canalización conduit 3/4 en fachada norte..." style="flex:1; min-width:220px; font-size:0.82rem; padding:0.38rem 0.6rem;" onkeydown="if(event.key==='Enter'){event.preventDefault(); addProjectTask();}">
+              <button type="button" class="btn btn-primary btn-sm" onclick="addProjectTask()" style="background:#023e8a; border-color:#023e8a; font-weight:700;">
+                + Agregar Tarea
+              </button>
+            </div>
+            <div id="prj-det-tasks-list" style="display:flex; flex-direction:column; gap:0.45rem;"></div>
           </div>
         </div>
       </div>
@@ -5179,6 +5221,10 @@ CLABE: 722969010514249300</textarea>
             <span class="role-badge role-cotizador">👁️ Solo Cotizador (Restringido)</span>
             <p style="margin-top:0.3rem; color:#475569;">Solo puede elaborar e imprimir cotizaciones usando el catálogo. Oculta CRM, Dashboard financiero y configuración de usuarios.</p>
           </div>
+          <div>
+            <span class="role-badge role-tecnico">👷 Técnico / Campo (Obra)</span>
+            <p style="margin-top:0.3rem; color:#475569;">Acceso exclusivo a Proyectos/Obra: alcances técnicos, surtido, checklist de instalación y subida de fotos. <strong>Oculta</strong> precios, abonos, gastos y utilidades.</p>
+          </div>
         </div>
 
         <!-- Users Table -->
@@ -5794,6 +5840,7 @@ CLABE: 722969010514249300</textarea>
               <option value="SUPERADMIN">👑 Superusuario (Control Total y Administración de Usuarios)</option>
               <option value="VENTAS" selected>💼 Ventas / Ejecutivo Comercial (Cotizador + Catálogo + CRM)</option>
               <option value="COTIZADOR">👁️ Solo Cotizador (Solo Cotizador y Catálogo)</option>
+              <option value="TECNICO">👷 Técnico / Campo (Solo Proyectos asignados, Surtido, Checklist y Fotos)</option>
             </select>
           </div>
         </div>
@@ -13605,6 +13652,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
 
       _appIsLocked = true;
       document.body.classList.remove("app-authenticated");
+      document.body.classList.remove("role-is-tecnico");
       overlay.classList.remove("hidden-gate");
 
       // Cerrar caja fuerte si estaba abierta
@@ -13754,6 +13802,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       syncPlatformModeClasses();
 
       document.body.classList.remove("app-authenticated");
+      document.body.classList.remove("role-is-tecnico");
       const _ov = document.getElementById("auth-login-overlay");
       if (_ov && !isAppMode) _ov.classList.add("hidden-gate");
 
@@ -13918,12 +13967,14 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       const roleLabels = {
         "SUPERADMIN": "Superusuario",
         "VENTAS": "Ventas",
-        "COTIZADOR": "Cotizador"
+        "COTIZADOR": "Cotizador",
+        "TECNICO": "Técnico / Campo"
       };
       const roleIcons = {
         "SUPERADMIN": "👑",
         "VENTAS": "💼",
-        "COTIZADOR": "👁️"
+        "COTIZADOR": "👁️",
+        "TECNICO": "👷"
       };
       if (iconEl) iconEl.textContent = roleIcons[user.role] || "👤";
       if (nameEl) nameEl.textContent = user.username;
@@ -13940,6 +13991,9 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       const isSuper = user.role === "SUPERADMIN";
       const isVentas = user.role === "VENTAS";
       const isCotizador = user.role === "COTIZADOR";
+      const isTecnico = user.role === "TECNICO";
+
+      document.body.classList.toggle("role-is-tecnico", isTecnico);
 
       const btnUsers = document.getElementById("tab-btn-users");
       const btnVault = document.getElementById("tab-btn-vault");
@@ -13954,8 +14008,8 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       if (btnUsers) btnUsers.style.display = isSuper ? "inline-flex" : "none";
       if (btnDash) btnDash.style.display = isSuper ? "inline-flex" : "none";
       if (btnCrm) btnCrm.style.display = (isSuper || isVentas) ? "inline-flex" : "none";
-      if (btnPrj) btnPrj.style.display = (isSuper || isVentas) ? "inline-flex" : "none";
-      if (bnavPrj) bnavPrj.style.display = (isSuper || isVentas) ? "flex" : "none";
+      if (btnPrj) btnPrj.style.display = (isSuper || isVentas || isTecnico) ? "inline-flex" : "none";
+      if (bnavPrj) bnavPrj.style.display = (isSuper || isVentas || isTecnico) ? "flex" : "none";
 
       // Lock issuer fiscal/banking fields if not SUPERADMIN
       const issuerIds = ["company-name", "company-tagline", "company-rfc", "company-phone", "company-address", "company-email", "company-professional", "banking-details"];
@@ -13967,9 +14021,11 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         }
       });
 
-      // If current active tab is restricted, switch back to cotizador
+      // If current active tab is restricted, switch to allowed tab
       const activePane = document.querySelector(".tab-pane.active");
-      if (activePane) {
+      if (isTecnico) {
+        if (!activePane || activePane.id !== "pane-projects") switchTab("projects");
+      } else if (activePane) {
         if (activePane.id === "pane-users" && !isSuper) switchTab("cotizador");
         if (activePane.id === "pane-vault" && !isSuper) switchTab("cotizador");
         if (activePane.id === "pane-dashboard" && !isSuper) switchTab("cotizador");
@@ -13996,6 +14052,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       safeStorage.setItem("gaso_active_session", "");
       document.getElementById("login-password").value = "";
       document.body.classList.remove("app-authenticated");
+      document.body.classList.remove("role-is-tecnico");
       const isApp = document.documentElement.classList.contains("is-app-mode") || document.body.classList.contains("is-app-mode");
       const overlay = document.getElementById("auth-login-overlay");
       if (overlay) {
@@ -14039,7 +14096,9 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
             ? `<span class="role-badge role-superadmin">👑 Superusuario</span>`
             : (u.role === "VENTAS"
               ? `<span class="role-badge role-ventas">💼 Ventas y CRM</span>`
-              : `<span class="role-badge role-cotizador">👁️ Solo Cotizador</span>`);
+              : (u.role === "TECNICO"
+                ? `<span class="role-badge role-tecnico">👷 Técnico / Campo</span>`
+                : `<span class="role-badge role-cotizador">👁️ Solo Cotizador</span>`));
 
           const statusBadge = u.status === "active"
             ? `<span class="status-pill status-approved">🟢 Activo</span>`
@@ -16802,20 +16861,25 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         const balCell = isCut
           ? `<span style="font-size:0.74rem; color:#64748b;">A ${escPrj(p.closedToFolioCode || ('N.º ' + (p.closedToFolio || '-')))} (${fmtMXN(p.carriedOverBalance || 0)})</span>`
           : fmtMXN(p.balanceAmount);
+        const tasksArr = Array.isArray(p.tasks) ? p.tasks : [];
+        const tasksDone = tasksArr.filter(t => t && t.done).length;
+        const taskPill = tasksArr.length
+          ? `<div style="font-size:0.68rem; font-weight:700; color:${tasksDone === tasksArr.length ? '#15803d' : '#0369a1'}; margin-top:0.2rem;">🔧 Avance: ${tasksDone}/${tasksArr.length} (${Math.round((tasksDone / tasksArr.length) * 100)}%)</div>`
+          : '';
         return `
           <tr style="cursor:pointer; ${isCut ? 'opacity:0.78;' : ''}" onclick="openProjectDetail('${escPrj(p.id)}')">
             <td style="text-align:center; font-weight:900; color:#023e8a; white-space:nowrap; font-size:0.74rem; font-family:monospace;">${escPrj(dispFolio)}</td>
             <td style="font-weight:800; color:#0f172a; line-height:1.28;">${escPrj(p.clientName)}</td>
             <td title="${escPrj(scope)}"><div class="prj-scope-clamp">${p.prevFolioRef ? `<span style="color:#b45309; font-weight:700;">[De ${escPrj(p.prevFolioCode || ('N.º ' + p.prevFolioRef))}]</span> ` : ''}${escPrj(scope)}</div></td>
-            <td>${getProjectStatusBadge(p.status)}</td>
-            <td class="prj-money-cell" style="font-weight:700;">${fmtMXN(p.totalAmount)}</td>
-            <td class="prj-money-cell" style="color:${p.paidAmount > 0 ? '#15803d' : '#64748b'}; font-weight:700;">${paidTxt}</td>
-            <td class="prj-money-cell" style="font-weight:900; color:${!isCut && p.balanceAmount > 0.01 ? '#b45309' : '#15803d'};">${balCell}</td>
+            <td>${getProjectStatusBadge(p.status)}${taskPill}</td>
+            <td class="prj-money-cell hide-for-tecnico" style="font-weight:700;">${fmtMXN(p.totalAmount)}</td>
+            <td class="prj-money-cell hide-for-tecnico" style="color:${p.paidAmount > 0 ? '#15803d' : '#64748b'}; font-weight:700;">${paidTxt}</td>
+            <td class="prj-money-cell hide-for-tecnico" style="font-weight:900; color:${!isCut && p.balanceAmount > 0.01 ? '#b45309' : '#15803d'};">${balCell}</td>
             <td style="text-align:center; white-space:nowrap;" onclick="event.stopPropagation()">
               <div class="prj-actions-wrap">
-                <button type="button" class="btn btn-outline btn-sm" onclick="openProjectDetail('${escPrj(p.id)}')" title="Abrir estado de cuenta">✏️</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="openProjectWhatsApp('${escPrj(p.id)}', true)" title="Enviar estado de cuenta por WhatsApp" style="color:#16a34a;">📲</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="exportProjectPDF('${escPrj(p.id)}')" title="Descargar Estado de Cuenta PDF" style="color:#023e8a;">📥</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="openProjectDetail('${escPrj(p.id)}')" title="Abrir proyecto">✏️</button>
+                <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="openProjectWhatsApp('${escPrj(p.id)}', true)" title="Enviar estado de cuenta por WhatsApp" style="color:#16a34a;">📲</button>
+                <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="exportProjectPDF('${escPrj(p.id)}')" title="Descargar Estado de Cuenta PDF" style="color:#023e8a;">📥</button>
               </div>
             </td>
           </tr>`;
@@ -16944,6 +17008,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       renderProjectPayments();
       renderProjectExpenses();
       renderProjectEvidences();
+      renderProjectTasks();
       renderProjectFinancialSummary();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -17060,9 +17125,9 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           </td>
           <td><input type="number" class="form-input" value="${it.qty ?? 1}" min="0" step="0.5" oninput="updateProjectItem(${idx}, 'qty', this.value)" style="width:100%; text-align:center; font-weight:700; font-size:0.8rem; padding:0.3rem;"></td>
           <td><input type="text" class="form-input no-uppercase" value="${escPrj(it.unit || 'Serv.')}" oninput="updateProjectItem(${idx}, 'unit', this.value)" style="width:100%; text-align:center; font-size:0.78rem; padding:0.3rem;"></td>
-          <td><input type="number" class="form-input" value="${it.unitPrice ?? 0}" min="0" step="10" oninput="updateProjectItem(${idx}, 'unitPrice', this.value)" style="width:100%; text-align:right; font-weight:700; font-size:0.8rem; padding:0.3rem;"></td>
-          <td style="text-align:right; font-weight:800; color:#0f172a;" id="prj-item-tot-${idx}">${fmtMXN((parseFloat(it.qty)||0)*(parseFloat(it.unitPrice)||0))}</td>
-          <td style="text-align:center; white-space:nowrap;">
+          <td class="hide-for-tecnico"><input type="number" class="form-input" value="${it.unitPrice ?? 0}" min="0" step="10" oninput="updateProjectItem(${idx}, 'unitPrice', this.value)" style="width:100%; text-align:right; font-weight:700; font-size:0.8rem; padding:0.3rem;"></td>
+          <td class="hide-for-tecnico" style="text-align:right; font-weight:800; color:#0f172a;" id="prj-item-tot-${idx}">${fmtMXN((parseFloat(it.qty)||0)*(parseFloat(it.unitPrice)||0))}</td>
+          <td class="hide-for-tecnico" style="text-align:center; white-space:nowrap;">
             <button type="button" class="btn btn-outline btn-sm" onclick="moveProjectItem(${idx}, -1)" title="Subir" style="padding:0.15rem 0.35rem;">↑</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="moveProjectItem(${idx}, 1)" title="Bajar" style="padding:0.15rem 0.35rem;">↓</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="removeProjectItem(${idx})" title="Eliminar" style="padding:0.15rem 0.35rem; color:#dc2626;">✕</button>
@@ -17948,6 +18013,80 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           curY += 60;
         }
 
+        const loadPdfImage = (src) => new Promise((resolve) => {
+          if (!src) return resolve(null);
+          const im = new Image();
+          const tmr = setTimeout(() => resolve(null), 3000);
+          im.onload = () => { clearTimeout(tmr); resolve(im); };
+          im.onerror = () => { clearTimeout(tmr); resolve(null); };
+          im.src = src;
+        });
+
+        // Estampar Firma y Aceptación Digital del Cliente si existe
+        if (p.clientApproval && p.clientApproval.approvedAt) {
+          ensureSpace(175);
+          curY += 8;
+          roundRect(M, curY, contentW, 146, 10, '#ecfdf5', '#16a34a', 2);
+          ctx.font = '900 18px -apple-system, sans-serif'; ctx.fillStyle = '#15803d';
+          ctx.fillText('✅ ACEPTACIÓN Y FIRMA DIGITAL DEL CLIENTE', M + 20, curY + 32);
+          ctx.font = '700 16px -apple-system, sans-serif'; ctx.fillStyle = '#065f46';
+          ctx.fillText(`Autorizó: ${p.clientApproval.signerName || 'Cliente'}`, M + 20, curY + 64);
+          ctx.font = '600 15px -apple-system, sans-serif';
+          ctx.fillText(`Fecha y hora de firma: ${String(p.clientApproval.approvedAt).slice(0, 16).replace('T', ' ')}`, M + 20, curY + 90);
+          if (p.clientApproval.comment) {
+            const cmtLines = wrapText(`Comentario: "${p.clientApproval.comment}"`, contentW - 320, 'italic 14.5px -apple-system, sans-serif').slice(0, 2);
+            cmtLines.forEach((ln, idx) => ctx.fillText(ln, M + 20, curY + 116 + idx * 19));
+          }
+          const sigBoxW = 240, sigBoxH = 108, sigBoxX = M + contentW - sigBoxW - 20, sigBoxY = curY + 20;
+          roundRect(sigBoxX, sigBoxY, sigBoxW, sigBoxH, 8, '#ffffff', '#86efac', 1.5);
+          const sigImg = await loadPdfImage(p.clientApproval.signatureDataUrl);
+          if (sigImg && sigImg.width && sigImg.height) {
+            const pad = 8;
+            const sc = Math.min((sigBoxW - pad * 2) / sigImg.width, (sigBoxH - pad * 2) / sigImg.height);
+            const dw = sigImg.width * sc, dh = sigImg.height * sc;
+            ctx.drawImage(sigImg, sigBoxX + (sigBoxW - dw) / 2, sigBoxY + (sigBoxH - dh) / 2, dw, dh);
+          }
+          curY += 160;
+        }
+
+        // Estampar Evidencias Fotográficas Visibles para Cliente
+        const visEvs = (Array.isArray(p.evidences) ? p.evidences : []).filter(ev => ev && ev.visibleToClient && ev.dataUrl);
+        if (visEvs.length) {
+          ensureSpace(295);
+          curY += 12;
+          ctx.font = '800 20px -apple-system, sans-serif'; ctx.fillStyle = '#023e8a';
+          ctx.fillText(`📸 EVIDENCIA FOTOGRÁFICA DE OBRA Y ENTREGA (${visEvs.length})`, M, curY);
+          curY += 16;
+          const colGap = 20;
+          const cardW = (contentW - colGap) / 2;
+          const cardH = 262;
+          for (let i = 0; i < visEvs.length; i += 2) {
+            ensureSpace(cardH + 18);
+            for (let col = 0; col < 2; col++) {
+              const ev = visEvs[i + col];
+              if (!ev) continue;
+              const cx = M + col * (cardW + colGap);
+              roundRect(cx, curY, cardW, cardH, 10, '#f8fafc', '#cbd5e1', 1.5);
+              const im = await loadPdfImage(ev.dataUrl);
+              const imgBoxH = 192;
+              if (im && im.width && im.height) {
+                const pad = 10;
+                const sc = Math.min((cardW - pad * 2) / im.width, (imgBoxH - pad * 2) / im.height);
+                const dw = im.width * sc, dh = im.height * sc;
+                ctx.drawImage(im, cx + (cardW - dw) / 2, curY + (imgBoxH - dh) / 2 + 4, dw, dh);
+              }
+              ctx.font = '800 14.5px -apple-system, sans-serif'; ctx.fillStyle = '#0369a1';
+              ctx.fillText(`[${ev.stage || 'Avance'}]  ${ev.date || ''}`, cx + 14, curY + 216);
+              if (ev.caption) {
+                ctx.font = '500 14px -apple-system, sans-serif'; ctx.fillStyle = '#334155';
+                const capLine = wrapText(ev.caption, cardW - 28, '500 14px -apple-system, sans-serif')[0] || '';
+                ctx.fillText(capLine, cx + 14, curY + 240);
+              }
+            }
+            curY += cardH + 16;
+          }
+        }
+
         pushPage();
         const totalP = pageBuffers.length;
         const pdfPages = pageBuffers.map((snap, i) => {
@@ -18657,6 +18796,158 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       p._u = Date.now();
       renderProjectEvidences();
       persistProjects('🗑️ Fotografía eliminada.');
+    }
+
+    /* ---- Nivel 3: Checklist Técnico de Avance de Obra y Reporte Contable CSV ---- */
+    function renderProjectTasks() {
+      const p = getActiveProject();
+      if (!p) return;
+      p.tasks = Array.isArray(p.tasks) ? p.tasks : [];
+      const total = p.tasks.length;
+      const done = p.tasks.filter(t => t && t.done).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      const lbl = document.getElementById('prj-tasks-progress-label');
+      const bar = document.getElementById('prj-tasks-progress-bar');
+      const listEl = document.getElementById('prj-det-tasks-list');
+      if (lbl) lbl.textContent = `${done}/${total} (${pct}%)`;
+      if (bar) bar.style.width = `${pct}%`;
+      if (!listEl) return;
+
+      if (!total) {
+        listEl.innerHTML = `<div style="font-size:0.79rem; color:var(--gray-500); padding:0.7rem; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:8px;">Sin tareas de obra aún. Agrega hitos arriba o usa "⚡ Plantilla Obra Estándar".</div>`;
+        return;
+      }
+
+      listEl.innerHTML = p.tasks.map((t, idx) => `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.55rem; padding:0.48rem 0.65rem; border:1px solid ${t.done ? '#86efac' : '#e2e8f0'}; background:${t.done ? '#f0fdf4' : '#ffffff'}; border-radius:8px;">
+          <label style="display:flex; align-items:center; gap:0.55rem; flex:1; cursor:pointer; font-size:0.82rem; font-weight:700; color:${t.done ? '#15803d' : '#0f172a'}; text-decoration:${t.done ? 'line-through' : 'none'};">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleProjectTask(${idx}, this.checked)" style="width:16px; height:16px; accent-color:#16a34a;">
+            <span>${escPrj(t.title)}</span>
+          </label>
+          <span style="font-size:0.7rem; color:#64748b; white-space:nowrap;">${t.done && t.doneBy ? `✓ ${escPrj(t.doneBy)}` : ''}</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="removeProjectTask(${idx})" title="Eliminar tarea" style="padding:0.12rem 0.38rem; color:#dc2626; font-size:0.72rem;">✕</button>
+        </div>`).join('');
+    }
+
+    function addProjectTask() {
+      const p = getActiveProject();
+      const inp = document.getElementById('prj-task-new-input');
+      const title = (inp?.value || '').trim();
+      if (!p || !title) return;
+      p.tasks = Array.isArray(p.tasks) ? p.tasks : [];
+      p.tasks.push({ id: 'tsk-' + Date.now().toString(36), title, done: false, doneBy: '', doneAt: '' });
+      if (inp) inp.value = '';
+      p._u = Date.now();
+      renderProjectTasks();
+      persistProjects('✅ Tarea agregada al checklist de obra.');
+    }
+
+    function addDefaultInstallTasks() {
+      const p = getActiveProject();
+      if (!p) return;
+      p.tasks = Array.isArray(p.tasks) ? p.tasks : [];
+      const presets = [
+        '1. Levantamiento y trazado de ruta en sitio',
+        '2. Canalización / Tubería conduit o charola',
+        '3. Cableado estructurado, fibra o alimentación eléctrica',
+        '4. Montaje físico y fijación de equipos',
+        '5. Configuración, enlace y pruebas operativas',
+        '6. Etiquetado, limpieza y entrega al cliente'
+      ];
+      const existing = new Set(p.tasks.map(t => (t.title || '').toLowerCase()));
+      let added = 0;
+      presets.forEach((title, i) => {
+        if (!existing.has(title.toLowerCase())) {
+          p.tasks.push({ id: 'tsk-' + Date.now().toString(36) + '-' + i, title, done: false, doneBy: '', doneAt: '' });
+          added++;
+        }
+      });
+      if (!added) { showToast('La plantilla estándar ya está cargada en este proyecto.'); return; }
+      p._u = Date.now();
+      renderProjectTasks();
+      persistProjects(`⚡ ${added} pasos estándar de obra agregados.`);
+    }
+
+    function toggleProjectTask(idx, checked) {
+      const p = getActiveProject();
+      if (!p || !Array.isArray(p.tasks) || !p.tasks[idx]) return;
+      p.tasks[idx].done = !!checked;
+      const who = (typeof currentAuthUser !== 'undefined' && currentAuthUser) ? (currentAuthUser.username || '') : '';
+      p.tasks[idx].doneBy = checked ? `${who} ${new Date().toISOString().slice(0, 10)}`.trim() : '';
+      p.tasks[idx].doneAt = checked ? new Date().toISOString() : '';
+      p._u = Date.now();
+      renderProjectTasks();
+      persistProjects();
+    }
+
+    function removeProjectTask(idx) {
+      const p = getActiveProject();
+      if (!p || !Array.isArray(p.tasks)) return;
+      p.tasks.splice(idx, 1);
+      p._u = Date.now();
+      renderProjectTasks();
+      persistProjects();
+    }
+
+    function exportProjectsAccountingCSV() {
+      const list = (projectsHistory || []).slice().sort((a, b) => (a.folioNum || 0) - (b.folioNum || 0));
+      if (!list.length) { showToast('No hay proyectos para exportar.'); return; }
+
+      const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const headers = [
+        'Folio', 'Fecha', 'Cliente', 'Teléfono', 'Estatus', 'Póliza Recurrente',
+        'Subtotal MXN', 'IVA 16% MXN', 'Ret RESICO -1.25% MXN', 'Saldo Anterior Corte MXN',
+        'Total Cobrable MXN', 'Total Cobrado MXN', 'Saldo Pendiente MXN',
+        'Gastos Internos MXN', 'Utilidad Neta Real MXN', 'Margen Real %',
+        'Avance Obra %', 'Concepto / Alcance'
+      ];
+
+      const rows = list.map(p => {
+        recomputeProjectTotals(p);
+        const subtotal = Number(p.subtotalAmount || 0);
+        const iva = Number(p.ivaAmount || 0);
+        const resico = Number(p.resicoAmount || 0);
+        const prevBal = Number(p.prevBalanceAmount || 0);
+        const total = Number(p.totalAmount || 0);
+        const paid = Number(p.paidAmount || 0);
+        const balance = Number(p.balanceAmount || 0);
+        const expenses = Number(p.totalExpenses || 0);
+        const profit = Number(p.netProfit ?? (subtotal - expenses));
+        const marginPct = subtotal > 0 ? ((profit / subtotal) * 100).toFixed(1) : '0.0';
+        const tArr = Array.isArray(p.tasks) ? p.tasks : [];
+        const tPct = tArr.length ? Math.round((tArr.filter(t => t && t.done).length / tArr.length) * 100) : 0;
+        return [
+          getProjectDisplayFolio(p),
+          p.date || '',
+          p.clientName || '',
+          p.clientPhone || '',
+          p.status || '',
+          p.isRecurring ? `${p.recurringPeriod || 'Mensual'} (día ${p.recurringDay || 1})` : 'No',
+          subtotal.toFixed(2),
+          iva.toFixed(2),
+          resico.toFixed(2),
+          prevBal.toFixed(2),
+          total.toFixed(2),
+          paid.toFixed(2),
+          balance.toFixed(2),
+          expenses.toFixed(2),
+          profit.toFixed(2),
+          marginPct,
+          tArr.length ? `${tPct}%` : '-',
+          (p.concept || '').replace(/[\r\n]+/g, ' ').trim()
+        ].map(csvCell).join(',');
+      });
+
+      const csvContent = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const fname = `GASO_Reporte_Contable_Proyectos_${new Date().toISOString().slice(0, 10)}.csv`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      showToast(`📊 Reporte contable exportado (${list.length} proyectos).`);
     }
 
     function openResetProjectsControlModal() {
