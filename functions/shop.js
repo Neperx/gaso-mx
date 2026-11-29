@@ -61,15 +61,22 @@ function cleanPublicBrand(rawBrand, desc, sku) {
   const b = String(rawBrand || "").trim();
   const up = `${b} ${desc} ${sku}`.toUpperCase();
   const known = [
-    "UNIVIEW", "UNIARCH", "UNV", "HIKVISION", "DAHUA", "EPCOM", "SAXXON", "EZVIZ", "IMOU",
-    "TP-LINK", "UBIQUITI", "RUIJIE", "MIKROTIK", "CISCO", "GRANDSTREAM", "AJAX",
-    "ZKTECO", "SONOFF", "INTEL", "AMD", "KINGSTON", "ADATA", "SAMSUNG", "LG",
-    "ASUS", "GIGABYTE", "DELL", "HP", "LENOVO", "EPSON", "BROTHER", "CANON",
-    "WESTERN DIGITAL", "SEAGATE", "TRIPP LITE", "APC", "CYBERPOWER", "HONEYWELL", "FLUKE"
+    ["INTELLINET", "Intellinet"], ["UNIVIEW", "Uniview"], ["UNIARCH", "Uniarch"], ["\\bUNV\\b", "Uniview"],
+    ["HIKVISION", "Hikvision"], ["DAHUA", "Dahua"], ["EPCOM", "Epcom"], ["SAXXON", "Saxxon"],
+    ["EZVIZ", "EZVIZ"], ["IMOU", "Imou"], ["TP-?LINK", "TP-Link"], ["UBIQUITI", "Ubiquiti"],
+    ["RUIJIE", "Ruijie"], ["MIKROTIK", "MikroTik"], ["CISCO", "Cisco"], ["GRANDSTREAM", "Grandstream"],
+    ["AJAX", "Ajax"], ["ZKTECO", "ZKTeco"], ["SONOFF", "SONOFF"], ["\\bINTEL\\b", "Intel"],
+    ["\\bAMD\\b", "AMD"], ["KINGSTON", "Kingston"], ["ADATA", "ADATA"], ["SAMSUNG", "Samsung"],
+    ["\\bLG\\b", "LG"], ["ASUS", "ASUS"], ["GIGABYTE", "Gigabyte"], ["\\bDELL\\b", "Dell"],
+    ["\\bHP\\b", "HP"], ["LENOVO", "Lenovo"], ["EPSON", "Epson"], ["BROTHER", "Brother"],
+    ["CANON", "Canon"], ["WESTERN DIGITAL", "Western Digital"], ["SEAGATE", "Seagate"],
+    ["TRIPP\\s*LITE", "Tripp Lite"], ["\\bAPC\\b", "APC"], ["CYBERPOWER", "CyberPower"],
+    ["HONEYWELL", "Honeywell"], ["FLUKE", "Fluke"], ["XZEAL", "Xzeal"], ["MANHATTAN", "Manhattan"],
+    ["STEREN", "Steren"], ["ENSON", "Enson"]
   ];
   if (!b || /^(ct|syscom|tecnosinergia|n\/a|generico|genérico)$/i.test(b)) {
-    for (const k of known) {
-      if (up.includes(k)) return k === "UNV" ? "Uniview" : k;
+    for (const [pat, label] of known) {
+      if (new RegExp(pat, "i").test(up)) return label;
     }
     return "Marca Certificada";
   }
@@ -78,13 +85,13 @@ function cleanPublicBrand(rawBrand, desc, sku) {
 
 function mapPublicCategory(rawCat, desc) {
   const t = normSearch(`${rawCat} ${desc}`);
-  if (/camara|cctv|nvr|dvr|videovigilancia|domo|bala|ptz|colorvu|alarma/.test(t)) return "Videovigilancia CCTV";
-  if (/wifi|wi-fi|router|switch|access point|antena|fibra|utp|cat6|enlace|conectividad|patch|rack/.test(t)) return "Redes, Wi-Fi y Enlaces";
-  if (/biometrico|checador|control de acceso|chapa|cerradura|domotica|smart|apagador|interfon|videoportero/.test(t)) return "Control de Acceso y Domótica";
-  if (/ups|no break|regulador|bateria|energia|inversor|supresor|fuente de poder|poe/.test(t)) return "Energía, UPS y Protección";
-  if (/disco duro|\bssd\b|\bnvme\b|memoria ram|microsd|\bnas\b|almacenamiento|purple|skyhawk/.test(t)) return "Almacenamiento y Memorias";
-  if (/impresora|escaner|toner|multifuncional|miniprinter|codigo de barras|punto de venta|\bpos\b/.test(t)) return "Impresión y Punto de Venta";
-  if (/laptop|computadora|desktop|mini pc|monitor|servidor|procesador|tarjeta madre|teclado|mouse|licencia/.test(t)) return "Cómputo, Laptops y Servidores";
+  if (/\b(camara|cctv|nvr|dvr|videovigilancia|domo|bala|ptz|colorvu|alarma)\b/.test(t)) return "Videovigilancia CCTV";
+  if (/\b(wifi|wi-fi|router|switch|access point|antena|fibra|utp|cat6|enlace|conectividad|patch|rack|carril din)\b/.test(t)) return "Redes, Wi-Fi y Enlaces";
+  if (/\b(biometrico|checador|control de acceso|chapa|cerradura|domotica|smart|apagador|interfon|videoportero)\b/.test(t)) return "Control de Acceso y Domótica";
+  if (/\b(ups|no break|regulador|bateria|energia|inversor|supresor|fuente de poder|poe)\b/.test(t)) return "Energía, UPS y Protección";
+  if (/\b(disco duro|ssd|nvme|memoria ram|microsd|nas|almacenamiento|purple|skyhawk)\b/.test(t)) return "Almacenamiento y Memorias";
+  if (/\b(impresora|escaner|toner|multifuncional|miniprinter|codigo de barras|punto de venta|pos)\b/.test(t)) return "Impresión y Punto de Venta";
+  if (/\b(laptop|computadora|desktop|mini pc|monitor|servidor|procesador|tarjeta madre|gabinete|teclado|mouse|licencia|mochila)\b/.test(t)) return "Cómputo, Laptops y Servidores";
   return "Accesorios y Cableado";
 }
 
