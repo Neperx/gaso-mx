@@ -3355,12 +3355,16 @@
           <a href="javascript:void(0)" onclick="scrollToPublicSection('inicio')">Inicio</a>
           <a href="javascript:void(0)" onclick="scrollToPublicSection('servicios')">Servicios</a>
           <a href="javascript:void(0)" onclick="scrollToPublicSection('simulador')">Cotizador Rápido</a>
+          <a href="javascript:void(0)" onclick="scrollToPublicSection('soluciones')">Paquetes</a>
           <a href="javascript:void(0)" onclick="scrollToPublicSection('proceso')">Proceso</a>
           <a href="javascript:void(0)" onclick="scrollToPublicSection('nosotros')">Nosotros</a>
           <a href="javascript:void(0)" onclick="scrollToPublicSection('contacto')">Contacto</a>
         </div>
 
-        <div class="exec-nav-actions">
+        <div class="exec-nav-actions" style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn-exec-secondary" style="padding:0.44rem 0.78rem; font-size:0.78rem; background:#ffffff; border-color:#cbd5e1;" onclick="openPublicPortalAccessModal()" title="Consulta tu estado de cuenta y avance de obra con tu enlace o código">
+            🔑 Portal de Clientes
+          </button>
           <button type="button" class="btn-exec-cotizador" style="background:#0284c7; border-color:#0284c7;" onclick="openCotizadorLogin()" title="Acceso exclusivo para personal de GASO INGENIERÍA">
             🔒 Ingresar al Cotizador
           </button>
@@ -3544,6 +3548,52 @@
       </div>
     </section>
 
+    <!-- Catálogo Visual de Soluciones Llave en Mano -->
+    <section class="exec-section" id="soluciones" style="padding:1.75rem 1.5rem 0.5rem;">
+      <div style="text-align:center; margin-bottom:1.35rem;">
+        <span style="font-size:0.72rem; font-weight:800; color:#0284c7; text-transform:uppercase; letter-spacing:0.06em;">Paquetes Más Solicitados</span>
+        <h2 style="font-size:1.35rem; font-weight:900; color:#0f172a; margin:0.25rem 0 0;">Soluciones Listas para Implementar</h2>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:1rem; max-width:1180px; margin:0 auto;">
+        <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:1.15rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.75rem;">
+          <div>
+            <span style="display:inline-block; background:#eff6ff; color:#0369a1; font-size:0.7rem; font-weight:800; padding:0.2rem 0.55rem; border-radius:999px;">📹 Videovigilancia</span>
+            <h4 style="margin:0.45rem 0 0.25rem; font-size:0.96rem; color:#0f172a;">Kit 4 Cámaras CCTV + App Móvil</h4>
+            <div style="font-size:1.08rem; font-weight:900; color:#15803d; margin-bottom:0.4rem;">Desde $8,500 MXN</div>
+            <p style="margin:0; font-size:0.78rem; color:#475569; line-height:1.45;">Grabador NVR/DVR, disco duro para vigilancia continua, cableado limpio y configuración remota sin rentas.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" style="width:100%; justify-content:center; background:#023e8a; border-color:#023e8a; font-weight:800;" onclick="selectPublicPackageAndRegister('cctv', 'Kit 4 Cámaras CCTV + App Móvil (Desde $8,500 MXN)')">📋 Cotizar este Paquete</button>
+        </div>
+        <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:1.15rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.75rem;">
+          <div>
+            <span style="display:inline-block; background:#f0fdf4; color:#15803d; font-size:0.7rem; font-weight:800; padding:0.2rem 0.55rem; border-radius:999px;">🏠 Domótica Smart</span>
+            <h4 style="margin:0.45rem 0 0.25rem; font-size:0.96rem; color:#0f172a;">Iluminación y Apagadores Smart</h4>
+            <div style="font-size:1.08rem; font-weight:900; color:#15803d; margin-bottom:0.4rem;">Desde $6,500 MXN</div>
+            <p style="margin:0; font-size:0.78rem; color:#475569; line-height:1.45;">Apagadores inteligentes, automatización por horarios/presencia, control por voz y tiras LED/neón exteriores.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" style="width:100%; justify-content:center; background:#023e8a; border-color:#023e8a; font-weight:800;" onclick="selectPublicPackageAndRegister('domotica', 'Iluminación y Apagadores Smart Home (Desde $6,500 MXN)')">📋 Cotizar este Paquete</button>
+        </div>
+        <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:1.15rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.75rem;">
+          <div>
+            <span style="display:inline-block; background:#f5f3ff; color:#6d28d9; font-size:0.7rem; font-weight:800; padding:0.2rem 0.55rem; border-radius:999px;">📡 Redes & Wi-Fi</span>
+            <h4 style="margin:0.45rem 0 0.25rem; font-size:0.96rem; color:#0f172a;">Red Wi-Fi Cloud & Cableado Cat6</h4>
+            <div style="font-size:1.08rem; font-weight:900; color:#15803d; margin-bottom:0.4rem;">Desde $15,000 MXN</div>
+            <p style="margin:0; font-size:0.78rem; color:#475569; line-height:1.45;">Cobertura total sin zonas muertas con Access Points Ruijie/Ubiquiti/Omada, switch PoE y rack ordenado.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" style="width:100%; justify-content:center; background:#023e8a; border-color:#023e8a; font-weight:800;" onclick="selectPublicPackageAndRegister('redes', 'Red Wi-Fi Cloud & Cableado Cat6 Empresarial (Desde $15,000 MXN)')">📋 Cotizar este Paquete</button>
+        </div>
+        <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:1.15rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.75rem;">
+          <div>
+            <span style="display:inline-block; background:#fffbeb; color:#b45309; font-size:0.7rem; font-weight:800; padding:0.2rem 0.55rem; border-radius:999px;">🕒 Control & Energía</span>
+            <h4 style="margin:0.45rem 0 0.25rem; font-size:0.96rem; color:#0f172a;">Checador Biométrico / Eléctrico</h4>
+            <div style="font-size:1.08rem; font-weight:900; color:#15803d; margin-bottom:0.4rem;">Desde $6,200 MXN</div>
+            <p style="margin:0; font-size:0.78rem; color:#475569; line-height:1.45;">Terminales ZKTeco BioTime Pro en red, centros de carga balanceados, tierras físicas y respaldo UPS.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" style="width:100%; justify-content:center; background:#023e8a; border-color:#023e8a; font-weight:800;" onclick="selectPublicPackageAndRegister('ti', 'Checador Biométrico BioTime Pro / Adecuación Eléctrica (Desde $6,200 MXN)')">📋 Cotizar este Paquete</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Sección Nosotros -->
     <section class="exec-section" id="nosotros" style="padding:2.25rem 1.5rem;">
       <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:1.75rem 2rem; display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1.5rem; align-items:center;">
@@ -3718,6 +3768,29 @@
     <!-- =============================================================== -->
     <!-- DOCK FLOTANTE PÚBLICO: 1) ASISTENTE IA  +  2) WHATSAPP DIRECTO  -->
     <!-- =============================================================== -->
+    <!-- Modal Público: Acceso a Portal de Cliente (Link Único / Token) -->
+    <div id="modal-public-portal-access" style="display:none; position:fixed; inset:0; z-index:99; background:rgba(15,23,42,0.68); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this) closePublicPortalAccessModal()">
+      <div style="background:#ffffff; border-radius:14px; max-width:440px; width:100%; overflow:hidden; box-shadow:0 24px 48px rgba(15,23,42,0.4);">
+        <div style="background:linear-gradient(135deg,#0f172a,#023e8a); color:#fff; padding:0.9rem 1.1rem; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-weight:900; font-size:0.95rem;">🔑 Portal de Clientes GASO</div>
+            <div style="font-size:0.74rem; color:#bae6fd;">Consulta tu proyecto, fotos de avance y estado de cuenta</div>
+          </div>
+          <button type="button" class="modal-close" style="color:#fff; background:rgba(255,255,255,0.16);" onclick="closePublicPortalAccessModal()">✕</button>
+        </div>
+        <div style="padding:1.1rem;">
+          <label style="font-size:0.78rem; font-weight:700; color:#1e293b; display:block; margin-bottom:0.35rem;">Pega tu enlace de cuenta o código de acceso:</label>
+          <input type="text" id="pub-portal-token-input" class="form-input no-uppercase" placeholder="Ej. https://gaso-mx.pages.dev/cuenta?t=... o código" style="width:100%; font-size:0.82rem; padding:0.5rem 0.65rem; margin-bottom:0.65rem;" onkeydown="if(event.key==='Enter'){event.preventDefault(); goToPublicPortalByInput();}">
+          <div id="pub-portal-err" style="display:none; font-size:0.75rem; color:#b91c1c; font-weight:700; margin-bottom:0.5rem;"></div>
+          <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; background:#023e8a; border-color:#023e8a; font-weight:800; padding:0.58rem;" onclick="goToPublicPortalByInput()">🔓 Abrir Mi Estado de Cuenta</button>
+          <div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px dashed #cbd5e1; text-align:center; font-size:0.76rem; color:#475569;">
+            ¿Extraviaste tu enlace o NIP?
+            <a href="https://wa.me/522223763195?text=Hola%20GASO%20INGENIER%C3%8DA%2C%20%C2%BFme%20pueden%20reenviar%20mi%20Link%20%C3%9Anico%20de%20Portal%20de%20Cliente%3F" target="_blank" rel="noopener" style="color:#15803d; font-weight:800; text-decoration:underline; margin-left:0.25rem;">📲 Solicitar reenvío por WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="public-floating-dock">
       <button type="button" class="pub-fab-btn" style="background:#023e8a; color:#ffffff; border:2px solid #7dd3fc;" onclick="togglePublicRegistration()">
         <span>📋</span>
@@ -4459,12 +4532,24 @@ CLABE: 722969010514249300</textarea>
         <div class="crm-header">
           <div>
             <h2 style="font-size:1.3rem; color:var(--gray-900);">Cartera de Clientes & CRM</h2>
-            <p style="font-size:0.85rem; color:var(--gray-500);">Monitorea cuándo fue su última cotización o trabajo y cuánto has generado por cliente.</p>
+            <p style="font-size:0.85rem; color:var(--gray-500);">Monitorea cuándo fue su última cotización o trabajo, prospectos web y cuánto has generado por cliente.</p>
           </div>
           <button class="btn btn-primary" onclick="openNewClientModal()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
             + Dar de Alta Cliente
           </button>
+        </div>
+
+        <div id="crm-web-leads-banner" style="display:none; background:#eff6ff; border:1.5px solid #3b82f6; border-radius:10px; padding:0.7rem 0.95rem; margin-bottom:0.85rem; font-size:0.82rem; color:#1e3a8a;"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.85rem;">
+          <div class="prj-pill-bar" id="crm-filter-pills">
+            <button type="button" class="prj-pill active" data-crm-filter="all" onclick="setCrmFilter('all')">Todos</button>
+            <button type="button" class="prj-pill" data-crm-filter="web" onclick="setCrmFilter('web')">🌐 Prospectos Web</button>
+            <button type="button" class="prj-pill" data-crm-filter="moral" onclick="setCrmFilter('moral')">🏢 Morales</button>
+            <button type="button" class="prj-pill" data-crm-filter="fisica" onclick="setCrmFilter('fisica')">👤 Físicas</button>
+          </div>
+          <input type="search" id="crm-search-input" class="form-input no-uppercase" placeholder="🔎 Buscar nombre, RFC, teléfono o necesidad..." oninput="refreshCRMViews()" style="min-width:240px; font-size:0.82rem; padding:0.4rem 0.65rem;">
         </div>
 
         <div style="overflow-x:auto;">
@@ -8174,6 +8259,15 @@ ${JSON.stringify(list)}`;
       try { safeStorage.setItem('gaso_crm_clients', JSON.stringify(crmClients)); } catch (e) {}
     }
 
+    let currentCrmFilterMode = 'all';
+    function setCrmFilter(mode) {
+      currentCrmFilterMode = mode || 'all';
+      document.querySelectorAll('#crm-filter-pills .prj-pill').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-crm-filter') === currentCrmFilterMode);
+      });
+      refreshCRMViews();
+    }
+
     function refreshCRMViews() {
       try { recomputeAllCRMStats(); } catch (e) {}
       document.getElementById('crm-badge-count').textContent = crmClients.length;
@@ -8191,37 +8285,78 @@ ${JSON.stringify(list)}`;
         select.value = prevSelectedVal;
       }
 
+      const webLeadsAll = crmClients.filter(c => c && (c.source === 'Sitio web' || c.lastFolio === 'WEB'));
+      const webBanner = document.getElementById('crm-web-leads-banner');
+      if (webBanner) {
+        if (webLeadsAll.length) {
+          webBanner.style.display = 'flex';
+          webBanner.style.justifyContent = 'space-between';
+          webBanner.style.alignItems = 'center';
+          webBanner.style.flexWrap = 'wrap';
+          webBanner.style.gap = '0.5rem';
+          webBanner.innerHTML = `<span>🌐 <strong>${webLeadsAll.length} prospecto(s) registrado(s) desde el Sitio Web.</strong> Puedes cotizarlos o abrirles un proyecto en 1 clic.</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setCrmFilter('web')" style="font-weight:800; color:#1d4ed8; border-color:#93c5fd;">Ver solo prospectos web</button>`;
+        } else {
+          webBanner.style.display = 'none';
+        }
+      }
+
+      const qSearch = (document.getElementById('crm-search-input')?.value || '').trim().toLowerCase();
       const tbody = document.getElementById('crm-table-body');
       tbody.innerHTML = '';
-      if (crmClients.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--gray-500); padding:2rem;">No tienes clientes registrados en tu cartera CRM aún.</td></tr>';
+      const filteredIdx = [];
+      crmClients.forEach((cli, idx) => {
+        if (!cli) return;
+        const isWeb = cli.source === 'Sitio web' || cli.lastFolio === 'WEB';
+        if (currentCrmFilterMode === 'web' && !isWeb) return;
+        if (currentCrmFilterMode === 'moral' && cli.type !== 'moral') return;
+        if (currentCrmFilterMode === 'fisica' && cli.type === 'moral') return;
+        if (qSearch) {
+          const hay = `${cli.name || ''} ${cli.rfc || ''} ${cli.phone || ''} ${cli.address || ''} ${cli.notes || ''}`.toLowerCase();
+          if (!hay.includes(qSearch)) return;
+        }
+        filteredIdx.push(idx);
+      });
+
+      if (filteredIdx.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--gray-500); padding:2rem;">No hay clientes que coincidan con este filtro.</td></tr>';
       } else {
-        crmClients.forEach((cli, idx) => {
+        filteredIdx.forEach((idx) => {
+          const cli = crmClients[idx];
           const tr = document.createElement('tr');
           const typeBadge = cli.type === 'moral' 
             ? '<span class="badge" style="background:#ecfdf5; color:#065f46; font-size:0.7rem; font-weight:700;">Moral (Ret 1.25%)</span>'
             : '<span class="badge" style="background:#f1f5f9; color:#475569; font-size:0.7rem; font-weight:700;">Física</span>';
+          const isWeb = cli.source === 'Sitio web' || cli.lastFolio === 'WEB';
+          const webBadge = isWeb ? ' <span class="badge" style="background:#dbeafe; color:#1d4ed8; font-size:0.68rem; font-weight:800;">🌐 Sitio web</span>' : '';
+          const digits = String(cli.phone || '').replace(/\D/g, '');
+          const waHref = digits.length >= 10
+            ? `https://wa.me/${digits.length === 10 ? '52' + digits : digits}?text=${encodeURIComponent('Hola ' + (cli.contact || cli.name) + ', te saluda GASO Ingeniería respecto a tu solicitud.')}`
+            : '';
 
           tr.innerHTML = `
             <td>
-              <strong style="color:var(--gray-900); font-size:0.9rem;">${cli.name}</strong>
-              <div style="font-size:0.75rem; color:var(--gray-500);">${cli.address || 'Sin dirección'}</div>
+              <strong style="color:var(--gray-900); font-size:0.9rem;">${escapeHtml(cli.name)}</strong>${webBadge}
+              <div style="font-size:0.75rem; color:var(--gray-500);">${escapeHtml(cli.address || 'Sin dirección')}</div>
+              ${cli.notes ? `<div style="font-size:0.73rem; color:#0369a1; font-weight:600; margin-top:2px;">📝 ${escapeHtml(cli.notes)}</div>` : ''}
             </td>
             <td>${typeBadge}</td>
-            <td><code>${cli.rfc || '-'}</code></td>
+            <td><code>${escapeHtml(cli.rfc || '-')}</code></td>
             <td>
-              <div>${cli.contact || '-'}</div>
-              <div style="font-size:0.75rem; color:var(--primary);">${cli.phone || ''}</div>
+              <div>${escapeHtml(cli.contact || '-')}</div>
+              <div style="font-size:0.75rem; color:var(--primary);">${escapeHtml(cli.phone || '')}</div>
             </td>
             <td>
-              <div style="font-weight:600;">${cli.lastDate || 'Sin cotizaciones'}</div>
-              <div style="font-size:0.75rem; color:var(--gray-500);">${cli.lastFolio || ''}</div>
+              <div style="font-weight:600;">${escapeHtml(cli.lastDate || 'Sin cotizaciones')}</div>
+              <div style="font-size:0.75rem; color:var(--gray-500);">${escapeHtml(cli.lastFolio || '')}</div>
             </td>
             <td style="text-align:right; font-weight:600;">$${Number(cli.totalQuoted || 0).toLocaleString('es-MX', {minimumFractionDigits:2})}</td>
             <td style="text-align:right; font-weight:800; color:var(--success);">$${Number(cli.totalWon || 0).toLocaleString('es-MX', {minimumFractionDigits:2})}</td>
             <td style="text-align:center;">
-              <div style="display:flex; gap:0.35rem; justify-content:center;">
+              <div style="display:flex; gap:0.3rem; justify-content:center; flex-wrap:wrap;">
+                ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="color:#16a34a; border-color:#86efac; text-decoration:none;" title="Escribir por WhatsApp">📲</a>` : ''}
                 <button class="btn btn-primary btn-sm" onclick="quoteForCRMClient(${idx})" title="Crear nueva cotización para este cliente">Cotizar</button>
+                <button class="btn btn-outline btn-sm" onclick="createProjectForCRMClient(${idx})" title="Abrir o crear proyecto / cuenta" style="color:#023e8a; border-color:#93c5fd;">📂</button>
                 <button class="btn btn-outline btn-sm" onclick="editCRMClient(${idx})" title="Editar datos">✏️</button>
                 <button class="btn btn-danger btn-sm" onclick="deleteCRMClient(${idx})" title="Eliminar cliente">✕</button>
               </div>
@@ -8232,6 +8367,39 @@ ${JSON.stringify(list)}`;
       }
 
       updateDashboardKPIs();
+    }
+
+    function createProjectForCRMClient(idx) {
+      const cli = crmClients[idx];
+      if (!cli) return;
+      const existing = (projectsHistory || []).find(p => p && p.status !== 'Corte Cerrado' && (p.clientName || '').trim().toLowerCase() === (cli.name || '').trim().toLowerCase());
+      switchTab('projects');
+      if (existing) {
+        openProjectDetail(existing.id);
+        return;
+      }
+      const { folioCode, folioNum } = reserveNextUnifiedFolio();
+      const np = {
+        id: 'prj-' + Date.now(),
+        folioNum,
+        folioCode,
+        date: new Date().toISOString().slice(0, 10),
+        clientName: cli.name,
+        clientPhone: cli.phone || '',
+        concept: cli.notes || 'Servicios Técnicos Integrales',
+        status: 'Cotizado',
+        useIva: cli.type === 'moral',
+        useResico: cli.type === 'moral',
+        items: [],
+        payments: [],
+        expenses: [],
+        tasks: [],
+        _u: Date.now()
+      };
+      recomputeProjectTotals(np);
+      projectsHistory.unshift(np);
+      openProjectDetail(np.id);
+      persistProjects(`📂 Proyecto ${folioCode} iniciado para ${cli.name}.`);
     }
 
     function loadSelectedClientIntoQuote(idx) {
@@ -16697,6 +16865,49 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       togglePublicRegistration(true);
       const nameEl = document.getElementById('pub-lead-name');
       if (nameEl) setTimeout(() => nameEl.focus(), 120);
+    }
+    function selectPublicPackageAndRegister(cat, pkgTitle) {
+      if (cat && PUB_SIM_MATRIX[cat]) {
+        PUB_SIM_STATE.cat = cat;
+        renderPublicSimulator();
+      }
+      const needEl = document.getElementById('pub-lead-need');
+      if (needEl) needEl.value = pkgTitle || '';
+      togglePublicRegistration(true);
+      const nameEl = document.getElementById('pub-lead-name');
+      if (nameEl) setTimeout(() => nameEl.focus(), 120);
+    }
+    function openPublicPortalAccessModal() {
+      const m = document.getElementById('modal-public-portal-access');
+      const err = document.getElementById('pub-portal-err');
+      if (err) err.style.display = 'none';
+      if (m) m.style.display = 'flex';
+      const inp = document.getElementById('pub-portal-token-input');
+      if (inp) setTimeout(() => inp.focus(), 80);
+    }
+    function closePublicPortalAccessModal() {
+      const m = document.getElementById('modal-public-portal-access');
+      if (m) m.style.display = 'none';
+    }
+    function goToPublicPortalByInput() {
+      const raw = (document.getElementById('pub-portal-token-input')?.value || '').trim();
+      const err = document.getElementById('pub-portal-err');
+      if (!raw) {
+        if (err) { err.textContent = 'Pega tu enlace o código de acceso enviado por GASO Ingeniería.'; err.style.display = 'block'; }
+        return;
+      }
+      let token = raw;
+      try {
+        if (/^https?:\/\//i.test(raw) || raw.includes('t=')) {
+          const u = new URL(raw.startsWith('http') ? raw : ('https://gaso-mx.pages.dev/' + raw.replace(/^\/+/, '')));
+          token = (u.searchParams.get('t') || '').trim();
+        }
+      } catch (e) {}
+      if (!token || token.length < 16) {
+        if (err) { err.textContent = 'Enlace o código inválido. Solicita tu Link Único por WhatsApp.'; err.style.display = 'block'; }
+        return;
+      }
+      window.location.href = '/cuenta?t=' + encodeURIComponent(token);
     }
 
     function resetPublicRegistration() {
