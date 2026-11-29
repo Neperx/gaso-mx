@@ -63,7 +63,7 @@
       width: 100%;
       flex: 1 0 auto;
       margin: 0 auto;
-      padding: 1.15rem 1.25rem 3.5rem;
+      padding: 1.15rem 1.25rem 4rem;
     }
     .shop-search-bar {
       background: #ffffff;
@@ -152,6 +152,10 @@
       grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
       gap: 0.95rem;
     }
+    .shop-grid.list-mode {
+      grid-template-columns: 1fr;
+      gap: 0.55rem;
+    }
     .prod-card {
       background: #ffffff;
       border: 1px solid #cbd5e1;
@@ -166,6 +170,19 @@
     .prod-card:hover {
       transform: translateY(-2px);
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+    .list-row-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.85rem;
+      align-items: center;
+    }
+    @media (max-width: 720px) {
+      .list-row-card { grid-template-columns: 1fr; }
     }
     .prod-visual-band {
       height: 70px;
@@ -340,6 +357,13 @@
     .cmp-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
     .cmp-table th, .cmp-table td { border: 1px solid #e2e8f0; padding: 0.55rem 0.65rem; vertical-align: top; text-align: left; }
     .cmp-table th { background: #f8fafc; font-weight: 800; color: #334155; width: 140px; }
+    .recent-strip {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0.75rem 0.95rem;
+      margin-top: 1.35rem;
+    }
   </style>
 </head>
 <body>
@@ -354,6 +378,12 @@
       </a>
       <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
         <a href="/" class="btn btn-sm">← Inicio</a>
+        <button type="button" class="btn btn-sm" style="background:#f0f9ff; border-color:#7dd3fc; color:#0369a1;" onclick="openKitModal()">
+          ⚡ Armador de Kits
+        </button>
+        <button type="button" class="btn btn-sm" onclick="openOrdersModal()">
+          📦 Mis Pedidos
+        </button>
         <button type="button" id="btn-shop-favs" class="btn btn-sm" onclick="toggleSavedFilter()">
           ❤️ Guardados (<span id="shop-fav-count">0</span>)
         </button>
@@ -369,11 +399,14 @@
       <div>
         <div style="font-size:0.72rem; font-weight:800; color:#7dd3fc; text-transform:uppercase; letter-spacing:0.05em;">Catálogo Tecnológico Directo</div>
         <h1 style="margin:0.2rem 0 0.3rem; font-size:1.5rem; font-weight:900;">Equipos de Videovigilancia, Redes, Domótica y Cómputo</h1>
-        <div style="font-size:0.83rem; color:#cbd5e1;">Compara modelos, consulta ficha técnica y agrega al carrito con o sin instalación profesional llave en mano.</div>
+        <div style="font-size:0.83rem; color:#cbd5e1;">Arma kits completos con 1 clic, compara especificaciones, descarga cotización PDF o compra directo en línea.</div>
       </div>
-      <div style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25); padding:0.55rem 0.9rem; border-radius:10px; font-size:0.77rem;">
-        <div>🟢 Entrega rápida en Puebla y zona metro</div>
-        <div>🧾 Facturación CFDI 4.0 · 💳 Pago en línea o SPEI</div>
+      <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn btn-green" onclick="openKitModal()">⚡ Armar Kit a la Medida</button>
+        <div style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25); padding:0.48rem 0.85rem; border-radius:10px; font-size:0.75rem;">
+          <div>🟢 Entrega rápida Puebla</div>
+          <div>🧾 Facturación CFDI 4.0</div>
+        </div>
       </div>
     </div>
   </section>
@@ -422,14 +455,22 @@
 
     <div class="shop-toolbar-meta">
       <div id="shop-meta-bar" style="font-size:0.8rem; color:#475569; font-weight:700;">⏳ Cargando catálogo...</div>
-      <label class="iva-toggle-pill">
-        <input type="checkbox" id="shop-show-iva" onchange="onShowIvaChanged()">
-        <span>Mostrar precios con IVA (+16%)</span>
-      </label>
+      <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+        <button type="button" id="btn-view-mode" class="btn btn-sm" onclick="toggleViewMode()">☰ Vista Lista</button>
+        <label class="iva-toggle-pill">
+          <input type="checkbox" id="shop-show-iva" onchange="onShowIvaChanged()">
+          <span>Precios con IVA (+16%)</span>
+        </label>
+      </div>
     </div>
 
     <div class="shop-grid" id="shop-grid"></div>
     <div class="pagination" id="shop-pagination"></div>
+
+    <div id="recent-strip-wrap" class="recent-strip" style="display:none;">
+      <div style="font-weight:800; font-size:0.84rem; color:#023e8a; margin-bottom:0.5rem;">🕒 Vistos Recientemente</div>
+      <div id="recent-strip-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:0.55rem;"></div>
+    </div>
   </main>
 
   <footer class="shop-footer">
@@ -451,6 +492,39 @@
     <span>⚖️ <span id="cmp-count-lbl">0</span>/3 seleccionados</span>
     <button type="button" class="btn btn-primary btn-sm" style="background:#0284c7; border-color:#38bdf8;" onclick="openCompareModal()">Comparar ahora</button>
     <button type="button" class="btn btn-sm" style="background:transparent; color:#cbd5e1; border-color:#475569;" onclick="clearCompare()">Limpiar</button>
+  </div>
+
+  <!-- Modal Armador de Kits Automático -->
+  <div id="kit-backdrop" class="modal-backdrop" onclick="if(event.target===this) closeKitModal()">
+    <div class="modal-card" style="max-width:820px;">
+      <div style="background:linear-gradient(135deg,#0f172a,#023e8a); color:#fff; padding:0.9rem 1.15rem; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-weight:900; font-size:1rem;">⚡ Armador de Kits Inteligentes GASO</div>
+          <div style="font-size:0.75rem; color:#bae6fd;">Selecciona una solución y armamos la lista real lista para agregar al carrito</div>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeKitModal()">✕ Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:1rem;" id="kit-tabs">
+          <button type="button" class="shop-cat-pill active" onclick="loadShopKit('cctv4', this)">📹 CCTV 4 Cámaras</button>
+          <button type="button" class="shop-cat-pill" onclick="loadShopKit('cctv8', this)">🏢 CCTV 8 Cámaras PyME</button>
+          <button type="button" class="shop-cat-pill" onclick="loadShopKit('wifi', this)">📡 Red Wi-Fi Empresarial</button>
+          <button type="button" class="shop-cat-pill" onclick="loadShopKit('biometrico', this)">🕒 Checador Biométrico + UPS</button>
+        </div>
+        <div id="kit-body">⏳ Armando solución con inventario real...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Mis Pedidos / Portal -->
+  <div id="orders-backdrop" class="modal-backdrop" onclick="if(event.target===this) closeOrdersModal()">
+    <div class="modal-card" style="max-width:560px;">
+      <div style="background:#0f172a; color:#fff; padding:0.85rem 1.15rem; display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-weight:900; font-size:0.98rem;">📦 Mis Pedidos y Portal de Seguimiento</div>
+        <button type="button" class="btn btn-sm" onclick="closeOrdersModal()">✕ Cerrar</button>
+      </div>
+      <div class="modal-body" id="orders-body"></div>
+    </div>
   </div>
 
   <!-- Modal Ficha Técnica de Producto -->
@@ -484,7 +558,7 @@
       <div style="background:#0f172a; color:#ffffff; padding:0.9rem 1.1rem; display:flex; justify-content:space-between; align-items:center;">
         <div>
           <div style="font-weight:900; font-size:0.98rem;">🛒 Tu Carrito de Compra</div>
-          <div style="font-size:0.73rem; color:#bae6fd;">Confirma tu pedido o solicita instalación</div>
+          <div style="font-size:0.73rem; color:#bae6fd;">Descarga cotización PDF o confirma tu pedido</div>
         </div>
         <button type="button" class="btn btn-sm" onclick="openCartDrawer(false)">✕</button>
       </div>
@@ -497,19 +571,28 @@
     const SHOP_CART_KEY = "gaso_public_shop_cart_v1";
     const SHOP_FAVS_KEY = "gaso_public_shop_favs_v1";
     const SHOP_IVA_KEY = "gaso_public_shop_iva_v1";
+    const SHOP_RECENT_KEY = "gaso_public_shop_recent_v1";
+    const SHOP_ORDERS_KEY = "gaso_public_shop_orders_v1";
+
     let _shopCat = "ALL";
     let _shopPage = 1;
     let _shopTimer = null;
     let _shopItemsById = {};
     let _lastPageData = null;
     let _favIds = [];
+    let _recentItems = [];
+    let _savedOrders = [];
     let _compareMap = {};
     let _showingFavsOnly = false;
     let _showWithIva = false;
+    let _listViewMode = false;
+    let _currentKitData = null;
     let _cart = [];
 
     try { _cart = JSON.parse(localStorage.getItem(SHOP_CART_KEY) || "[]") || []; } catch (e) { _cart = []; }
     try { _favIds = JSON.parse(localStorage.getItem(SHOP_FAVS_KEY) || "[]") || []; } catch (e) { _favIds = []; }
+    try { _recentItems = JSON.parse(localStorage.getItem(SHOP_RECENT_KEY) || "[]") || []; } catch (e) { _recentItems = []; }
+    try { _savedOrders = JSON.parse(localStorage.getItem(SHOP_ORDERS_KEY) || "[]") || []; } catch (e) { _savedOrders = []; }
     try { _showWithIva = localStorage.getItem(SHOP_IVA_KEY) === "1"; } catch (e) {}
 
     function esc(s) {
@@ -540,6 +623,28 @@
       const totalQty = _cart.reduce((s, x) => s + (Number(x.qty) || 1), 0);
       const badge = document.getElementById("shop-cart-count");
       if (badge) badge.textContent = totalQty;
+    }
+
+    function recordRecentItem(it) {
+      if (!it || !it.id) return;
+      _recentItems = [it, ..._recentItems.filter(x => x && x.id !== it.id)].slice(0, 6);
+      try { localStorage.setItem(SHOP_RECENT_KEY, JSON.stringify(_recentItems)); } catch (e) {}
+      renderRecentStrip();
+    }
+
+    function renderRecentStrip() {
+      const wrap = document.getElementById("recent-strip-wrap");
+      const grid = document.getElementById("recent-strip-grid");
+      if (!wrap || !grid) return;
+      if (!_recentItems.length) { wrap.style.display = "none"; return; }
+      wrap.style.display = "block";
+      _recentItems.forEach(r => { if (r && r.id && !_shopItemsById[r.id]) _shopItemsById[r.id] = r; });
+      grid.innerHTML = _recentItems.map(r => `
+        <div style="border:1px solid #e2e8f0; border-radius:8px; padding:0.55rem; background:#f8fafc; cursor:pointer;" onclick="openProductDetail('${esc(r.id)}')">
+          <div style="font-family:monospace; font-size:0.73rem; font-weight:800; color:#0284c7;">${esc(r.sku)}</div>
+          <div style="font-size:0.72rem; color:#475569; height:30px; overflow:hidden; margin:0.15rem 0;">${esc(r.desc)}</div>
+          <div style="font-size:0.86rem; font-weight:900; color:#0f172a;">${mxn(displayUnitPrice(r.priceMxn))}</div>
+        </div>`).join("");
     }
 
     function updateFavBadge() {
@@ -598,10 +703,20 @@
       if (dock) dock.classList.toggle("open", n >= 1);
     }
 
+    function toggleViewMode() {
+      _listViewMode = !_listViewMode;
+      const grid = document.getElementById("shop-grid");
+      const btn = document.getElementById("btn-view-mode");
+      if (grid) grid.classList.toggle("list-mode", _listViewMode);
+      if (btn) btn.textContent = _listViewMode ? "⊞ Vista Cuadrícula" : "☰ Vista Lista";
+      if (_lastPageData) renderProductGrid(_lastPageData);
+    }
+
     function onShowIvaChanged() {
       _showWithIva = !!document.getElementById("shop-show-iva")?.checked;
       try { localStorage.setItem(SHOP_IVA_KEY, _showWithIva ? "1" : "0"); } catch (e) {}
       if (_lastPageData) renderProductGrid(_lastPageData);
+      renderRecentStrip();
     }
 
     function quickSearchShop(term) {
@@ -710,47 +825,189 @@
         return;
       }
 
-      grid.innerHTML = data.items.map(it => {
-        const isFav = _favIds.includes(it.id);
-        const isCmp = !!_compareMap[it.id];
-        const unitShown = displayUnitPrice(it.priceMxn);
-        return `
-          <div class="prod-card">
-            <div>
-              <div class="prod-visual-band" onclick="openProductDetail('${esc(it.id)}')">
-                <div class="prod-visual-icon">${catIconSvg(it.category)}</div>
-                <div style="text-align:right;">
-                  <div style="font-size:0.74rem; font-weight:900; color:#0f172a; text-transform:uppercase;">${esc(it.brand)}</div>
-                  <div style="font-size:0.69rem; color:#475569; font-weight:700;">${esc(it.category)}</div>
+      if (_listViewMode) {
+        grid.innerHTML = data.items.map(it => {
+          const isFav = _favIds.includes(it.id);
+          const isCmp = !!_compareMap[it.id];
+          const unitShown = displayUnitPrice(it.priceMxn);
+          return `
+            <div class="list-row-card">
+              <div>
+                <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; margin-bottom:0.2rem;">
+                  <strong style="font-family:monospace; color:#0284c7; cursor:pointer;" onclick="openProductDetail('${esc(it.id)}')">${esc(it.sku)}</strong>
+                  <span style="font-size:0.74rem; font-weight:800; color:#334155;">${esc(it.brand)}</span>
+                  <span class="prod-avail">${esc(it.availLabel)}</span>
+                </div>
+                <div style="font-size:0.8rem; color:#475569; cursor:pointer;" onclick="openProductDetail('${esc(it.id)}')">${esc(it.desc)}</div>
+              </div>
+              <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
+                <div style="text-align:right; margin-right:0.35rem;">
+                  <div style="font-weight:900; font-size:1.05rem; color:#0f172a;">${mxn(unitShown)} MXN</div>
+                  <div style="font-size:0.68rem; color:#64748b;">${_showWithIva ? "IVA incl." : "Antes IVA"}</div>
+                </div>
+                <button type="button" class="icon-pill-btn ${isFav ? "active" : ""}" onclick="toggleFavorite('${esc(it.id)}')">${isFav ? "❤️" : "♡"}</button>
+                <button type="button" class="icon-pill-btn ${isCmp ? "cmp-active" : ""}" onclick="toggleCompare('${esc(it.id)}')">⚖️</button>
+                <button type="button" class="btn btn-sm" onclick="openProductDetail('${esc(it.id)}')">🔍</button>
+                <input type="number" id="qty-${esc(it.id)}" value="1" min="1" max="99" class="shop-input" style="width:52px; text-align:center; padding:0.35rem;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="addToShopCart('${esc(it.id)}')">🛒 Agregar</button>
+              </div>
+            </div>`;
+        }).join("");
+      } else {
+        grid.innerHTML = data.items.map(it => {
+          const isFav = _favIds.includes(it.id);
+          const isCmp = !!_compareMap[it.id];
+          const unitShown = displayUnitPrice(it.priceMxn);
+          return `
+            <div class="prod-card">
+              <div>
+                <div class="prod-visual-band" onclick="openProductDetail('${esc(it.id)}')">
+                  <div class="prod-visual-icon">${catIconSvg(it.category)}</div>
+                  <div style="text-align:right;">
+                    <div style="font-size:0.74rem; font-weight:900; color:#0f172a; text-transform:uppercase;">${esc(it.brand)}</div>
+                    <div style="font-size:0.69rem; color:#475569; font-weight:700;">${esc(it.category)}</div>
+                  </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.35rem;">
+                  <span class="prod-avail">${esc(it.availLabel)}</span>
+                  <div style="display:flex; gap:0.25rem;">
+                    <button type="button" class="icon-pill-btn ${isFav ? "active" : ""}" onclick="toggleFavorite('${esc(it.id)}')" title="Guardar en favoritos">${isFav ? "❤️" : "♡"}</button>
+                    <button type="button" class="icon-pill-btn ${isCmp ? "cmp-active" : ""}" onclick="toggleCompare('${esc(it.id)}')" title="Comparar hasta 3 equipos">⚖️</button>
+                  </div>
+                </div>
+                <div class="prod-sku" onclick="openProductDetail('${esc(it.id)}')">${esc(it.sku)}</div>
+                <p class="prod-desc" onclick="openProductDetail('${esc(it.id)}')" title="${esc(it.desc)}">${esc(it.desc)}</p>
+              </div>
+              <div style="border-top:1px dashed #e2e8f0; padding-top:0.6rem;">
+                <div class="prod-price">${mxn(unitShown)} <span style="font-size:0.74rem; font-weight:700; color:#64748b;">MXN</span></div>
+                <div style="font-size:0.7rem; color:#64748b; margin-bottom:0.48rem;">${_showWithIva ? "IVA incluido (16%)" : "Precio público antes de IVA"}</div>
+                <div style="display:flex; gap:0.4rem; align-items:center;">
+                  <input type="number" id="qty-${esc(it.id)}" value="1" min="1" max="99" class="shop-input" style="width:56px; text-align:center; padding:0.4rem;">
+                  <button type="button" class="btn btn-sm" onclick="openProductDetail('${esc(it.id)}')" title="Ver ficha completa">🔍 Ficha</button>
+                  <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="addToShopCart('${esc(it.id)}')">🛒 Agregar</button>
                 </div>
               </div>
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.35rem;">
-                <span class="prod-avail">${esc(it.availLabel)}</span>
-                <div style="display:flex; gap:0.25rem;">
-                  <button type="button" class="icon-pill-btn ${isFav ? "active" : ""}" onclick="toggleFavorite('${esc(it.id)}')" title="Guardar en favoritos">${isFav ? "❤️" : "♡"}</button>
-                  <button type="button" class="icon-pill-btn ${isCmp ? "cmp-active" : ""}" onclick="toggleCompare('${esc(it.id)}')" title="Comparar hasta 3 equipos">⚖️</button>
-                </div>
-              </div>
-              <div class="prod-sku" onclick="openProductDetail('${esc(it.id)}')">${esc(it.sku)}</div>
-              <p class="prod-desc" onclick="openProductDetail('${esc(it.id)}')" title="${esc(it.desc)}">${esc(it.desc)}</p>
-            </div>
-            <div style="border-top:1px dashed #e2e8f0; padding-top:0.6rem;">
-              <div class="prod-price">${mxn(unitShown)} <span style="font-size:0.74rem; font-weight:700; color:#64748b;">MXN</span></div>
-              <div style="font-size:0.7rem; color:#64748b; margin-bottom:0.48rem;">${_showWithIva ? "IVA incluido (16%)" : "Precio público antes de IVA"}</div>
-              <div style="display:flex; gap:0.4rem; align-items:center;">
-                <input type="number" id="qty-${esc(it.id)}" value="1" min="1" max="99" class="shop-input" style="width:56px; text-align:center; padding:0.4rem;">
-                <button type="button" class="btn btn-sm" onclick="openProductDetail('${esc(it.id)}')" title="Ver ficha completa">🔍 Ficha</button>
-                <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="addToShopCart('${esc(it.id)}')">🛒 Agregar</button>
-              </div>
-            </div>
-          </div>`;
-      }).join("");
+            </div>`;
+        }).join("");
+      }
 
       const pag = document.getElementById("shop-pagination");
       pag.innerHTML = _showingFavsOnly ? "" : `
         <button type="button" class="btn" ${data.page <= 1 ? "disabled" : ""} onclick="loadShopProducts(${data.page - 1})">← Anterior</button>
         <span style="font-size:0.82rem; font-weight:800;">Página ${data.page} / ${data.totalPages}</span>
         <button type="button" class="btn" ${data.page >= data.totalPages ? "disabled" : ""} onclick="loadShopProducts(${data.page + 1})">Siguiente →</button>`;
+    }
+
+    /* ---- Armador de Kits Inteligentes ---- */
+    function openKitModal() {
+      document.getElementById("kit-backdrop")?.classList.add("open");
+      const firstBtn = document.querySelector("#kit-tabs .shop-cat-pill");
+      loadShopKit("cctv4", firstBtn);
+    }
+    function closeKitModal() {
+      document.getElementById("kit-backdrop")?.classList.remove("open");
+    }
+    async function loadShopKit(kitId, btn) {
+      document.querySelectorAll("#kit-tabs .shop-cat-pill").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const body = document.getElementById("kit-body");
+      if (body) body.innerHTML = `<div style="padding:1.5rem; text-align:center; color:#64748b;">⏳ Seleccionando equipos disponibles del catálogo...</div>`;
+      try {
+        const res = await fetch("/shop?kit=" + encodeURIComponent(kitId));
+        const data = await res.json();
+        if (!res.ok || !data.ok || !data.kit) throw new Error("No disponible");
+        _currentKitData = data.kit;
+        const slots = data.kit.slots || [];
+        let sub = 0;
+        slots.forEach(s => {
+          _shopItemsById[s.item.id] = s.item;
+          sub += (Number(s.item.priceMxn) || 0) * (Number(s.qty) || 1);
+        });
+        const shownSub = displayUnitPrice(sub);
+        body.innerHTML = `
+          <div style="margin-bottom:0.8rem;">
+            <h3 style="margin:0 0 0.25rem; color:#023e8a; font-size:1.05rem;">${esc(data.kit.title)}</h3>
+            <div style="font-size:0.8rem; color:#475569;">${esc(data.kit.subtitle)}</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:0.55rem; margin-bottom:1rem;">
+            ${slots.map(s => `
+              <div style="border:1px solid #cbd5e1; border-radius:10px; padding:0.7rem 0.85rem; background:#f8fafc; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <div style="flex:1; min-width:220px;">
+                  <div style="font-size:0.72rem; font-weight:800; color:#0369a1; text-transform:uppercase;">${esc(s.role)} · ${s.qty} pza(s)</div>
+                  <div style="font-family:monospace; font-weight:800; color:#0f172a; font-size:0.85rem;">${esc(s.item.sku)} · ${esc(s.item.brand)}</div>
+                  <div style="font-size:0.76rem; color:#475569;">${esc(s.item.desc.slice(0, 120))}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-weight:900; color:#0f172a;">${mxn(displayUnitPrice(s.item.priceMxn) * s.qty)}</div>
+                  <div style="font-size:0.7rem; color:#64748b;">${mxn(displayUnitPrice(s.item.priceMxn))} c/u</div>
+                </div>
+              </div>`).join("")}
+          </div>
+          <div style="background:#eff6ff; border:1.5px solid #93c5fd; border-radius:10px; padding:0.85rem 1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+            <div>
+              <div style="font-size:0.76rem; color:#0369a1; font-weight:700;">Total del Kit Armado (${_showWithIva ? "IVA incl." : "Antes de IVA"}):</div>
+              <div style="font-size:1.35rem; font-weight:900; color:#023e8a;">${mxn(shownSub)} MXN</div>
+            </div>
+            <button type="button" class="btn btn-green" onclick="addCurrentKitToCart()">🛒 Agregar Kit Completo al Carrito</button>
+          </div>`;
+      } catch (e) {
+        if (body) body.innerHTML = `<div style="color:#b91c1c; padding:1rem; text-align:center;">No pudimos armar este kit ahorita. Contáctanos directo por WhatsApp.</div>`;
+      }
+    }
+    function addCurrentKitToCart() {
+      if (!_currentKitData || !Array.isArray(_currentKitData.slots)) return;
+      _currentKitData.slots.forEach(s => {
+        const it = s.item;
+        const qty = Number(s.qty) || 1;
+        const ex = _cart.find(c => c.id === it.id);
+        if (ex) ex.qty += qty;
+        else _cart.push({ id: it.id, sku: it.sku, brand: it.brand, desc: it.desc, priceMxn: it.priceMxn, qty });
+      });
+      saveCart();
+      closeKitModal();
+      renderCartDrawer();
+      openCartDrawer(true);
+    }
+
+    /* ---- Mis Pedidos & Portal ---- */
+    function openOrdersModal() {
+      const body = document.getElementById("orders-body");
+      document.getElementById("orders-backdrop")?.classList.add("open");
+      if (!body) return;
+      body.innerHTML = `
+        <div style="margin-bottom:1rem;">
+          <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:0.35rem;">¿Tienes un enlace o código de Portal de Cliente?</label>
+          <div style="display:flex; gap:0.45rem;">
+            <input type="text" id="orders-portal-inp" class="shop-input" style="flex:1;" placeholder="Pega tu link /cuenta?t=... o código">
+            <button type="button" class="btn btn-primary btn-sm" onclick="goOrderPortalByInput()">Abrir</button>
+          </div>
+        </div>
+        <div style="font-weight:800; font-size:0.84rem; color:#023e8a; margin-bottom:0.45rem;">Pedidos recientes en este dispositivo (${_savedOrders.length})</div>
+        ${_savedOrders.length ? _savedOrders.map(o => `
+          <div style="border:1px solid #cbd5e1; border-radius:10px; padding:0.7rem 0.85rem; background:#f8fafc; margin-bottom:0.5rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+              <strong style="color:#023e8a;">${esc(o.folioCode)} · ${mxn(o.totalAmount)} MXN</strong>
+              <span style="font-size:0.74rem; color:#64748b;">${esc(o.date || "")}</span>
+            </div>
+            <div style="font-size:0.78rem; color:#334155; margin:0.25rem 0;">NIP Portal: <code style="font-weight:900; background:#fff; padding:1px 6px; border-radius:4px;">${esc(o.portalPin)}</code></div>
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:0.35rem;">
+              <a href="${esc(o.portalUrl)}" class="btn btn-primary btn-sm">📂 Abrir Portal</a>
+              ${o.mercadopagoUrl ? `<a href="${esc(o.mercadopagoUrl)}" target="_blank" rel="noopener" class="btn btn-green btn-sm">💳 Mercado Pago</a>` : ""}
+            </div>
+          </div>`).join("") : `<div style="font-size:0.8rem; color:#64748b;">Aún no has generado pedidos desde este navegador.</div>`}`;
+    }
+    function closeOrdersModal() { document.getElementById("orders-backdrop")?.classList.remove("open"); }
+    function goOrderPortalByInput() {
+      const raw = (document.getElementById("orders-portal-inp")?.value || "").trim();
+      if (!raw) return;
+      let tok = raw;
+      try {
+        if (/^https?:\/\//i.test(raw) || raw.includes("t=")) {
+          tok = new URL(raw.startsWith("http") ? raw : "https://gaso-mx.pages.dev/" + raw.replace(/^\/+/, "")).searchParams.get("t") || "";
+        }
+      } catch (e) {}
+      if (!tok || tok.length < 16) { alert("Enlace o código inválido."); return; }
+      window.location.href = "/cuenta?t=" + encodeURIComponent(tok);
     }
 
     async function openProductDetail(id) {
@@ -771,10 +1028,14 @@
         const it = (res.ok && data.ok && data.item) ? data.item : baseItem;
         if (!it) throw new Error("No encontrado");
         _shopItemsById[it.id] = it;
+        recordRecentItem(it);
 
         const specs = String(it.desc || "").split(/\s*[\/·]\s*|\s+-\s+/).map(x => x.trim()).filter(Boolean);
         const unitShown = displayUnitPrice(it.priceMxn);
         const withIvaVal = Math.round(it.priceMxn * 1.16 * 100) / 100;
+        const etaNote = it.avail === "puebla"
+          ? "Entrega en 24h en Puebla / Cuautlancingo."
+          : (it.avail === "envio" ? "Entrega en 24 a 48h hábiles." : "Disponible bajo pedido (3 a 5 días hábiles).");
         const waText = `Hola GASO INGENIERÍA, me interesa el equipo ${it.sku} (${it.brand}) de ${mxn(it.priceMxn)} MXN (+ IVA opcional). ¿Me confirmas disponibilidad o cotización con instalación?`;
         const rel = Array.isArray(data.related) ? data.related : [];
         rel.forEach(r => { _shopItemsById[r.id] = r; });
@@ -784,7 +1045,8 @@
             <div>
               <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:0.9rem; margin-bottom:0.8rem;">
                 <span class="prod-avail">${esc(it.availLabel)}</span>
-                <div style="font-size:1.45rem; font-weight:900; color:#023e8a; margin-top:0.45rem;">${mxn(unitShown)} <span style="font-size:0.82rem;">MXN</span></div>
+                <div style="font-size:0.74rem; color:#0369a1; font-weight:700; margin-top:0.35rem;">🚚 ${esc(etaNote)}</div>
+                <div style="font-size:1.45rem; font-weight:900; color:#023e8a; margin-top:0.35rem;">${mxn(unitShown)} <span style="font-size:0.82rem;">MXN</span></div>
                 <div style="font-size:0.76rem; color:#475569; margin-top:0.15rem;">Sin IVA: <strong>${mxn(it.priceMxn)}</strong> · Con IVA (16%): <strong>${mxn(withIvaVal)}</strong></div>
               </div>
               <div style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.65rem;">
@@ -820,9 +1082,7 @@
       }
     }
 
-    function closeDetailModal() {
-      document.getElementById("detail-backdrop")?.classList.remove("open");
-    }
+    function closeDetailModal() { document.getElementById("detail-backdrop")?.classList.remove("open"); }
 
     function copyShopProductLink(sku) {
       const link = window.location.origin + "/tienda?q=" + encodeURIComponent(sku);
@@ -871,9 +1131,7 @@
       document.getElementById("compare-backdrop")?.classList.add("open");
     }
 
-    function closeCompareModal() {
-      document.getElementById("compare-backdrop")?.classList.remove("open");
-    }
+    function closeCompareModal() { document.getElementById("compare-backdrop")?.classList.remove("open"); }
 
     function addToShopCart(id) {
       const qty = Math.max(1, parseInt(document.getElementById("qty-" + id)?.value || "1", 10) || 1);
@@ -969,7 +1227,7 @@
             </div>`).join("")}
         </div>
         <div style="border-top:1px dashed #cbd5e1; padding-top:0.85rem; display:flex; flex-direction:column; gap:0.5rem;">
-          <div style="font-weight:800; font-size:0.88rem; color:#0f172a;">Datos para tu Pedido / Apartado</div>
+          <div style="font-weight:800; font-size:0.88rem; color:#0f172a;">Datos para tu Pedido o Cotización PDF</div>
           <input type="text" id="chk-hp" style="display:none;" tabindex="-1">
           <input type="text" id="chk-name" class="shop-input" placeholder="Nombre completo o Razón Social *">
           <input type="tel" id="chk-phone" class="shop-input" placeholder="WhatsApp / Teléfono (10 dígitos) *" maxlength="14">
@@ -990,10 +1248,122 @@
 
       footer.innerHTML = `
         <div id="cart-totals-box" style="margin-bottom:0.65rem;"></div>
-        <button type="button" id="btn-shop-checkout" class="btn btn-green" style="width:100%; padding:0.65rem; font-size:0.9rem;" onclick="submitShopOrder()">
-          ✅ Confirmar Pedido y Generar Folio
-        </button>`;
+        <div style="display:grid; grid-template-columns:1fr; gap:0.45rem;">
+          <button type="button" id="btn-shop-checkout" class="btn btn-green" style="width:100%; padding:0.62rem; font-size:0.88rem;" onclick="submitShopOrder()">
+            ✅ Confirmar Pedido y Generar Folio
+          </button>
+          <button type="button" class="btn" style="width:100%; border-color:#023e8a; color:#023e8a;" onclick="exportShopCartPDF()">
+            📥 Descargar Cotización Estimada en PDF
+          </button>
+        </div>`;
       refreshCartTotalsDisplay();
+    }
+
+    function buildPDFBytesFromJpeg(pages) {
+      const enc = (s) => new TextEncoder().encode(s);
+      const objs = [];
+      const addObj = (body) => { const idx = objs.length + 1; objs.push({ idx, body }); return idx; };
+      const pRefs = [];
+      for (const p of pages) {
+        const b64 = p.jpegDataUrl.split(",")[1];
+        const bin = atob(b64);
+        const imgBytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) imgBytes[i] = bin.charCodeAt(i);
+        const imgId = addObj([enc(`<< /Type /XObject /Subtype /Image /Width ${p.width} /Height ${p.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`), imgBytes, enc("\nendstream")]);
+        const stream = `q\n612 0 0 792 0 0 cm\n/Im0 Do\nQ\n`;
+        const cntId = addObj([enc(`<< /Length ${stream.length} >>\nstream\n${stream}endstream`)]);
+        const pgId = addObj([enc(`<< /Type /Page /Parent 0 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${cntId} 0 R >>`)]);
+        pRefs.push(pgId);
+      }
+      const pagesId = addObj([enc(`<< /Type /Pages /Count ${pRefs.length} /Kids [${pRefs.map(id => id + " 0 R").join(" ")}] >>`)]);
+      objs.forEach(o => { if (o.body[0] && o.body[0].length) { const s = new TextDecoder().decode(o.body[0]); if (s.includes("/Parent 0 0 R")) o.body[0] = enc(s.replace("/Parent 0 0 R", `/Parent ${pagesId} 0 R`)); } });
+      const catId = addObj([enc(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`)]);
+
+      const parts = [enc("%PDF-1.4\n")];
+      const offsets = [0];
+      let cur = parts[0].length;
+      for (const o of objs) {
+        offsets.push(cur);
+        const hdr = enc(`${o.idx} 0 obj\n`);
+        const ftr = enc("\nendobj\n");
+        parts.push(hdr, ...o.body, ftr);
+        cur += hdr.length + o.body.reduce((s, b) => s + b.length, 0) + ftr.length;
+      }
+      const xrefPos = cur;
+      let xref = `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+      for (let i = 1; i < offsets.length; i++) xref += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+      xref += `trailer\n<< /Size ${objs.length + 1} /Root ${catId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+      parts.push(enc(xref));
+      return new Blob(parts, { type: "application/pdf" });
+    }
+
+    function exportShopCartPDF() {
+      if (!_cart.length) return;
+      const client = (document.getElementById("chk-name")?.value || "").trim() || "Cliente Mostrador";
+      const t = calcCartTotals();
+      const W = 1224, H = 1584, M = 56, contentW = W - M * 2;
+      const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#023e8a"; ctx.fillRect(0, 0, W, 14);
+      let y = 44;
+      ctx.font = "900 28px sans-serif"; ctx.fillStyle = "#023e8a";
+      ctx.fillText("GASO INGENIERÍA · COTIZACIÓN TIENDA VIRTUAL", M, y + 26);
+      ctx.font = "600 16px sans-serif"; ctx.fillStyle = "#475569";
+      ctx.fillText(`Fecha: ${new Date().toISOString().slice(0, 10)}   ·   Cliente: ${client}   ·   WhatsApp: (222) 376-3195`, M, y + 60);
+      y += 96;
+
+      ctx.fillStyle = "#023e8a"; ctx.fillRect(M, y, contentW, 40);
+      ctx.font = "800 15px sans-serif"; ctx.fillStyle = "#ffffff";
+      ctx.fillText("MODELO / EQUIPO", M + 14, y + 26);
+      ctx.textAlign = "right";
+      ctx.fillText("CANT.", M + contentW - 250, y + 26);
+      ctx.fillText("P. UNIT.", M + contentW - 135, y + 26);
+      ctx.fillText("IMPORTE", M + contentW - 14, y + 26);
+      ctx.textAlign = "left";
+      y += 44;
+
+      _cart.slice(0, 18).forEach((it, idx) => {
+        ctx.fillStyle = idx % 2 === 0 ? "#ffffff" : "#f8fafc";
+        ctx.fillRect(M, y, contentW, 48);
+        ctx.font = "800 14.5px sans-serif"; ctx.fillStyle = "#0f172a";
+        ctx.fillText(`${it.sku} · ${it.brand}`, M + 14, y + 20);
+        ctx.font = "400 13px sans-serif"; ctx.fillStyle = "#475569";
+        ctx.fillText(String(it.desc || "").slice(0, 68), M + 14, y + 39);
+        ctx.textAlign = "right";
+        ctx.font = "700 14.5px sans-serif"; ctx.fillStyle = "#0f172a";
+        ctx.fillText(String(it.qty), M + contentW - 250, y + 28);
+        ctx.fillText(mxn(it.priceMxn), M + contentW - 135, y + 28);
+        ctx.fillText(mxn(it.priceMxn * it.qty), M + contentW - 14, y + 28);
+        ctx.textAlign = "left";
+        y += 48;
+      });
+
+      y += 28;
+      ctx.fillStyle = "#eff6ff"; ctx.fillRect(M + contentW - 420, y, 420, 118);
+      ctx.strokeStyle = "#93c5fd"; ctx.lineWidth = 2; ctx.strokeRect(M + contentW - 420, y, 420, 118);
+      ctx.font = "700 16px sans-serif"; ctx.fillStyle = "#334155";
+      ctx.fillText("Subtotal:", M + contentW - 400, y + 32);
+      ctx.textAlign = "right"; ctx.fillText(`${mxn(t.sub)} MXN`, M + contentW - 20, y + 32);
+      ctx.textAlign = "left";
+      if (t.iva > 0) {
+        ctx.fillText("(+) IVA 16%:", M + contentW - 400, y + 60);
+        ctx.textAlign = "right"; ctx.fillText(`${mxn(t.iva)} MXN`, M + contentW - 20, y + 60);
+        ctx.textAlign = "left";
+      }
+      ctx.font = "900 20px sans-serif"; ctx.fillStyle = "#023e8a";
+      ctx.fillText("TOTAL MXN:", M + contentW - 400, y + 98);
+      ctx.textAlign = "right"; ctx.fillText(`${mxn(t.total)} MXN`, M + contentW - 20, y + 98);
+      ctx.textAlign = "left";
+
+      ctx.font = "600 14px sans-serif"; ctx.fillStyle = "#64748b";
+      ctx.fillText("Cotización informativa sujeta a existencia y tipo de cambio. Vigencia: 5 días naturales.", M, H - 38);
+
+      const blob = buildPDFBytesFromJpeg([{ jpegDataUrl: cv.toDataURL("image/jpeg", 0.94), width: W, height: H }]);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `Cotizacion_Tienda_GASO_${new Date().toISOString().slice(0, 10)}.pdf`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
     }
 
     async function submitShopOrder() {
@@ -1026,6 +1396,16 @@
         });
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.message || "Error al procesar pedido.");
+
+        _savedOrders = [{
+          folioCode: data.folioCode,
+          totalAmount: data.totalAmount,
+          portalUrl: data.portalUrl,
+          portalPin: data.portalPin,
+          mercadopagoUrl: data.mercadopagoUrl || "",
+          date: new Date().toISOString().slice(0, 10)
+        }, ..._savedOrders].slice(0, 10);
+        try { localStorage.setItem(SHOP_ORDERS_KEY, JSON.stringify(_savedOrders)); } catch (e) {}
 
         const waMsg = `Hola GASO INGENIERÍA, acabo de generar el pedido ${data.folioCode} en su Tienda Virtual por ${mxn(data.totalAmount)} MXN (${data.itemCount} partida(s)). Nombre: ${name}.`;
         _cart = [];
@@ -1062,6 +1442,7 @@
       } catch (e) {}
       saveCart();
       updateFavBadge();
+      renderRecentStrip();
       loadShopProducts(1);
     })();
   </script>

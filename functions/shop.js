@@ -320,6 +320,69 @@ export async function onRequestGet(context) {
       return resp(200, { ok: true, item: publicDto(target), related: related.map(publicDto) });
     }
 
+    const kitId = (url.searchParams.get("kit") || "").trim();
+    if (kitId) {
+      const pickSlot = (re, minP, maxP, preferCat) => {
+        let best = null, bestScore = -1;
+        for (const it of catData.items) {
+          if (it.priceMxn < minP || it.priceMxn > maxP) continue;
+          if (preferCat && it.category !== preferCat) continue;
+          if (!re.test(it._norm)) continue;
+          const sc = it._rank * 20 + (it._core ? 25 : 0) - Math.abs(it.priceMxn - (minP + maxP) / 2) / 500;
+          if (sc > bestScore) { bestScore = sc; best = it; }
+        }
+        return best;
+      };
+      const kits = {
+        cctv4: {
+          title: "Kit Videovigilancia 4 Cámaras + Grabador + Disco",
+          subtitle: "Solución lista para hogar, oficina o comercio pequeño con equipos reales de inventario.",
+          specs: [
+            { role: "Grabador NVR / XVR 4 canales", re: /\b(xvr|dvr|nvr)\b.*\b4\s*(ch|canales?)\b|\bxvr-?104\b/, min: 900, max: 3500, cat: "Videovigilancia CCTV", qty: 1 },
+            { role: "Cámara HD / ColorVu (4 piezas)", re: /\b(camara|bala|domo|turret)\b.*\b(2mp|4mp|1080|color)\b/, min: 450, max: 2200, cat: "Videovigilancia CCTV", qty: 4 },
+            { role: "Disco Duro Vigilancia (1TB / 2TB)", re: /\b(purple|skyhawk)\b.*\b(1tb|2tb)\b|\bdisco duro\b.*\b(1tb|2tb)\b/, min: 900, max: 3200, cat: "Almacenamiento y Memorias", qty: 1 },
+            { role: "Respaldo Eléctrico No-Break UPS", re: /\b(ups|no break)\b.*\b(500|600|750|800|1000)va\b/, min: 900, max: 2800, cat: "Energía, UPS y Protección", qty: 1 }
+          ]
+        },
+        cctv8: {
+          title: "Kit Videovigilancia 8 Cámaras PyME / Bodega",
+          subtitle: "Cobertura amplia para negocio o bodega con grabador de 8 canales y almacenamiento dedicado.",
+          specs: [
+            { role: "Grabador NVR / XVR 8 canales", re: /\b(xvr|dvr|nvr)\b.*\b8\s*(ch|canales?)\b|\bxvr-?108\b/, min: 1400, max: 6500, cat: "Videovigilancia CCTV", qty: 1 },
+            { role: "Cámara Profesional Exterior (8 piezas)", re: /\b(camara|bala|domo)\b.*\b(2mp|4mp|5mp|color|ip67)\b/, min: 500, max: 2600, cat: "Videovigilancia CCTV", qty: 8 },
+            { role: "Disco Duro Vigilancia (2TB / 4TB)", re: /\b(purple|skyhawk)\b.*\b(2tb|4tb)\b/, min: 1300, max: 4800, cat: "Almacenamiento y Memorias", qty: 1 },
+            { role: "No-Break UPS Respaldo", re: /\b(ups|no break)\b.*\b(800|1000|1200|1500)va\b/, min: 1200, max: 4200, cat: "Energía, UPS y Protección", qty: 1 }
+          ]
+        },
+        wifi: {
+          title: "Kit Red Wi-Fi Empresarial Sin Zonas Muertas",
+          subtitle: "Cobertura estable para oficinas, locales o residencias grandes con Switch PoE y Access Points.",
+          specs: [
+            { role: "Switch PoE 8 Puertos", re: /\bswitch\b.*\bpoe\b.*\b8\b/, min: 950, max: 4800, cat: "Redes, Wi-Fi y Enlaces", qty: 1 },
+            { role: "Access Point Wi-Fi Cloud / Empresarial (2 piezas)", re: /\baccess point\b|\bap\b.*\b(wifi|wi-fi|cloud|unifi|omada|ruijie)\b/, min: 1100, max: 4800, cat: "Redes, Wi-Fi y Enlaces", qty: 2 },
+            { role: "Bobina Cable UTP Cat6", re: /\bbobina\b.*\bcat6\b|\butp\b.*\b305\b/, min: 1200, max: 5200, cat: "Redes, Wi-Fi y Enlaces", qty: 1 }
+          ]
+        },
+        biometrico: {
+          title: "Kit Control de Asistencia y Respaldo para Oficina",
+          subtitle: "Terminal biométrica en red para control de personal más respaldo de energía.",
+          specs: [
+            { role: "Terminal Biométrica / Checador ZKTeco", re: /\b(zkteco|biometrico|checador|biotime)\b/, min: 1600, max: 9500, cat: "Control de Acceso y Domótica", qty: 1 },
+            { role: "Switch Red 5/8 Puertos", re: /\bswitch\b.*\b(5|8)\s*puertos\b/, min: 250, max: 1400, cat: "Redes, Wi-Fi y Enlaces", qty: 1 },
+            { role: "No-Break UPS Protección", re: /\b(ups|no break)\b/, min: 850, max: 2600, cat: "Energía, UPS y Protección", qty: 1 }
+          ]
+        }
+      };
+      const cfg = kits[kitId] || kits.cctv4;
+      const slots = [];
+      for (const sp of cfg.specs) {
+        let found = pickSlot(sp.re, sp.min, sp.max, sp.cat);
+        if (!found) found = pickSlot(sp.re, Math.round(sp.min * 0.5), sp.max * 2, null);
+        if (found) slots.push({ role: sp.role, qty: sp.qty, item: publicDto(found) });
+      }
+      return resp(200, { ok: true, kit: { id: kitId, title: cfg.title, subtitle: cfg.subtitle, slots } });
+    }
+
     const q = normSearch(url.searchParams.get("q") || "").trim();
     const cat = (url.searchParams.get("cat") || "ALL").trim();
     const brand = (url.searchParams.get("brand") || "ALL").trim();
