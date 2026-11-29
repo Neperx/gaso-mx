@@ -2637,6 +2637,149 @@
     }
 
     /* =================================================================== */
+    /* EVOLUCIÓN LANDING PAGE: SIMULADOR, PROCESO 4 PASOS & FAQ           */
+    /* =================================================================== */
+    .exec-topbar-strip {
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.36rem 1.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .exec-topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .exec-trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1.25rem;
+    }
+    .exec-trust-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #1e293b;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 0.34rem 0.68rem;
+      border-radius: 999px;
+    }
+    .exec-sim-section {
+      background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+      border-bottom: 1px solid #dbeafe;
+      padding: 2.5rem 1.5rem;
+    }
+    .exec-sim-card {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 16px;
+      box-shadow: 0 18px 36px -18px rgba(2, 62, 138, 0.22);
+      padding: 1.65rem 1.75rem;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.65rem;
+      align-items: stretch;
+    }
+    .exec-sim-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.9rem;
+    }
+    .exec-sim-pill {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 10px;
+      padding: 0.45rem 0.72rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .exec-sim-pill.active {
+      background: #023e8a;
+      border-color: #023e8a;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 62, 138, 0.25);
+    }
+    .exec-sim-result {
+      background: linear-gradient(145deg, #0f172a 0%, #023e8a 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 1.35rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.9rem;
+    }
+    .exec-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .exec-step-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1.1rem 1.15rem;
+      position: relative;
+    }
+    .exec-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 900;
+      font-size: 0.85rem;
+      margin-bottom: 0.55rem;
+    }
+    .exec-faq-item {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+    }
+    .exec-faq-item summary {
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #0f172a;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .exec-faq-item p {
+      margin: 0.55rem 0 0;
+      font-size: 0.82rem;
+      color: #475569;
+      line-height: 1.55;
+    }
+    @media (max-width: 900px) {
+      .exec-sim-card { grid-template-columns: 1fr; padding: 1.2rem; }
+      .exec-topbar-strip { display: none; }
+    }
+
+    /* =================================================================== */
     /* BOTONES Y VENTANAS FLOTANTES PÚBLICAS (WHATSAPP + IA COTIZADOR)     */
     /* =================================================================== */
     .public-floating-dock {
@@ -3193,6 +3336,14 @@
       <input name="email"><input name="zona"><textarea name="necesidad"></textarea>
       <input name="acepta_promociones"><input name="acepta_aviso_privacidad"><input name="origen"><input name="fecha">
     </form>
+    <!-- Cintillo Informativo Superior -->
+    <div class="exec-topbar-strip">
+      <div class="exec-topbar-inner">
+        <span>📍 Atención directa en Puebla, Cuautlancingo, Cholula, Atlixco y Zona Industrial · RFC: GATM851209T92</span>
+        <span>🧾 Facturación CFDI 4.0 · 📲 WhatsApp: (222) 376-3195 · ✉️ gaso.ingenieria@gmail.com</span>
+      </div>
+    </div>
+
     <!-- Barra de Navegación Ejecutiva -->
     <nav class="exec-nav">
       <div class="exec-nav-inner">
@@ -3203,8 +3354,9 @@
         <div class="exec-nav-links">
           <a href="javascript:void(0)" onclick="scrollToPublicSection('inicio')">Inicio</a>
           <a href="javascript:void(0)" onclick="scrollToPublicSection('servicios')">Servicios</a>
+          <a href="javascript:void(0)" onclick="scrollToPublicSection('simulador')">Cotizador Rápido</a>
+          <a href="javascript:void(0)" onclick="scrollToPublicSection('proceso')">Proceso</a>
           <a href="javascript:void(0)" onclick="scrollToPublicSection('nosotros')">Nosotros</a>
-          <a href="javascript:void(0)" onclick="scrollToPublicSection('marcas')">Marcas</a>
           <a href="javascript:void(0)" onclick="scrollToPublicSection('contacto')">Contacto</a>
         </div>
 
@@ -3219,21 +3371,33 @@
     <!-- Hero con Fotografía Dividida en Diagonal (Casa Inteligente / Industria) -->
     <section class="exec-hero-split" id="inicio">
       <div>
+        <span style="display:inline-block; background:#e0f2fe; color:#0369a1; font-size:0.74rem; font-weight:800; padding:0.28rem 0.72rem; border-radius:999px; letter-spacing:0.04em; text-transform:uppercase; margin-bottom:0.75rem;">
+          Soluciones Llave en Mano · Puebla y Región
+        </span>
         <h1 style="font-size:clamp(1.55rem, 7.4vw, 2.45rem); overflow-wrap:anywhere; font-weight:900; color:#0f172a; line-height:1.12; letter-spacing:-0.02em; margin:0 0 1rem; text-transform:uppercase;">
           INGENIERÍA,<br>AUTOMATIZACIÓN<br>Y TECNOLOGÍA
         </h1>
         <div style="width:52px; height:4px; background:#0284c7; border-radius:2px; margin-bottom:1.1rem;"></div>
-        <p style="font-size:1.02rem; color:#334155; line-height:1.62; margin:0 0 1.65rem;">
+        <p style="font-size:1.02rem; color:#334155; line-height:1.62; margin:0 0 1.45rem;">
           Proyectos integrales de automatización residencial, instalaciones eléctricas industriales y residenciales, videovigilancia CCTV, redes estructuradas y administración de servidores en Puebla y zona metropolitana.
         </p>
 
-        <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
-          <button type="button" class="btn-exec-wa" style="border:none; cursor:pointer;" onclick="togglePublicRegistration(true)">
+        <div style="display:flex; flex-wrap:wrap; gap:0.7rem;">
+          <button type="button" class="btn-exec-wa" style="border:none; cursor:pointer;" onclick="scrollToPublicSection('simulador')">
+            ⚡ Calcular Estimación Rápida
+          </button>
+          <button type="button" class="btn-exec-secondary" style="background:#ffffff;" onclick="togglePublicRegistration(true)">
             📋 Registrarme como cliente
           </button>
           <button type="button" class="btn-exec-secondary" onclick="scrollToPublicSection('servicios')">
-            Conoce más
+            Ver servicios
           </button>
+        </div>
+
+        <div class="exec-trust-row">
+          <span class="exec-trust-pill">✅ Ingeniería Certificada · Céd. 14285574</span>
+          <span class="exec-trust-pill">📱 Portal en Vivo con Avance y Fotos</span>
+          <span class="exec-trust-pill">🧾 Facturación CFDI 4.0</span>
         </div>
       </div>
 
@@ -3298,6 +3462,88 @@
       </div>
     </section>
 
+    <!-- Simulador Interactivo de Estimación de Proyecto -->
+    <section class="exec-sim-section" id="simulador">
+      <div style="text-align:center; max-width:740px; margin:0 auto 1.65rem;">
+        <span style="font-size:0.74rem; font-weight:800; color:#0284c7; text-transform:uppercase; letter-spacing:0.06em;">Cotizador Orientativo en Línea</span>
+        <h2 style="font-size:1.45rem; font-weight:900; color:#0f172a; margin:0.25rem 0 0.4rem;">Calcula el Alcance Estimado de tu Proyecto</h2>
+        <p style="font-size:0.86rem; color:#475569; margin:0;">Selecciona la especialidad y escala para obtener una referencia inmediata y enviarnos tu requerimiento directo.</p>
+      </div>
+
+      <div class="exec-sim-card">
+        <div>
+          <label style="font-size:0.76rem; font-weight:800; color:#1e293b; text-transform:uppercase; display:block; margin-bottom:0.45rem;">1. Elige el Área de Ingeniería:</label>
+          <div class="exec-sim-pills" id="pub-sim-cats">
+            <button type="button" class="exec-sim-pill active" onclick="setPublicSimCat('cctv', this)">📹 Videovigilancia CCTV</button>
+            <button type="button" class="exec-sim-pill" onclick="setPublicSimCat('domotica', this)">🏠 Domótica Smart Home</button>
+            <button type="button" class="exec-sim-pill" onclick="setPublicSimCat('redes', this)">📡 Redes Wi-Fi / Enlaces</button>
+            <button type="button" class="exec-sim-pill" onclick="setPublicSimCat('electricidad', this)">⚡ Electricidad / Tableros</button>
+            <button type="button" class="exec-sim-pill" onclick="setPublicSimCat('ti', this)">🖥️ Servidores / Control Acceso</button>
+          </div>
+
+          <label style="font-size:0.76rem; font-weight:800; color:#1e293b; text-transform:uppercase; display:block; margin-bottom:0.45rem;">2. Tamaño del Proyecto / Cobertura:</label>
+          <div class="exec-sim-pills" id="pub-sim-scales">
+            <button type="button" class="exec-sim-pill active" onclick="setPublicSimScale('basico', this)">🏡 Residencial / Oficina Chica</button>
+            <button type="button" class="exec-sim-pill" onclick="setPublicSimScale('pyme', this)">🏢 Comercio / PyME</button>
+            <button type="button" class="exec-sim-pill" onclick="setPublicSimScale('industrial', this)">🏭 Industrial / Corporativo</button>
+          </div>
+
+          <label style="font-size:0.76rem; font-weight:800; color:#1e293b; text-transform:uppercase; display:block; margin-bottom:0.45rem;">3. Modalidad de Servicio:</label>
+          <div class="exec-sim-pills" id="pub-sim-modes">
+            <button type="button" class="exec-sim-pill active" onclick="setPublicSimMode('llave', this)">🔧 Suministro + Instalación Llave en Mano</button>
+            <button type="button" class="exec-sim-pill" onclick="setPublicSimMode('manoobra', this)">🛠️ Solo Mano de Obra e Ingeniería</button>
+          </div>
+        </div>
+
+        <div class="exec-sim-result">
+          <div>
+            <div style="font-size:0.72rem; font-weight:800; color:#7dd3fc; text-transform:uppercase; letter-spacing:0.05em;">Estimación Referencial</div>
+            <div id="pub-sim-title" style="font-size:1.05rem; font-weight:800; margin-top:0.2rem;">Kit CCTV 4 Cámaras 4MP + Grabación IA</div>
+            <div id="pub-sim-range" style="font-size:1.65rem; font-weight:900; color:#4ade80; margin:0.45rem 0;">$8,500 – $14,500 MXN</div>
+            <div id="pub-sim-includes" style="font-size:0.8rem; color:#e2e8f0; line-height:1.5;">Incluye equipo original, cableado estructurado, canalización estética, app móvil sin rentas mensuales y garantía directa.</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:0.5rem;">
+            <button type="button" class="btn-exec-wa" style="width:100%; justify-content:center; border:none; cursor:pointer; background:#16a34a; color:#fff; font-weight:800;" onclick="applySimToLeadForm()">
+              📋 Solicitar Cotización Formal
+            </button>
+            <a id="pub-sim-wa-link" href="https://wa.me/522223763195" target="_blank" rel="noopener" style="display:inline-flex; justify-content:center; align-items:center; gap:0.4rem; padding:0.55rem 0.9rem; border-radius:8px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.28); color:#ffffff; text-decoration:none; font-size:0.8rem; font-weight:700;">
+              📲 Consultar este Paquete por WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Proceso de Trabajo Transparente en 4 Pasos -->
+    <section class="exec-section" id="proceso" style="padding:2.25rem 1.5rem 0.5rem;">
+      <div style="text-align:center; margin-bottom:1.4rem;">
+        <span style="font-size:0.72rem; font-weight:800; color:#0284c7; text-transform:uppercase; letter-spacing:0.06em;">Metodología GASO</span>
+        <h2 style="font-size:1.35rem; font-weight:900; color:#0f172a; margin:0.25rem 0 0;">De la Idea a la Entrega con Seguimiento Digital</h2>
+      </div>
+      <div class="exec-steps-grid">
+        <div class="exec-step-card">
+          <div class="exec-step-num">1</div>
+          <h4 style="margin:0 0 0.35rem; font-size:0.94rem; color:#0f172a;">Levantamiento Técnico</h4>
+          <p style="margin:0; font-size:0.8rem; color:#64748b; line-height:1.5;">Evaluamos sitio, distancias, cargas eléctricas y cobertura para diseñar la solución exacta.</p>
+        </div>
+        <div class="exec-step-card">
+          <div class="exec-step-num">2</div>
+          <h4 style="margin:0 0 0.35rem; font-size:0.94rem; color:#0f172a;">Presupuesto Claro con Folio</h4>
+          <p style="margin:0; font-size:0.8rem; color:#64748b; line-height:1.5;">Recibes PDF detallado y tu Link Único privado donde puedes firmar y autorizar con 1 clic.</p>
+        </div>
+        <div class="exec-step-card">
+          <div class="exec-step-num">3</div>
+          <h4 style="margin:0 0 0.35rem; font-size:0.94rem; color:#0f172a;">Avance y Fotos en Vivo</h4>
+          <p style="margin:0; font-size:0.8rem; color:#64748b; line-height:1.5;">Consulta el checklist técnico, evidencias fotográficas y tu estado de cuenta 24/7 desde tu celular.</p>
+        </div>
+        <div class="exec-step-card">
+          <div class="exec-step-num">4</div>
+          <h4 style="margin:0 0 0.35rem; font-size:0.94rem; color:#0f172a;">Entrega y Póliza / Garantía</h4>
+          <p style="margin:0; font-size:0.8rem; color:#64748b; line-height:1.5;">Pruebas operativas, capacitación de uso, facturación CFDI 4.0 y soporte post-venta directo.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- Sección Nosotros -->
     <section class="exec-section" id="nosotros" style="padding:2.25rem 1.5rem;">
       <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:1.75rem 2rem; display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1.5rem; align-items:center;">
@@ -3318,6 +3564,27 @@
             <span style="color:#64748b;">Garantía de fábrica y soporte post-venta especializado.</span>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Preguntas Frecuentes -->
+    <section class="exec-section" style="padding:0.5rem 1.5rem 2.25rem;">
+      <div style="text-align:center; margin-bottom:1.15rem;">
+        <h3 style="font-size:1.25rem; font-weight:900; color:#0f172a; margin:0;">Preguntas Frecuentes</h3>
+      </div>
+      <div style="max-width:920px; margin:0 auto; display:grid; gap:0.6rem;">
+        <details class="exec-faq-item">
+          <summary><span>¿Emiten factura fiscal y trabajan con empresas (Persona Moral)?</span><span>➕</span></summary>
+          <p>Sí. Emitimos factura CFDI 4.0 con desglose de IVA y retenciones aplicables según tu constancia fiscal.</p>
+        </details>
+        <details class="exec-faq-item">
+          <summary><span>¿Cómo funciona el seguimiento de mi obra y estado de cuenta?</span><span>➕</span></summary>
+          <p>Cada proyecto incluye un Link Único protegido por NIP donde revisas partidas, checklist técnico de avance, fotografías de instalación, abonos aplicados y pagos en línea por Mercado Pago o transferencia SPEI.</p>
+        </details>
+        <details class="exec-faq-item">
+          <summary><span>¿Pueden instalar equipos que ya compré o suministran todo completo?</span><span>➕</span></summary>
+          <p>Ambas modalidades. Podemos cotizar proyecto llave en mano con equipos originales con garantía de marca, o únicamente ingeniería y mano de obra certificada sobre tu equipamiento.</p>
+        </details>
       </div>
     </section>
 
@@ -3452,6 +3719,10 @@
     <!-- DOCK FLOTANTE PÚBLICO: 1) ASISTENTE IA  +  2) WHATSAPP DIRECTO  -->
     <!-- =============================================================== -->
     <div class="public-floating-dock">
+      <button type="button" class="pub-fab-btn" style="background:#023e8a; color:#ffffff; border:2px solid #7dd3fc;" onclick="togglePublicRegistration()">
+        <span>📋</span>
+        <span>Cotizar / Registrarme</span>
+      </button>
       <a href="https://wa.me/522223763195?text=Hola%20GASO%20INGENIER%C3%8DA%2C%20me%20gustar%C3%ADa%20solicitar%20una%20cotizaci%C3%B3n." target="_blank" rel="noopener" class="pub-fab-btn pub-fab-wa">
         <span>📲</span>
         <span>WhatsApp</span>
@@ -16328,18 +16599,20 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
 
       const typeLabel = clientType === "moral" ? "Persona Moral" : "Persona Física";
       const payload = {
-        "form-name": "registro-cliente", "bot-field": g("pub-lead-website-hp").value,
-        nombre: name, telefono: phoneDigits, tipo_persona: typeLabel, rfc, email, zona: zone, necesidad: need,
-        acepta_promociones: g("pub-lead-promos").checked ? "Sí" : "No", acepta_aviso_privacidad: "Sí",
-        origen: "Sitio web", fecha: new Date().toISOString()
+        botField: g("pub-lead-website-hp").value,
+        name, phone: phoneDigits, clientType, rfc, email, zone, need,
+        promos: g("pub-lead-promos").checked
       };
       btn.disabled = true;
       const oldTxt = btn.textContent; btn.textContent = "⏳ Enviando...";
       try {
-        if (!payload["bot-field"]) { // si el campo trampa viene lleno es un bot: se simula éxito sin enviar
-          const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(payload).toString() });
-          if (!r.ok) throw new Error("HTTP " + r.status);
-        }
+        const r = await fetch("/lead", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const resData = await r.json().catch(() => ({}));
+        if (!r.ok || !resData.ok) throw new Error(resData.message || ("HTTP " + r.status));
         const msg = "Hola GASO INGENIERÍA, soy " + name + ". Acabo de registrarme en su sitio web (" + typeLabel + ", RFC " + rfc + ")." + (need ? " Me interesa: " + need : "");
         g("pub-reg-wa").href = "https://wa.me/522223763195?text=" + encodeURIComponent(msg);
         g("pub-ai-lead-gate").style.display = "none";
@@ -16348,6 +16621,82 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       } catch (e) {
         fail("❌ No pudimos enviar tu registro. Escríbenos por WhatsApp y te atendemos de inmediato.");
       } finally { btn.disabled = false; btn.textContent = oldTxt; }
+    }
+
+    const PUB_SIM_STATE = { cat: 'cctv', scale: 'basico', mode: 'llave' };
+    const PUB_SIM_MATRIX = {
+      cctv: {
+        basico: { title: 'Kit CCTV 4 Cámaras Color/IA + NVR', range: '$8,500 – $14,500 MXN', mo: '$3,200 – $5,200 MXN', inc: '4 puntos de cámara, grabador con disco duro, cableado UTP, configuración en celular y garantía.' },
+        pyme: { title: 'Sistema CCTV 8–16 Cámaras IP + PoE', range: '$18,500 – $38,000 MXN', mo: '$6,800 – $14,000 MXN', inc: 'Cámaras IP/NVR PoE, canalización conduit, respaldo energético básico y acceso multiusuario.' },
+        industrial: { title: 'Videovigilancia Perimetral / Nave Industrial', range: '$45,000 – $135,000+ MXN', mo: '$18,000 – $48,000+ MXN', inc: 'Cámaras LPR/PTZ largo alcance, enlaces inalámbricos o fibra óptica y centro de monitoreo.' }
+      },
+      domotica: {
+        basico: { title: 'Paquete Casa Inteligente Inicial', range: '$6,500 – $13,000 MXN', mo: '$2,600 – $4,800 MXN', inc: 'Apagadores smart Wi-Fi/Zigbee, escenas automáticas, control Alexa/Google Home y chapa inteligente.' },
+        pyme: { title: 'Automatización de Zonas e Iluminación', range: '$16,000 – $36,000 MXN', mo: '$6,500 – $13,500 MXN', inc: 'Control de circuitos de iluminación, sensores de presencia, tiras LED/neón arquitectónicas y rutinas.' },
+        industrial: { title: 'Automatización Integral Residencial / Edificio', range: '$42,000 – $120,000+ MXN', mo: '$16,000 – $45,000+ MXN', inc: 'Tableros inteligentes, audio distribuido, persianas, portones automatizados y red dedicada.' }
+      },
+      redes: {
+        basico: { title: 'Wi-Fi Mesh / Puntos Cableados Hogar-Oficina', range: '$4,800 – $9,800 MXN', mo: '$2,000 – $4,200 MXN', inc: 'Nodos Wi-Fi 6 / Ruijie / TP-Link Omada, cableado Cat6 certificado y optimización de señal.' },
+        pyme: { title: 'Red Empresarial Administrable + Cableado Estructurado', range: '$15,000 – $36,000 MXN', mo: '$6,500 – $15,000 MXN', inc: 'Switch PoE administrable, APs techo con portal/VLAN, rack mural, patch panel y etiquetado.' },
+        industrial: { title: 'Enlaces Punto a Punto / Fibra Óptica Industrial', range: '$35,000 – $110,000+ MXN', mo: '$14,000 – $42,000+ MXN', inc: 'Radioenlaces Ubiquiti/MikroTik, mástiles, fusión/conectorización de fibra y failover WAN.' }
+      },
+      electricidad: {
+        basico: { title: 'Adecuación Eléctrica / Iluminación / Tierras', range: '$3,500 – $9,500 MXN', mo: '$1,800 – $4,800 MXN', inc: 'Contactos polarizados, reflectores, balanceo de cargas y protecciones termomagnéticas.' },
+        pyme: { title: 'Tablero de Distribución y Circuitos Dedicados', range: '$14,000 – $35,000 MXN', mo: '$6,500 – $16,000 MXN', inc: 'Centro de carga trifásico/bifásico, tubería conduit pared gruesa/delgada y puesta a tierra.' },
+        industrial: { title: 'Proyecto Eléctrico Industrial y Respaldo UPS', range: '$45,000 – $160,000+ MXN', mo: '$19,000 – $65,000+ MXN', inc: 'Acometidas, charola portacables, bancos de respaldo UPS en línea y memoria técnica.' }
+      },
+      ti: {
+        basico: { title: 'Reloj Checador Biométrico + Puesta a Punto TI', range: '$6,200 – $11,500 MXN', mo: '$1,800 – $3,500 MXN', inc: 'Terminal ZKTeco BioTime Pro, alta de personal, enlaces red/PCs y respaldo NAS básico.' },
+        pyme: { title: 'Servidor PyME / NAS + Control de Acceso', range: '$22,000 – $55,000 MXN', mo: '$6,500 – $15,000 MXN', inc: 'Servidor/NAS RAID redundante, chapas electromagnéticas, VPN segura y copias automatizadas.' },
+        industrial: { title: 'Infraestructura de Servidores, Virtualización y Póliza TI', range: '$58,000 – $190,000+ MXN', mo: '$16,000 – $48,000+ MXN', inc: 'Servidores en rack, hipervisores, firewall perimetral y mantenimiento preventivo mensual.' }
+      }
+    };
+    function renderPublicSimulator() {
+      const item = (PUB_SIM_MATRIX[PUB_SIM_STATE.cat] || PUB_SIM_MATRIX.cctv)[PUB_SIM_STATE.scale];
+      if (!item) return;
+      const isMo = PUB_SIM_STATE.mode === 'manoobra';
+      const titleEl = document.getElementById('pub-sim-title');
+      const rangeEl = document.getElementById('pub-sim-range');
+      const incEl = document.getElementById('pub-sim-includes');
+      const waEl = document.getElementById('pub-sim-wa-link');
+      const priceText = isMo ? item.mo : item.range;
+      const modeText = isMo ? 'Solo Mano de Obra e Ingeniería' : 'Llave en Mano (Equipos + Instalación)';
+      if (titleEl) titleEl.textContent = item.title;
+      if (rangeEl) rangeEl.textContent = priceText;
+      if (incEl) incEl.textContent = (isMo ? '[Modalidad Mano de Obra] ' : '') + item.inc;
+      if (waEl) {
+        const msg = `Hola GASO INGENIERÍA, me interesa cotizar: ${item.title} (${modeText}, rango ${priceText}).`;
+        waEl.href = 'https://wa.me/522223763195?text=' + encodeURIComponent(msg);
+      }
+    }
+    function setPublicSimCat(cat, btn) {
+      PUB_SIM_STATE.cat = cat;
+      document.querySelectorAll('#pub-sim-cats .exec-sim-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderPublicSimulator();
+    }
+    function setPublicSimScale(scale, btn) {
+      PUB_SIM_STATE.scale = scale;
+      document.querySelectorAll('#pub-sim-scales .exec-sim-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderPublicSimulator();
+    }
+    function setPublicSimMode(mode, btn) {
+      PUB_SIM_STATE.mode = mode;
+      document.querySelectorAll('#pub-sim-modes .exec-sim-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderPublicSimulator();
+    }
+    function applySimToLeadForm() {
+      const item = (PUB_SIM_MATRIX[PUB_SIM_STATE.cat] || PUB_SIM_MATRIX.cctv)[PUB_SIM_STATE.scale];
+      const needEl = document.getElementById('pub-lead-need');
+      if (item && needEl) {
+        const modeText = PUB_SIM_STATE.mode === 'manoobra' ? 'Solo Mano de Obra' : 'Suministro + Instalación';
+        needEl.value = `${item.title} (${modeText} · Ref: ${PUB_SIM_STATE.mode === 'manoobra' ? item.mo : item.range})`;
+      }
+      togglePublicRegistration(true);
+      const nameEl = document.getElementById('pub-lead-name');
+      if (nameEl) setTimeout(() => nameEl.focus(), 120);
     }
 
     function resetPublicRegistration() {
