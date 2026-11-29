@@ -2777,6 +2777,76 @@
     @media (max-width: 900px) {
       .exec-sim-card { grid-template-columns: 1fr; padding: 1.2rem; }
       .exec-topbar-strip { display: none; }
+      .exec-nav-mobile-btn { display: inline-flex !important; }
+    }
+    .exec-nav-mobile-btn {
+      display: none;
+      align-items: center;
+      gap: 0.3rem;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 0.42rem 0.68rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #exec-mobile-menu {
+      display: none;
+      background: #ffffff;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 0.75rem 1.25rem;
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12);
+    }
+    #exec-mobile-menu.open { display: block; }
+    .exec-mobile-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+    }
+    .exec-mobile-links a {
+      text-decoration: none;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 0.5rem 0.65rem;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .exec-spec-box {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+    .exec-zone-pill {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      padding: 0.48rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .exec-zone-pill.active {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+    }
+    @media (max-width: 900px) {
+      .exec-spec-box { grid-template-columns: 1fr; padding: 1.1rem; }
     }
 
     /* =================================================================== */
@@ -3362,12 +3432,27 @@
         </div>
 
         <div class="exec-nav-actions" style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="exec-nav-mobile-btn" onclick="togglePublicMobileMenu()" aria-label="Abrir menú">
+            ☰ Menú
+          </button>
           <button type="button" class="btn-exec-secondary" style="padding:0.44rem 0.78rem; font-size:0.78rem; background:#ffffff; border-color:#cbd5e1;" onclick="openPublicPortalAccessModal()" title="Consulta tu estado de cuenta y avance de obra con tu enlace o código">
             🔑 Portal de Clientes
           </button>
           <button type="button" class="btn-exec-cotizador" style="background:#0284c7; border-color:#0284c7;" onclick="openCotizadorLogin()" title="Acceso exclusivo para personal de GASO INGENIERÍA">
             🔒 Ingresar al Cotizador
           </button>
+        </div>
+      </div>
+      <div id="exec-mobile-menu">
+        <div class="exec-mobile-links">
+          <a href="javascript:void(0)" onclick="scrollToPublicSection('inicio'); togglePublicMobileMenu(false)">Inicio</a>
+          <a href="javascript:void(0)" onclick="scrollToPublicSection('servicios'); togglePublicMobileMenu(false)">Servicios</a>
+          <a href="javascript:void(0)" onclick="scrollToPublicSection('simulador'); togglePublicMobileMenu(false)">Cotizador Rápido</a>
+          <a href="javascript:void(0)" onclick="scrollToPublicSection('soluciones'); togglePublicMobileMenu(false)">Paquetes</a>
+          <a href="javascript:void(0)" onclick="scrollToPublicSection('especialidades'); togglePublicMobileMenu(false)">Ficha Técnica</a>
+          <a href="javascript:void(0)" onclick="scrollToPublicSection('cobertura'); togglePublicMobileMenu(false)">Cobertura</a>
+          <a href="javascript:void(0)" onclick="scrollToPublicSection('nosotros'); togglePublicMobileMenu(false)">Nosotros</a>
+          <a href="javascript:void(0)" onclick="scrollToPublicSection('contacto'); togglePublicMobileMenu(false)">Contacto</a>
         </div>
       </div>
     </nav>
@@ -3594,6 +3679,76 @@
       </div>
     </section>
 
+    <!-- Especificaciones Técnicas por Especialidad + Cobertura Regional -->
+    <section class="exec-section" id="especialidades" style="padding:2rem 1.5rem 0.5rem;">
+      <div style="text-align:center; margin-bottom:1.25rem;">
+        <span style="font-size:0.72rem; font-weight:800; color:#0284c7; text-transform:uppercase; letter-spacing:0.06em;">Estándar Técnico GASO</span>
+        <h2 style="font-size:1.35rem; font-weight:900; color:#0f172a; margin:0.25rem 0 0;">¿Qué Incluye Cada Proyecto en Campo?</h2>
+      </div>
+      <div class="exec-sim-pills" id="pub-spec-tabs" style="justify-content:center; margin-bottom:1rem;">
+        <button type="button" class="exec-sim-pill active" onclick="setPublicSpecTab('cctv', this)">📹 CCTV y Seguridad</button>
+        <button type="button" class="exec-sim-pill" onclick="setPublicSpecTab('domotica', this)">🏠 Domótica Smart</button>
+        <button type="button" class="exec-sim-pill" onclick="setPublicSpecTab('redes', this)">📡 Redes y Enlaces</button>
+        <button type="button" class="exec-sim-pill" onclick="setPublicSpecTab('electricidad', this)">⚡ Electricidad</button>
+        <button type="button" class="exec-sim-pill" onclick="setPublicSpecTab('ti', this)">🖥️ Servidores y BioTime</button>
+      </div>
+      <div class="exec-spec-box">
+        <div>
+          <div id="pub-spec-badge" style="display:inline-block; background:#eff6ff; color:#0369a1; font-size:0.72rem; font-weight:800; padding:0.24rem 0.65rem; border-radius:999px; margin-bottom:0.5rem;">VIDEOVIGILANCIA PROFESIONAL</div>
+          <h3 id="pub-spec-title" style="margin:0 0 0.55rem; font-size:1.15rem; font-weight:900; color:#0f172a;">Cámaras IP / ColorVu 4K, NVR y Monitoreo sin Rentas</h3>
+          <ul id="pub-spec-bullets" style="margin:0; padding-left:1.15rem; font-size:0.84rem; color:#334155; line-height:1.65;">
+            <li>Cableado UTP 100% cobre y canalización en tubería conduit o canaleta estética.</li>
+            <li>Discos duros de grado videovigilancia (SkyHawk / Purple) y respaldo energético opcional.</li>
+            <li>Configuración en smartphones, PC y monitoreo de analítica IA / detección de personas.</li>
+            <li>Etiquetado de líneas, entrega probada y bitácora fotográfica en tu Link Único.</li>
+          </ul>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:1.1rem 1.2rem; display:flex; flex-direction:column; gap:0.65rem;">
+          <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+            <span style="color:#64748b;">Tiempo promedio de entrega:</span>
+            <strong id="pub-spec-time" style="color:#0f172a;">1 a 3 días hábiles</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+            <span style="color:#64748b;">Aplicaciones ideales:</span>
+            <strong id="pub-spec-apps" style="color:#0f172a; text-align:right;">Hogares, Oficinas, Bodegas</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+            <span style="color:#64748b;">Garantía y Soporte:</span>
+            <strong style="color:#15803d;">Equipos originales + Póliza opcional</strong>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" style="width:100%; justify-content:center; background:#023e8a; border-color:#023e8a; font-weight:800; margin-top:0.25rem;" onclick="jumpFromSpecToSim()">
+            ⚡ Simular este Proyecto Ahora
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="exec-section" id="cobertura" style="padding:1.75rem 1.5rem 0.5rem;">
+      <div style="max-width:1120px; margin:0 auto; background:linear-gradient(135deg,#0f172a 0%,#023e8a 100%); color:#ffffff; border-radius:16px; padding:1.5rem 1.65rem;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:0.85rem; margin-bottom:1rem;">
+          <div>
+            <span style="font-size:0.72rem; font-weight:800; color:#7dd3fc; text-transform:uppercase; letter-spacing:0.06em;">Cobertura y Levantamientos</span>
+            <h3 style="margin:0.25rem 0 0; font-size:1.22rem; font-weight:900;">Atención Presencial en Puebla y Zona Metropolitana</h3>
+          </div>
+          <span id="pub-zone-eta" style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28); padding:0.35rem 0.75rem; border-radius:999px; font-size:0.78rem; font-weight:700;">⏱️ Visita técnica mismo día / 24h en Cuautlancingo y Puebla</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-bottom:1rem;" id="pub-zone-pills">
+          <button type="button" class="exec-zone-pill active" onclick="setPublicZone('Cuautlancingo / Sanctorum', '⏱️ Base operativa GASO: atención el mismo día o en menos de 24h', this)">📍 Cuautlancingo / Sanctorum</button>
+          <button type="button" class="exec-zone-pill" onclick="setPublicZone('Puebla Centro y Zona Norte', '⏱️ Levantamiento en 24h · Lunes a Sábado 9:00 a 19:00', this)">📍 Puebla Centro / Norte</button>
+          <button type="button" class="exec-zone-pill" onclick="setPublicZone('Angelópolis / Lomas / Zavaleta', '⏱️ Especialistas en domótica residencial y videovigilancia premium (24h)', this)">📍 Angelópolis / Lomas</button>
+          <button type="button" class="exec-zone-pill" onclick="setPublicZone('San Pedro y San Andrés Cholula', '⏱️ Atención en 24h para comercios, oficinas y residencias', this)">📍 Cholula</button>
+          <button type="button" class="exec-zone-pill" onclick="setPublicZone('Parque Industrial FINSA / Puebla 2000', '⏱️ Cuadrilla industrial para naves, fibra, tableros y BioTime', this)">🏭 FINSA / Puebla 2000</button>
+          <button type="button" class="exec-zone-pill" onclick="setPublicZone('Atlixco / Tlaxcala / Foráneo', '⏱️ Proyectos programados con viáticos claros desde cotización', this)">🚚 Atlixco / Tlaxcala / Foráneo</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; border-top:1px solid rgba(255,255,255,0.16); padding-top:0.85rem;">
+          <div style="font-size:0.8rem; color:#cbd5e1;">Zona seleccionada: <strong id="pub-zone-selected-lbl" style="color:#ffffff;">Cuautlancingo / Sanctorum</strong></div>
+          <button type="button" class="btn-exec-wa" style="border:none; cursor:pointer; background:#16a34a; color:#fff; font-weight:800; padding:0.55rem 1.05rem;" onclick="applyZoneToLeadForm()">
+            📅 Agendar Visita Técnica en esta Zona
+          </button>
+        </div>
+      </div>
+    </section>
+
     <!-- Sección Nosotros -->
     <section class="exec-section" id="nosotros" style="padding:2.25rem 1.5rem;">
       <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:1.75rem 2rem; display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1.5rem; align-items:center;">
@@ -3612,6 +3767,14 @@
           <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:0.85rem; border-radius:10px;">
             <strong style="color:#0f172a; display:block; margin-bottom:0.2rem;">✓ Equipos Originales</strong>
             <span style="color:#64748b;">Garantía de fábrica y soporte post-venta especializado.</span>
+          </div>
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:0.85rem; border-radius:10px;">
+            <strong style="color:#0f172a; display:block; margin-bottom:0.2rem;">✓ Facturación CFDI 4.0</strong>
+            <span style="color:#64748b;">Persona Física con Actividad Empresarial y cumplimiento RESICO.</span>
+          </div>
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:0.85rem; border-radius:10px;">
+            <strong style="color:#0f172a; display:block; margin-bottom:0.2rem;">✓ Portal Transparente</strong>
+            <span style="color:#64748b;">Avance en vivo, fotos de entrega y pagos en línea o SPEI.</span>
           </div>
         </div>
       </div>
@@ -3670,10 +3833,14 @@
         </div>
 
         <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.5rem;">
-          <a href="https://wa.me/522223763195?text=Hola%20GASO%20INGENIER%C3%8DA%2C%20solicito%20informaci%C3%B3n%20sobre%20un%20proyecto." target="_blank" rel="noopener" style="color:#38bdf8; text-decoration:none; font-size:0.85rem; font-weight:700;">
-            📲 WhatsApp Directo: (222) 376-3195
-          </a>
-          <span style="font-size:0.75rem; color:#64748b;">© 2026 GASO INGENIERÍA. Todos los derechos reservados.</span>
+          <div style="display:flex; gap:0.85rem; flex-wrap:wrap; font-size:0.82rem;">
+            <a href="aviso-privacidad.html" target="_blank" rel="noopener" style="color:#cbd5e1; text-decoration:underline;">Aviso de Privacidad</a>
+            <a href="javascript:void(0)" onclick="openPublicPortalAccessModal()" style="color:#cbd5e1; text-decoration:underline;">Portal de Clientes</a>
+            <a href="https://wa.me/522223763195?text=Hola%20GASO%20INGENIER%C3%8DA%2C%20solicito%20informaci%C3%B3n%20sobre%20un%20proyecto." target="_blank" rel="noopener" style="color:#38bdf8; text-decoration:none; font-weight:700;">
+              📲 WhatsApp: (222) 376-3195
+            </a>
+          </div>
+          <span style="font-size:0.75rem; color:#64748b;">Horario: Lun–Sáb 9:00–19:00 · © 2026 GASO INGENIERÍA.</span>
         </div>
       </div>
     </footer>
@@ -16908,6 +17075,121 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         return;
       }
       window.location.href = '/cuenta?t=' + encodeURIComponent(token);
+    }
+
+    function togglePublicMobileMenu(force) {
+      const m = document.getElementById('exec-mobile-menu');
+      if (!m) return;
+      if (typeof force === 'boolean') m.classList.toggle('open', force);
+      else m.classList.toggle('open');
+    }
+
+    let _pubSpecCat = 'cctv';
+    const PUB_SPEC_DATA = {
+      cctv: {
+        badge: 'VIDEOVIGILANCIA PROFESIONAL',
+        title: 'Cámaras IP / ColorVu 4K, NVR y Monitoreo sin Rentas',
+        time: '1 a 3 días hábiles',
+        apps: 'Hogares, Oficinas, Bodegas',
+        bullets: [
+          'Cableado UTP 100% cobre y canalización en tubería conduit o canaleta estética.',
+          'Discos duros de grado videovigilancia (SkyHawk / Purple) y respaldo energético opcional.',
+          'Configuración en smartphones, PC y monitoreo de analítica IA / detección de personas.',
+          'Etiquetado de líneas, entrega probada y bitácora fotográfica en tu Link Único.'
+        ]
+      },
+      domotica: {
+        badge: 'CASAS Y OFICINAS INTELIGENTES',
+        title: 'Control de Iluminación, Escenas, Voz y Accesos Smart',
+        time: '1 a 4 días hábiles',
+        apps: 'Residencias, Consultorios, Terrazas',
+        bullets: [
+          'Apagadores inteligentes, dimmers y relevadores ocultos compatibles con Alexa, Google Home y App.',
+          'Iluminación arquitectónica con tiras COB, manguera neón exterior IP65 y sensores de movimiento.',
+          'Cerraduras biométricas digitales y automatización de portones/cortinas.',
+          'Configuración de rutinas horarias, ahorro energético y respaldo de conectividad Wi-Fi.'
+        ]
+      },
+      redes: {
+        badge: 'CONECTIVIDAD Y FIBRA ÓPTICA',
+        title: 'Redes Empresariales Wi-Fi Cloud, Enlaces PtP y Cableado Estructurado',
+        time: '1 a 5 días hábiles',
+        apps: 'PyMEs, Hoteles, Escuelas, Naves',
+        bullets: [
+          'Cableado estructurado Cat6/Cat6A certificado, organización de rack, patch panels y peinado.',
+          'Access Points Ruijie Cloud, Ubiquiti UniFi y TP-Link Omada con roaming sin cortes.',
+          'Enlaces inalámbricos punto a punto entre edificios o naves industriales.',
+          'Segmentación de red (VLAN invitados/operación) y balanceo de doble proveedor de internet.'
+        ]
+      },
+      electricidad: {
+        badge: 'INSTALACIONES ELÉCTRICAS',
+        title: 'Centros de Carga, Baja/Media Tensión, Tierras Físicas y UPS',
+        time: '1 a 5 días hábiles',
+        apps: 'Residencial, Comercial e Industrial',
+        bullets: [
+          'Balanceo de circuitos, pastillas termomagnéticas, supresores de picos y tierras físicas.',
+          'Canalización en tubería conduit pared gruesa/delgada, charola y registros NEMA.',
+          'Sistemas de iluminación LED de alta eficiencia, reflectores exteriores y fotoceldas.',
+          'Bancos de baterías / UPS en línea para proteger servidores, cámaras y equipos críticos.'
+        ]
+      },
+      ti: {
+        badge: 'INFRAESTRUCTURA TI Y BIOMETRÍA',
+        title: 'Servidores, Almacenamiento NAS, Cómputo y Relojes Checadores',
+        time: '1 a 3 días hábiles',
+        apps: 'Empresas, Despachos, Clínicas, Fábricas',
+        bullets: [
+          'Instalación de terminales biométricas ZKTeco con software BioTime Pro en red (ADMS).',
+          'Servidores de archivos/NAS con arreglos RAID, respaldos automáticos y acceso remoto VPN.',
+          'Mantenimiento preventivo y correctivo a estaciones de trabajo, mini PCs y redes locales.',
+          'Pólizas mensuales de soporte técnico presencial y remoto con atención prioritaria.'
+        ]
+      }
+    };
+    function setPublicSpecTab(cat, btn) {
+      _pubSpecCat = PUB_SPEC_DATA[cat] ? cat : 'cctv';
+      const d = PUB_SPEC_DATA[_pubSpecCat];
+      document.querySelectorAll('#pub-spec-tabs .exec-sim-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const bEl = document.getElementById('pub-spec-badge');
+      const tEl = document.getElementById('pub-spec-title');
+      const tmEl = document.getElementById('pub-spec-time');
+      const apEl = document.getElementById('pub-spec-apps');
+      const ulEl = document.getElementById('pub-spec-bullets');
+      if (bEl) bEl.textContent = d.badge;
+      if (tEl) tEl.textContent = d.title;
+      if (tmEl) tmEl.textContent = d.time;
+      if (apEl) apEl.textContent = d.apps;
+      if (ulEl) ulEl.innerHTML = d.bullets.map(x => `<li>${escapeHtml(x)}</li>`).join('');
+    }
+    function jumpFromSpecToSim() {
+      const idxMap = { cctv: 0, domotica: 1, redes: 2, electricidad: 3, ti: 4 };
+      const btns = document.querySelectorAll('#pub-sim-cats .exec-sim-pill');
+      setPublicSimCat(_pubSpecCat, btns[idxMap[_pubSpecCat] || 0]);
+      scrollToPublicSection('simulador');
+    }
+
+    let _pubSelectedZone = 'Cuautlancingo / Sanctorum';
+    function setPublicZone(zoneName, etaText, btn) {
+      _pubSelectedZone = zoneName || 'Puebla';
+      document.querySelectorAll('#pub-zone-pills .exec-zone-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const etaEl = document.getElementById('pub-zone-eta');
+      const lblEl = document.getElementById('pub-zone-selected-lbl');
+      if (etaEl) etaEl.textContent = etaText || '';
+      if (lblEl) lblEl.textContent = _pubSelectedZone;
+    }
+    function applyZoneToLeadForm() {
+      const addrEl = document.getElementById('pub-lead-address');
+      const needEl = document.getElementById('pub-lead-need');
+      if (addrEl) addrEl.value = _pubSelectedZone;
+      if (needEl && !needEl.value.trim()) {
+        needEl.value = `Solicitud de levantamiento técnico en zona: ${_pubSelectedZone}`;
+      }
+      togglePublicRegistration(true);
+      const nameEl = document.getElementById('pub-lead-name');
+      if (nameEl) setTimeout(() => nameEl.focus(), 120);
     }
 
     function resetPublicRegistration() {
