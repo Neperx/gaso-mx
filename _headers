@@ -9,6 +9,13 @@
   Cache-Control: no-cache, no-store, must-revalidate
   X-Content-Type-Options: nosniff
 
+/tienda.html
+  Cache-Control: no-cache, no-store, must-revalidate
+  X-Content-Type-Options: nosniff
+
+/shop
+  Cache-Control: no-store
+
 /portal
   Cache-Control: no-store
 
