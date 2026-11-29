@@ -51,6 +51,8 @@ function sanitizeProjectForClient(p) {
     carriedOverBalance: Number(p.carriedOverBalance) || 0,
     useIva: !!p.useIva,
     useResico: !!p.useResico,
+    isRecurring: !!p.isRecurring,
+    recurringPeriod: String(p.recurringPeriod || ""),
     subtotalAmount: Number(p.subtotalAmount) || 0,
     ivaAmount: Number(p.ivaAmount) || 0,
     resicoAmount: Number(p.resicoAmount) || 0,
