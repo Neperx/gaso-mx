@@ -1276,7 +1276,7 @@
       }
 
       #pane-cotizador { display: block !important; }
-      #pane-crm, #pane-dashboard, #pane-stores { display: none !important; }
+      #pane-crm, #pane-dashboard, #pane-stores, #pane-payables, #hub-subnav { display: none !important; }
 
       .print-client-type { display: inline-block !important; }
       .app-container { max-width: 100% !important; margin: 0 !important; padding: 0 !important; width: 100% !important; }
@@ -3271,6 +3271,146 @@
     .dash-row { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.45rem 0; border-bottom: 1px dashed #e2e8f0; font-size: 0.78rem; }
     .dash-bar { height: 8px; border-radius: 4px; background: #e2e8f0; overflow: hidden; }
     .dash-bar > i { display: block; height: 100%; border-radius: 4px; }
+
+    /* ====== Jerarquía Unificada: Dashboard -> CRM -> CxC + CxP ====== */
+    .hub-subnav {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 0.55rem 0.9rem;
+      margin-bottom: 0.95rem;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+    }
+    .hub-subnav.visible { display: flex; }
+    .hub-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+    .hub-breadcrumb strong { color: #ffffff; }
+    .hub-pills {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .hub-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.38rem 0.78rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.08);
+      color: #e2e8f0;
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .hub-pill:hover { background: rgba(255,255,255,0.18); color: #ffffff; }
+    .hub-pill.active {
+      background: #ffffff;
+      color: #023e8a;
+      border-color: #ffffff;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+    }
+    .hub-pill .hub-cnt {
+      background: rgba(15,23,42,0.12);
+      padding: 0.05rem 0.4rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
+    .hub-pill:not(.active) .hub-cnt { background: rgba(255,255,255,0.18); color: #ffffff; }
+
+    /* ====== Diagrama de Flujo Operativo & Financiero ====== */
+    .flow-card {
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 0.95rem;
+    }
+    .flow-pipeline {
+      display: grid;
+      grid-template-columns: minmax(165px, 1fr) auto minmax(165px, 1fr) auto minmax(215px, 1.35fr) auto minmax(165px, 1fr);
+      gap: 0.45rem;
+      align-items: stretch;
+    }
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #64748b;
+      padding: 0 0.1rem;
+    }
+    .flow-node {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0.68rem 0.78rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.35rem;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .flow-node:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08); }
+    .flow-node-title { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; display: flex; justify-content: space-between; align-items: center; gap: 0.3rem; }
+    .flow-node-val { font-size: 1.05rem; font-weight: 900; color: #0f172a; line-height: 1.15; }
+    .flow-node-sub { font-size: 0.71rem; color: #475569; line-height: 1.3; }
+    .flow-node-actions { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-top: 0.15rem; }
+    .flow-split { display: grid; grid-template-columns: 1fr; gap: 0.45rem; }
+    @media (max-width: 1080px) {
+      .flow-pipeline { grid-template-columns: 1fr; }
+      .flow-arrow { transform: rotate(90deg); padding: 0.1rem 0; }
+    }
+
+    /* ====== Menús Agrupados Limpios (Descongestionar botones) ====== */
+    .gaso-dd { position: relative; display: inline-block; }
+    .gaso-dd-list {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 5px);
+      min-width: 225px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.2);
+      padding: 0.35rem;
+      z-index: 260;
+    }
+    .gaso-dd.open .gaso-dd-list { display: block; }
+    .gaso-dd-list button {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.68rem;
+      border: 0;
+      background: transparent;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.79rem;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .gaso-dd-list button:hover { background: #f1f5f9; }
+    .gaso-dd-sep { border-top: 1px dashed #cbd5e1; margin: 0.25rem 0; }
   </style>
 
 <style id="mobile-css">
@@ -4464,9 +4604,9 @@
           CRM (<span id="crm-badge-count">0</span>)
         </button>
 
-        <button class="nav-tab-btn" id="tab-btn-dashboard" onclick="switchTab('dashboard')">
+        <button class="nav-tab-btn" id="tab-btn-dashboard" onclick="switchTab('dashboard')" title="Métricas globales, CRM de Clientes, Cuentas por Cobrar y Cuentas por Pagar">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
-          Dashboard
+          Dashboard &amp; Control
         </button>
 
         <button class="nav-tab-btn" id="tab-btn-projects" onclick="switchTab('projects')" style="border:1px solid rgba(56, 189, 248, 0.35); color:#bae6fd;" title="Cuentas Activas, Estados de Cuenta y Cobranza IA">
@@ -4535,6 +4675,28 @@
   </button>
 
   <main class="app-container">
+
+    <!-- Subbarra jerárquica unificada: Dashboard (Métricas) -> CRM (Clientes) -> CxC + CxP -->
+    <div id="hub-subnav" class="hub-subnav no-print" aria-label="Flujo de Control Empresarial">
+      <div class="hub-breadcrumb">
+        <span>📊 Control GASO:</span>
+        <strong id="hub-breadcrumb-active">Métricas &amp; Flujo</strong>
+      </div>
+      <div class="hub-pills">
+        <button type="button" class="hub-pill" id="hub-pill-dashboard" onclick="switchTab('dashboard')">
+          📈 Métricas &amp; Flujo
+        </button>
+        <button type="button" class="hub-pill" id="hub-pill-crm" onclick="switchTab('crm')">
+          👥 Clientes (CRM) <span class="hub-cnt" id="hub-cnt-crm">0</span>
+        </button>
+        <button type="button" class="hub-pill" id="hub-pill-projects" onclick="switchTab('projects')">
+          💰 Cuentas x Cobrar <span class="hub-cnt" id="hub-cnt-projects">0</span>
+        </button>
+        <button type="button" class="hub-pill" id="hub-pill-payables" onclick="switchTab('payables')">
+          💸 Cuentas x Pagar <span class="hub-cnt" id="hub-cnt-payables">0</span>
+        </button>
+      </div>
+    </div>
 
     <!-- =================================================================== -->
     <!-- TAB 1: COTIZADOR (DOCUMENTO WYSIWYG) -->
@@ -5064,8 +5226,8 @@ CLABE: 722969010514249300</textarea>
       <div class="crm-card">
         <div class="crm-header">
           <div>
-            <h2 style="font-size:1.3rem; color:var(--gray-900);">Cartera de Clientes & CRM</h2>
-            <p style="font-size:0.85rem; color:var(--gray-500);">Monitorea cuándo fue su última cotización o trabajo, prospectos web y cuánto has generado por cliente.</p>
+            <h2 style="font-size:1.3rem; color:var(--gray-900); margin:0;">👥 Cartera de Clientes &amp; CRM</h2>
+            <p style="font-size:0.84rem; color:var(--gray-500); margin:0.2rem 0 0;">Dashboard → <strong>Clientes</strong> → Cotizaciones, Notas y Cuentas por Cobrar. Cada cliente agrupa su expediente completo.</p>
           </div>
           <button class="btn btn-primary" onclick="openNewClientModal()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
@@ -5091,11 +5253,10 @@ CLABE: 722969010514249300</textarea>
               <tr>
                 <th>Cliente / Empresa</th>
                 <th>Tipo</th>
-                <th>RFC</th>
-                <th>Contacto & Teléfono</th>
-                <th>Última Cotización / Trabajo</th>
-                <th style="text-align:right;">Total Cotizado</th>
-                <th style="text-align:right;">Total Ganado ($)</th>
+                <th>Contacto &amp; RFC</th>
+                <th>Última Cotización / Cuentas</th>
+                <th style="text-align:right;">Cotizado / Ganado</th>
+                <th style="text-align:right;">Por Cobrar (CxC)</th>
                 <th style="text-align:center;">Acciones</th>
               </tr>
             </thead>
@@ -5123,24 +5284,25 @@ CLABE: 722969010514249300</textarea>
         <div id="projects-list-view">
           <div class="prj-header">
             <div>
-              <h2 style="font-size:1.35rem; color:var(--gray-900); margin:0;">📋 Control General de Proyectos Activos y Cobranza</h2>
-              <p style="font-size:0.84rem; color:var(--gray-500); margin:0.2rem 0 0;">Cuentas abiertas por proyecto, partidas acumuladas con IA, historial multi-abono, WhatsApp de cobro y Estado de Cuenta PDF.</p>
+              <h2 style="font-size:1.35rem; color:var(--gray-900); margin:0;">💰 Cuentas por Cobrar · Proyectos Activos</h2>
+              <p style="font-size:0.84rem; color:var(--gray-500); margin:0.2rem 0 0;">Cuentas por cliente, partidas acumuladas con IA, abonos recibidos, WhatsApp de cobro y Estado de Cuenta PDF.</p>
             </div>
-            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
               <button type="button" class="btn btn-outline btn-sm" onclick="syncProjectsFromCloudNow()" title="Traer pedidos de Tienda, transferencias reportadas, firmas y abonos desde la nube">
-                ☁️ Sincronizar Ahora
+                ☁️ Sincronizar
               </button>
-              <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="exportProjectsAccountingCSV()" title="Exportar reporte contable y rentabilidad real de proyectos a CSV / Excel" style="color:#15803d; border-color:#86efac; background:#f0fdf4; font-weight:700;">
-                📊 Reporte Contable (CSV)
-              </button>
-              <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="openResetProjectsControlModal()" title="Reiniciar control o numeración de notas" style="color:#475569;">
-                🔄 Reiniciar Control
-              </button>
-              <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="openLaborCatalogModal()" title="Administrar tabulador rápido de precios de mano de obra">
-                ⚡ Tabulador Mano de Obra
-              </button>
+              <div class="gaso-dd hide-for-tecnico" id="prj-list-tools-dd">
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleGasoDropdown('prj-list-tools-dd', event)" style="font-weight:700;">⚙️ Herramientas ▾</button>
+                <div class="gaso-dd-list">
+                  <button type="button" onclick="closeAllGasoDropdowns(); exportProjectsAccountingCSV()" style="color:#15803d;">📊 Reporte Contable (CSV)</button>
+                  <button type="button" onclick="closeAllGasoDropdowns(); openLaborCatalogModal()">⚡ Tabulador Mano de Obra</button>
+                  <button type="button" onclick="closeAllGasoDropdowns(); switchTab('payables')" style="color:#7e22ce;">💸 Ir a Cuentas por Pagar (CxP)</button>
+                  <div class="gaso-dd-sep"></div>
+                  <button type="button" onclick="closeAllGasoDropdowns(); openResetProjectsControlModal()" style="color:#475569;">🔄 Reiniciar Control / Folios</button>
+                </div>
+              </div>
               <button type="button" class="btn btn-primary hide-for-tecnico" onclick="createNewProjectAccount()" style="background:#023e8a; border-color:#023e8a; font-weight:800;">
-                + Nuevo Proyecto / Cuenta
+                + Nueva Cuenta / Proyecto
               </button>
             </div>
           </div>
@@ -5230,18 +5392,32 @@ CLABE: 722969010514249300</textarea>
               </select>
               <button type="button" id="btn-prj-approve-to-cobrar" class="btn btn-success btn-sm hide-for-tecnico" onclick="approveQuotedProjectToCobrar()" style="display:none; font-weight:800; background:#16a34a; border-color:#16a34a;" title="Aprobar este proyecto cotizado y pasarlo a ejecución / cuentas por cobrar">✅ Aprobar → Por Cobrar</button>
             </div>
-            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="saveActiveProjectNow(true)" style="font-weight:700; color:#15803d; border-color:#86efac;">💾 Guardar</button>
-              <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="cutProjectToNewNote()" style="font-weight:800; color:#9a3412; border-color:#fdba74; background:#fff7ed;" title="Cerrar esta nota y abrir una nueva arrastrando el saldo pendiente">✂️ Hacer Corte / Nueva Nota</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="openProjectSurtidoModal()" style="font-weight:800; color:#0369a1; border-color:#7dd3fc; background:#f0f9ff;" title="Agrupar partidas por proveedor (Syscom, CT, Tecnosinergia) para compra y surtido">📦 Surtido Proveedores</button>
-              <button type="button" class="btn btn-outline btn-sm" id="btn-prj-workorder-pdf" onclick="exportProjectWorkOrderPDF()" style="font-weight:800; color:#15803d; border-color:#86efac; background:#f0fdf4;" title="Descargar Orden de Trabajo técnica sin precios para cuadrilla e instalación en sitio">🛠️ Orden de Trabajo (PDF)</button>
-              <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="convertProjectToCotizador('quote')" style="font-weight:700; color:#1d4ed8; border-color:#93c5fd; background:#eff6ff;" title="Cargar partidas y cliente en el Cotizador formal (COT) para edición avanzada o PDF corporativo">📄 Abrir en Cotizador</button>
-              <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="convertProjectToSalesNote()" style="font-weight:700; color:#0f172a; border-color:#94a3b8;" title="Enviar partidas y saldo al Cotizador como Nota de Venta oficial (NV)">🧾 Pasar a Nota de Venta</button>
-              <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="openProjectPortalModal()" style="font-weight:800; color:#6d28d9; border-color:#c4b5fd; background:#f5f3ff;" title="Generar o administrar link único seguro para que tu cliente vea sus cuentas">🔗 Link Único Cliente</button>
-              <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="openProjectMercadoPago()" style="font-weight:700; color:#0284c7; border-color:#7dd3fc;">💳 Link Mercado Pago</button>
-              <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="openProjectWhatsApp(null, true)" style="font-weight:700; color:#16a34a; border-color:#86efac;">📲 WhatsApp</button>
-              <button type="button" class="btn btn-primary btn-sm hide-for-tecnico" id="btn-prj-export-pdf" onclick="exportProjectPDF()" style="background:#023e8a; border-color:#023e8a; font-weight:800;">📥 Descargar PDF</button>
-              <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="deleteActiveProject()" style="color:#dc2626; border-color:#fca5a5;" title="Eliminar proyecto">🗑️</button>
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="saveActiveProjectNow(true)" style="font-weight:800; color:#15803d; border-color:#86efac; background:#f0fdf4;">💾 Guardar</button>
+              <div class="gaso-dd" id="prj-det-share-dd">
+                <button type="button" class="btn btn-primary btn-sm" onclick="toggleGasoDropdown('prj-det-share-dd', event)" style="background:#023e8a; border-color:#023e8a; font-weight:800;">📤 Cobrar / PDF ▾</button>
+                <div class="gaso-dd-list">
+                  <button type="button" class="hide-for-tecnico" id="btn-prj-export-pdf" onclick="closeAllGasoDropdowns(); exportProjectPDF()" style="color:#023e8a;">📥 Descargar Estado de Cuenta (PDF)</button>
+                  <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); openProjectWhatsApp(null, true)" style="color:#16a34a;">📲 Enviar por WhatsApp</button>
+                  <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); openProjectMercadoPago()" style="color:#0284c7;">💳 Link Mercado Pago</button>
+                  <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); openProjectPortalModal()" style="color:#6d28d9;">🔗 Portal Único del Cliente (Link/NIP)</button>
+                  <div class="gaso-dd-sep"></div>
+                  <button type="button" id="btn-prj-workorder-pdf" onclick="closeAllGasoDropdowns(); exportProjectWorkOrderPDF()" style="color:#15803d;">🛠️ Orden de Trabajo (PDF sin precios)</button>
+                </div>
+              </div>
+              <div class="gaso-dd" id="prj-det-ops-dd">
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleGasoDropdown('prj-det-ops-dd', event)" style="font-weight:800; color:#334155;">⚙️ Operaciones ▾</button>
+                <div class="gaso-dd-list">
+                  <button type="button" onclick="closeAllGasoDropdowns(); openProjectSurtidoModal()" style="color:#0369a1;">📦 Surtido Proveedores (Syscom / CT)</button>
+                  <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); addProjectExpense()" style="color:#7e22ce;">💸 Registrar Compra / Gasto (CxP)</button>
+                  <div class="gaso-dd-sep hide-for-tecnico"></div>
+                  <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); convertProjectToCotizador('quote')" style="color:#1d4ed8;">📄 Abrir en Cotizador (COT)</button>
+                  <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); convertProjectToSalesNote()" style="color:#0f172a;">🧾 Pasar a Nota de Venta (NV)</button>
+                  <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); cutProjectToNewNote()" style="color:#9a3412;">✂️ Hacer Corte / Nueva Nota</button>
+                  <div class="gaso-dd-sep hide-for-tecnico"></div>
+                  <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); deleteActiveProject()" style="color:#dc2626;">🗑️ Eliminar Cuenta / Proyecto</button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -5426,12 +5602,13 @@ CLABE: 722969010514249300</textarea>
               <table class="crm-table" style="width:100%; font-size:0.79rem;">
                 <thead>
                   <tr>
-                    <th style="width:128px;">Fecha</th>
-                    <th style="width:155px;">Categoría</th>
-                    <th style="width:150px;">Proveedor</th>
+                    <th style="width:120px;">Fecha</th>
+                    <th style="width:142px;">Categoría</th>
+                    <th style="width:138px;">Proveedor</th>
                     <th>Concepto / Referencia</th>
-                    <th style="width:115px; text-align:right;">Costo MXN</th>
-                    <th style="width:46px; text-align:center;"></th>
+                    <th style="width:116px;">Estatus CxP</th>
+                    <th style="width:108px; text-align:right;">Costo MXN</th>
+                    <th style="width:44px; text-align:center;"></th>
                   </tr>
                 </thead>
                 <tbody id="prj-det-expenses-tbody"></tbody>
@@ -5491,6 +5668,57 @@ CLABE: 722969010514249300</textarea>
             </div>
             <div id="prj-det-tasks-list" style="display:flex; flex-direction:column; gap:0.45rem;"></div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3C: CUENTAS POR PAGAR (COMPRAS, PROVEEDORES Y GASTOS)           -->
+    <!-- =================================================================== -->
+    <div class="tab-pane no-print" id="pane-payables">
+      <div class="prj-container">
+        <div class="prj-header">
+          <div>
+            <h2 style="font-size:1.35rem; color:var(--gray-900); margin:0;">💸 Cuentas por Pagar (CxP) · Compras y Gastos</h2>
+            <p style="font-size:0.84rem; color:var(--gray-500); margin:0.2rem 0 0;">Control unificado de compras por proyecto (Syscom, CT, Tecnosinergia, mano de obra) y gastos operativos directos.</p>
+          </div>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="cloudSync().then(()=>{ renderPayablesView(); showToast('☁️ Cuentas por Pagar actualizadas.'); })">☁️ Sincronizar</button>
+            <button type="button" class="btn btn-primary" onclick="openPayableModal()" style="background:#7e22ce; border-color:#7e22ce; font-weight:800;">+ Registrar Compra / Gasto</button>
+          </div>
+        </div>
+
+        <div class="prj-kpi-grid" id="payables-kpi-grid"></div>
+
+        <div class="prj-card" style="padding:0.75rem 1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+            <div class="prj-pill-bar" id="payables-filter-pills">
+              <button type="button" class="prj-pill active" data-pay-filter="all" onclick="setPayableFilter('all')">Todos</button>
+              <button type="button" class="prj-pill" data-pay-filter="pending" onclick="setPayableFilter('pending')">⏳ Por Pagar</button>
+              <button type="button" class="prj-pill" data-pay-filter="paid" onclick="setPayableFilter('paid')">✅ Pagados</button>
+              <button type="button" class="prj-pill" data-pay-filter="project" onclick="setPayableFilter('project')">📂 De Proyectos</button>
+              <button type="button" class="prj-pill" data-pay-filter="direct" onclick="setPayableFilter('direct')">🏢 Compras / Gastos Directos</button>
+            </div>
+            <input type="search" id="payables-search-input" class="form-input no-uppercase" oninput="renderPayablesView()" placeholder="🔎 Buscar proveedor, concepto, folio..." style="min-width:240px; font-size:0.82rem; padding:0.4rem 0.65rem;">
+          </div>
+        </div>
+
+        <div class="prj-table-wrap">
+          <table class="crm-table" style="width:100%; font-size:0.8rem;">
+            <thead>
+              <tr>
+                <th style="width:98px;">Fecha</th>
+                <th style="width:130px;">Origen / Proyecto</th>
+                <th style="width:140px;">Proveedor</th>
+                <th style="width:130px;">Categoría</th>
+                <th>Concepto / Factura / Ref.</th>
+                <th style="width:118px; text-align:center;">Estatus CxP</th>
+                <th style="width:115px; text-align:right;">Monto MXN</th>
+                <th style="width:115px; text-align:center;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="payables-table-tbody"></tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -6442,7 +6670,10 @@ CLABE: 722969010514249300</textarea>
     </div>
     <div style="display:flex; flex-direction:column; gap:0.35rem; padding-top:0.6rem;">
       <button type="button" class="mobile-more-btn" id="bnav-more-projects" onclick="closeMobileMoreMenu(); switchTab('projects')" style="color:#023e8a; background:#eff6ff; font-weight:800;">
-        📋 Cuentas Activas y Cobranza IA
+        💰 Cuentas por Cobrar y Proyectos
+      </button>
+      <button type="button" class="mobile-more-btn" id="bnav-more-payables" onclick="closeMobileMoreMenu(); switchTab('payables')" style="color:#7e22ce; background:#faf5ff; font-weight:800;">
+        💸 Cuentas por Pagar (Compras / Gastos)
       </button>
       <button type="button" class="mobile-more-btn" id="btn-mobile-more-bio" onclick="handleMobileMoreBioClick()" style="color:#0284c7; font-weight:700;">
         👆 Configurar Huella Digital (Teléfono)
@@ -6465,6 +6696,79 @@ CLABE: 722969010514249300</textarea>
       <button type="button" class="mobile-more-btn" onclick="closeMobileMoreMenu(); logoutSession()" style="color:#dc2626; border-top:1px dashed #e2e8f0; margin-top:0.25rem; padding-top:0.65rem;">
         🚪 Cerrar Sesión
       </button>
+    </div>
+  </div>
+
+  <!-- MODAL: REGISTRAR / EDITAR COMPRA O GASTO (CUENTAS POR PAGAR) -->
+  <div class="modal-backdrop no-print" id="modal-payable-entry">
+    <div class="modal-box" style="max-width:540px; background:#ffffff; border-radius:14px; overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#581c87,#7e22ce); color:#ffffff;">
+        <div>
+          <h3 id="payable-modal-title" style="color:#ffffff; margin:0; font-size:1.05rem;">💸 Registrar Compra / Cuenta por Pagar</h3>
+          <div style="font-size:0.74rem; color:#e9d5ff;">Control de proveedores, compras directas y gastos operativos</div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('modal-payable-entry')" style="color:#ffffff;">✕</button>
+      </div>
+      <form onsubmit="savePayableModal(event)" style="margin:0;">
+        <div class="modal-body" style="padding:1.1rem; display:flex; flex-direction:column; gap:0.75rem;">
+          <input type="hidden" id="pay-modal-id">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+            <div>
+              <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Fecha compra / factura:</label>
+              <input type="date" id="pay-modal-date" class="form-input" style="width:100%;" required>
+            </div>
+            <div>
+              <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Fecha límite de pago:</label>
+              <input type="date" id="pay-modal-due" class="form-input" style="width:100%;">
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+            <div>
+              <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Proveedor / Beneficiario:</label>
+              <input type="text" id="pay-modal-vendor" class="form-input no-uppercase" placeholder="Ej. Syscom, CT, Tecnosinergia, Renta..." style="width:100%;" required>
+            </div>
+            <div>
+              <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Categoría:</label>
+              <select id="pay-modal-cat" class="form-select" style="width:100%;">
+                <option value="Equipo / Material">Equipo / Material</option>
+                <option value="Inventario / Stock">Inventario / Stock</option>
+                <option value="Mano de Obra / Ayudante">Mano de Obra / Ayudante</option>
+                <option value="Herramienta / Consumible">Herramienta / Consumible</option>
+                <option value="Viáticos / Envío / Gasolina">Viáticos / Envío / Gasolina</option>
+                <option value="Gasto Fijo / Renta / Servicios">Gasto Fijo / Renta / Servicios</option>
+                <option value="Subcontrato / Otros">Subcontrato / Otros</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Concepto / Folio de Factura o Remisión:</label>
+            <input type="text" id="pay-modal-concept" class="form-input no-uppercase" placeholder="Ej. Factura F-4821 · 4 cámaras Hikvision + UTP" style="width:100%;" required>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+            <div>
+              <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Monto Total MXN:</label>
+              <input type="number" id="pay-modal-amount" class="form-input" min="0" step="0.01" placeholder="0.00" style="width:100%; font-weight:900; color:#7e22ce;" required>
+            </div>
+            <div>
+              <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Estatus de Pago:</label>
+              <select id="pay-modal-status" class="form-select" style="width:100%; font-weight:800;">
+                <option value="Por pagar">⏳ Por pagar (Saldo pendiente)</option>
+                <option value="Pagado">✅ Pagado / Liquidado</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Vincular opcionalmente a un Proyecto / Cuenta (CxC):</label>
+            <select id="pay-modal-project" class="form-select" style="width:100%;">
+              <option value="">— Compra / Gasto Directo General (sin proyecto) —</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer" style="padding:0.8rem 1.1rem; display:flex; justify-content:flex-end; gap:0.5rem; background:#f8fafc;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modal-payable-entry')">Cancelar</button>
+          <button type="submit" class="btn btn-primary" style="background:#7e22ce; border-color:#7e22ce; font-weight:800;">💾 Guardar en CxP</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -7106,6 +7410,7 @@ CLABE: 722969010514249300</textarea>
     let quotesHistory = [];
     let crmClients = [];
     let projectsHistory = [];
+    let payablesHistory = [];
     let laborCatalog = [];
     let storeProducts = [];
 
@@ -7642,8 +7947,62 @@ CLABE: 722969010514249300</textarea>
       const m = document.getElementById('actions-menu');
       if (m) { m.classList.remove('open'); document.body.classList.remove('menu-open'); document.getElementById('btn-actions-toggle').setAttribute('aria-expanded', 'false'); }
     }
-    document.addEventListener('click', e => { const m = document.getElementById('actions-menu'); if (m && (!m.contains(e.target) || e.target === m)) closeActionsMenu(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeActionsMenu(); });
+    document.addEventListener('click', e => {
+      const m = document.getElementById('actions-menu');
+      if (m && (!m.contains(e.target) || e.target === m)) closeActionsMenu();
+      if (!e.target.closest('.gaso-dd')) closeAllGasoDropdowns();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeActionsMenu(); closeAllGasoDropdowns(); } });
+
+    function toggleGasoDropdown(id, e) {
+      if (e) e.stopPropagation();
+      const target = document.getElementById(id);
+      if (!target) return;
+      const willOpen = !target.classList.contains('open');
+      closeAllGasoDropdowns();
+      if (willOpen) target.classList.add('open');
+    }
+    function closeAllGasoDropdowns() {
+      document.querySelectorAll('.gaso-dd.open').forEach(el => el.classList.remove('open'));
+    }
+
+    function updateHubSubnav(tabName) {
+      const nav = document.getElementById('hub-subnav');
+      if (!nav) return;
+      const isHubTab = ['dashboard', 'crm', 'projects', 'payables'].includes(tabName);
+      const isTecnico = !!(currentAuthUser && currentAuthUser.role === 'TECNICO');
+      const isSuper = !currentAuthUser || currentAuthUser.role === 'SUPERADMIN';
+      nav.classList.toggle('visible', isHubTab && !isTecnico);
+      if (!isHubTab || isTecnico) return;
+
+      const pDash = document.getElementById('hub-pill-dashboard');
+      const pPay = document.getElementById('hub-pill-payables');
+      if (pDash) pDash.style.display = isSuper ? 'inline-flex' : 'none';
+      if (pPay) pPay.style.display = isSuper ? 'inline-flex' : 'none';
+
+      document.querySelectorAll('#hub-subnav .hub-pill').forEach(b => b.classList.remove('active'));
+      const activePill = document.getElementById('hub-pill-' + tabName);
+      if (activePill) activePill.classList.add('active');
+
+      const labels = {
+        dashboard: 'Métricas & Flujo General',
+        crm: 'Clientes & CRM',
+        projects: 'Cuentas por Cobrar (CxC)',
+        payables: 'Cuentas por Pagar (CxP)'
+      };
+      const bc = document.getElementById('hub-breadcrumb-active');
+      if (bc) bc.textContent = labels[tabName] || 'Centro de Control';
+
+      const cCrm = document.getElementById('hub-cnt-crm');
+      const cPrj = document.getElementById('hub-cnt-projects');
+      const cPay = document.getElementById('hub-cnt-payables');
+      if (cCrm) cCrm.textContent = String((crmClients || []).length);
+      if (cPrj) cPrj.textContent = String((projectsHistory || []).filter(p => p && p.status !== 'Cancelado' && p.status !== 'Corte Cerrado').length);
+      if (cPay && typeof computePayablesLedger === 'function') {
+        const led = computePayablesLedger();
+        cPay.textContent = String(led.pendingCount || 0);
+      }
+    }
 
     function switchTab(tabName) {
       if (tabName === 'config' && (!currentAuthUser || currentAuthUser.role !== 'SUPERADMIN')) {
@@ -7658,8 +8017,8 @@ CLABE: 722969010514249300</textarea>
         showToast("La Caja Fuerte es exclusiva para el Superusuario.");
         return;
       }
-      if (tabName === 'dashboard' && currentAuthUser && currentAuthUser.role !== 'SUPERADMIN') {
-        showToast("El Dashboard financiero es exclusivo para el Superusuario.");
+      if ((tabName === 'dashboard' || tabName === 'payables') && currentAuthUser && currentAuthUser.role !== 'SUPERADMIN') {
+        showToast("El Dashboard financiero y Cuentas por Pagar son exclusivos para el Superusuario.");
         return;
       }
       if (tabName === 'crm' && currentAuthUser && currentAuthUser.role === 'COTIZADOR') {
@@ -7670,23 +8029,31 @@ CLABE: 722969010514249300</textarea>
         showToast("Acceso restringido a Superusuario y Ventas.");
         return;
       }
+      closeAllGasoDropdowns();
       document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.bottom-nav-item').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
 
-      const activeBtn = document.getElementById('tab-btn-' + tabName);
-      const activeBnav = document.getElementById('bnav-btn-' + tabName);
+      const isSuper = !currentAuthUser || currentAuthUser.role === 'SUPERADMIN';
+      const isHubTab = ['dashboard', 'crm', 'projects', 'payables'].includes(tabName);
+      const topKey = (isSuper && isHubTab) ? 'dashboard' : tabName;
+      const activeBtn = document.getElementById('tab-btn-' + topKey);
+      const activeBnav = document.getElementById('bnav-btn-' + topKey);
       const activePane = document.getElementById('pane-' + tabName);
 
       if (activeBtn) activeBtn.classList.add('active');
       if (activeBnav) activeBnav.classList.add('active');
       if (activePane) activePane.classList.add('active');
+      updateHubSubnav(tabName);
 
       if (tabName === 'crm' || tabName === 'dashboard') {
         refreshCRMViews();
       }
       if (tabName === 'projects') {
         renderProjectsDashboard();
+      }
+      if (tabName === 'payables' && typeof renderPayablesView === 'function') {
+        renderPayablesView();
       }
       if (tabName === 'cotizador') {
         setTimeout(updateQRStamp, 100);
@@ -7758,6 +8125,10 @@ CLABE: 722969010514249300</textarea>
       const storedProjects = safeStorage.getItem('gaso_projects_history');
       if (storedProjects) {
         try { projectsHistory = JSON.parse(storedProjects); } catch(e) { projectsHistory = []; }
+      }
+      const storedPayables = safeStorage.getItem('gaso_payables_history');
+      if (storedPayables) {
+        try { payablesHistory = JSON.parse(storedPayables); } catch(e) { payablesHistory = []; }
       }
       try { initLaborCatalog(); } catch(e) {}
       try { seedInitialProjectsIfNeeded(false); } catch(e) {}
@@ -8939,16 +9310,16 @@ ${JSON.stringify(list)}`;
       });
 
       if (filteredIdx.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--gray-500); padding:2rem;">No hay clientes que coincidan con este filtro.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--gray-500); padding:2rem;">No hay clientes que coincidan con este filtro.</td></tr>';
       } else {
         filteredIdx.forEach((idx) => {
           const cli = crmClients[idx];
           const tr = document.createElement('tr');
           const typeBadge = cli.type === 'moral' 
-            ? '<span class="badge" style="background:#ecfdf5; color:#065f46; font-size:0.7rem; font-weight:700;">Moral (Ret 1.25%)</span>'
+            ? '<span class="badge" style="background:#ecfdf5; color:#065f46; font-size:0.7rem; font-weight:700;">Moral (1.25%)</span>'
             : '<span class="badge" style="background:#f1f5f9; color:#475569; font-size:0.7rem; font-weight:700;">Física</span>';
           const isWeb = cli.source === 'Sitio web' || cli.lastFolio === 'WEB';
-          const webBadge = isWeb ? ' <span class="badge" style="background:#dbeafe; color:#1d4ed8; font-size:0.68rem; font-weight:800;">🌐 Sitio web</span>' : '';
+          const webBadge = isWeb ? ' <span class="badge" style="background:#dbeafe; color:#1d4ed8; font-size:0.68rem; font-weight:800;">🌐 Web</span>' : '';
           const digits = String(cli.phone || '').replace(/\D/g, '');
           const waHref = digits.length >= 10
             ? `https://wa.me/${digits.length === 10 ? '52' + digits : digits}?text=${encodeURIComponent('Hola ' + (cli.contact || cli.name) + ', te saluda GASO Ingeniería respecto a tu solicitud.')}`
@@ -8957,41 +9328,62 @@ ${JSON.stringify(list)}`;
           const clientKey = _normCliName(cli.name);
           const clientProjects = (projectsHistory || []).filter(p => p && p.status !== 'Cancelado' && _normCliName(p.clientName) === clientKey);
           const clientQuotes = (quotesHistory || []).filter(q => q && q.status !== 'cancelled' && q.client && _normCliName(q.client.name) === clientKey);
+          let cxcPend = 0, cxcPaid = 0;
+          clientProjects.forEach(p => {
+            try { recomputeProjectTotals(p); } catch(e) {}
+            if (p.status !== 'Corte Cerrado') cxcPend += Number(p.balanceAmount || 0);
+            cxcPaid += Number(p.paidAmount || 0);
+          });
           const folioBtn = cli.lastFolio && cli.lastFolio !== 'WEB'
             ? `<button type="button" onclick="openQuoteByNumber('${escapeHtml(cli.lastFolio)}')" style="background:#eff6ff; border:1px solid #bfdbfe; color:#023e8a; border-radius:6px; padding:1px 6px; font-size:0.73rem; font-weight:800; cursor:pointer;" title="Abrir ${escapeHtml(cli.lastFolio)} directo en Cotizador">📄 ${escapeHtml(cli.lastFolio)}</button>`
             : `<span style="font-size:0.75rem; color:var(--gray-500);">${escapeHtml(cli.lastFolio || '')}</span>`;
           const prjLinkHtml = clientProjects.length
-            ? `<div style="margin-top:3px; display:flex; gap:4px; flex-wrap:wrap;">${clientProjects.slice(0, 2).map(p => `<button type="button" onclick="switchTab('projects'); openProjectDetail('${escPrj(p.id)}')" style="background:#f0fdf4; border:1px solid #86efac; color:#15803d; border-radius:6px; padding:1px 6px; font-size:0.7rem; font-weight:800; cursor:pointer;" title="Abrir proyecto en Cuentas">📂 ${escapeHtml(getProjectDisplayFolio(p))}</button>`).join('')}</div>`
+            ? `<div style="margin-top:3px; display:flex; gap:4px; flex-wrap:wrap;">${clientProjects.slice(0, 2).map(p => `<button type="button" onclick="switchTab('projects'); openProjectDetail('${escPrj(p.id)}')" style="background:#f0fdf4; border:1px solid #86efac; color:#15803d; border-radius:6px; padding:1px 6px; font-size:0.7rem; font-weight:800; cursor:pointer;" title="Abrir cuenta en Cuentas por Cobrar">📂 ${escapeHtml(getProjectDisplayFolio(p))}</button>`).join('')}</div>`
             : '';
+          const cxcHtml = clientProjects.length
+            ? (cxcPend > 0.5
+                ? `<button type="button" onclick="createProjectForCRMClient(${idx})" style="background:#fffbeb; border:1px solid #fcd34d; color:#b45309; border-radius:6px; padding:2px 7px; font-weight:900; font-size:0.76rem; cursor:pointer;" title="Ver Cuentas por Cobrar de este cliente">⏳ $${cxcPend.toLocaleString('es-MX', {minimumFractionDigits:2})}</button><div style="font-size:0.68rem; color:#15803d; margin-top:2px;">Abonado: $${cxcPaid.toLocaleString('es-MX', {minimumFractionDigits:0})}</div>`
+                : `<span style="color:#15803d; font-weight:800; font-size:0.75rem;">✅ Al corriente</span><div style="font-size:0.68rem; color:#64748b;">Cobrado: $${cxcPaid.toLocaleString('es-MX', {minimumFractionDigits:0})}</div>`)
+            : `<span style="font-size:0.73rem; color:#94a3b8;">Sin cuenta CxC</span>`;
 
+          const ddId = 'crm-row-dd-' + idx;
           tr.innerHTML = `
             <td>
               <strong style="color:var(--gray-900); font-size:0.9rem;">${escapeHtml(cli.name)}</strong>${webBadge}
-              <div style="font-size:0.75rem; color:var(--gray-500);">${escapeHtml(cli.address || 'Sin dirección')}</div>
-              ${cli.notes ? `<div style="font-size:0.73rem; color:#0369a1; font-weight:600; margin-top:2px;">📝 ${escapeHtml(cli.notes)}</div>` : ''}
+              <div style="font-size:0.74rem; color:var(--gray-500);">${escapeHtml(cli.address || 'Sin dirección')}</div>
+              ${cli.notes ? `<div style="font-size:0.72rem; color:#0369a1; font-weight:600; margin-top:2px;">📝 ${escapeHtml(cli.notes)}</div>` : ''}
             </td>
             <td>${typeBadge}</td>
-            <td><code>${escapeHtml(cli.rfc || '-')}</code></td>
             <td>
-              <div>${escapeHtml(cli.contact || '-')}</div>
-              <div style="font-size:0.75rem; color:var(--primary);">${escapeHtml(cli.phone || '')}</div>
+              <div style="font-weight:700; font-size:0.79rem;">${escapeHtml(cli.contact || '-')}</div>
+              <div style="font-size:0.74rem; color:var(--primary);">${escapeHtml(cli.phone || '')}</div>
+              <div style="font-size:0.7rem; color:var(--gray-500);"><code>${escapeHtml(cli.rfc || '-')}</code></div>
             </td>
             <td>
-              <div style="font-weight:600;">${escapeHtml(cli.lastDate || 'Sin cotizaciones')}</div>
+              <div style="font-weight:600; font-size:0.78rem;">${escapeHtml(cli.lastDate || 'Sin cotizaciones')}</div>
               <div>${folioBtn}</div>
               ${prjLinkHtml}
             </td>
-            <td style="text-align:right; font-weight:600;">$${Number(cli.totalQuoted || 0).toLocaleString('es-MX', {minimumFractionDigits:2})}</td>
-            <td style="text-align:right; font-weight:800; color:var(--success);">$${Number(cli.totalWon || 0).toLocaleString('es-MX', {minimumFractionDigits:2})}</td>
+            <td style="text-align:right;">
+              <div style="font-size:0.76rem; color:var(--gray-600);">Cot: <strong>$${Number(cli.totalQuoted || 0).toLocaleString('es-MX', {minimumFractionDigits:2})}</strong></div>
+              <div style="font-weight:800; color:var(--success); font-size:0.84rem;">Gan: $${Number(cli.totalWon || 0).toLocaleString('es-MX', {minimumFractionDigits:2})}</div>
+            </td>
+            <td style="text-align:right;">${cxcHtml}</td>
             <td style="text-align:center;">
-              <div style="display:flex; gap:0.3rem; justify-content:center; flex-wrap:wrap;">
-                ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="color:#16a34a; border-color:#86efac; text-decoration:none;" title="Escribir por WhatsApp">📲</a>` : ''}
-                <button class="btn btn-outline btn-sm" onclick="openClientDossierModal(${idx})" title="Ver expediente completo (Cotizaciones, Notas y Proyectos)" style="color:#4f46e5; border-color:#c7d2fe; font-weight:800;">🗂️ ${clientQuotes.length + clientProjects.length}</button>
-                <button class="btn btn-outline btn-sm" onclick="draftCRMFollowupWithAI(${idx})" title="Redactar seguimiento personalizado con IA" style="color:#0284c7; border-color:#7dd3fc; font-weight:800;">✨ IA</button>
-                <button class="btn btn-primary btn-sm" onclick="quoteForCRMClient(${idx})" title="Crear nueva cotización para este cliente">Cotizar</button>
-                <button class="btn btn-outline btn-sm" onclick="createProjectForCRMClient(${idx})" title="Abrir o crear proyecto / cuenta" style="color:#023e8a; border-color:#93c5fd;">📂</button>
-                <button class="btn btn-outline btn-sm" onclick="editCRMClient(${idx})" title="Editar datos">✏️</button>
-                <button class="btn btn-danger btn-sm" onclick="deleteCRMClient(${idx})" title="Eliminar cliente">✕</button>
+              <div style="display:flex; gap:0.28rem; justify-content:center; align-items:center; flex-wrap:nowrap;">
+                <button class="btn btn-outline btn-sm" onclick="openClientDossierModal(${idx})" title="Ver expediente completo (Cotizaciones, Notas y Cuentas)" style="color:#4f46e5; border-color:#c7d2fe; font-weight:800;">🗂️ ${clientQuotes.length + clientProjects.length}</button>
+                <button class="btn btn-primary btn-sm" onclick="quoteForCRMClient(${idx})" title="Nueva cotización">+ Cotizar</button>
+                <div class="gaso-dd" id="${ddId}">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="toggleGasoDropdown('${ddId}', event)" title="Más acciones del cliente" style="font-weight:800;">⋮</button>
+                  <div class="gaso-dd-list">
+                    <button type="button" onclick="closeAllGasoDropdowns(); createProjectForCRMClient(${idx})" style="color:#023e8a;">💰 Ver / Abrir Cuenta CxC</button>
+                    <button type="button" onclick="closeAllGasoDropdowns(); draftCRMFollowupWithAI(${idx})" style="color:#0284c7;">✨ Redactar Seguimiento IA</button>
+                    ${waHref ? `<button type="button" onclick="closeAllGasoDropdowns(); window.open('${waHref}','_blank','noopener')" style="color:#16a34a;">📲 Escribir por WhatsApp</button>` : ''}
+                    <div class="gaso-dd-sep"></div>
+                    <button type="button" onclick="closeAllGasoDropdowns(); editCRMClient(${idx})">✏️ Editar Datos Fiscales</button>
+                    <button type="button" onclick="closeAllGasoDropdowns(); deleteCRMClient(${idx})" style="color:#dc2626;">🗑️ Eliminar Cliente</button>
+                  </div>
+                </div>
               </div>
             </td>
           `;
@@ -8999,6 +9391,10 @@ ${JSON.stringify(list)}`;
         });
       }
 
+      if (typeof updateHubSubnav === 'function') {
+        const activePane = document.querySelector('.tab-pane.active');
+        if (activePane) updateHubSubnav(activePane.id.replace('pane-', ''));
+      }
       updateDashboardKPIs();
     }
 
@@ -9442,6 +9838,99 @@ function updateDashboardKPIs() { renderDashboard(); }
       const catTotal = Object.values(m.cat).reduce((a, b) => a + b, 0) || 1;
       const wonTotal = m.moralWon + m.fisicaWon || 1;
       const wa = (phone, text) => { const u = dashWaLink(phone, text); return u ? ' <a href="' + u + '" target="_blank" rel="noopener" class="btn btn-success btn-sm" style="text-decoration:none; padding:0.2rem 0.5rem; font-size:0.7rem;">📲</a>' : ''; };
+
+      // Métricas consolidadas CxC (Proyectos) + CxP (Gastos/Compras) para el Diagrama de Flujo
+      const actPrjs = (projectsHistory || []).filter(p => p && p.status !== 'Cancelado' && p.status !== 'Corte Cerrado');
+      let prjPorCobrar = 0, prjCobrado = 0, prjGastos = 0, prjNetProfit = 0, prjSub = 0, pendingReportsN = 0;
+      const withBal = [];
+      actPrjs.forEach(p => {
+        recomputeProjectTotals(p);
+        prjPorCobrar += Number(p.balanceAmount || 0);
+        prjCobrado += Number(p.paidAmount || 0);
+        prjGastos += Number(p.totalExpenses || 0);
+        prjSub += Number(p.subtotalAmount || 0);
+        prjNetProfit += Number(p.netProfit ?? ((p.subtotalAmount || 0) - (p.totalExpenses || 0)));
+        const rpPend = (Array.isArray(p.reportedPayments) ? p.reportedPayments : []).filter(rp => rp && rp.status === 'pending');
+        pendingReportsN += rpPend.length;
+        if ((p.balanceAmount || 0) > 0.01) withBal.push(p);
+      });
+      withBal.sort((a, b) => (b.balanceAmount || 0) - (a.balanceAmount || 0));
+      const cxp = typeof computePayablesLedger === 'function'
+        ? computePayablesLedger()
+        : { totalAmount: prjGastos, pendingAmount: 0, paidAmount: prjGastos, pendingCount: 0, totalCount: 0 };
+      const netCashFlow = round2(prjCobrado - cxp.paidAmount);
+      const netResult = round2(prjSub - cxp.totalAmount);
+      const flowAuditFindings = typeof computeTraceabilityFindings === 'function' ? computeTraceabilityFindings() : [];
+
+      const flowchartHtml =
+        '<div class="flow-card">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">' +
+            '<div>' +
+              '<h3 style="margin:0; font-size:0.98rem; color:#023e8a;">🧭 Diagrama de Flujo Operativo &amp; Financiero en Vivo</h3>' +
+              '<div style="font-size:0.74rem; color:#64748b;">Trazado lógico conectado: <strong>Cotizador → Clientes (CRM) → Cuentas por Cobrar ⇄ Cuentas por Pagar → Utilidad Real</strong></div>' +
+            '</div>' +
+            '<div style="display:flex; gap:0.35rem; flex-wrap:wrap;">' +
+              '<button type="button" class="btn btn-outline btn-sm" onclick="openDocTracerModal(\'\', \'audit\')" style="font-size:0.73rem; font-weight:800; color:' + (flowAuditFindings.length ? '#b45309' : '#15803d') + '; border-color:' + (flowAuditFindings.length ? '#fcd34d' : '#86efac') + '; background:' + (flowAuditFindings.length ? '#fffbeb' : '#f0fdf4') + ';">🩺 Trazabilidad: ' + flowAuditFindings.length + ' alerta(s)</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" onclick="openDocTracerModal(\'\', \'quotes\')" style="font-size:0.73rem; font-weight:700;">🗂️ Buscador Global</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flow-pipeline">' +
+            '<div class="flow-node" style="border-color:#93c5fd; background:linear-gradient(180deg,#eff6ff 0%,#ffffff 55px);">' +
+              '<div class="flow-node-title" style="color:#1d4ed8;"><span>1. Cotizador</span><span>' + (quotesHistory || []).filter(q=>q&&q.status!=='cancelled').length + ' docs</span></div>' +
+              '<div class="flow-node-val">' + dashFmt(m.openAmt + m.wonAmt) + '</div>' +
+              '<div class="flow-node-sub">Abierto: <b>' + dashFmt(m.openAmt) + '</b> (' + m.openN + ')<br>Borradores: <b>' + m.draftN + '</b></div>' +
+              '<div class="flow-node-actions">' +
+                '<button type="button" class="btn btn-primary btn-sm" onclick="switchTab(\'cotizador\'); startNewQuote();" style="font-size:0.7rem; padding:0.2rem 0.45rem;">+ Nueva COT</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" onclick="openDocTracerModal(\'\', \'quotes\')" style="font-size:0.7rem; padding:0.2rem 0.45rem;">Ver Folios</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flow-arrow">→</div>' +
+            '<div class="flow-node" style="border-color:#a5b4fc; background:linear-gradient(180deg,#eef2ff 0%,#ffffff 55px);">' +
+              '<div class="flow-node-title" style="color:#4338ca;"><span>2. Clientes · CRM</span><span>' + (crmClients || []).length + '</span></div>' +
+              '<div class="flow-node-val">' + m.activeClientsN + ' activos</div>' +
+              '<div class="flow-node-sub">Leads web: <b>' + (crmClients || []).filter(c => c && (c.source === 'Sitio web' || c.lastFolio === 'WEB')).length + '</b><br>Tasa cierre: <b>' + m.closeRate + '%</b></div>' +
+              '<div class="flow-node-actions">' +
+                '<button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'crm\')" style="font-size:0.7rem; padding:0.2rem 0.45rem; color:#4338ca; border-color:#a5b4fc; font-weight:800;">Abrir CRM</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'crm\'); openNewClientModal();" style="font-size:0.7rem; padding:0.2rem 0.45rem;">+ Cliente</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flow-arrow">→</div>' +
+            '<div class="flow-split">' +
+              '<div class="flow-node" style="border-color:#86efac; background:linear-gradient(180deg,#f0fdf4 0%,#ffffff 50px);">' +
+                '<div class="flow-node-title" style="color:#15803d;"><span>3A. Cuentas x Cobrar (CxC)</span><span>' + actPrjs.length + ' cta(s)</span></div>' +
+                '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:0.4rem;">' +
+                  '<span style="font-size:0.95rem; font-weight:900; color:#b45309;">⏳ ' + dashFmt(prjPorCobrar) + '</span>' +
+                  '<span style="font-size:0.72rem; font-weight:800; color:#15803d;">Cobrado: ' + dashFmt(prjCobrado) + '</span>' +
+                '</div>' +
+                '<div class="flow-node-actions">' +
+                  '<button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'projects\')" style="font-size:0.7rem; padding:0.2rem 0.45rem; color:#15803d; border-color:#86efac; font-weight:800;">Cobrar / Cuentas</button>' +
+                  '<button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'projects\'); createNewProjectAccount();" style="font-size:0.7rem; padding:0.2rem 0.45rem;">+ Cuenta</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flow-node" style="border-color:#d8b4fe; background:linear-gradient(180deg,#faf5ff 0%,#ffffff 50px);">' +
+                '<div class="flow-node-title" style="color:#7e22ce;"><span>3B. Cuentas x Pagar (CxP)</span><span>' + cxp.totalCount + ' mov(s)</span></div>' +
+                '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:0.4rem;">' +
+                  '<span style="font-size:0.95rem; font-weight:900; color:#b91c1c;">⏳ ' + dashFmt(cxp.pendingAmount) + '</span>' +
+                  '<span style="font-size:0.72rem; font-weight:800; color:#7e22ce;">Pagado: ' + dashFmt(cxp.paidAmount) + '</span>' +
+                '</div>' +
+                '<div class="flow-node-actions">' +
+                  '<button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'payables\')" style="font-size:0.7rem; padding:0.2rem 0.45rem; color:#7e22ce; border-color:#d8b4fe; font-weight:800;">Ver Compras / CxP</button>' +
+                  '<button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'payables\'); openPayableModal();" style="font-size:0.7rem; padding:0.2rem 0.45rem;">+ Gasto</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flow-arrow">→</div>' +
+            '<div class="flow-node" style="border-color:#0284c7; background:linear-gradient(180deg,#f0f9ff 0%,#ffffff 55px);">' +
+              '<div class="flow-node-title" style="color:#0369a1;"><span>4. Resultado Neto</span><span>Real</span></div>' +
+              '<div class="flow-node-val" style="color:' + (netResult >= 0 ? '#15803d' : '#dc2626') + ';">' + dashFmt(netResult) + '</div>' +
+              '<div class="flow-node-sub">Flujo caja real (Cobrado − Pagado): <b style="color:' + (netCashFlow >= 0 ? '#0284c7' : '#dc2626') + ';">' + dashFmt(netCashFlow) + '</b></div>' +
+              '<div class="flow-node-actions">' +
+                '<button type="button" class="btn btn-primary btn-sm" onclick="runDashboardAIBrief()" style="font-size:0.7rem; padding:0.2rem 0.45rem; background:#4f46e5; border-color:#4f46e5;">✨ Analizar IA</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
       const tips = [];
       if (m.follow.length) tips.push('📞 <b>' + m.follow.length + '</b> cotización(es) enviada(s) llevan 5+ días sin respuesta (' + dashFmt(m.follow.reduce((a, q) => a + dashMxn(q), 0)) + '). Da seguimiento hoy.');
       if (m.soon.length) tips.push('⏰ <b>' + m.soon.length + '</b> vencen en los próximos 7 días: ofrece una extensión o cierra la venta.');
@@ -9451,7 +9940,7 @@ function updateDashboardKPIs() { renderDashboard(); }
       if (m.draftN) tips.push('📝 <b>' + m.draftN + '</b> borrador(es) por ' + dashFmt(m.draftAmt) + ' sin enviar.');
       if (m.emittedN >= 5 && m.closeRate < 25) tips.push('📉 Tu tasa de cierre es ' + m.closeRate + '%: revisa tiempos de respuesta, precios y el seguimiento a los 3-5 días.');
       if (!tips.length) tips.push('✅ Sin pendientes críticos. Buen momento para prospectar: contacta a tus clientes recurrentes y pide referidos.');
-      root.innerHTML =
+      root.innerHTML = flowchartHtml +
         '<div class="dash-kpis" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:0.7rem; margin-bottom:0.9rem;">' +
         kpi('Ganado (aprobadas + notas de venta)', dashFmt(m.wonAmt), m.wonN + ' operación(es) cerradas', '#15803d') +
         kpi('Cotizado (enviadas y cerradas)', dashFmt(m.emittedAmt), m.emittedN + ' emitidas · borradores aparte (' + dashFmt(m.draftAmt) + ')') +
@@ -9473,22 +9962,7 @@ function updateDashboardKPIs() { renderDashboard(); }
         '</div>' +
 
         (() => {
-          const actPrjs = (projectsHistory || []).filter(p => p && p.status !== 'Cancelado' && p.status !== 'Corte Cerrado');
-          if (!actPrjs.length) return '';
-          let prjPorCobrar = 0, prjCobrado = 0, prjGastos = 0, prjNetProfit = 0, prjSub = 0, pendingReportsN = 0;
-          const withBal = [];
-          actPrjs.forEach(p => {
-            recomputeProjectTotals(p);
-            prjPorCobrar += Number(p.balanceAmount || 0);
-            prjCobrado += Number(p.paidAmount || 0);
-            prjGastos += Number(p.totalExpenses || 0);
-            prjSub += Number(p.subtotalAmount || 0);
-            prjNetProfit += Number(p.netProfit ?? ((p.subtotalAmount || 0) - (p.totalExpenses || 0)));
-            const rpPend = (Array.isArray(p.reportedPayments) ? p.reportedPayments : []).filter(rp => rp && rp.status === 'pending');
-            pendingReportsN += rpPend.length;
-            if ((p.balanceAmount || 0) > 0.01) withBal.push(p);
-          });
-          withBal.sort((a, b) => (b.balanceAmount || 0) - (a.balanceAmount || 0));
+          if (!actPrjs.length && !cxp.totalCount) return '';
           const prjMargin = prjSub > 0 ? ((prjNetProfit / prjSub) * 100).toFixed(1) : '0.0';
           const shopOrdersN = actPrjs.filter(p => p.source === 'Tienda Virtual' || String(p.id || '').startsWith('prj-shop-')).length;
           const webLeadsN = (crmClients || []).filter(c => c && (c.source === 'Sitio web' || c.lastFolio === 'WEB')).length;
@@ -9496,19 +9970,21 @@ function updateDashboardKPIs() { renderDashboard(); }
           const avgRating = ratedList.length ? (ratedList.reduce((s, p) => s + Number(p.deliveryFeedback.rating || 0), 0) / ratedList.length).toFixed(1) : '';
           return '<div class="dash-card" style="margin-bottom:0.9rem; border:1.5px solid #93c5fd; background:linear-gradient(180deg,#f8fbff 0%,#ffffff 120px);">' +
             '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">' +
-            '<h3 style="margin:0; color:#023e8a;">💼 Salud Financiera de Proyectos y Ecosistema Conectado</h3>' +
+            '<h3 style="margin:0; color:#023e8a;">💼 Salud Financiera: Cuentas por Cobrar (CxC) vs Cuentas por Pagar (CxP)</h3>' +
             '<div style="display:flex; gap:0.4rem; flex-wrap:wrap;">' +
             (avgRating ? '<span style="background:#f0fdf4; color:#15803d; border:1px solid #86efac; padding:0.2rem 0.55rem; border-radius:999px; font-size:0.74rem; font-weight:800;">⭐ ' + avgRating + '/5 (' + ratedList.length + ')</span>' : '') +
             (pendingReportsN ? '<span style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:0.2rem 0.55rem; border-radius:999px; font-size:0.74rem; font-weight:800;">🔔 ' + pendingReportsN + ' transferencia(s) por validar</span>' : '') +
             '<button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'projects\'); setProjectFilter(\'shop\')" style="font-size:0.74rem; color:#0369a1; border-color:#7dd3fc;">🛒 Tienda: ' + shopOrdersN + '</button>' +
             '<button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'crm\'); setCrmFilter(\'web\')" style="font-size:0.74rem; color:#1d4ed8; border-color:#93c5fd;">🌐 Leads Web: ' + webLeadsN + '</button>' +
-            '<button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'projects\')" style="font-size:0.74rem;">📋 Ir a Cuentas / Proyectos</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'projects\')" style="font-size:0.74rem;">💰 Cuentas x Cobrar</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'payables\')" style="font-size:0.74rem; color:#7e22ce; border-color:#d8b4fe;">💸 Cuentas x Pagar</button>' +
             '</div></div>' +
-            '<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:0.65rem; margin-bottom:0.75rem;">' +
-            kpi('Por cobrar activo', dashFmt(prjPorCobrar), withBal.length + ' cuenta(s) con saldo', '#b45309') +
-            kpi('Cobrado en proyectos', dashFmt(prjCobrado), actPrjs.length + ' proyecto(s) vigentes', '#15803d') +
-            kpi('Gastos / compras obras', dashFmt(prjGastos), 'Costo interno acumulado', '#7e22ce') +
-            kpi('Utilidad neta real', dashFmt(prjNetProfit), 'Margen real: ' + prjMargin + '% s/ subtotal', prjNetProfit >= 0 ? '#023e8a' : '#dc2626') +
+            '<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:0.65rem; margin-bottom:0.75rem;">' +
+            kpi('CxC · Por cobrar activo', dashFmt(prjPorCobrar), withBal.length + ' cuenta(s) con saldo', '#b45309') +
+            kpi('CxC · Cobrado en obras', dashFmt(prjCobrado), actPrjs.length + ' proyecto(s) vigentes', '#15803d') +
+            kpi('CxP · Total gastos / compras', dashFmt(cxp.totalAmount), 'Por pagar: ' + dashFmt(cxp.pendingAmount), '#7e22ce') +
+            kpi('Flujo caja neto real', dashFmt(netCashFlow), 'Cobrado − Gastos pagados', netCashFlow >= 0 ? '#0284c7' : '#dc2626') +
+            kpi('Utilidad neta proyectos', dashFmt(prjNetProfit), 'Margen real: ' + prjMargin + '% s/ subtotal', prjNetProfit >= 0 ? '#023e8a' : '#dc2626') +
             '</div>' +
             (withBal.length ? '<div style="font-size:0.78rem; font-weight:800; color:#334155; margin-bottom:0.35rem;">Top cuentas por cobrar:</div>' +
               withBal.slice(0, 5).map(p => '<div class="dash-row"><span><b>' + E(getProjectDisplayFolio(p)) + '</b> · ' + E(p.clientName || '') + ' <span style="color:#64748b;">(' + E(p.status || '') + ')</span></span><span style="white-space:nowrap;"><b style="color:#b45309; margin-right:0.45rem;">' + dashFmt(p.balanceAmount) + '</b><button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'projects\'); openProjectDetail(\'' + escPrj(p.id) + '\')" style="padding:0.18rem 0.45rem; font-size:0.72rem;">📂 Abrir</button></span></div>').join('')
@@ -10983,12 +11459,14 @@ function updateDashboardKPIs() { renderDashboard(); }
     function cloudStrip(o) { var x = Object.assign({}, o); delete x._u; return JSON.stringify(x); }
     function cloudDiff() {
       var snap = cloudSnapLoad(), first = !snap;
-      snap = snap || { c: {}, q: {}, p: {} };
+      snap = snap || { c: {}, q: {}, p: {}, py: {} };
       var firstP = !snap.p;
+      var firstPy = !snap.py;
       if (!snap.p) snap.p = {};
+      if (!snap.py) snap.py = {};
       var now = Date.now();
-      var out = { clients: [], quotes: [], projects: [], delClients: [], delQuotes: [], delProjects: [], sentC: {}, sentQ: {}, sentP: {} };
-      var seenC = {}, seenQ = {}, seenP = {};
+      var out = { clients: [], quotes: [], projects: [], payables: [], delClients: [], delQuotes: [], delProjects: [], delPayables: [], sentC: {}, sentQ: {}, sentP: {}, sentPy: {} };
+      var seenC = {}, seenQ = {}, seenP = {}, seenPy = {};
       crmClients.forEach(function(c) {
         if (!c || !c.name) return;
         if (!c.id) c.id = 'cli-' + now + '-' + Math.random().toString(36).slice(2, 6);
@@ -11018,12 +11496,24 @@ function updateDashboardKPIs() { renderDashboard(); }
           out.projects.push(p); out.sentP[p.id] = h;
         }
       });
+      (payablesHistory || []).forEach(function(py) {
+        if (!py || !py.id) return;
+        seenPy[py.id] = 1;
+        var h = cloudStrip(py);
+        if (snap.py[py.id] !== h) {
+          py._u = now;
+          out.payables.push(py); out.sentPy[py.id] = h;
+        }
+      });
       if (!first) {
         Object.keys(snap.c).forEach(function(k) { if (!seenC[k]) out.delClients.push({ key: k, _d: now }); });
         Object.keys(snap.q).forEach(function(k) { if (!seenQ[k]) out.delQuotes.push({ key: k, _d: now }); });
       }
       if (!firstP) {
         Object.keys(snap.p).forEach(function(k) { if (!seenP[k]) out.delProjects.push({ key: k, _d: now }); });
+      }
+      if (!firstPy) {
+        Object.keys(snap.py).forEach(function(k) { if (!seenPy[k]) out.delPayables.push({ key: k, _d: now }); });
       }
       return out;
     }
@@ -11043,29 +11533,33 @@ function updateDashboardKPIs() { renderDashboard(); }
       try {
         var r = await fetch('/crm', { method: 'POST', credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ op: 'sync', clients: d.clients, quotes: d.quotes, projects: d.projects, delClients: d.delClients, delQuotes: d.delQuotes, delProjects: d.delProjects }) });
+          body: JSON.stringify({ op: 'sync', clients: d.clients, quotes: d.quotes, projects: d.projects, payables: d.payables, delClients: d.delClients, delQuotes: d.delQuotes, delProjects: d.delProjects, delPayables: d.delPayables }) });
         if (r.status === 401) { cloudStatus('Sesión expirada: inicia sesión de nuevo', 'err'); return false; }
         var s = null;
         try { s = await r.json(); } catch (e) {}
         if (!r.ok || !s || !s.status) throw new Error((s && s.message) || ('HTTP ' + r.status));
-        var snap = cloudSnapLoad() || { c: {}, q: {}, p: {} };
+        var snap = cloudSnapLoad() || { c: {}, q: {}, p: {}, py: {} };
         if (!snap.p) snap.p = {};
+        if (!snap.py) snap.py = {};
         Object.keys(d.sentC).forEach(function(k) { snap.c[k] = d.sentC[k]; });
         Object.keys(d.sentQ).forEach(function(k) { snap.q[k] = d.sentQ[k]; });
         Object.keys(d.sentP).forEach(function(k) { snap.p[k] = d.sentP[k]; });
+        Object.keys(d.sentPy).forEach(function(k) { snap.py[k] = d.sentPy[k]; });
         d.delClients.forEach(function(x) { delete snap.c[x.key]; });
         d.delQuotes.forEach(function(x) { delete snap.q[x.key]; });
         d.delProjects.forEach(function(x) { delete snap.p[x.key]; });
+        d.delPayables.forEach(function(x) { delete snap.py[x.key]; });
         cloudSnapSave(snap);
         if (s.folioSeq) window.__cloudFolioSeq = s.folioSeq;
         if (CLOUD.dirty) { clearTimeout(CLOUD.timer); CLOUD.timer = setTimeout(cloudSync, 300); return true; }
         var before = JSON.stringify([crmClients, quotesHistory]);
         var prevPrjMap = {};
         (projectsHistory || []).forEach(function(p) { if (p && p.id) prevPrjMap[p.id] = Number(p._u) || 0; });
-        var sc = Array.isArray(s.clients) ? s.clients : [], sq = Array.isArray(s.quotes) ? s.quotes : [], sp = Array.isArray(s.projects) ? s.projects : [];
+        var sc = Array.isArray(s.clients) ? s.clients : [], sq = Array.isArray(s.quotes) ? s.quotes : [], sp = Array.isArray(s.projects) ? s.projects : [], spy = Array.isArray(s.payables) ? s.payables : [];
         crmClients.splice.apply(crmClients, [0, crmClients.length].concat(sc));
         quotesHistory.splice.apply(quotesHistory, [0, quotesHistory.length].concat(sq));
         projectsHistory.splice.apply(projectsHistory, [0, projectsHistory.length].concat(sp));
+        payablesHistory.splice.apply(payablesHistory, [0, payablesHistory.length].concat(spy));
         try { seedInitialProjectsIfNeeded(true); } catch (e) {}
         try {
           if (safeStorage.getItem('gaso_folios_aligned_v1') !== 'true') {
@@ -11074,18 +11568,21 @@ function updateDashboardKPIs() { renderDashboard(); }
         } catch (e) {}
         // Totales del CRM siempre desde cotizaciones (no confiar en lastFolio/totalQuoted guardados en el cliente).
         try { recomputeAllCRMStats(); } catch (e) {}
-        var ns = { c: {}, q: {}, p: {} };
+        var ns = { c: {}, q: {}, p: {}, py: {} };
         crmClients.forEach(function(c) { if (c && c.id) ns.c[c.id] = cloudStrip(c); });
         quotesHistory.forEach(function(q) { if (q && q.number) ns.q[q.number] = cloudStrip(q); });
         projectsHistory.forEach(function(p) { if (p && p.id) ns.p[p.id] = cloudStrip(p); });
+        payablesHistory.forEach(function(py) { if (py && py.id) ns.py[py.id] = cloudStrip(py); });
         cloudSnapSave(ns);
         safeStorage.setItem('gaso_crm_clients', JSON.stringify(crmClients));
         safeStorage.setItem('gaso_quotes_history', JSON.stringify(quotesHistory));
         safeStorage.setItem('gaso_projects_history', JSON.stringify(projectsHistory));
+        safeStorage.setItem('gaso_payables_history', JSON.stringify(payablesHistory));
         try { refreshCRMViews(); } catch (e) {}
         try {
           updateProjectsBadge();
           if (document.getElementById('pane-dashboard')?.classList.contains('active')) renderDashboard();
+          if (document.getElementById('pane-payables')?.classList.contains('active') && typeof renderPayablesView === 'function') renderPayablesView();
           if (document.getElementById('pane-projects')?.classList.contains('active')) {
             if (typeof activeProjectId !== 'undefined' && activeProjectId) {
               const detView = document.getElementById('projects-detail-view');
@@ -11108,7 +11605,7 @@ function updateDashboardKPIs() { renderDashboard(); }
         // Si el recálculo corrigió totales o sembró proyectos base, súbelos a la nube en el siguiente ciclo.
         try {
           var d2 = cloudDiff();
-          if ((d2.clients && d2.clients.length) || (d2.quotes && d2.quotes.length) || (d2.projects && d2.projects.length)) {
+          if ((d2.clients && d2.clients.length) || (d2.quotes && d2.quotes.length) || (d2.projects && d2.projects.length) || (d2.payables && d2.payables.length)) {
             clearTimeout(CLOUD.timer);
             CLOUD.timer = setTimeout(cloudSync, 800);
           }
@@ -15639,9 +16136,13 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
 
       if (btnUsers) btnUsers.style.display = isSuper ? "inline-flex" : "none";
       if (btnDash) btnDash.style.display = isSuper ? "inline-flex" : "none";
-      if (btnCrm) btnCrm.style.display = (isSuper || isVentas) ? "inline-flex" : "none";
-      if (btnPrj) btnPrj.style.display = (isSuper || isVentas || isTecnico) ? "inline-flex" : "none";
-      if (bnavPrj) bnavPrj.style.display = (isSuper || isVentas || isTecnico) ? "flex" : "none";
+      if (btnCrm) btnCrm.style.display = (!isSuper && isVentas) ? "inline-flex" : "none";
+      if (btnPrj) btnPrj.style.display = ((!isSuper && isVentas) || isTecnico) ? "inline-flex" : "none";
+      if (bnavPrj) bnavPrj.style.display = ((!isSuper && isVentas) || isTecnico) ? "flex" : "none";
+      const bnavCrm = document.getElementById("bnav-btn-crm");
+      if (bnavCrm) bnavCrm.style.display = (!isSuper && isVentas) ? "flex" : "none";
+      const bnavPay = document.getElementById("bnav-more-payables");
+      if (bnavPay) bnavPay.style.display = isSuper ? "block" : "none";
 
       // Lock issuer fiscal/banking fields if not SUPERADMIN
       const issuerIds = ["company-name", "company-tagline", "company-rfc", "company-phone", "company-address", "company-email", "company-professional", "banking-details"];
@@ -15660,9 +16161,10 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       } else if (activePane) {
         if (activePane.id === "pane-users" && !isSuper) switchTab("cotizador");
         if (activePane.id === "pane-vault" && !isSuper) switchTab("cotizador");
-        if (activePane.id === "pane-dashboard" && !isSuper) switchTab("cotizador");
+        if ((activePane.id === "pane-dashboard" || activePane.id === "pane-payables") && !isSuper) switchTab("cotizador");
         if (activePane.id === "pane-crm" && isCotizador) switchTab("cotizador");
         if (activePane.id === "pane-projects" && isCotizador) switchTab("cotizador");
+        updateHubSubnav(activePane.id.replace('pane-', ''));
       }
     }
 
@@ -19247,11 +19749,13 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       if (!p || !tbody) return;
       p.expenses = Array.isArray(p.expenses) ? p.expenses : [];
       if (!p.expenses.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#7e22ce; padding:0.9rem;">Sin gastos o compras capturadas aún. Usa "+ Registrar Gasto / Compra" para calcular tu utilidad real neta.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#7e22ce; padding:0.9rem;">Sin gastos o compras capturadas aún. Usa "+ Registrar Gasto / Compra" para calcular tu utilidad real neta y reflejarlo en Cuentas por Pagar.</td></tr>`;
         return;
       }
       const cats = ['Equipo / Material', 'Mano de Obra / Ayudante', 'Viáticos / Envío', 'Subcontrato / Otros'];
-      tbody.innerHTML = p.expenses.map((ex, idx) => `
+      tbody.innerHTML = p.expenses.map((ex, idx) => {
+        const paySt = ex.payStatus || 'Pagado';
+        return `
         <tr>
           <td><input type="date" class="form-input" value="${escPrj(ex.date || '')}" onchange="updateProjectExpense(${idx}, 'date', this.value)" style="font-size:0.78rem; padding:0.25rem 0.35rem; width:100%;"></td>
           <td>
@@ -19261,9 +19765,16 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           </td>
           <td><input type="text" class="form-input no-uppercase" value="${escPrj(ex.vendor || '')}" onchange="updateProjectExpense(${idx}, 'vendor', this.value)" placeholder="Syscom / CT / Tecno..." style="font-size:0.78rem; width:100%;"></td>
           <td><input type="text" class="form-input no-uppercase" value="${escPrj(ex.concept || '')}" onchange="updateProjectExpense(${idx}, 'concept', this.value)" placeholder="Descripción del gasto..." style="font-size:0.78rem; width:100%;"></td>
+          <td>
+            <select class="form-select" onchange="updateProjectExpense(${idx}, 'payStatus', this.value)" style="font-size:0.75rem; font-weight:800; padding:0.24rem 0.32rem; width:100%; color:${paySt === 'Por pagar' ? '#b91c1c' : '#15803d'}; background:${paySt === 'Por pagar' ? '#fef2f2' : '#f0fdf4'};">
+              <option value="Pagado"${paySt !== 'Por pagar' ? ' selected' : ''}>✅ Pagado</option>
+              <option value="Por pagar"${paySt === 'Por pagar' ? ' selected' : ''}>⏳ Por pagar</option>
+            </select>
+          </td>
           <td><input type="number" class="form-input" min="0" step="10" value="${Number(ex.amount) || 0}" oninput="updateProjectExpense(${idx}, 'amount', this.value)" style="font-size:0.8rem; width:100%; text-align:right; font-weight:800; color:#7e22ce;"></td>
           <td style="text-align:center;"><button type="button" class="btn btn-outline btn-sm" onclick="removeProjectExpense(${idx})" style="color:#dc2626; padding:0.2rem 0.45rem;" title="Eliminar gasto">✕</button></td>
-        </tr>`).join('');
+        </tr>`;
+      }).join('');
     }
 
     function addProjectExpense(preset) {
@@ -19277,6 +19788,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         category: (preset && preset.category) || 'Equipo / Material',
         vendor: (preset && preset.vendor) || '',
         concept: (preset && preset.concept) || 'Compra de equipo / material',
+        payStatus: (preset && preset.payStatus) || 'Por pagar',
         amount: (preset && preset.amount) || 0
       });
       p._u = Date.now();
@@ -19284,6 +19796,8 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       renderProjectExpenses();
       renderProjectProfitSummary();
       persistProjects();
+      const elExp = document.getElementById('prj-det-expenses-card');
+      if (elExp && !preset) elExp.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function updateProjectExpense(idx, field, val) {
@@ -19293,6 +19807,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       p._u = Date.now();
       recomputeProjectTotals(p);
       renderProjectProfitSummary();
+      if (field === 'payStatus') renderProjectExpenses();
       clearTimeout(window._prjSaveDeb);
       window._prjSaveDeb = setTimeout(() => persistProjects(), 700);
     }
@@ -19306,6 +19821,259 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       renderProjectExpenses();
       renderProjectProfitSummary();
       persistProjects();
+    }
+
+    /* ---- MÓDULO CUENTAS POR PAGAR (CxP): Compras por Proyecto + Gastos Directos ---- */
+    let currentPayableFilter = 'all';
+    function setPayableFilter(mode) {
+      currentPayableFilter = mode || 'all';
+      document.querySelectorAll('#payables-filter-pills .prj-pill').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-pay-filter') === currentPayableFilter);
+      });
+      renderPayablesView();
+    }
+
+    function computePayablesLedger() {
+      const rows = [];
+      (projectsHistory || []).forEach(p => {
+        if (!p || p.status === 'Cancelado') return;
+        const expList = Array.isArray(p.expenses) ? p.expenses : [];
+        expList.forEach((ex, idx) => {
+          if (!ex) return;
+          const st = ex.payStatus === 'Por pagar' ? 'Por pagar' : 'Pagado';
+          rows.push({
+            kind: 'project',
+            projectId: p.id,
+            expIndex: idx,
+            id: ex.id || (p.id + '-' + idx),
+            date: ex.date || p.date || '',
+            dueDate: ex.dueDate || '',
+            projectFolio: typeof getProjectDisplayFolio === 'function' ? getProjectDisplayFolio(p) : ('N.º ' + (p.folioNum || '')),
+            clientName: p.clientName || 'Cliente',
+            vendor: ex.vendor || 'Sin especificar',
+            category: ex.category || 'Equipo / Material',
+            concept: ex.concept || 'Gasto de proyecto',
+            status: st,
+            amount: parseFloat(ex.amount) || 0
+          });
+        });
+      });
+      (payablesHistory || []).forEach((py, idx) => {
+        if (!py) return;
+        let projectFolio = '', clientName = '';
+        if (py.projectId) {
+          const prj = (projectsHistory || []).find(x => x && x.id === py.projectId);
+          if (prj) {
+            projectFolio = typeof getProjectDisplayFolio === 'function' ? getProjectDisplayFolio(prj) : ('N.º ' + (prj.folioNum || ''));
+            clientName = prj.clientName || '';
+          }
+        }
+        rows.push({
+          kind: 'direct',
+          payableIndex: idx,
+          id: py.id,
+          date: py.date || '',
+          dueDate: py.dueDate || '',
+          projectId: py.projectId || '',
+          projectFolio,
+          clientName,
+          vendor: py.vendor || 'Proveedor',
+          category: py.category || 'Compra Directa',
+          concept: py.concept || '',
+          status: py.status === 'Por pagar' ? 'Por pagar' : 'Pagado',
+          amount: parseFloat(py.amount) || 0
+        });
+      });
+      rows.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      let totalAmount = 0, pendingAmount = 0, paidAmount = 0, pendingCount = 0;
+      rows.forEach(r => {
+        totalAmount += r.amount;
+        if (r.status === 'Por pagar') {
+          pendingAmount += r.amount;
+          pendingCount++;
+        } else {
+          paidAmount += r.amount;
+        }
+      });
+      return {
+        rows,
+        totalCount: rows.length,
+        pendingCount,
+        totalAmount: round2(totalAmount),
+        pendingAmount: round2(pendingAmount),
+        paidAmount: round2(paidAmount)
+      };
+    }
+
+    function persistPayables() {
+      try { safeStorage.setItem('gaso_payables_history', JSON.stringify(payablesHistory)); } catch(e) {}
+      try { cloudPushSoon(); } catch(e) {}
+      try {
+        if (typeof updateHubSubnav === 'function') {
+          const activePane = document.querySelector('.tab-pane.active');
+          if (activePane) updateHubSubnav(activePane.id.replace('pane-', ''));
+        }
+      } catch(e) {}
+    }
+
+    function renderPayablesView() {
+      const kpiEl = document.getElementById('payables-kpi-grid');
+      const tbody = document.getElementById('payables-table-tbody');
+      if (!tbody) return;
+      const led = computePayablesLedger();
+      let cxcCobrado = 0;
+      (projectsHistory || []).filter(p => p && p.status !== 'Cancelado' && p.status !== 'Corte Cerrado').forEach(p => {
+        try { recomputeProjectTotals(p); } catch(e) {}
+        cxcCobrado += Number(p.paidAmount || 0);
+      });
+      const cajaNeta = round2(cxcCobrado - led.paidAmount);
+      if (kpiEl) {
+        kpiEl.innerHTML = `
+          <div class="prj-kpi-card" style="border-left:4px solid #7e22ce;">
+            <div class="prj-kpi-lbl">Total Compras y Gastos</div>
+            <div class="prj-kpi-val" style="color:#7e22ce;">${fmtMXN(led.totalAmount)}</div>
+            <div class="prj-kpi-sub">${led.totalCount} movimiento(s) registrados</div>
+          </div>
+          <div class="prj-kpi-card" style="border-left:4px solid #dc2626;">
+            <div class="prj-kpi-lbl">⏳ Por Pagar (Saldo CxP)</div>
+            <div class="prj-kpi-val" style="color:#dc2626;">${fmtMXN(led.pendingAmount)}</div>
+            <div class="prj-kpi-sub">${led.pendingCount} pendiente(s) a proveedores</div>
+          </div>
+          <div class="prj-kpi-card" style="border-left:4px solid #16a34a;">
+            <div class="prj-kpi-lbl">✅ Pagado / Liquidado</div>
+            <div class="prj-kpi-val" style="color:#15803d;">${fmtMXN(led.paidAmount)}</div>
+            <div class="prj-kpi-sub">${led.totalCount - led.pendingCount} egresos pagados</div>
+          </div>
+          <div class="prj-kpi-card" style="border-left:4px solid #0284c7;">
+            <div class="prj-kpi-lbl">⚖️ Flujo Neto (CxC Cobrado − CxP Pagado)</div>
+            <div class="prj-kpi-val" style="color:${cajaNeta >= 0 ? '#0284c7' : '#dc2626'};">${fmtMXN(cajaNeta)}</div>
+            <div class="prj-kpi-sub">Cobrado en obras: ${fmtMXN(cxcCobrado)}</div>
+          </div>`;
+      }
+
+      const q = (document.getElementById('payables-search-input')?.value || '').trim().toLowerCase();
+      const filtered = led.rows.filter(r => {
+        if (currentPayableFilter === 'pending' && r.status !== 'Por pagar') return false;
+        if (currentPayableFilter === 'paid' && r.status !== 'Pagado') return false;
+        if (currentPayableFilter === 'project' && r.kind !== 'project') return false;
+        if (currentPayableFilter === 'direct' && r.kind !== 'direct') return false;
+        if (q) {
+          const hay = `${r.vendor} ${r.category} ${r.concept} ${r.projectFolio} ${r.clientName}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:2rem; color:#64748b;">No hay compras ni gastos que coincidan. Usa <strong>+ Registrar Compra / Gasto</strong> o agrega gastos dentro de un proyecto.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const origen = r.kind === 'project'
+          ? `<button type="button" onclick="switchTab('projects'); openProjectDetail('${escPrj(r.projectId)}')" style="background:#eff6ff; border:1px solid #bfdbfe; color:#023e8a; border-radius:6px; padding:2px 6px; font-size:0.72rem; font-weight:800; cursor:pointer;" title="Abrir proyecto">${escPrj(r.projectFolio)}</button><div style="font-size:0.69rem; color:#64748b; margin-top:2px;">${escPrj(r.clientName)}</div>`
+          : (r.projectId && r.projectFolio
+              ? `<button type="button" onclick="switchTab('projects'); openProjectDetail('${escPrj(r.projectId)}')" style="background:#f5f3ff; border:1px solid #d8b4fe; color:#6b21a8; border-radius:6px; padding:2px 6px; font-size:0.72rem; font-weight:800; cursor:pointer;">🏢 ${escPrj(r.projectFolio)}</button>`
+              : `<span class="badge" style="background:#f3e8ff; color:#6b21a8; font-size:0.69rem; font-weight:800;">🏢 Directo / Gasto</span>`);
+        const badge = r.status === 'Por pagar'
+          ? `<span style="background:#fef2f2; color:#b91c1c; border:1px solid #fca5a5; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;">⏳ Por pagar</span>`
+          : `<span style="background:#f0fdf4; color:#15803d; border:1px solid #86efac; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;">✅ Pagado</span>`;
+        const toggleBtn = `<button type="button" class="btn btn-outline btn-sm" onclick="togglePayableStatus('${escPrj(r.kind)}','${escPrj(r.kind === 'project' ? r.projectId : r.id)}',${r.kind === 'project' ? r.expIndex : r.payableIndex})" style="font-size:0.72rem; padding:0.2rem 0.45rem; color:${r.status === 'Por pagar' ? '#15803d' : '#b45309'};" title="${r.status === 'Por pagar' ? 'Marcar como Pagado' : 'Regresar a Por pagar'}">${r.status === 'Por pagar' ? '✅ Pagar' : '↩️'}</button>`;
+        const editBtn = r.kind === 'direct'
+          ? `<button type="button" class="btn btn-outline btn-sm" onclick="openPayableModal(${r.payableIndex})" style="font-size:0.72rem; padding:0.2rem 0.4rem;" title="Editar">✏️</button> <button type="button" class="btn btn-outline btn-sm" onclick="deletePayableEntry(${r.payableIndex})" style="font-size:0.72rem; padding:0.2rem 0.4rem; color:#dc2626;" title="Eliminar">✕</button>`
+          : `<button type="button" class="btn btn-outline btn-sm" onclick="switchTab('projects'); openProjectDetail('${escPrj(r.projectId)}')" style="font-size:0.72rem; padding:0.2rem 0.45rem;" title="Editar en proyecto">📂</button>`;
+        return `
+          <tr>
+            <td style="white-space:nowrap;">${escPrj(r.date || '-')}${r.dueDate ? `<div style="font-size:0.68rem; color:#b91c1c;">Vence: ${escPrj(r.dueDate)}</div>` : ''}</td>
+            <td>${origen}</td>
+            <td style="font-weight:700;">${escPrj(r.vendor)}</td>
+            <td style="font-size:0.74rem; color:#475569;">${escPrj(r.category)}</td>
+            <td>${escPrj(r.concept)}</td>
+            <td style="text-align:center;">${badge}</td>
+            <td style="text-align:right; font-weight:900; color:#7e22ce;">${fmtMXN(r.amount)}</td>
+            <td style="text-align:center; white-space:nowrap;">${toggleBtn} ${editBtn}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function openPayableModal(editIndex) {
+      const sel = document.getElementById('pay-modal-project');
+      if (sel) {
+        sel.innerHTML = '<option value="">— Compra / Gasto Directo General (sin proyecto) —</option>' +
+          (projectsHistory || []).filter(p => p && p.status !== 'Cancelado').slice(0, 80).map(p =>
+            `<option value="${escPrj(p.id)}">${escPrj(typeof getProjectDisplayFolio === 'function' ? getProjectDisplayFolio(p) : p.folioNum)} · ${escPrj(p.clientName || '')}</option>`
+          ).join('');
+      }
+      const isEdit = editIndex !== undefined && editIndex !== null && payablesHistory[editIndex];
+      const item = isEdit ? payablesHistory[editIndex] : null;
+      document.getElementById('payable-modal-title').textContent = isEdit ? '✏️ Editar Compra / Cuenta por Pagar' : '💸 Registrar Compra / Cuenta por Pagar';
+      document.getElementById('pay-modal-id').value = item ? item.id : '';
+      document.getElementById('pay-modal-date').value = (item && item.date) || new Date().toISOString().slice(0, 10);
+      document.getElementById('pay-modal-due').value = (item && item.dueDate) || '';
+      document.getElementById('pay-modal-vendor').value = (item && item.vendor) || '';
+      document.getElementById('pay-modal-cat').value = (item && item.category) || 'Equipo / Material';
+      document.getElementById('pay-modal-concept').value = (item && item.concept) || '';
+      document.getElementById('pay-modal-amount').value = item ? (Number(item.amount) || 0) : '';
+      document.getElementById('pay-modal-status').value = (item && item.status) || 'Por pagar';
+      if (sel) sel.value = (item && item.projectId) || '';
+      openModal('modal-payable-entry');
+    }
+
+    function savePayableModal(e) {
+      if (e) e.preventDefault();
+      const id = (document.getElementById('pay-modal-id').value || '').trim();
+      const rec = {
+        id: id || ('pay-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+        date: document.getElementById('pay-modal-date').value || new Date().toISOString().slice(0, 10),
+        dueDate: document.getElementById('pay-modal-due').value || '',
+        vendor: (document.getElementById('pay-modal-vendor').value || '').trim(),
+        category: document.getElementById('pay-modal-cat').value || 'Equipo / Material',
+        concept: (document.getElementById('pay-modal-concept').value || '').trim(),
+        amount: round2(parseFloat(document.getElementById('pay-modal-amount').value) || 0),
+        status: document.getElementById('pay-modal-status').value || 'Por pagar',
+        projectId: document.getElementById('pay-modal-project').value || '',
+        _u: Date.now()
+      };
+      const existingIdx = payablesHistory.findIndex(x => x && x.id === rec.id);
+      if (existingIdx >= 0) payablesHistory[existingIdx] = rec;
+      else payablesHistory.unshift(rec);
+      persistPayables();
+      closeModal('modal-payable-entry');
+      renderPayablesView();
+      if (document.getElementById('pane-dashboard')?.classList.contains('active')) renderDashboard();
+      showToast('💸 Movimiento guardado en Cuentas por Pagar.');
+    }
+
+    function togglePayableStatus(kind, targetId, idx) {
+      if (kind === 'project') {
+        const p = (projectsHistory || []).find(x => x && x.id === targetId);
+        if (!p || !Array.isArray(p.expenses) || !p.expenses[idx]) return;
+        p.expenses[idx].payStatus = p.expenses[idx].payStatus === 'Por pagar' ? 'Pagado' : 'Por pagar';
+        p._u = Date.now();
+        recomputeProjectTotals(p);
+        persistProjects();
+        if (activeProjectId === p.id) renderProjectExpenses();
+      } else {
+        const py = payablesHistory[idx];
+        if (!py) return;
+        py.status = py.status === 'Por pagar' ? 'Pagado' : 'Por pagar';
+        py._u = Date.now();
+        persistPayables();
+      }
+      renderPayablesView();
+      if (document.getElementById('pane-dashboard')?.classList.contains('active')) renderDashboard();
+      showToast('✅ Estatus actualizado en CxP.');
+    }
+
+    function deletePayableEntry(idx) {
+      const py = payablesHistory[idx];
+      if (!py) return;
+      if (!confirm(`¿Eliminar "${py.concept || py.vendor}" de Cuentas por Pagar?`)) return;
+      payablesHistory.splice(idx, 1);
+      persistPayables();
+      renderPayablesView();
+      if (document.getElementById('pane-dashboard')?.classList.contains('active')) renderDashboard();
+      showToast('🗑️ Registro eliminado de CxP.');
     }
 
     function importExpensesFromQuote() {
