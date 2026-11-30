@@ -302,6 +302,15 @@ export async function onRequestGet(context) {
     const catData = await loadPublicCatalog(db, context.env);
     const url = new URL(context.request.url);
 
+    const promoCheck = String(url.searchParams.get("promo") || "").trim().toUpperCase();
+    if (promoCheck) {
+      await settings.load(db, false, context.env.SESSION_SECRET || "", context.env);
+      const activeCode = String(settings.get("SHOP_PROMO_CODE") || context.env.SHOP_PROMO_CODE || "").trim().toUpperCase();
+      const discPct = Math.min(40, Math.max(0, Number(settings.get("SHOP_PROMO_PCT") || context.env.SHOP_PROMO_PCT || 0) || 0));
+      const valid = !!(activeCode && discPct > 0 && promoCheck === activeCode);
+      return resp(200, { ok: true, valid, code: valid ? activeCode : "", discountPct: valid ? discPct : 0 });
+    }
+
     const detailId = normSearch(url.searchParams.get("detail") || "").replace(/[^a-z0-9]/g, "");
     if (detailId) {
       const target = catData.byId.get(detailId);
@@ -513,8 +522,10 @@ export async function onRequestPost(context) {
     const zone = String(cust.zone || "").trim().slice(0, 180);
     const wantsInvoice = !!cust.wantsInvoice;
     const wantsInstall = !!cust.wantsInstall;
+    const deliveryMode = String(cust.deliveryMode || (wantsInstall ? "install" : "pickup")).trim().slice(0, 30);
     const rfc = String(cust.rfc || "").toUpperCase().replace(/[^A-ZÑ&0-9]/g, "").slice(0, 13);
     const notes = String(cust.notes || "").trim().slice(0, 350);
+    const promoCodeReq = String(body.promoCode || "").trim().toUpperCase().slice(0, 24);
     const reqItems = Array.isArray(body.items) ? body.items.slice(0, 40) : [];
 
     if (name.length < 3 || phone.length < 10) {
@@ -548,7 +559,31 @@ export async function onRequestPost(context) {
       return resp(400, { ok: false, message: "No se pudieron validar los artículos del carrito." });
     }
 
-    if (wantsInstall) {
+    let appliedPromo = "";
+    let discountAmount = 0;
+    if (promoCodeReq) {
+      try {
+        await settings.load(db, false, context.env.SESSION_SECRET || "", context.env);
+        const activeCode = String(settings.get("SHOP_PROMO_CODE") || context.env.SHOP_PROMO_CODE || "").trim().toUpperCase();
+        const discPct = Math.min(40, Math.max(0, Number(settings.get("SHOP_PROMO_PCT") || context.env.SHOP_PROMO_PCT || 0) || 0));
+        if (activeCode && discPct > 0 && promoCodeReq === activeCode) {
+          discountAmount = round2(subtotal * (discPct / 100));
+          if (discountAmount > 0) {
+            appliedPromo = `${activeCode} (-${discPct}%)`;
+            subtotal = Math.max(0, round2(subtotal - discountAmount));
+            resolvedItems.push({
+              title: `Descuento Promocional ${activeCode}`,
+              desc: `Bonificación del ${discPct}% aplicada en Tienda Virtual.`,
+              qty: 1,
+              unit: "Desc.",
+              unitPrice: -discountAmount
+            });
+          }
+        }
+      } catch (e) {}
+    }
+
+    if (wantsInstall || deliveryMode === "install") {
       resolvedItems.push({
         title: "Servicio de Instalación / Puesta a Punto",
         desc: "Mano de obra y material de canalización por confirmar tras levantamiento técnico.",
@@ -557,6 +592,9 @@ export async function onRequestPost(context) {
         unitPrice: 0
       });
     }
+
+    const deliveryLabels = { pickup: "Entrega / Recoger en Puebla", shipping: "Envío por paquetería", install: "Visita + Instalación en sitio" };
+    const deliveryTxt = deliveryLabels[deliveryMode] || "Entrega Puebla";
 
     const isMoral = wantsInvoice && rfc.length === 12;
     const ivaAmount = wantsInvoice ? round2(subtotal * 0.16) : 0;
@@ -609,7 +647,7 @@ export async function onRequestPost(context) {
       date: today,
       clientName: upperName,
       clientPhone: phone,
-      concept: `Pedido Tienda Virtual (${resolvedItems.length} partida(s))` + (wantsInstall ? " + Instalación solicitada" : "") + (notes ? ` · ${notes}` : ""),
+      concept: `Pedido Tienda Virtual (${resolvedItems.length} partida(s) · ${deliveryTxt})` + (appliedPromo ? ` · Cupón ${appliedPromo}` : "") + (notes ? ` · ${notes}` : ""),
       status: "Cotizado",
       useIva: wantsInvoice,
       useResico: isMoral,

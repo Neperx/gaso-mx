@@ -141,6 +141,13 @@ function validate(name, v) {
     const n = Number(v);
     return Number.isFinite(n) && n >= 10 && n <= 75 ? "" : "El margen de tienda debe ser entre 10% y 75%";
   }
+  if (name === "SHOP_PROMO_CODE") {
+    return /^[A-Z0-9_-]{3,24}$/i.test(v) ? "" : "El código promo debe tener 3-24 letras o números sin espacios";
+  }
+  if (name === "SHOP_PROMO_PCT") {
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 && n <= 40 ? "" : "El descuento promo debe ser entre 0% y 40%";
+  }
   if (name === "SYSCOM_CSV_URL") {
     try {
       const u = new URL(v);

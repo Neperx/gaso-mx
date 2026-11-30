@@ -364,6 +364,33 @@
       padding: 0.75rem 0.95rem;
       margin-top: 1.35rem;
     }
+    .shop-ac-wrap { position: relative; flex: 1; min-width: 220px; }
+    .shop-ac-box {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      background: #ffffff;
+      border: 1px solid #93c5fd;
+      border-radius: 10px;
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.16);
+      z-index: 65;
+      max-height: 310px;
+      overflow-y: auto;
+    }
+    .shop-ac-box.open { display: block; }
+    .shop-ac-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.52rem 0.75rem;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      font-size: 0.79rem;
+    }
+    .shop-ac-row:hover { background: #eff6ff; }
   </style>
 </head>
 <body>
@@ -413,7 +440,10 @@
 
   <main class="shop-wrap">
     <div class="shop-search-bar">
-      <input type="search" id="shop-search" class="shop-input" style="flex:1; min-width:220px;" placeholder="🔎 Buscar por modelo, marca o equipo (ej. NVR 32 canales, TP-Link, cámara, UPS...)" oninput="debouncedLoadShop()">
+      <div class="shop-ac-wrap">
+        <input type="search" id="shop-search" class="shop-input" style="width:100%;" placeholder="🔎 Buscar por modelo, marca o equipo (ej. NVR 32 canales, TP-Link, cámara, UPS...)" oninput="debouncedLoadShop()" onfocus="if(this.value.trim().length>=2) loadShopAutocomplete()" autocomplete="off">
+        <div id="shop-ac-box" class="shop-ac-box"></div>
+      </div>
       <select id="shop-brand" class="shop-select" onchange="loadShopProducts(1)">
         <option value="ALL">Todas las Marcas</option>
       </select>
@@ -729,8 +759,44 @@
 
     function debouncedLoadShop() {
       clearTimeout(_shopTimer);
-      _shopTimer = setTimeout(() => loadShopProducts(1), 240);
+      _shopTimer = setTimeout(() => {
+        loadShopProducts(1);
+        loadShopAutocomplete();
+      }, 240);
     }
+
+    let _acController = null;
+    async function loadShopAutocomplete() {
+      const box = document.getElementById("shop-ac-box");
+      const q = (document.getElementById("shop-search")?.value || "").trim();
+      if (!box || q.length < 2) {
+        if (box) box.classList.remove("open");
+        return;
+      }
+      try {
+        if (_acController) _acController.abort();
+        _acController = new AbortController();
+        const res = await fetch("/shop?q=" + encodeURIComponent(q) + "&page=1", { signal: _acController.signal });
+        const data = await res.json();
+        const top = (data && Array.isArray(data.items) ? data.items : []).slice(0, 6);
+        if (!top.length) { box.classList.remove("open"); return; }
+        top.forEach(it => { _shopItemsById[it.id] = it; });
+        box.innerHTML = top.map(it => `
+          <div class="shop-ac-row" onclick="document.getElementById('shop-ac-box').classList.remove('open'); openProductDetail('${esc(it.id)}')">
+            <div style="min-width:0; flex:1;">
+              <div style="font-family:monospace; font-weight:800; color:#023e8a;">${esc(it.sku)} · <span style="color:#475569;">${esc(it.brand)}</span></div>
+              <div style="color:#475569; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(it.desc)}</div>
+            </div>
+            <strong style="color:#15803d; white-space:nowrap;">${mxn(displayUnitPrice(it.priceMxn))}</strong>
+          </div>`).join("");
+        box.classList.add("open");
+      } catch (e) {}
+    }
+    document.addEventListener("click", (e) => {
+      const wrap = document.querySelector(".shop-ac-wrap");
+      const box = document.getElementById("shop-ac-box");
+      if (box && wrap && !wrap.contains(e.target)) box.classList.remove("open");
+    });
 
     function selectShopCat(cat, btn) {
       _shopCat = cat || "ALL";
@@ -1170,13 +1236,44 @@
       el.classList.toggle("open", !!show);
     }
 
+    let _appliedPromo = { code: "", pct: 0 };
+
     function calcCartTotals() {
-      const sub = _cart.reduce((s, it) => s + (Number(it.priceMxn) || 0) * (Number(it.qty) || 1), 0);
+      const grossSub = _cart.reduce((s, it) => s + (Number(it.priceMxn) || 0) * (Number(it.qty) || 1), 0);
+      const disc = _appliedPromo.pct > 0 ? Math.round(grossSub * (_appliedPromo.pct / 100) * 100) / 100 : 0;
+      const sub = Math.max(0, Math.round((grossSub - disc) * 100) / 100);
       const wantsIva = !!document.getElementById("chk-iva")?.checked;
       const rfc = (document.getElementById("chk-rfc")?.value || "").trim().toUpperCase();
       const iva = wantsIva ? Math.round(sub * 0.16 * 100) / 100 : 0;
       const resico = (wantsIva && rfc.length === 12) ? Math.round(sub * 0.0125 * 100) / 100 : 0;
-      return { sub, iva, resico, total: Math.round((sub + iva - resico) * 100) / 100 };
+      return { grossSub, disc, sub, iva, resico, total: Math.round((sub + iva - resico) * 100) / 100 };
+    }
+
+    async function applyPromoCode() {
+      const inp = document.getElementById("chk-promo-input");
+      const msg = document.getElementById("chk-promo-msg");
+      const code = (inp ? inp.value : "").trim().toUpperCase();
+      if (!code) {
+        _appliedPromo = { code: "", pct: 0 };
+        if (msg) msg.textContent = "";
+        refreshCartTotalsDisplay();
+        return;
+      }
+      if (msg) { msg.style.color = "#0369a1"; msg.textContent = "⏳ Validando cupón..."; }
+      try {
+        const res = await fetch("/shop?promo=" + encodeURIComponent(code));
+        const data = await res.json();
+        if (res.ok && data.ok && data.valid) {
+          _appliedPromo = { code: data.code, pct: data.discountPct };
+          if (msg) { msg.style.color = "#15803d"; msg.textContent = `✅ Cupón ${data.code} aplicado (-${data.discountPct}%).`; }
+        } else {
+          _appliedPromo = { code: "", pct: 0 };
+          if (msg) { msg.style.color = "#dc2626"; msg.textContent = "❌ Cupón no válido o inactivo."; }
+        }
+      } catch (e) {
+        if (msg) { msg.style.color = "#dc2626"; msg.textContent = "Error al validar cupón."; }
+      }
+      refreshCartTotalsDisplay();
     }
 
     function refreshCartTotalsDisplay() {
@@ -1186,7 +1283,8 @@
       const rfcWrap = document.getElementById("chk-rfc-wrap");
       if (rfcWrap) rfcWrap.style.display = document.getElementById("chk-iva")?.checked ? "block" : "none";
       el.innerHTML = `
-        <div style="display:flex; justify-content:space-between; font-size:0.82rem;"><span>Subtotal equipos:</span><strong>${mxn(t.sub)} MXN</strong></div>
+        <div style="display:flex; justify-content:space-between; font-size:0.82rem;"><span>Subtotal equipos:</span><strong>${mxn(t.grossSub)} MXN</strong></div>
+        ${t.disc > 0 ? `<div style="display:flex; justify-content:space-between; font-size:0.82rem; color:#15803d;"><span>(-) Descuento ${_appliedPromo.code} (-${_appliedPromo.pct}%):</span><strong>-${mxn(t.disc)} MXN</strong></div>` : ""}
         ${t.iva > 0 ? `<div style="display:flex; justify-content:space-between; font-size:0.82rem;"><span>(+) IVA 16%:</span><strong>${mxn(t.iva)} MXN</strong></div>` : ""}
         ${t.resico > 0 ? `<div style="display:flex; justify-content:space-between; font-size:0.82rem; color:#b45309;"><span>(-) Ret. RESICO 1.25%:</span><strong>-${mxn(t.resico)} MXN</strong></div>` : ""}
         <div style="display:flex; justify-content:space-between; font-size:1.05rem; font-weight:900; color:#023e8a; border-top:1px solid #cbd5e1; padding-top:0.35rem; margin-top:0.25rem;">
@@ -1236,9 +1334,19 @@
           <input type="tel" id="chk-phone" class="shop-input" value="${esc(pf.phone || "")}" placeholder="WhatsApp / Teléfono (10 dígitos) *" maxlength="14">
           <input type="email" id="chk-email" class="shop-input" value="${esc(pf.email || "")}" placeholder="Correo electrónico (opcional)">
           <input type="text" id="chk-zone" class="shop-input" value="${esc(pf.zone || "")}" placeholder="Municipio / Colonia entrega (ej. Puebla)">
-          <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; font-weight:700; color:#0369a1; cursor:pointer;">
-            <input type="checkbox" id="chk-install"> 🔧 Quiero agregar servicio de instalación profesional
+          <label style="font-size:0.75rem; font-weight:800; color:#334155;">Modalidad de entrega o servicio:
+            <select id="chk-delivery" class="shop-select" style="width:100%; margin-top:2px;" onchange="document.getElementById('chk-install').checked = (this.value === 'install');">
+              <option value="pickup">📍 Entrega / Recoger en Puebla y Zona Metro</option>
+              <option value="shipping">🚚 Envío por paquetería a domicilio</option>
+              <option value="install">🔧 Visita + Instalación Profesional en Sitio</option>
+            </select>
           </label>
+          <input type="checkbox" id="chk-install" style="display:none;">
+          <div style="display:flex; gap:0.35rem; align-items:center;">
+            <input type="text" id="chk-promo-input" class="shop-input" value="${esc(_appliedPromo.code)}" placeholder="Código cupón (opcional)" style="flex:1; font-family:monospace; text-transform:uppercase;">
+            <button type="button" class="btn btn-sm" onclick="applyPromoCode()">Aplicar</button>
+          </div>
+          <div id="chk-promo-msg" style="font-size:0.74rem; font-weight:700;">${_appliedPromo.pct > 0 ? `✅ Cupón ${_appliedPromo.code} aplicado (-${_appliedPromo.pct}%).` : ""}</div>
           <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; font-weight:700; color:#0f172a; cursor:pointer;">
             <input type="checkbox" id="chk-iva" ${_showWithIva ? "checked" : ""} onchange="refreshCartTotalsDisplay()"> 🧾 Requiero Factura CFDI (+16% IVA)
           </label>
@@ -1374,7 +1482,8 @@
       const phone = (document.getElementById("chk-phone")?.value || "").replace(/\D/g, "");
       const email = (document.getElementById("chk-email")?.value || "").trim();
       const zone = (document.getElementById("chk-zone")?.value || "").trim();
-      const wantsInstall = !!document.getElementById("chk-install")?.checked;
+      const wantsInstall = !!document.getElementById("chk-install")?.checked || document.getElementById("chk-delivery")?.value === "install";
+      const deliveryMode = document.getElementById("chk-delivery")?.value || "pickup";
       const wantsInvoice = !!document.getElementById("chk-iva")?.checked;
       const rfc = (document.getElementById("chk-rfc")?.value || "").trim().toUpperCase();
       const notes = (document.getElementById("chk-notes")?.value || "").trim();
@@ -1393,7 +1502,8 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             botField: document.getElementById("chk-hp")?.value || "",
-            customer: { name, phone, email, zone, wantsInvoice, rfc, wantsInstall, notes },
+            promoCode: _appliedPromo.code || "",
+            customer: { name, phone, email, zone, wantsInvoice, rfc, wantsInstall, deliveryMode, notes },
             items: _cart.map(c => ({ id: c.id, qty: c.qty }))
           })
         });
