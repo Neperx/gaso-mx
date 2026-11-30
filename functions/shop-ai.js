@@ -71,43 +71,41 @@ export async function onRequestPost(context) {
     await llm.ready(context.env);
     const hasAi = await llm.configured(context.env);
 
-    let plannedQueries = [];
-    let maxBudget = 0;
+    // Expansión rápida local de sinónimos por solución (evita doble ronda LLM y baja latencia ~50%)
+    const msgLower = normSearch(message);
+    const budgetMatch = msgLower.match(/\$\s*([0-9][0-9,]{2,6})|hasta\s+([0-9][0-9,]{2,6})/);
+    const maxBudgetRaw = budgetMatch ? Number(String(budgetMatch[1] || budgetMatch[2]).replace(/,/g, "")) : 0;
+    const maxBudget = (maxBudgetRaw >= 300 && maxBudgetRaw <= 500000) ? maxBudgetRaw : 0;
 
-    if (hasAi) {
-      const planPrompt = [
-        "Eres el planificador de búsqueda de la Tienda Virtual GASO Ingeniería (Puebla, México: CCTV, redes Wi-Fi, energía UPS, control de acceso, cómputo e impresión).",
-        "Convierte la solicitud del cliente en 1 a 5 búsquedas técnicas cortas (2 a 4 palabras en español) para consultar el inventario real.",
-        "Si pide un sistema completo (ej. cámaras para negocio o Wi-Fi para casa 2 pisos), incluye búsquedas separadas por componente necesario (cámaras, NVR/XVR, disco vigilancia, UPS o access point, switch PoE, bobina cat6).",
-        "Si menciona presupuesto máximo total, ponlo aproximado por equipo o en maxBudgetMxn (0 si no menciona).",
-        history.length ? ("CONVERSACIÓN PREVIA:\n" + history.map((h) => `${h.role === "user" ? "CLIENTE" : "ASESOR"}: ${h.text}`).join("\n")) : "",
-        `CONSULTA DEL CLIENTE: ${message}`,
-        'RESPONDE SOLO JSON: {"queries": ["..."], "maxBudgetMxn": 0}'
-      ].filter(Boolean).join("\n");
-
-      const planRes = await llm.askJson(planPrompt, { maxTokens: 320, temperature: 0.15, timeoutMs: 12000 }, context.env);
-      if (planRes.ok && planRes.data && Array.isArray(planRes.data.queries)) {
-        plannedQueries = planRes.data.queries.map((q) => String(q || "").trim().slice(0, 60)).filter(Boolean).slice(0, 5);
-        const mb = Number(planRes.data.maxBudgetMxn) || 0;
-        if (mb >= 300 && mb <= 500000) maxBudget = mb;
-      }
+    const plannedQueries = [message];
+    if (/camara|cctv|videovigilancia|dvr|nvr|seguridad/.test(msgLower)) {
+      plannedQueries.push("camara exterior bala", "nvr xvr 4 8 canales", "disco duro vigilancia purple", "no break ups");
     }
-
-    if (!plannedQueries.length) plannedQueries = [message];
+    if (/wifi|wi-fi|red|piso|local|oficina|oficinas|router|switch/.test(msgLower)) {
+      plannedQueries.push("access point wifi", "switch poe 8 puertos", "bobina cable cat6");
+    }
+    if (/checador|biometrico|huella|asistencia|acceso|puerta/.test(msgLower)) {
+      plannedQueries.push("checador biometrico zkteco", "no break ups", "chapa magnetica control acceso");
+    }
+    if (/laptop|computadora|pc|ofimatica|servidor|impresora/.test(msgLower)) {
+      plannedQueries.push("laptop computadora", "no break ups", "impresora multifuncional");
+    }
+    if (/carrito|complement|compatibl/.test(msgLower) && cartSummary.length) {
+      cartSummary.slice(0, 3).forEach((cs) => plannedQueries.push(`${cs.brand} ${cs.category}`));
+    }
 
     const candidatesMap = new Map();
     const addCandidates = (list) => {
       for (const it of list) {
-        if (!candidatesMap.has(it.id) && candidatesMap.size < 38) {
+        if (!candidatesMap.has(it.id) && candidatesMap.size < 28) {
           candidatesMap.set(it.id, it);
         }
       }
     };
 
-    for (const pq of plannedQueries) {
-      addCandidates(searchPublicItemsByQuery(catData, pq, 9, maxBudget));
+    for (const pq of plannedQueries.slice(0, 6)) {
+      addCandidates(searchPublicItemsByQuery(catData, pq, 7, maxBudget));
     }
-    addCandidates(searchPublicItemsByQuery(catData, message, 10, maxBudget));
     const candidates = Array.from(candidatesMap.values());
 
     // Fallback determinista si no hay llave IA o falla el proveedor
@@ -194,7 +192,7 @@ export async function onRequestPost(context) {
     }
 
     const followUps = Array.isArray(aiRes.data.followUpSuggestions)
-      ? aiRes.data.followUpSuggestions.map((s) => String(s || "").trim().slice(0, 60)).filter(Boolean).slice(0, 3)
+      ? aiRes.data.followUpSuggestions.map((s) => String(s || "").trim().slice(0, 95)).filter(Boolean).slice(0, 3)
       : [];
 
     return resp(200, {
