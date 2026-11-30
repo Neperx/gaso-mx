@@ -1998,10 +1998,10 @@
       z-index: 80;
     }
     .exec-nav-inner {
-      max-width: 1240px;
+      max-width: 1200px;
       width: 100%;
       margin: 0 auto;
-      padding: 0.68rem 1.35rem;
+      padding: 0.68rem 1.5rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -2207,7 +2207,7 @@
     /* Services Section */
     .exec-section {
       width: 100%;
-      max-width: 1180px;
+      max-width: 1200px;
       margin: 0 auto;
       padding: 2.5rem 1.5rem;
       box-sizing: border-box;
@@ -2544,23 +2544,128 @@
     }
 
     /* =================================================================== */
-    /* PÁGINA WEB EJECUTIVA FIEL AL MOCKUP (SPLIT PHOTO + 5 SERVICIOS)     */
+    /* PÁGINA WEB EMPRESARIAL — RETÍCULA DE 12 COLUMNAS DE ALTA CALIDAD    */
     /* =================================================================== */
-    .exec-hero-split {
-      max-width: 1180px;
+    #public-landing-page {
+      --ent-max: 1200px;
+      --ent-line: #e2e8f0;
+      --ent-line-strong: #cbd5e1;
+      --ent-navy: #0f172a;
+      --ent-blue: #023e8a;
+      --ent-accent: #0284c7;
+    }
+    .ent-container {
+      width: 100%;
+      max-width: var(--ent-max);
       margin: 0 auto;
-      padding: 2.5rem 1.5rem 2.25rem;
+      box-sizing: border-box;
+    }
+    .ent-grid-12 {
       display: grid;
-      grid-template-columns: 0.95fr 1.05fr;
-      gap: 2.25rem;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 1.25rem;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .ent-col-7 { grid-column: span 7; min-width: 0; }
+    .ent-col-6 { grid-column: span 6; min-width: 0; }
+    .ent-col-5 { grid-column: span 5; min-width: 0; }
+    .ent-col-4 { grid-column: span 4; min-width: 0; }
+    .ent-col-3 { grid-column: span 3; min-width: 0; }
+    .ent-col-2 { grid-column: span 2; min-width: 0; }
+
+    .ent-hairline-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      background: #cbd5e1;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px -18px rgba(15, 23, 42, 0.25);
+    }
+    .ent-hairline-cell {
+      background: #ffffff;
+      padding: 1.15rem 1.2rem;
+      transition: background 0.16s ease;
+      position: relative;
+    }
+    .ent-hairline-cell:hover {
+      background: #f8fbff;
+    }
+    .ent-sec-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #0284c7;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.35rem;
+    }
+    .ent-sec-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .ent-sec-header-row h2 {
+      font-size: 1.48rem;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .ent-sec-header-row p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: #64748b;
+      max-width: 440px;
+    }
+
+    .exec-hero-band {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, rgba(203, 213, 225, 0.26) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.26) 1px, transparent 1px);
+      background-size: 32px 32px;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 2.35rem 1.5rem 2.25rem;
+    }
+    .exec-hero-split {
+      max-width: var(--ent-max);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 2rem;
       align-items: center;
     }
+    .exec-hero-copy { grid-column: span 6; min-width: 0; }
+    .exec-hero-visual { grid-column: span 6; min-width: 0; }
     .exec-hero-photo-wrap {
       border-radius: 14px;
       overflow: hidden;
-      box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.18);
-      border: 1px solid #e2e8f0;
-      background: #ffffff;
+      box-shadow: 0 24px 48px -18px rgba(15, 23, 42, 0.22);
+      border: 1px solid #cbd5e1;
+      background: #0f172a;
+    }
+    .exec-hero-frame-bar {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 0.48rem 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
     }
     .exec-hero-photo-wrap img {
       width: 100%;
@@ -2568,88 +2673,136 @@
       display: block;
       object-fit: cover;
     }
+    .exec-hero-frame-foot {
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      padding: 0.52rem 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
     .exec-5services-strip {
-      background: #ffffff;
-      border-top: 1px solid #f1f5f9;
+      background: #f8fafc;
       border-bottom: 1px solid #e2e8f0;
       padding: 2.5rem 1.5rem;
     }
     .exec-5services-grid {
-      max-width: 1180px;
+      max-width: var(--ent-max);
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 1.25rem;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1px;
+      background: #cbd5e1;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px -20px rgba(15, 23, 42, 0.25);
     }
     .exec-srv-item {
-      text-align: center;
-      padding: 1rem 0.75rem;
-      border-right: 1px solid #f1f5f9;
-      transition: transform 0.18s ease;
-    }
-    .exec-srv-item:last-child {
-      border-right: none;
+      background: #ffffff;
+      text-align: left;
+      padding: 1.35rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+      border-top: 3px solid transparent;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
     }
     .exec-srv-item:hover {
-      transform: translateY(-3px);
+      background: #f8fbff;
+      border-top-color: #0284c7;
+    }
+    .exec-srv-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .exec-srv-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #94a3b8;
     }
     .exec-srv-icon {
-      width: 56px;
-      height: 56px;
-      margin: 0 auto 0.85rem;
-      color: #0f172a;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #023e8a;
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .exec-srv-item h3 {
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       font-weight: 800;
       color: #0f172a;
-      margin: 0 0 0.45rem;
+      margin: 0 0 0.35rem;
       line-height: 1.25;
     }
     .exec-srv-item p {
-      font-size: 0.78rem;
+      font-size: 0.79rem;
       color: #64748b;
-      line-height: 1.45;
+      line-height: 1.5;
       margin: 0;
     }
 
-    /* Franja Gris de Marcas (Sin Mayoristas) */
+    /* Franja de Marcas en Retícula Uniforme (Sin Mayoristas) */
     .exec-darkgrey-brands {
-      background: #e5e7eb;
+      background: #f1f5f9;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #cbd5e1;
       color: #1e293b;
-      padding: 1.35rem 1.5rem;
+      padding: 1.85rem 1.5rem;
     }
     .exec-darkgrey-brands-inner {
-      max-width: 1040px;
+      max-width: var(--ent-max);
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-      justify-items: center;
-      align-items: center;
-      gap: 1.15rem 1.5rem;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 1px;
+      background: #cbd5e1;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
     }
     .brand-logo {
-      height: 44px;
-      width: 130px;
+      height: 68px;
+      width: 100%;
+      background: #ffffff;
+      padding: 0.65rem 0.9rem;
       display: flex;
       align-items: center;
       justify-content: center;
       user-select: none;
+      box-sizing: border-box;
+      transition: background 0.15s ease;
+    }
+    .brand-logo:hover {
+      background: #f8fbff;
     }
     .brand-logo img {
       max-width: 100%;
-      max-height: 100%;
+      max-height: 36px;
       width: auto;
       height: auto;
       display: block;
       object-fit: contain;
     }
-    @media (max-width: 600px) {
-      .exec-darkgrey-brands-inner { gap: 1rem; }
-      .brand-logo { height: 34px; width: 100px; }
+    @media (max-width: 960px) {
+      .exec-darkgrey-brands-inner { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .exec-darkgrey-brands-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .brand-logo { height: 56px; }
     }
 
     /* =================================================================== */
@@ -2660,11 +2813,11 @@
       color: #cbd5e1;
       font-size: 0.74rem;
       font-weight: 600;
-      padding: 0.36rem 1.25rem;
+      padding: 0.4rem 1.35rem;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
     .exec-topbar-inner {
-      max-width: 1180px;
+      max-width: var(--ent-max);
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
@@ -2691,23 +2844,25 @@
       border-radius: 999px;
     }
     .exec-sim-section {
-      background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
       border-bottom: 1px solid #dbeafe;
       padding: 2.5rem 1.5rem;
     }
     .exec-sim-card {
-      max-width: 1120px;
+      max-width: var(--ent-max);
       margin: 0 auto;
       background: #ffffff;
-      border: 1.5px solid #bfdbfe;
-      border-radius: 16px;
-      box-shadow: 0 18px 36px -18px rgba(2, 62, 138, 0.22);
-      padding: 1.65rem 1.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      box-shadow: 0 18px 36px -22px rgba(2, 62, 138, 0.28);
+      padding: 1.75rem;
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
       gap: 1.65rem;
       align-items: stretch;
     }
+    .exec-sim-controls { grid-column: span 7; min-width: 0; }
+    .exec-sim-result-wrap { grid-column: span 5; min-width: 0; display: flex; }
     .exec-sim-pills {
       display: flex;
       flex-wrap: wrap;
@@ -2718,8 +2873,8 @@
       border: 1px solid #cbd5e1;
       background: #f8fafc;
       color: #334155;
-      border-radius: 10px;
-      padding: 0.45rem 0.72rem;
+      border-radius: 8px;
+      padding: 0.45rem 0.75rem;
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
@@ -2732,9 +2887,10 @@
       box-shadow: 0 4px 12px rgba(2, 62, 138, 0.25);
     }
     .exec-sim-result {
+      width: 100%;
       background: linear-gradient(145deg, #0f172a 0%, #023e8a 100%);
       color: #ffffff;
-      border-radius: 14px;
+      border-radius: 12px;
       padding: 1.35rem 1.4rem;
       display: flex;
       flex-direction: column;
@@ -2743,38 +2899,42 @@
     }
     .exec-steps-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
-      max-width: 1180px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      background: #cbd5e1;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      overflow: hidden;
+      max-width: var(--ent-max);
       margin: 0 auto;
     }
     .exec-step-card {
       background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 1.1rem 1.15rem;
+      padding: 1.25rem 1.2rem;
       position: relative;
     }
     .exec-step-num {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 8px;
-      background: #e0f2fe;
-      color: #0369a1;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #023e8a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-weight: 900;
-      font-size: 0.85rem;
-      margin-bottom: 0.55rem;
+      font-size: 0.82rem;
+      margin-bottom: 0.65rem;
     }
     .exec-faq-item {
       width: 100%;
       box-sizing: border-box;
       background: #ffffff;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #cbd5e1;
       border-radius: 10px;
-      padding: 0.9rem 1.1rem;
+      padding: 0.95rem 1.15rem;
     }
     .exec-faq-item summary {
       width: 100%;
@@ -2794,20 +2954,28 @@
       color: #475569;
       line-height: 1.55;
     }
-    @media (max-width: 900px) {
-      .exec-sim-card { grid-template-columns: 1fr; padding: 1.1rem; }
+    @media (max-width: 960px) {
+      .ent-col-7, .ent-col-6, .ent-col-5, .ent-col-4, .ent-col-3, .ent-col-2 { grid-column: span 12; }
+      .ent-hairline-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .exec-hero-copy, .exec-hero-visual { grid-column: span 12; }
+      .exec-sim-controls, .exec-sim-result-wrap { grid-column: span 12; }
+      .exec-steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .exec-sim-card { padding: 1.15rem; }
       .exec-topbar-strip { display: none; }
       .exec-nav-mobile-btn { display: inline-flex !important; }
       .exec-nav-mobile-hide { display: none !important; }
       .exec-nav-mobile-shop { display: inline-flex !important; }
       .exec-nav-inner { padding: 0.55rem 0.95rem !important; gap: 0.5rem !important; }
       .exec-logo-img { height: 34px !important; }
-      .exec-steps-grid,
       .exec-pkg-grid,
       .exec-tier-grid { grid-template-columns: 1fr !important; }
       .exec-section { padding: 1.75rem 1rem !important; }
-      .exec-hero-split { grid-template-columns: 1fr !important; padding: 1.4rem 1rem 1.75rem !important; gap: 1.25rem !important; }
+      .exec-hero-band { padding: 1.4rem 1rem 1.75rem !important; }
       .exec-footer-right { align-items: flex-start !important; }
+    }
+    @media (max-width: 560px) {
+      .ent-hairline-4,
+      .exec-steps-grid { grid-template-columns: 1fr !important; }
     }
     .exec-nav-mobile-btn {
       display: none;
@@ -2847,17 +3015,19 @@
       text-align: center;
     }
     .exec-spec-box {
-      max-width: 1120px;
+      max-width: 1200px;
       margin: 0 auto;
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      border-radius: 16px;
-      padding: 1.5rem;
+      border-radius: 14px;
+      padding: 1.65rem;
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
       gap: 1.5rem;
       align-items: center;
     }
+    .exec-spec-left { grid-column: span 7; min-width: 0; }
+    .exec-spec-right { grid-column: span 5; min-width: 0; }
     .exec-zone-pill {
       border: 1px solid #cbd5e1;
       background: #ffffff;
@@ -2876,7 +3046,8 @@
       box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
     }
     @media (max-width: 900px) {
-      .exec-spec-box { grid-template-columns: 1fr; padding: 1.1rem; }
+      .exec-spec-box { padding: 1.15rem; }
+      .exec-spec-left, .exec-spec-right { grid-column: span 12; }
     }
 
     /* =================================================================== */
@@ -3495,198 +3666,273 @@
       </div>
     </nav>
 
-    <!-- Hero con Fotografía Dividida en Diagonal (Casa Inteligente / Industria) -->
-    <section class="exec-hero-split" id="inicio">
-      <div>
-        <span style="display:inline-block; background:#e0f2fe; color:#0369a1; font-size:0.74rem; font-weight:800; padding:0.28rem 0.72rem; border-radius:999px; letter-spacing:0.04em; text-transform:uppercase; margin-bottom:0.75rem;">
-          Soluciones Llave en Mano · Puebla y Región
-        </span>
-        <h1 style="font-size:clamp(1.55rem, 7.4vw, 2.45rem); overflow-wrap:anywhere; font-weight:900; color:#0f172a; line-height:1.12; letter-spacing:-0.02em; margin:0 0 1rem; text-transform:uppercase;">
-          INGENIERÍA,<br>AUTOMATIZACIÓN<br>Y TECNOLOGÍA
-        </h1>
-        <div style="width:52px; height:4px; background:#0284c7; border-radius:2px; margin-bottom:1.1rem;"></div>
-        <p style="font-size:1.02rem; color:#334155; line-height:1.62; margin:0 0 1.45rem;">
-          Proyectos integrales de automatización residencial, instalaciones eléctricas industriales y residenciales, videovigilancia CCTV, redes estructuradas y administración de servidores en Puebla y zona metropolitana.
-        </p>
-
-        <div style="display:flex; flex-wrap:wrap; gap:0.55rem; align-items:center;">
-          <a href="/tienda" class="btn-exec-wa" style="text-decoration:none; background:#023e8a; border:none; padding:0.62rem 1.05rem; font-size:0.84rem;">
-            🛒 Tienda Virtual
-          </a>
-          <button type="button" class="btn-exec-secondary" style="background:#ffffff; border-color:#cbd5e1; padding:0.62rem 0.95rem; font-size:0.84rem;" onclick="scrollToPublicSection('simulador')">
-            ⚡ Calcular Proyecto
-          </button>
-          <button type="button" class="btn-exec-secondary" style="background:#ffffff; padding:0.62rem 0.95rem; font-size:0.84rem;" onclick="togglePublicRegistration(true)">
-            📋 Registrarme
-          </button>
-        </div>
-
-        <form onsubmit="event.preventDefault(); searchShopFromHero();" style="display:flex; gap:0.4rem; margin-top:0.85rem; max-width:460px;">
-          <input type="search" id="pub-hero-shop-q" class="form-input no-uppercase" placeholder="🔎 Busca equipo o SKU en Tienda (NVR, cámara, UPS, switch)..." style="flex:1; font-size:0.8rem; padding:0.48rem 0.7rem; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:8px;">
-          <button type="submit" class="btn-exec-wa" style="border:none; cursor:pointer; padding:0.48rem 0.85rem; font-size:0.8rem; white-space:nowrap;">Buscar</button>
-        </form>
-
-        <div class="exec-trust-row" style="gap:0.45rem;">
-          <span class="exec-trust-pill" style="font-size:0.72rem; padding:0.28rem 0.58rem;">✅ Ingeniería Garantizada</span>
-          <span class="exec-trust-pill" style="font-size:0.72rem; padding:0.28rem 0.58rem;">📱 Portal en Vivo</span>
-          <span class="exec-trust-pill" style="font-size:0.72rem; padding:0.28rem 0.58rem;">🧾 CFDI 4.0</span>
-        </div>
-      </div>
-
-      <div class="exec-hero-photo-wrap">
-        <img src="portada.jpg" alt="GASO INGENIERÍA - Domótica Residencial e Ingeniería Eléctrica Industrial">
-      </div>
-    </section>
-
-    <!-- Franja Blanca de 5 Servicios con Íconos Lineales -->
-    <section class="exec-5services-strip" id="servicios">
-      <div style="text-align:center; margin-bottom:1.85rem;">
-        <h2 style="font-size:1.45rem; font-weight:900; color:#0f172a; letter-spacing:0.03em; text-transform:uppercase; margin:0;">
-          NUESTROS SERVICIOS
-        </h2>
-      </div>
-
-      <div class="exec-5services-grid">
-        <!-- 1. Domótica Residencial -->
-        <div class="exec-srv-item">
-          <div class="exec-srv-icon">
-            <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#0f172a" stroke-width="1.75"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10z"/><circle cx="12" cy="14" r="3"/><path d="M9.5 9.5a3.5 3.5 0 0 1 5 0"/></svg>
+    <!-- Hero con Retícula Arquitectónica 12-Col (Foto Dual + Cinta Empresarial 4-KPI) -->
+    <section class="exec-hero-band" id="inicio">
+      <div class="exec-hero-split">
+        <div class="exec-hero-copy">
+          <div class="ent-sec-kicker">
+            <span style="display:inline-block; width:8px; height:8px; border-radius:2px; background:#0284c7;"></span>
+            SOLUCIONES LLAVE EN MANO · PUEBLA Y REGIÓN
           </div>
-          <h3>Domótica<br>Residencial</h3>
-          <p>Iluminación inteligente, cerraduras biométricas, control por voz/App y automatización de espacios.</p>
-        </div>
+          <h1 style="font-size:clamp(1.65rem, 4.2vw, 2.55rem); overflow-wrap:anywhere; font-weight:900; color:#0f172a; line-height:1.1; letter-spacing:-0.025em; margin:0 0 0.9rem; text-transform:uppercase;">
+            INGENIERÍA,<br>AUTOMATIZACIÓN<br>Y TECNOLOGÍA
+          </h1>
+          <div style="width:56px; height:4px; background:linear-gradient(90deg,#023e8a,#0284c7); border-radius:2px; margin-bottom:1rem;"></div>
+          <p style="font-size:0.98rem; color:#334155; line-height:1.62; margin:0 0 1.35rem;">
+            Proyectos integrales de automatización residencial, instalaciones eléctricas industriales y residenciales, videovigilancia CCTV, redes estructuradas y administración de servidores en Puebla y zona metropolitana.
+          </p>
 
-        <!-- 2. Electricidad Industrial y Hogar -->
-        <div class="exec-srv-item">
-          <div class="exec-srv-icon">
-            <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#0f172a" stroke-width="1.75"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          </div>
-          <h3>Electricidad<br>Industrial y Hogar</h3>
-          <p>Baja y media tensión, tableros de distribución, tierras físicas, iluminación LED y respaldo UPS.</p>
-        </div>
-
-        <!-- 3. Seguridad y Cámaras CCTV -->
-        <div class="exec-srv-item">
-          <div class="exec-srv-icon">
-            <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#0f172a" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="3"/></svg>
-          </div>
-          <h3>Seguridad y<br>Cámaras CCTV</h3>
-          <p>Videovigilancia IP y ColorVu 4K con analítica IA, grabación NVR/DVR, alarmas y control de acceso.</p>
-        </div>
-
-        <!-- 4. Redes y Enlaces Wi-Fi -->
-        <div class="exec-srv-item">
-          <div class="exec-srv-icon">
-            <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#0f172a" stroke-width="1.75"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
-          </div>
-          <h3>Redes y Enlaces<br>Wi-Fi</h3>
-          <p>Cableado estructurado Cat6/Cat6A, enlaces inalámbricos punto a punto, fibra óptica y telefonía IP.</p>
-        </div>
-
-        <!-- 5. Administración de Servidores -->
-        <div class="exec-srv-item">
-          <div class="exec-srv-icon">
-            <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#0f172a" stroke-width="1.75"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-          </div>
-          <h3>Administración<br>de Servidores</h3>
-          <p>Servidores empresariales, almacenamiento NAS/SAN, respaldos, virtualización, cómputo y soporte TI.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Simulador Interactivo de Estimación de Proyecto -->
-    <section class="exec-sim-section" id="simulador">
-      <div style="text-align:center; max-width:740px; margin:0 auto 1.65rem;">
-        <span style="font-size:0.74rem; font-weight:800; color:#0284c7; text-transform:uppercase; letter-spacing:0.06em;">Cotizador Orientativo en Línea</span>
-        <h2 style="font-size:1.45rem; font-weight:900; color:#0f172a; margin:0.25rem 0 0.4rem;">Calcula el Alcance Estimado de tu Proyecto</h2>
-        <p style="font-size:0.86rem; color:#475569; margin:0;">Selecciona la especialidad y escala para obtener una referencia inmediata y enviarnos tu requerimiento directo.</p>
-      </div>
-
-      <div class="exec-sim-card">
-        <div>
-          <label style="font-size:0.76rem; font-weight:800; color:#1e293b; text-transform:uppercase; display:block; margin-bottom:0.45rem;">1. Elige el Área de Ingeniería:</label>
-          <div class="exec-sim-pills" id="pub-sim-cats">
-            <button type="button" class="exec-sim-pill active" onclick="setPublicSimCat('cctv', this)">📹 Videovigilancia CCTV</button>
-            <button type="button" class="exec-sim-pill" onclick="setPublicSimCat('domotica', this)">🏠 Domótica Smart Home</button>
-            <button type="button" class="exec-sim-pill" onclick="setPublicSimCat('redes', this)">📡 Redes Wi-Fi / Enlaces</button>
-            <button type="button" class="exec-sim-pill" onclick="setPublicSimCat('electricidad', this)">⚡ Electricidad / Tableros</button>
-            <button type="button" class="exec-sim-pill" onclick="setPublicSimCat('ti', this)">🖥️ Servidores / Control Acceso</button>
-          </div>
-
-          <label style="font-size:0.76rem; font-weight:800; color:#1e293b; text-transform:uppercase; display:block; margin-bottom:0.45rem;">2. Tamaño del Proyecto / Cobertura:</label>
-          <div class="exec-sim-pills" id="pub-sim-scales">
-            <button type="button" class="exec-sim-pill active" onclick="setPublicSimScale('basico', this)">🏡 Residencial / Oficina Chica</button>
-            <button type="button" class="exec-sim-pill" onclick="setPublicSimScale('pyme', this)">🏢 Comercio / PyME</button>
-            <button type="button" class="exec-sim-pill" onclick="setPublicSimScale('industrial', this)">🏭 Industrial / Corporativo</button>
-          </div>
-
-          <label style="font-size:0.76rem; font-weight:800; color:#1e293b; text-transform:uppercase; display:block; margin-bottom:0.45rem;">3. Modalidad de Servicio:</label>
-          <div class="exec-sim-pills" id="pub-sim-modes">
-            <button type="button" class="exec-sim-pill active" onclick="setPublicSimMode('llave', this)">🔧 Suministro + Instalación Llave en Mano</button>
-            <button type="button" class="exec-sim-pill" onclick="setPublicSimMode('manoobra', this)">🛠️ Solo Mano de Obra e Ingeniería</button>
-          </div>
-        </div>
-
-        <div class="exec-sim-result">
-          <div>
-            <div style="font-size:0.72rem; font-weight:800; color:#7dd3fc; text-transform:uppercase; letter-spacing:0.05em;">Estimación Referencial</div>
-            <div id="pub-sim-title" style="font-size:1.05rem; font-weight:800; margin-top:0.2rem;">Kit CCTV 4 Cámaras 4MP + Grabación IA</div>
-            <div id="pub-sim-range" style="font-size:1.65rem; font-weight:900; color:#4ade80; margin:0.45rem 0;">$8,500 – $14,500 MXN</div>
-            <div id="pub-sim-includes" style="font-size:0.8rem; color:#e2e8f0; line-height:1.5;">Incluye equipo original, cableado estructurado, canalización estética, app móvil sin rentas mensuales y garantía directa.</div>
-          </div>
-          <div style="display:flex; flex-direction:column; gap:0.5rem;">
-            <button type="button" class="btn-exec-wa" style="width:100%; justify-content:center; border:none; cursor:pointer; background:#16a34a; color:#fff; font-weight:800;" onclick="applySimToLeadForm()">
-              📋 Solicitar Cotización Formal
+          <div style="display:flex; flex-wrap:wrap; gap:0.55rem; align-items:center;">
+            <a href="/tienda" class="btn-exec-wa" style="text-decoration:none; background:#023e8a; border:none; padding:0.65rem 1.1rem; font-size:0.84rem;">
+              🛒 Tienda Virtual + Asesor IA
+            </a>
+            <button type="button" class="btn-exec-secondary" style="background:#ffffff; border-color:#cbd5e1; padding:0.65rem 1rem; font-size:0.84rem;" onclick="scrollToPublicSection('simulador')">
+              ⚡ Simular Proyecto
             </button>
-            <a id="pub-sim-shop-link" href="/tienda?cat=Videovigilancia+CCTV" style="display:inline-flex; justify-content:center; align-items:center; gap:0.4rem; padding:0.52rem 0.9rem; border-radius:8px; background:#0284c7; border:1px solid #38bdf8; color:#ffffff; text-decoration:none; font-size:0.8rem; font-weight:800;">
-              🛒 Ver Equipos Reales en Tienda
-            </a>
-            <a id="pub-sim-wa-link" href="https://wa.me/522223763195" target="_blank" rel="noopener" style="display:inline-flex; justify-content:center; align-items:center; gap:0.4rem; padding:0.5rem 0.9rem; border-radius:8px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.28); color:#ffffff; text-decoration:none; font-size:0.8rem; font-weight:700;">
-              📲 Consultar este Paquete por WhatsApp
-            </a>
+            <button type="button" class="btn-exec-secondary" style="background:#ffffff; padding:0.65rem 1rem; font-size:0.84rem;" onclick="togglePublicRegistration(true)">
+              📋 Registrarme
+            </button>
+          </div>
+
+          <form onsubmit="event.preventDefault(); searchShopFromHero();" style="display:flex; gap:0.4rem; margin-top:0.9rem; max-width:500px;">
+            <input type="search" id="pub-hero-shop-q" class="form-input no-uppercase" placeholder="🔎 Busca equipo o SKU en Tienda (NVR, cámara, UPS, switch)..." style="flex:1; font-size:0.8rem; padding:0.5rem 0.75rem; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:8px;">
+            <button type="submit" class="btn-exec-wa" style="border:none; cursor:pointer; padding:0.5rem 0.9rem; font-size:0.8rem; white-space:nowrap;">Buscar</button>
+          </form>
+        </div>
+
+        <div class="exec-hero-visual">
+          <div class="exec-hero-photo-wrap">
+            <div class="exec-hero-frame-bar">
+              <span>GASO // ARQUITECTURA DE INGENIERÍA</span>
+              <span style="color:#4ade80;">● OPERATIVO PUEBLA</span>
+            </div>
+            <img src="portada.jpg" alt="GASO INGENIERÍA - Domótica Residencial e Ingeniería Eléctrica Industrial">
+            <div class="exec-hero-frame-foot">
+              <span>🏡 Residencial Premium &amp; Domótica</span>
+              <span>🏭 Industria, Redes &amp; Alta Disponibilidad</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Retícula Hairline de 4 Pilares Operativos (12 Col / 4 Celdas Unidas) -->
+      <div class="ent-container" style="margin-top:2rem;">
+        <div class="ent-hairline-4">
+          <div class="ent-hairline-cell">
+            <div class="ent-sec-kicker" style="margin-bottom:0.2rem;">01 · RESPUESTA</div>
+            <strong style="display:block; font-size:0.96rem; color:#0f172a;">Levantamiento &lt; 24h</strong>
+            <span style="font-size:0.76rem; color:#64748b;">Puebla, Cuautlancingo, Cholula y corredores industriales.</span>
+          </div>
+          <div class="ent-hairline-cell">
+            <div class="ent-sec-kicker" style="margin-bottom:0.2rem;">02 · EJECUCIÓN</div>
+            <strong style="display:block; font-size:0.96rem; color:#0f172a;">Llave en Mano Garantizada</strong>
+            <span style="font-size:0.76rem; color:#64748b;">Equipos originales, canalización estética y puesta en marcha.</span>
+          </div>
+          <div class="ent-hairline-cell">
+            <div class="ent-sec-kicker" style="margin-bottom:0.2rem;">03 · TRAZABILIDAD</div>
+            <strong style="display:block; font-size:0.96rem; color:#0f172a;">Portal de Obra 24/7</strong>
+            <span style="font-size:0.76rem; color:#64748b;">Link Único con firma digital, fotos de avance y pagos SPEI/MP.</span>
+          </div>
+          <div class="ent-hairline-cell">
+            <div class="ent-sec-kicker" style="margin-bottom:0.2rem;">04 · CUMPLIMIENTO</div>
+            <strong style="display:block; font-size:0.96rem; color:#0f172a;">Facturación CFDI 4.0</strong>
+            <span style="font-size:0.76rem; color:#64748b;">Atención formal para empresas (Persona Moral) y particulares.</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Proceso de Trabajo Transparente en 4 Pasos -->
-    <section class="exec-section" id="proceso" style="padding:2.25rem 1.5rem 0.5rem;">
-      <div style="text-align:center; margin-bottom:1.4rem;">
-        <span style="font-size:0.72rem; font-weight:800; color:#0284c7; text-transform:uppercase; letter-spacing:0.06em;">Metodología GASO</span>
-        <h2 style="font-size:1.35rem; font-weight:900; color:#0f172a; margin:0.25rem 0 0;">De la Idea a la Entrega con Seguimiento Digital</h2>
+    <!-- 01 // Franja Reticular de 5 Especialidades con Borde Estructural 1px -->
+    <section class="exec-5services-strip" id="servicios">
+      <div class="ent-container">
+        <div class="ent-sec-header-row">
+          <div>
+            <div class="ent-sec-kicker">01 // CAPACIDADES DE INGENIERÍA</div>
+            <h2>Nuestros Servicios Especializados</h2>
+          </div>
+          <p>Cinco divisiones técnicas integradas bajo un mismo estándar normativo de instalación y soporte.</p>
+        </div>
+
+        <div class="exec-5services-grid">
+          <!-- 1. Domótica Residencial -->
+          <div class="exec-srv-item">
+            <div class="exec-srv-top">
+              <div class="exec-srv-icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10z"/><circle cx="12" cy="14" r="3"/><path d="M9.5 9.5a3.5 3.5 0 0 1 5 0"/></svg>
+              </div>
+              <span class="exec-srv-num">01</span>
+            </div>
+            <div>
+              <h3>Domótica Residencial</h3>
+              <p>Iluminación inteligente, cerraduras biométricas, control por voz/App y automatización de espacios.</p>
+            </div>
+          </div>
+
+          <!-- 2. Electricidad Industrial y Hogar -->
+          <div class="exec-srv-item">
+            <div class="exec-srv-top">
+              <div class="exec-srv-icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </div>
+              <span class="exec-srv-num">02</span>
+            </div>
+            <div>
+              <h3>Electricidad Industrial y Hogar</h3>
+              <p>Baja y media tensión, tableros de distribución, tierras físicas, iluminación LED y respaldo UPS.</p>
+            </div>
+          </div>
+
+          <!-- 3. Seguridad y Cámaras CCTV -->
+          <div class="exec-srv-item">
+            <div class="exec-srv-top">
+              <div class="exec-srv-icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="3"/></svg>
+              </div>
+              <span class="exec-srv-num">03</span>
+            </div>
+            <div>
+              <h3>Seguridad y Cámaras CCTV</h3>
+              <p>Videovigilancia IP y ColorVu 4K con analítica IA, grabación NVR/DVR, alarmas y control de acceso.</p>
+            </div>
+          </div>
+
+          <!-- 4. Redes y Enlaces Wi-Fi -->
+          <div class="exec-srv-item">
+            <div class="exec-srv-top">
+              <div class="exec-srv-icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+              </div>
+              <span class="exec-srv-num">04</span>
+            </div>
+            <div>
+              <h3>Redes y Enlaces Wi-Fi</h3>
+              <p>Cableado estructurado Cat6/Cat6A, enlaces inalámbricos punto a punto, fibra óptica y telefonía IP.</p>
+            </div>
+          </div>
+
+          <!-- 5. Administración de Servidores -->
+          <div class="exec-srv-item">
+            <div class="exec-srv-top">
+              <div class="exec-srv-icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+              </div>
+              <span class="exec-srv-num">05</span>
+            </div>
+            <div>
+              <h3>Administración de Servidores</h3>
+              <p>Servidores empresariales, almacenamiento NAS/SAN, respaldos, virtualización, cómputo y soporte TI.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 // Simulador Interactivo de Estimación de Proyecto (12 Col) -->
+    <section class="exec-sim-section" id="simulador">
+      <div class="ent-container">
+        <div class="ent-sec-header-row">
+          <div>
+            <div class="ent-sec-kicker">02 // COTIZADOR ORIENTATIVO EN LÍNEA</div>
+            <h2>Calcula el Alcance Estimado de tu Proyecto</h2>
+          </div>
+          <p>Selecciona especialidad y escala para obtener una referencia inmediata y enviarnos tu requerimiento.</p>
+        </div>
+
+        <div class="exec-sim-card">
+          <div class="exec-sim-controls">
+            <label style="font-size:0.75rem; font-weight:800; color:#1e293b; text-transform:uppercase; display:block; margin-bottom:0.45rem;">1. Elige el Área de Ingeniería:</label>
+            <div class="exec-sim-pills" id="pub-sim-cats">
+              <button type="button" class="exec-sim-pill active" onclick="setPublicSimCat('cctv', this)">📹 Videovigilancia CCTV</button>
+              <button type="button" class="exec-sim-pill" onclick="setPublicSimCat('domotica', this)">🏠 Domótica Smart Home</button>
+              <button type="button" class="exec-sim-pill" onclick="setPublicSimCat('redes', this)">📡 Redes Wi-Fi / Enlaces</button>
+              <button type="button" class="exec-sim-pill" onclick="setPublicSimCat('electricidad', this)">⚡ Electricidad / Tableros</button>
+              <button type="button" class="exec-sim-pill" onclick="setPublicSimCat('ti', this)">🖥️ Servidores / Control Acceso</button>
+            </div>
+
+            <label style="font-size:0.75rem; font-weight:800; color:#1e293b; text-transform:uppercase; display:block; margin-bottom:0.45rem;">2. Tamaño del Proyecto / Cobertura:</label>
+            <div class="exec-sim-pills" id="pub-sim-scales">
+              <button type="button" class="exec-sim-pill active" onclick="setPublicSimScale('basico', this)">🏡 Residencial / Oficina Chica</button>
+              <button type="button" class="exec-sim-pill" onclick="setPublicSimScale('pyme', this)">🏢 Comercio / PyME</button>
+              <button type="button" class="exec-sim-pill" onclick="setPublicSimScale('industrial', this)">🏭 Industrial / Corporativo</button>
+            </div>
+
+            <label style="font-size:0.75rem; font-weight:800; color:#1e293b; text-transform:uppercase; display:block; margin-bottom:0.45rem;">3. Modalidad de Servicio:</label>
+            <div class="exec-sim-pills" id="pub-sim-modes">
+              <button type="button" class="exec-sim-pill active" onclick="setPublicSimMode('llave', this)">🔧 Suministro + Instalación Llave en Mano</button>
+              <button type="button" class="exec-sim-pill" onclick="setPublicSimMode('manoobra', this)">🛠️ Solo Mano de Obra e Ingeniería</button>
+            </div>
+          </div>
+
+          <div class="exec-sim-result-wrap">
+            <div class="exec-sim-result">
+              <div>
+                <div style="font-size:0.72rem; font-weight:800; color:#7dd3fc; text-transform:uppercase; letter-spacing:0.05em;">Estimación Referencial</div>
+                <div id="pub-sim-title" style="font-size:1.05rem; font-weight:800; margin-top:0.2rem;">Kit CCTV 4 Cámaras 4MP + Grabación IA</div>
+                <div id="pub-sim-range" style="font-size:1.65rem; font-weight:900; color:#4ade80; margin:0.45rem 0;">$8,500 – $14,500 MXN</div>
+                <div id="pub-sim-includes" style="font-size:0.8rem; color:#e2e8f0; line-height:1.5;">Incluye equipo original, cableado estructurado, canalización estética, app móvil sin rentas mensuales y garantía directa.</div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                <button type="button" class="btn-exec-wa" style="width:100%; justify-content:center; border:none; cursor:pointer; background:#16a34a; color:#fff; font-weight:800;" onclick="applySimToLeadForm()">
+                  📋 Solicitar Cotización Formal
+                </button>
+                <a id="pub-sim-shop-link" href="/tienda?cat=Videovigilancia+CCTV" style="display:inline-flex; justify-content:center; align-items:center; gap:0.4rem; padding:0.52rem 0.9rem; border-radius:8px; background:#0284c7; border:1px solid #38bdf8; color:#ffffff; text-decoration:none; font-size:0.8rem; font-weight:800;">
+                  🛒 Ver Equipos Reales en Tienda
+                </a>
+                <a id="pub-sim-wa-link" href="https://wa.me/522223763195" target="_blank" rel="noopener" style="display:inline-flex; justify-content:center; align-items:center; gap:0.4rem; padding:0.5rem 0.9rem; border-radius:8px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.28); color:#ffffff; text-decoration:none; font-size:0.8rem; font-weight:700;">
+                  📲 Consultar este Paquete por WhatsApp
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 // Metodología Empresarial en Matriz de 4 Etapas -->
+    <section class="exec-section" id="proceso">
+      <div class="ent-sec-header-row">
+        <div>
+          <div class="ent-sec-kicker">03 // METODOLOGÍA GASO</div>
+          <h2>De la Ingeniería a la Entrega con Seguimiento Digital</h2>
+        </div>
+        <p>Trazabilidad completa en cuatro fases con aprobación digital y bitácora fotográfica.</p>
       </div>
       <div class="exec-steps-grid">
         <div class="exec-step-card">
-          <div class="exec-step-num">1</div>
-          <h4 style="margin:0 0 0.35rem; font-size:0.94rem; color:#0f172a;">Levantamiento Técnico</h4>
+          <div class="exec-step-num">01</div>
+          <h4 style="margin:0 0 0.35rem; font-size:0.95rem; color:#0f172a;">Levantamiento Técnico</h4>
           <p style="margin:0; font-size:0.8rem; color:#64748b; line-height:1.5;">Evaluamos sitio, distancias, cargas eléctricas y cobertura para diseñar la solución exacta.</p>
         </div>
         <div class="exec-step-card">
-          <div class="exec-step-num">2</div>
-          <h4 style="margin:0 0 0.35rem; font-size:0.94rem; color:#0f172a;">Presupuesto Claro con Folio</h4>
+          <div class="exec-step-num">02</div>
+          <h4 style="margin:0 0 0.35rem; font-size:0.95rem; color:#0f172a;">Presupuesto Claro con Folio</h4>
           <p style="margin:0; font-size:0.8rem; color:#64748b; line-height:1.5;">Recibes PDF detallado y tu Link Único privado donde puedes firmar y autorizar con 1 clic.</p>
         </div>
         <div class="exec-step-card">
-          <div class="exec-step-num">3</div>
-          <h4 style="margin:0 0 0.35rem; font-size:0.94rem; color:#0f172a;">Avance y Fotos en Vivo</h4>
+          <div class="exec-step-num">03</div>
+          <h4 style="margin:0 0 0.35rem; font-size:0.95rem; color:#0f172a;">Avance y Fotos en Vivo</h4>
           <p style="margin:0; font-size:0.8rem; color:#64748b; line-height:1.5;">Consulta el checklist técnico, evidencias fotográficas y tu estado de cuenta 24/7 desde tu celular.</p>
         </div>
         <div class="exec-step-card">
-          <div class="exec-step-num">4</div>
-          <h4 style="margin:0 0 0.35rem; font-size:0.94rem; color:#0f172a;">Entrega y Póliza / Garantía</h4>
+          <div class="exec-step-num">04</div>
+          <h4 style="margin:0 0 0.35rem; font-size:0.95rem; color:#0f172a;">Entrega y Póliza / Garantía</h4>
           <p style="margin:0; font-size:0.8rem; color:#64748b; line-height:1.5;">Pruebas operativas, capacitación de uso, facturación CFDI 4.0 y soporte post-venta directo.</p>
         </div>
       </div>
     </section>
 
-    <!-- Catálogo Visual de Soluciones Llave en Mano -->
-    <section class="exec-section" id="soluciones" style="padding:1.75rem 1.5rem 0.5rem;">
-      <div style="text-align:center; margin-bottom:1.35rem;">
-        <span style="font-size:0.72rem; font-weight:800; color:#0284c7; text-transform:uppercase; letter-spacing:0.06em;">Paquetes Más Solicitados</span>
-        <h2 style="font-size:1.35rem; font-weight:900; color:#0f172a; margin:0.25rem 0 0;">Soluciones Listas para Implementar</h2>
+    <!-- 04 // Retícula de Soluciones Llave en Mano + Arquitectura por Segmento -->
+    <section class="exec-section" id="soluciones" style="padding-top:0.5rem;">
+      <div class="ent-sec-header-row">
+        <div>
+          <div class="ent-sec-kicker">04 // SOLUCIONES ESTANDARIZADAS</div>
+          <h2>Paquetes Listos para Implementar</h2>
+        </div>
+        <p>Configuraciones probadas para residencia, comercio e industria con precios claros.</p>
       </div>
-      <div class="exec-pkg-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:1rem; max-width:1180px; margin:0 auto;">
-        <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:1.15rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.75rem;">
+
+      <div class="ent-grid-12 exec-pkg-grid">
+        <div class="ent-col-3" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:1.2rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.75rem;">
           <div>
             <span style="display:inline-block; background:#eff6ff; color:#0369a1; font-size:0.7rem; font-weight:800; padding:0.2rem 0.55rem; border-radius:999px;">📹 Videovigilancia</span>
             <h4 style="margin:0.45rem 0 0.25rem; font-size:0.96rem; color:#0f172a;">Kit 4 Cámaras CCTV + App Móvil</h4>
@@ -3695,7 +3941,8 @@
           </div>
           <button type="button" class="btn btn-primary btn-sm" style="width:100%; justify-content:center; background:#023e8a; border-color:#023e8a; font-weight:800;" onclick="selectPublicPackageAndRegister('cctv', 'Kit 4 Cámaras CCTV + App Móvil (Desde $8,500 MXN)')">📋 Cotizar este Paquete</button>
         </div>
-        <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:1.15rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.75rem;">
+
+        <div class="ent-col-3" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:1.2rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.75rem;">
           <div>
             <span style="display:inline-block; background:#f0fdf4; color:#15803d; font-size:0.7rem; font-weight:800; padding:0.2rem 0.55rem; border-radius:999px;">🏠 Domótica Smart</span>
             <h4 style="margin:0.45rem 0 0.25rem; font-size:0.96rem; color:#0f172a;">Iluminación y Apagadores Smart</h4>
@@ -3704,18 +3951,20 @@
           </div>
           <button type="button" class="btn btn-primary btn-sm" style="width:100%; justify-content:center; background:#023e8a; border-color:#023e8a; font-weight:800;" onclick="selectPublicPackageAndRegister('domotica', 'Iluminación y Apagadores Smart Home (Desde $6,500 MXN)')">📋 Cotizar este Paquete</button>
         </div>
-        <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:1.15rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.75rem;">
+
+        <div class="ent-col-3" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:1.2rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.75rem;">
           <div>
-            <span style="display:inline-block; background:#f5f3ff; color:#6d28d9; font-size:0.7rem; font-weight:800; padding:0.2rem 0.55rem; border-radius:999px;">📡 Redes & Wi-Fi</span>
-            <h4 style="margin:0.45rem 0 0.25rem; font-size:0.96rem; color:#0f172a;">Red Wi-Fi Cloud & Cableado Cat6</h4>
+            <span style="display:inline-block; background:#f5f3ff; color:#6d28d9; font-size:0.7rem; font-weight:800; padding:0.2rem 0.55rem; border-radius:999px;">📡 Redes &amp; Wi-Fi</span>
+            <h4 style="margin:0.45rem 0 0.25rem; font-size:0.96rem; color:#0f172a;">Red Wi-Fi Cloud &amp; Cableado Cat6</h4>
             <div style="font-size:1.08rem; font-weight:900; color:#15803d; margin-bottom:0.4rem;">Desde $15,000 MXN</div>
             <p style="margin:0; font-size:0.78rem; color:#475569; line-height:1.45;">Cobertura total sin zonas muertas con Access Points Ruijie/Ubiquiti/Omada, switch PoE y rack ordenado.</p>
           </div>
           <button type="button" class="btn btn-primary btn-sm" style="width:100%; justify-content:center; background:#023e8a; border-color:#023e8a; font-weight:800;" onclick="selectPublicPackageAndRegister('redes', 'Red Wi-Fi Cloud & Cableado Cat6 Empresarial (Desde $15,000 MXN)')">📋 Cotizar este Paquete</button>
         </div>
-        <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:1.15rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.75rem;">
+
+        <div class="ent-col-3" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:1.2rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.75rem;">
           <div>
-            <span style="display:inline-block; background:#fffbeb; color:#b45309; font-size:0.7rem; font-weight:800; padding:0.2rem 0.55rem; border-radius:999px;">🕒 Control & Energía</span>
+            <span style="display:inline-block; background:#fffbeb; color:#b45309; font-size:0.7rem; font-weight:800; padding:0.2rem 0.55rem; border-radius:999px;">🕒 Control &amp; Energía</span>
             <h4 style="margin:0.45rem 0 0.25rem; font-size:0.96rem; color:#0f172a;">Checador Biométrico / Eléctrico</h4>
             <div style="font-size:1.08rem; font-weight:900; color:#15803d; margin-bottom:0.4rem;">Desde $6,200 MXN</div>
             <p style="margin:0; font-size:0.78rem; color:#475569; line-height:1.45;">Terminales ZKTeco BioTime Pro en red, centros de carga balanceados, tierras físicas y respaldo UPS.</p>
@@ -3724,44 +3973,53 @@
         </div>
       </div>
 
-      <!-- Comparativa por Segmento: Residencial vs PyME vs Industrial + Pólizas -->
-      <div class="exec-tier-grid" style="max-width:1180px; margin:1.35rem auto 0; display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:1rem;">
-        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:1.15rem;">
-          <div style="font-size:0.72rem; font-weight:800; color:#0284c7; text-transform:uppercase;">Nivel Residencial</div>
-          <h4 style="margin:0.25rem 0 0.5rem; font-size:1rem; color:#0f172a;">🏡 Casa Segura y Conectada</h4>
-          <p style="font-size:0.8rem; color:#475569; line-height:1.55; margin:0 0 0.75rem;">Cámaras con visión nocturna a color, apagadores Wi-Fi, chapas biométricas, iluminación LED en jardín/fachada y Wi-Fi sin zonas muertas.</p>
-          <button type="button" class="btn btn-outline btn-sm" style="font-weight:700;" onclick="selectPublicPackageAndRegister('domotica', 'Proyecto Residencial: Casa Inteligente / Seguridad / Wi-Fi')">Cotizar Residencial →</button>
+      <!-- Comparativa de 3 Segmentos (4 + 4 + 4 en retícula 12-Col) -->
+      <div class="ent-grid-12 exec-tier-grid" style="margin-top:1.25rem;">
+        <div class="ent-col-4" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div class="ent-sec-kicker" style="margin-bottom:0.2rem;">NIVEL RESIDENCIAL</div>
+            <h4 style="margin:0.15rem 0 0.45rem; font-size:1.02rem; color:#0f172a;">🏡 Casa Segura y Conectada</h4>
+            <p style="font-size:0.81rem; color:#475569; line-height:1.55; margin:0 0 0.85rem;">Cámaras con visión nocturna a color, apagadores Wi-Fi, chapas biométricas, iluminación LED en jardín/fachada y Wi-Fi sin zonas muertas.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="font-weight:700; width:fit-content;" onclick="selectPublicPackageAndRegister('domotica', 'Proyecto Residencial: Casa Inteligente / Seguridad / Wi-Fi')">Cotizar Residencial →</button>
         </div>
-        <div style="background:#eff6ff; border:1.5px solid #93c5fd; border-radius:12px; padding:1.15rem;">
-          <div style="font-size:0.72rem; font-weight:800; color:#1d4ed8; text-transform:uppercase;">Nivel Comercial / PyME</div>
-          <h4 style="margin:0.25rem 0 0.5rem; font-size:1rem; color:#0f172a;">🏢 Oficinas, Locales y Clínicas</h4>
-          <p style="font-size:0.8rem; color:#334155; line-height:1.55; margin:0 0 0.75rem;">Redes administrables Cat6, videovigilancia multi-cámara, relojes checadores BioTime Pro, respaldo eléctrico UPS y póliza mensual de soporte TI.</p>
-          <button type="button" class="btn btn-outline btn-sm" style="font-weight:700; border-color:#1d4ed8; color:#1d4ed8; background:#fff;" onclick="selectPublicPackageAndRegister('redes', 'Proyecto PyME / Póliza de Soporte y Conectividad')">Cotizar PyME / Póliza →</button>
+        <div class="ent-col-4" style="background:#eff6ff; border:1.5px solid #93c5fd; border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div class="ent-sec-kicker" style="color:#1d4ed8; margin-bottom:0.2rem;">NIVEL COMERCIAL / PYME</div>
+            <h4 style="margin:0.15rem 0 0.45rem; font-size:1.02rem; color:#0f172a;">🏢 Oficinas, Locales y Clínicas</h4>
+            <p style="font-size:0.81rem; color:#334155; line-height:1.55; margin:0 0 0.85rem;">Redes administrables Cat6, videovigilancia multi-cámara, relojes checadores BioTime Pro, respaldo eléctrico UPS y póliza mensual de soporte TI.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="font-weight:700; border-color:#1d4ed8; color:#1d4ed8; background:#fff; width:fit-content;" onclick="selectPublicPackageAndRegister('redes', 'Proyecto PyME / Póliza de Soporte y Conectividad')">Cotizar PyME / Póliza →</button>
         </div>
-        <div style="background:#0f172a; color:#ffffff; border-radius:12px; padding:1.15rem;">
-          <div style="font-size:0.72rem; font-weight:800; color:#7dd3fc; text-transform:uppercase;">Nivel Industrial</div>
-          <h4 style="margin:0.25rem 0 0.5rem; font-size:1rem; color:#ffffff;">🏭 Naves, Bodegas y Plantas</h4>
-          <p style="font-size:0.8rem; color:#cbd5e1; line-height:1.55; margin:0 0 0.75rem;">Enlaces inalámbricos y fibra óptica entre edificios, CCTV perimetral con analítica, tableros eléctricos, tierras físicas y servidores NAS.</p>
-          <button type="button" class="btn-exec-wa" style="border:none; cursor:pointer; background:#16a34a; color:#fff; font-weight:800; font-size:0.78rem; padding:0.42rem 0.78rem;" onclick="selectPublicPackageAndRegister('electricidad', 'Proyecto Industrial: Fibra / Tableros / Enlaces / Perímetro')">Solicitar Levantamiento →</button>
+        <div class="ent-col-4" style="background:#0f172a; color:#ffffff; border:1px solid #1e293b; border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div class="ent-sec-kicker" style="color:#7dd3fc; margin-bottom:0.2rem;">NIVEL INDUSTRIAL</div>
+            <h4 style="margin:0.15rem 0 0.45rem; font-size:1.02rem; color:#ffffff;">🏭 Naves, Bodegas y Plantas</h4>
+            <p style="font-size:0.81rem; color:#cbd5e1; line-height:1.55; margin:0 0 0.85rem;">Enlaces inalámbricos y fibra óptica entre edificios, CCTV perimetral con analítica, tableros eléctricos, tierras físicas y servidores NAS.</p>
+          </div>
+          <button type="button" class="btn-exec-wa" style="border:none; cursor:pointer; background:#16a34a; color:#fff; font-weight:800; font-size:0.78rem; padding:0.46rem 0.85rem; width:fit-content;" onclick="selectPublicPackageAndRegister('electricidad', 'Proyecto Industrial: Fibra / Tableros / Enlaces / Perímetro')">Solicitar Levantamiento →</button>
         </div>
       </div>
     </section>
 
-    <!-- Especificaciones Técnicas por Especialidad + Cobertura Regional -->
-    <section class="exec-section" id="especialidades" style="padding:2rem 1.5rem 0.5rem;">
-      <div style="text-align:center; margin-bottom:1.25rem;">
-        <span style="font-size:0.72rem; font-weight:800; color:#0284c7; text-transform:uppercase; letter-spacing:0.06em;">Estándar Técnico GASO</span>
-        <h2 style="font-size:1.35rem; font-weight:900; color:#0f172a; margin:0.25rem 0 0;">¿Qué Incluye Cada Proyecto en Campo?</h2>
-      </div>
-      <div class="exec-sim-pills" id="pub-spec-tabs" style="justify-content:center; margin-bottom:1rem;">
-        <button type="button" class="exec-sim-pill active" onclick="setPublicSpecTab('cctv', this)">📹 CCTV y Seguridad</button>
-        <button type="button" class="exec-sim-pill" onclick="setPublicSpecTab('domotica', this)">🏠 Domótica Smart</button>
-        <button type="button" class="exec-sim-pill" onclick="setPublicSpecTab('redes', this)">📡 Redes y Enlaces</button>
-        <button type="button" class="exec-sim-pill" onclick="setPublicSpecTab('electricidad', this)">⚡ Electricidad</button>
-        <button type="button" class="exec-sim-pill" onclick="setPublicSpecTab('ti', this)">🖥️ Servidores y BioTime</button>
-      </div>
-      <div class="exec-spec-box">
+    <!-- 05 // Especificaciones Técnicas por Especialidad (12 Col) -->
+    <section class="exec-section" id="especialidades" style="padding-top:0.5rem;">
+      <div class="ent-sec-header-row">
         <div>
+          <div class="ent-sec-kicker">05 // ESTÁNDAR TÉCNICO GASO</div>
+          <h2>¿Qué Incluye Cada Proyecto en Campo?</h2>
+        </div>
+        <div class="exec-sim-pills" id="pub-spec-tabs" style="margin-bottom:0;">
+          <button type="button" class="exec-sim-pill active" onclick="setPublicSpecTab('cctv', this)">📹 CCTV</button>
+          <button type="button" class="exec-sim-pill" onclick="setPublicSpecTab('domotica', this)">🏠 Domótica</button>
+          <button type="button" class="exec-sim-pill" onclick="setPublicSpecTab('redes', this)">📡 Redes</button>
+          <button type="button" class="exec-sim-pill" onclick="setPublicSpecTab('electricidad', this)">⚡ Electricidad</button>
+          <button type="button" class="exec-sim-pill" onclick="setPublicSpecTab('ti', this)">🖥️ TI &amp; BioTime</button>
+        </div>
+      </div>
+
+      <div class="exec-spec-box">
+        <div class="exec-spec-left">
           <div id="pub-spec-badge" style="display:inline-block; background:#eff6ff; color:#0369a1; font-size:0.72rem; font-weight:800; padding:0.24rem 0.65rem; border-radius:999px; margin-bottom:0.5rem;">VIDEOVIGILANCIA PROFESIONAL</div>
           <h3 id="pub-spec-title" style="margin:0 0 0.55rem; font-size:1.15rem; font-weight:900; color:#0f172a;">Cámaras IP / ColorVu 4K, NVR y Monitoreo sin Rentas</h3>
           <ul id="pub-spec-bullets" style="margin:0; padding-left:1.15rem; font-size:0.84rem; color:#334155; line-height:1.65;">
@@ -3771,7 +4029,7 @@
             <li>Etiquetado de líneas, entrega probada y bitácora fotográfica en tu Link Único.</li>
           </ul>
         </div>
-        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:1.1rem 1.2rem; display:flex; flex-direction:column; gap:0.65rem;">
+        <div class="exec-spec-right" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:1.15rem 1.25rem; display:flex; flex-direction:column; gap:0.65rem;">
           <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
             <span style="color:#64748b;">Tiempo promedio de entrega:</span>
             <strong id="pub-spec-time" style="color:#0f172a;">1 a 3 días hábiles</strong>
@@ -3791,12 +4049,13 @@
       </div>
     </section>
 
-    <section class="exec-section" id="cobertura" style="padding:1.75rem 1.5rem 0.5rem;">
-      <div style="max-width:1120px; margin:0 auto; background:linear-gradient(135deg,#0f172a 0%,#023e8a 100%); color:#ffffff; border-radius:16px; padding:1.5rem 1.65rem;">
+    <!-- 06 // Cobertura Regional (Alineado 1200px) -->
+    <section class="exec-section" id="cobertura" style="padding-top:0.5rem; padding-bottom:0.75rem;">
+      <div class="ent-container" style="background:linear-gradient(135deg,#0f172a 0%,#023e8a 100%); color:#ffffff; border-radius:14px; padding:1.65rem 1.75rem; border:1px solid #1e3a8a;">
         <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:0.85rem; margin-bottom:1rem;">
           <div>
-            <span style="font-size:0.72rem; font-weight:800; color:#7dd3fc; text-transform:uppercase; letter-spacing:0.06em;">Cobertura y Levantamientos</span>
-            <h3 style="margin:0.25rem 0 0; font-size:1.22rem; font-weight:900;">Atención Presencial en Puebla y Zona Metropolitana</h3>
+            <div class="ent-sec-kicker" style="color:#7dd3fc;">06 // COBERTURA Y LEVANTAMIENTOS</div>
+            <h3 style="margin:0.1rem 0 0; font-size:1.25rem; font-weight:900;">Atención Presencial en Puebla y Zona Metropolitana</h3>
           </div>
           <span id="pub-zone-eta" style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28); padding:0.35rem 0.75rem; border-radius:999px; font-size:0.78rem; font-weight:700;">⏱️ Visita técnica mismo día / 24h en Cuautlancingo y Puebla</span>
         </div>
@@ -3817,60 +4076,68 @@
       </div>
     </section>
 
-    <!-- Sección Nosotros -->
-    <section class="exec-section" id="nosotros" style="padding:2.25rem 1.5rem;">
-      <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:1.75rem 2rem; display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1.5rem; align-items:center;">
-        <div>
-          <span style="font-size:0.72rem; font-weight:800; color:#0284c7; text-transform:uppercase; letter-spacing:0.06em;">Sobre GASO INGENIERÍA</span>
-          <h3 style="font-size:1.3rem; font-weight:800; color:#0f172a; margin:0.35rem 0 0.6rem;">Ingeniería Confiable y Soluciones Llave en Mano</h3>
-          <p style="font-size:0.88rem; color:#475569; line-height:1.6; margin:0;">
+    <!-- 07 // Firma Corporativa y Preguntas Frecuentes en Retícula 12-Col (6 + 6) -->
+    <section class="exec-section" id="nosotros" style="padding-top:1.5rem; padding-bottom:2.25rem;">
+      <div class="ent-grid-12" style="align-items:start;">
+        <!-- Columna Izquierda (6 cols): Firma Corporativa + 4 Garantías -->
+        <div class="ent-col-6" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:14px; padding:1.5rem;">
+          <div class="ent-sec-kicker">07 // SOBRE GASO INGENIERÍA</div>
+          <h3 style="font-size:1.25rem; font-weight:900; color:#0f172a; margin:0.15rem 0 0.55rem;">Ingeniería Confiable y Soluciones Llave en Mano</h3>
+          <p style="font-size:0.85rem; color:#475569; line-height:1.6; margin:0 0 1.15rem;">
             En <strong>GASO INGENIERÍA</strong> integramos proyectos residenciales, comerciales e industriales con apego a normas técnicas, materiales de primera línea y garantía directa en cada instalación.
           </p>
+          <div class="ent-grid-12" style="gap:0.75rem;">
+            <div class="ent-col-6" style="background:#f8fafc; border:1px solid #e2e8f0; padding:0.8rem; border-radius:10px; font-size:0.8rem;">
+              <strong style="color:#0f172a; display:block; margin-bottom:0.15rem;">✓ Atención Directa</strong>
+              <span style="color:#64748b;">Levantamiento técnico e ingeniería en Puebla.</span>
+            </div>
+            <div class="ent-col-6" style="background:#f8fafc; border:1px solid #e2e8f0; padding:0.8rem; border-radius:10px; font-size:0.8rem;">
+              <strong style="color:#0f172a; display:block; margin-bottom:0.15rem;">✓ Equipos Originales</strong>
+              <span style="color:#64748b;">Garantía de fábrica y soporte post-venta.</span>
+            </div>
+            <div class="ent-col-6" style="background:#f8fafc; border:1px solid #e2e8f0; padding:0.8rem; border-radius:10px; font-size:0.8rem;">
+              <strong style="color:#0f172a; display:block; margin-bottom:0.15rem;">✓ Facturación CFDI 4.0</strong>
+              <span style="color:#64748b;">Cumplimiento fiscal y régimen RESICO.</span>
+            </div>
+            <div class="ent-col-6" style="background:#f8fafc; border:1px solid #e2e8f0; padding:0.8rem; border-radius:10px; font-size:0.8rem;">
+              <strong style="color:#0f172a; display:block; margin-bottom:0.15rem;">✓ Portal Transparente</strong>
+              <span style="color:#64748b;">Avance en vivo, fotos y pagos SPEI / MP.</span>
+            </div>
+          </div>
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.85rem; font-size:0.82rem;">
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:0.85rem; border-radius:10px;">
-            <strong style="color:#0f172a; display:block; margin-bottom:0.2rem;">✓ Atención Directa</strong>
-            <span style="color:#64748b;">Levantamiento técnico, diseño e ingeniería en Puebla.</span>
+
+        <!-- Columna Derecha (6 cols): Preguntas Frecuentes -->
+        <div class="ent-col-6" style="display:flex; flex-direction:column; gap:0.7rem;">
+          <div style="padding-bottom:0.35rem; border-bottom:1px solid #e2e8f0;">
+            <div class="ent-sec-kicker" style="margin-bottom:0.15rem;">SOPORTE &amp; DUDAS FRECUENTES</div>
+            <h3 style="font-size:1.2rem; font-weight:900; color:#0f172a; margin:0;">Preguntas Frecuentes</h3>
           </div>
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:0.85rem; border-radius:10px;">
-            <strong style="color:#0f172a; display:block; margin-bottom:0.2rem;">✓ Equipos Originales</strong>
-            <span style="color:#64748b;">Garantía de fábrica y soporte post-venta especializado.</span>
-          </div>
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:0.85rem; border-radius:10px;">
-            <strong style="color:#0f172a; display:block; margin-bottom:0.2rem;">✓ Facturación CFDI 4.0</strong>
-            <span style="color:#64748b;">Persona Física con Actividad Empresarial y cumplimiento RESICO.</span>
-          </div>
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:0.85rem; border-radius:10px;">
-            <strong style="color:#0f172a; display:block; margin-bottom:0.2rem;">✓ Portal Transparente</strong>
-            <span style="color:#64748b;">Avance en vivo, fotos de entrega y pagos en línea o SPEI.</span>
-          </div>
+          <details class="exec-faq-item">
+            <summary><span>¿Emiten factura fiscal y trabajan con empresas (Persona Moral)?</span><span>➕</span></summary>
+            <p>Sí. Emitimos factura CFDI 4.0 con desglose de IVA y retenciones aplicables según tu constancia fiscal.</p>
+          </details>
+          <details class="exec-faq-item">
+            <summary><span>¿Cómo funciona el seguimiento de mi obra y estado de cuenta?</span><span>➕</span></summary>
+            <p>Cada proyecto incluye un Link Único protegido por NIP donde revisas partidas, checklist técnico de avance, fotografías de instalación, abonos aplicados y pagos en línea por Mercado Pago o transferencia SPEI.</p>
+          </details>
+          <details class="exec-faq-item">
+            <summary><span>¿Pueden instalar equipos que ya compré o suministran todo completo?</span><span>➕</span></summary>
+            <p>Ambas modalidades. Podemos cotizar proyecto llave en mano con equipos originales con garantía de marca, o únicamente ingeniería y mano de obra certificada sobre tu equipamiento.</p>
+          </details>
+          <details class="exec-faq-item">
+            <summary><span>¿Puedo armar mi propia cotización de equipos en línea?</span><span>➕</span></summary>
+            <p>Sí. Entra a nuestra <a href="/tienda" style="color:#0284c7; font-weight:700;">Tienda Virtual</a> y consulta al Asesor IA para seleccionar equipos compatibles, descargar cotización PDF o levantar pedido inmediato.</p>
+          </details>
         </div>
       </div>
     </section>
 
-    <!-- Preguntas Frecuentes -->
-    <section class="exec-section" style="padding:0.5rem 1.5rem 2.25rem;">
-      <div style="text-align:center; margin-bottom:1.15rem;">
-        <h3 style="font-size:1.25rem; font-weight:900; color:#0f172a; margin:0;">Preguntas Frecuentes</h3>
-      </div>
-      <div style="max-width:920px; width:100%; margin:0 auto; display:grid; grid-template-columns:1fr; gap:0.65rem;">
-        <details class="exec-faq-item">
-          <summary><span>¿Emiten factura fiscal y trabajan con empresas (Persona Moral)?</span><span>➕</span></summary>
-          <p>Sí. Emitimos factura CFDI 4.0 con desglose de IVA y retenciones aplicables según tu constancia fiscal.</p>
-        </details>
-        <details class="exec-faq-item">
-          <summary><span>¿Cómo funciona el seguimiento de mi obra y estado de cuenta?</span><span>➕</span></summary>
-          <p>Cada proyecto incluye un Link Único protegido por NIP donde revisas partidas, checklist técnico de avance, fotografías de instalación, abonos aplicados y pagos en línea por Mercado Pago o transferencia SPEI.</p>
-        </details>
-        <details class="exec-faq-item">
-          <summary><span>¿Pueden instalar equipos que ya compré o suministran todo completo?</span><span>➕</span></summary>
-          <p>Ambas modalidades. Podemos cotizar proyecto llave en mano con equipos originales con garantía de marca, o únicamente ingeniería y mano de obra certificada sobre tu equipamiento.</p>
-        </details>
-      </div>
-    </section>
-
-    <!-- Franja Inferior Gris Exclusiva de Marcas (Sin Mayoristas) -->
+    <!-- 08 // Retícula Uniforme de Marcas Tecnológicas (Sin Mayoristas) -->
     <section class="exec-darkgrey-brands" id="marcas">
+      <div class="ent-container" style="margin-bottom:0.9rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <div class="ent-sec-kicker" style="margin:0; color:#475569;">08 // ECOSISTEMA DE FABRICANTES CERTIFICADOS</div>
+        <span style="font-size:0.75rem; color:#64748b; font-weight:600;">Equipamiento original con garantía directa en México</span>
+      </div>
       <div class="exec-darkgrey-brands-inner">
         <span class="brand-logo"><img src="assets/marcas/uniview.svg" alt="Uniview" loading="lazy" decoding="async"></span>
         <span class="brand-logo"><img src="assets/marcas/hikvision.svg" alt="Hikvision" loading="lazy" decoding="async"></span>
@@ -3883,33 +4150,56 @@
         <span class="brand-logo"><img src="assets/marcas/ubiquiti.svg" alt="Ubiquiti" loading="lazy" decoding="async"></span>
         <span class="brand-logo"><img src="assets/marcas/zkteco.png" alt="ZKTeco" loading="lazy" decoding="async"></span>
         <span class="brand-logo"><img src="assets/marcas/sonoff.png" alt="SONOFF" loading="lazy" decoding="async"></span>
+        <span class="brand-logo" style="font-size:0.72rem; font-weight:800; color:#023e8a; letter-spacing:0.03em;">+ MARCAS PRO</span>
       </div>
     </section>
 
-    <!-- Pie de Página Ejecutivo -->
+    <!-- Pie de Página Empresarial de 12 Columnas (4 + 3 + 3 + 2) -->
     <footer class="exec-footer" id="contacto">
-      <div class="exec-footer-inner">
-        <div>
-          <div style="background:#ffffff; display:inline-block; padding:6px 12px; border-radius:8px; margin-bottom:0.65rem;">
-            <img src="logo.png" alt="GASO INGENIERÍA" style="height:34px; width:auto; display:block;">
+      <div class="ent-container">
+        <div class="ent-grid-12" style="gap:1.5rem; align-items:start;">
+          <div class="ent-col-4">
+            <div style="background:#ffffff; display:inline-block; padding:6px 12px; border-radius:8px; margin-bottom:0.75rem;">
+              <img src="logo.png" alt="GASO INGENIERÍA" style="height:34px; width:auto; display:block;">
+            </div>
+            <div style="font-size:0.82rem; color:#94a3b8; line-height:1.6;">
+              <strong style="color:#ffffff;">GASO INGENIERÍA</strong><br>
+              Automatización, Seguridad Electrónica, Electricidad y Redes.<br>
+              Cuautlancingo, Puebla y Zona Metropolitana.
+            </div>
           </div>
-          <div style="font-size:0.84rem; color:#94a3b8; max-width:460px; line-height:1.5;">
-            <strong>GASO INGENIERÍA</strong> • Automatización, Seguridad y Redes<br>
-            Cuautlancingo, Puebla y Zona Metropolitana<br>
-            Tel / WhatsApp: (222) 376-3195 • Correo: gaso.ingenieria@gmail.com
+
+          <div class="ent-col-3" style="font-size:0.82rem; line-height:1.9;">
+            <div style="font-weight:800; color:#ffffff; font-size:0.74rem; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.35rem;">Soluciones</div>
+            <div><a href="javascript:void(0)" onclick="scrollToPublicSection('servicios')" style="color:#cbd5e1; text-decoration:none;">Servicios de Ingeniería</a></div>
+            <div><a href="javascript:void(0)" onclick="scrollToPublicSection('simulador')" style="color:#cbd5e1; text-decoration:none;">Simulador de Proyectos</a></div>
+            <div><a href="javascript:void(0)" onclick="scrollToPublicSection('soluciones')" style="color:#cbd5e1; text-decoration:none;">Paquetes Llave en Mano</a></div>
+            <div><a href="javascript:void(0)" onclick="scrollToPublicSection('cobertura')" style="color:#cbd5e1; text-decoration:none;">Cobertura Regional</a></div>
+          </div>
+
+          <div class="ent-col-3" style="font-size:0.82rem; line-height:1.9;">
+            <div style="font-weight:800; color:#ffffff; font-size:0.74rem; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.35rem;">Plataforma Digital</div>
+            <div><a href="/tienda" style="color:#7dd3fc; text-decoration:none; font-weight:700;">🛒 Tienda Virtual + Asesor IA</a></div>
+            <div><a href="javascript:void(0)" onclick="openPublicPortalAccessModal()" style="color:#cbd5e1; text-decoration:none;">🔑 Portal de Clientes</a></div>
+            <div><a href="javascript:void(0)" onclick="togglePublicRegistration(true)" style="color:#cbd5e1; text-decoration:none;">📋 Registro de Clientes</a></div>
+            <div><a href="aviso-privacidad.html" target="_blank" rel="noopener" style="color:#cbd5e1; text-decoration:none;">Aviso de Privacidad</a></div>
+          </div>
+
+          <div class="ent-col-2" style="font-size:0.82rem; line-height:1.7;">
+            <div style="font-weight:800; color:#ffffff; font-size:0.74rem; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.35rem;">Contacto</div>
+            <div style="color:#cbd5e1;">(222) 376-3195</div>
+            <div style="color:#94a3b8; font-size:0.76rem; word-break:break-word;">gaso.ingenieria@gmail.com</div>
+            <div style="margin-top:0.45rem;">
+              <a href="https://wa.me/522223763195?text=Hola%20GASO%20INGENIER%C3%8DA%2C%20solicito%20informaci%C3%B3n%20sobre%20un%20proyecto." target="_blank" rel="noopener" style="color:#4ade80; text-decoration:none; font-weight:800;">
+                📲 WhatsApp Directo
+              </a>
+            </div>
           </div>
         </div>
 
-        <div class="exec-footer-right" style="display:flex; flex-direction:column; align-items:flex-end; gap:0.5rem;">
-          <div style="display:flex; gap:0.95rem; flex-wrap:wrap; font-size:0.82rem;">
-            <a href="/tienda" style="color:#7dd3fc; text-decoration:underline; font-weight:700;">Tienda Virtual</a>
-            <a href="aviso-privacidad.html" target="_blank" rel="noopener" style="color:#e2e8f0; text-decoration:underline;">Aviso de Privacidad</a>
-            <a href="javascript:void(0)" onclick="openPublicPortalAccessModal()" style="color:#e2e8f0; text-decoration:underline;">Portal de Clientes</a>
-            <a href="https://wa.me/522223763195?text=Hola%20GASO%20INGENIER%C3%8DA%2C%20solicito%20informaci%C3%B3n%20sobre%20un%20proyecto." target="_blank" rel="noopener" style="color:#4ade80; text-decoration:none; font-weight:800;">
-              📲 WhatsApp: (222) 376-3195
-            </a>
-          </div>
-          <span style="font-size:0.78rem; color:#cbd5e1;">Horario: Lun–Sáb 9:00–19:00 · © 2026 GASO INGENIERÍA.</span>
+        <div style="margin-top:1.5rem; padding-top:0.9rem; border-top:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; font-size:0.76rem; color:#94a3b8;">
+          <span>Horario de atención: Lunes a Sábado 9:00–19:00</span>
+          <span>© 2026 GASO INGENIERÍA · Todos los derechos reservados.</span>
         </div>
       </div>
     </footer>
