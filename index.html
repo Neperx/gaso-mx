@@ -1276,7 +1276,7 @@
       }
 
       #pane-cotizador { display: block !important; }
-      #pane-crm, #pane-dashboard, #pane-stores, #pane-payables, #hub-subnav { display: none !important; }
+      #pane-crm, #pane-dashboard, #pane-stores, #pane-payables, #pane-treasury, #hub-subnav { display: none !important; }
 
       .print-client-type { display: inline-block !important; }
       .app-container { max-width: 100% !important; margin: 0 !important; padding: 0 !important; width: 100% !important; }
@@ -4695,6 +4695,9 @@
         <button type="button" class="hub-pill" id="hub-pill-payables" onclick="switchTab('payables')">
           💸 Cuentas x Pagar <span class="hub-cnt" id="hub-cnt-payables">0</span>
         </button>
+        <button type="button" class="hub-pill" id="hub-pill-treasury" onclick="switchTab('treasury')" title="Efectivo vs Transferencia, Flujo Diario/Semanal, Ahorro, Sueldo, Comida y Pagos de Tarjetas/Créditos">
+          💵 Flujo &amp; Salud
+        </button>
       </div>
     </div>
 
@@ -5557,10 +5560,11 @@ CLABE: 722969010514249300</textarea>
                 <table class="crm-table" style="width:100%; font-size:0.79rem;">
                   <thead>
                     <tr>
-                      <th style="width:128px;">Fecha</th>
+                      <th style="width:120px;">Fecha</th>
                       <th>Concepto del Movimiento</th>
-                      <th style="width:115px; text-align:right;">Importe</th>
-                      <th style="width:46px; text-align:center;"></th>
+                      <th style="width:138px;">Método / Bolsa</th>
+                      <th style="width:108px; text-align:right;">Importe</th>
+                      <th style="width:42px; text-align:center;"></th>
                     </tr>
                   </thead>
                   <tbody id="prj-det-payments-tbody"></tbody>
@@ -5719,6 +5723,134 @@ CLABE: 722969010514249300</textarea>
             </thead>
             <tbody id="payables-table-tbody"></tbody>
           </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3D: TESORERÍA, FLUJO DIARIO/SEMANAL, CRÉDITOS Y SALUD FINANCIERA -->
+    <!-- =================================================================== -->
+    <div class="tab-pane no-print" id="pane-treasury">
+      <div class="prj-container">
+        <div class="prj-header">
+          <div>
+            <h2 style="font-size:1.35rem; color:var(--gray-900); margin:0;">💵 Tesorería, Flujo Diario y Salud Financiera</h2>
+            <p style="font-size:0.84rem; color:var(--gray-500); margin:0.2rem 0 0;">Separa <strong>Efectivo</strong> vs <strong>Transferencias/Banco</strong>, registra tus gastos diarios (comida, gustitos, sueldo) y controla cortes/pagos de tus tarjetas y créditos.</p>
+          </div>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openTreasuryConfigModal()" style="font-weight:700; color:#023e8a; border-color:#93c5fd;">⚙️ Saldos y Reglas %</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openObligationModal()" style="font-weight:700; color:#b45309; border-color:#fcd34d; background:#fffbeb;">+ 💳 Tarjeta / Crédito</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="cloudSync().then(()=>{ renderTreasuryView(); showToast('☁️ Tesorería sincronizada.'); })">☁️ Sincronizar</button>
+          </div>
+        </div>
+
+        <!-- 1. SALDOS REALES POR BOLSA ("Lo que se supone que debes tener hoy") -->
+        <div class="prj-kpi-grid" id="treasury-wallets-grid"></div>
+
+        <!-- 2. GUÍA "TE LLEVO DE LA MANO": CUÁNTO GUARDAR, AHORRAR Y PAGARTE -->
+        <div class="prj-card" id="treasury-guide-card" style="border:1.5px solid #16a34a; background:linear-gradient(180deg,#f0fdf4 0%,#ffffff 110px);"></div>
+
+        <!-- 3. CALENDARIO DE CORTES Y PAGOS: TARJETAS, QUINCENAS Y GASTOS CORRIENTES -->
+        <div class="prj-card" id="treasury-obligations-card" style="border:1.5px solid #f59e0b; background:linear-gradient(180deg,#fffbeb 0%,#ffffff 85px);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+            <div>
+              <h3 style="margin:0; font-size:1rem; color:#92400e;">💳 Cortes y Pagos: Tarjetas, Quincenas y Gastos Corrientes</h3>
+              <div style="font-size:0.74rem; color:#78350f;">Te avisa cuándo es tu fecha de corte, qué quincena toca pagar y descuenta automático de tu efectivo/banco.</div>
+            </div>
+            <div style="display:flex; gap:0.3rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="openObligationModal(null, 'didi')" style="font-size:0.72rem; font-weight:700;">+ 💳 DiDi Card</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openObligationModal(null, 'coppel')" style="font-size:0.72rem; font-weight:700;">+ 👕 Coppel</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openObligationModal(null, 'nova')" style="font-size:0.72rem; font-weight:700;">+ 🗓️ Nova Card (Quincenal)</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openObligationModal(null, 'kueski')" style="font-size:0.72rem; font-weight:700;">+ 🛍️ Kueski Pay (Quincenal)</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openObligationModal(null, 'corriente')" style="font-size:0.72rem; font-weight:700;">+ 🏠 Gasto Corriente</button>
+            </div>
+          </div>
+          <div id="treasury-obligations-alerts" style="margin-bottom:0.65rem;"></div>
+          <div id="treasury-obligations-list"></div>
+        </div>
+
+        <!-- 4. REGISTRO RÁPIDO + FLUJO DIARIO / SEMANAL -->
+        <div class="prj-card" id="treasury-flow-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.75rem;">
+            <div>
+              <h3 style="margin:0; font-size:1rem; color:#023e8a;">📒 Flujo de Dinero Diario y Semanal (Ingresos vs Salidas)</h3>
+              <div style="font-size:0.74rem; color:#64748b;">Combina automático tus cobros de proyectos, compras pagadas CxP y tus gastos diarios (comida, gustitos, sueldo, tarjetas).</div>
+            </div>
+            <div class="prj-pill-bar" id="treasury-period-pills">
+              <button type="button" class="prj-pill" data-tr-period="today" onclick="setTreasuryPeriod('today')">Hoy</button>
+              <button type="button" class="prj-pill active" data-tr-period="week" onclick="setTreasuryPeriod('week')">Esta Semana</button>
+              <button type="button" class="prj-pill" data-tr-period="quincena" onclick="setTreasuryPeriod('quincena')">Quincena</button>
+              <button type="button" class="prj-pill" data-tr-period="month" onclick="setTreasuryPeriod('month')">Este Mes</button>
+              <button type="button" class="prj-pill" data-tr-period="all" onclick="setTreasuryPeriod('all')">Todo</button>
+            </div>
+          </div>
+
+          <!-- Atajo Dictado / Lenguaje Natural -->
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center; background:#f8fafc; border:1px dashed #93c5fd; border-radius:10px; padding:0.55rem 0.75rem; margin-bottom:0.75rem;">
+            <span style="font-size:0.76rem; font-weight:800; color:#1d4ed8;">⚡ Registro exprés:</span>
+            <input type="text" id="tr-smart-input" class="form-input no-uppercase" placeholder='Ej: "comi 180 tacos efectivo" · "gusto 320 cafe transferencia" · "pague 650 didi transferencia" · "corte extra 1200 efectivo"' style="flex:1; min-width:260px; font-size:0.81rem; background:#ffffff;" onkeydown="if(event.key==='Enter'){event.preventDefault(); applySmartTreasuryInput();}">
+            <button type="button" class="btn btn-primary btn-sm" onclick="applySmartTreasuryInput()" style="background:#1d4ed8; border-color:#1d4ed8; font-weight:800;">⚡ Registrar Rápido</button>
+          </div>
+
+          <!-- Formulario Estructurado 1 línea -->
+          <form onsubmit="submitTreasuryMovement(event)" style="display:grid; grid-template-columns:122px 150px 132px 140px 1fr 112px auto; gap:0.45rem; align-items:end; margin-bottom:0.9rem;">
+            <div>
+              <label style="font-size:0.69rem; font-weight:700; color:#475569; display:block;">Fecha</label>
+              <input type="date" id="tr-mov-date" class="form-input" style="width:100%; font-size:0.77rem;" required>
+            </div>
+            <div>
+              <label style="font-size:0.69rem; font-weight:700; color:#475569; display:block;">Tipo / Destino</label>
+              <select id="tr-mov-type" class="form-select" style="width:100%; font-size:0.77rem; font-weight:700;">
+                <option value="hormiga">🍔 Comida / Gustito</option>
+                <option value="corriente">🏠 Gasto Corriente</option>
+                <option value="sueldo">👤 Mi Sueldo / Retiro</option>
+                <option value="tarjeta">💳 Abono Tarjeta / Crédito</option>
+                <option value="ahorro">🛡️ Pasar a Ahorro</option>
+                <option value="negocio_gasto">🔧 Gasto Operativo Negocio</option>
+                <option value="ingreso">➕ Ingreso Directo / Extra</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.69rem; font-weight:700; color:#475569; display:block;">Bolsa / Método</label>
+              <select id="tr-mov-wallet" class="form-select" style="width:100%; font-size:0.77rem; font-weight:700;">
+                <option value="efectivo">💵 Efectivo</option>
+                <option value="banco">🏦 Transferencia / Banco</option>
+                <option value="tarjeta">💳 Con Tarjeta Crédito</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.69rem; font-weight:700; color:#475569; display:block;">Categoría</label>
+              <input type="text" id="tr-mov-cat" class="form-input no-uppercase" placeholder="Comida, Café, Luz..." style="width:100%; font-size:0.77rem;">
+            </div>
+            <div>
+              <label style="font-size:0.69rem; font-weight:700; color:#475569; display:block;">Concepto / Nota</label>
+              <input type="text" id="tr-mov-concept" class="form-input no-uppercase" placeholder="Ej. Comida del día, Gustito, Abono Coppel..." style="width:100%; font-size:0.77rem;" required>
+            </div>
+            <div>
+              <label style="font-size:0.69rem; font-weight:700; color:#475569; display:block;">Monto MXN</label>
+              <input type="number" id="tr-mov-amount" class="form-input" min="0.01" step="0.01" placeholder="0.00" style="width:100%; font-size:0.79rem; font-weight:800;" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm" style="background:#16a34a; border-color:#16a34a; font-weight:800; min-height:36px;">+ Anotar</button>
+          </form>
+
+          <!-- Resumen del periodo + Tabla -->
+          <div id="treasury-period-summary" style="margin-bottom:0.75rem;"></div>
+          <div class="prj-table-wrap">
+            <table class="crm-table" style="width:100%; font-size:0.79rem;">
+              <thead>
+                <tr>
+                  <th style="width:94px;">Fecha</th>
+                  <th style="width:130px;">Origen / Tipo</th>
+                  <th style="width:130px;">Bolsa</th>
+                  <th style="width:120px;">Categoría</th>
+                  <th>Concepto</th>
+                  <th style="width:115px; text-align:right;">Monto</th>
+                  <th style="width:52px; text-align:center;"></th>
+                </tr>
+              </thead>
+              <tbody id="treasury-flow-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -6675,6 +6807,9 @@ CLABE: 722969010514249300</textarea>
       <button type="button" class="mobile-more-btn" id="bnav-more-payables" onclick="closeMobileMoreMenu(); switchTab('payables')" style="color:#7e22ce; background:#faf5ff; font-weight:800;">
         💸 Cuentas por Pagar (Compras / Gastos)
       </button>
+      <button type="button" class="mobile-more-btn" id="bnav-more-treasury" onclick="closeMobileMoreMenu(); switchTab('treasury')" style="color:#065f46; background:#ecfdf5; font-weight:800;">
+        💵 Flujo Diario, Tarjetas y Salud Financiera
+      </button>
       <button type="button" class="mobile-more-btn" id="btn-mobile-more-bio" onclick="handleMobileMoreBioClick()" style="color:#0284c7; font-weight:700;">
         👆 Configurar Huella Digital (Teléfono)
       </button>
@@ -6744,7 +6879,7 @@ CLABE: 722969010514249300</textarea>
             <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Concepto / Folio de Factura o Remisión:</label>
             <input type="text" id="pay-modal-concept" class="form-input no-uppercase" placeholder="Ej. Factura F-4821 · 4 cámaras Hikvision + UTP" style="width:100%;" required>
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.65rem;">
             <div>
               <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Monto Total MXN:</label>
               <input type="number" id="pay-modal-amount" class="form-input" min="0" step="0.01" placeholder="0.00" style="width:100%; font-weight:900; color:#7e22ce;" required>
@@ -6752,8 +6887,16 @@ CLABE: 722969010514249300</textarea>
             <div>
               <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Estatus de Pago:</label>
               <select id="pay-modal-status" class="form-select" style="width:100%; font-weight:800;">
-                <option value="Por pagar">⏳ Por pagar (Saldo pendiente)</option>
-                <option value="Pagado">✅ Pagado / Liquidado</option>
+                <option value="Por pagar">⏳ Por pagar</option>
+                <option value="Pagado">✅ Pagado</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Bolsa / Forma Pago:</label>
+              <select id="pay-modal-wallet" class="form-select" style="width:100%; font-weight:700;">
+                <option value="banco">🏦 Banco / Transf.</option>
+                <option value="efectivo">💵 Efectivo</option>
+                <option value="tarjeta">💳 Tarjeta Crédito</option>
               </select>
             </div>
           </div>
@@ -6767,6 +6910,147 @@ CLABE: 722969010514249300</textarea>
         <div class="modal-footer" style="padding:0.8rem 1.1rem; display:flex; justify-content:flex-end; gap:0.5rem; background:#f8fafc;">
           <button type="button" class="btn btn-outline" onclick="closeModal('modal-payable-entry')">Cancelar</button>
           <button type="submit" class="btn btn-primary" style="background:#7e22ce; border-color:#7e22ce; font-weight:800;">💾 Guardar en CxP</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TARJETA, CRÉDITO QUINCENAL O GASTO CORRIENTE -->
+  <div class="modal-backdrop no-print" id="modal-obligation-entry">
+    <div class="modal-box" style="max-width:560px; background:#ffffff; border-radius:14px; overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#92400e,#d97706); color:#ffffff;">
+        <div>
+          <h3 id="obl-modal-title" style="color:#ffffff; margin:0; font-size:1.05rem;">💳 Tarjeta / Crédito / Gasto Corriente</h3>
+          <div style="font-size:0.74rem; color:#fef3c7;">Controla fechas de corte, pagos quincenales (Nova, Kueski, Coppel, DiDi) y vencimientos</div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('modal-obligation-entry')" style="color:#ffffff;">✕</button>
+      </div>
+      <form onsubmit="saveObligationModal(event)" style="margin:0;">
+        <div class="modal-body" style="padding:1.1rem; display:flex; flex-direction:column; gap:0.72rem;">
+          <input type="hidden" id="obl-modal-id">
+          <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:0.65rem;">
+            <div>
+              <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Nombre (Tarjeta, Crédito o Gasto):</label>
+              <input type="text" id="obl-modal-name" class="form-input no-uppercase" placeholder="Ej. DiDi Card, Coppel Ropa, Nova Card, Kueski Pay..." style="width:100%; font-weight:700;" required>
+            </div>
+            <div>
+              <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Tipo / Frecuencia:</label>
+              <select id="obl-modal-freq" class="form-select" onchange="toggleObligationFields()" style="width:100%; font-weight:700;">
+                <option value="tarjeta_mensual">💳 Tarjeta Crédito (Corte + Límite Mensual)</option>
+                <option value="quincenal">🗓️ Crédito Quincenal (15 y último de mes)</option>
+                <option value="catorcenal">📆 Cada 14 días (Bi-semanal)</option>
+                <option value="mensual">🏠 Crédito / Gasto Corriente Mensual</option>
+                <option value="semanal">⚡ Pago Semanal</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.65rem;">
+            <div>
+              <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Pago por cuota / mes ($):</label>
+              <input type="number" id="obl-modal-installment" class="form-input" min="0" step="0.01" placeholder="Ej. 850" style="width:100%; font-weight:900; color:#b45309;" required>
+            </div>
+            <div>
+              <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Deuda total restante ($):</label>
+              <input type="number" id="obl-modal-balance" class="form-input" min="0" step="0.01" placeholder="Opcional si aplica" style="width:100%; font-weight:800; color:#dc2626;">
+            </div>
+            <div>
+              <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Bolsa habitual de pago:</label>
+              <select id="obl-modal-wallet" class="form-select" style="width:100%; font-weight:700;">
+                <option value="banco">🏦 Transferencia / Banco</option>
+                <option value="efectivo">💵 Efectivo</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.65rem;">
+            <div id="obl-cutoff-wrap">
+              <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Día de corte (1–31):</label>
+              <input type="number" id="obl-modal-cutoff-day" class="form-input" min="1" max="31" placeholder="Ej. 5 o 15" style="width:100%; font-weight:800;">
+            </div>
+            <div id="obl-payday-wrap">
+              <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Día límite pago (1–31):</label>
+              <input type="number" id="obl-modal-pay-day" class="form-input" min="1" max="31" placeholder="Ej. 25" style="width:100%; font-weight:800;">
+            </div>
+            <div>
+              <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Próxima fecha de pago:</label>
+              <input type="date" id="obl-modal-next-due" class="form-input" style="width:100%; font-weight:800;" required>
+            </div>
+          </div>
+          <div>
+            <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Notas (ej. "Ropa 6 quincenas", "Pagar para no generar intereses"):</label>
+            <input type="text" id="obl-modal-notes" class="form-input no-uppercase" placeholder="Notas útiles..." style="width:100%;">
+          </div>
+        </div>
+        <div class="modal-footer" style="padding:0.8rem 1.1rem; display:flex; justify-content:flex-end; gap:0.5rem; background:#f8fafc;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modal-obligation-entry')">Cancelar</button>
+          <button type="submit" class="btn btn-primary" style="background:#d97706; border-color:#d97706; font-weight:800;">💾 Guardar Obligación</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURAR SALDOS INICIALES Y PORCENTAJES DE SALUD FINANCIERA -->
+  <div class="modal-backdrop no-print" id="modal-treasury-config">
+    <div class="modal-box" style="max-width:540px; background:#ffffff; border-radius:14px; overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#065f46,#047857); color:#ffffff;">
+        <div>
+          <h3 style="color:#ffffff; margin:0; font-size:1.05rem;">⚙️ Saldos Iniciales y Regla de Reparto %</h3>
+          <div style="font-size:0.74rem; color:#d1fae5;">Ajusta cuánto dinero real tienes al arrancar y cómo repartir tus ganancias</div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('modal-treasury-config')" style="color:#ffffff;">✕</button>
+      </div>
+      <form onsubmit="saveTreasuryConfigModal(event)" style="margin:0;">
+        <div class="modal-body" style="padding:1.1rem; display:flex; flex-direction:column; gap:0.8rem;">
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:0.75rem;">
+            <div style="font-size:0.78rem; font-weight:800; color:#0f172a; margin-bottom:0.5rem;">1. Saldos Iniciales de Arranque (MXN):</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.6rem;">
+              <div>
+                <label style="font-size:0.72rem; font-weight:700; color:#334155;">💵 Efectivo inicial:</label>
+                <input type="number" id="tr-cfg-init-cash" class="form-input" step="0.01" style="width:100%; font-weight:800;">
+              </div>
+              <div>
+                <label style="font-size:0.72rem; font-weight:700; color:#334155;">🏦 Banco inicial:</label>
+                <input type="number" id="tr-cfg-init-bank" class="form-input" step="0.01" style="width:100%; font-weight:800;">
+              </div>
+              <div>
+                <label style="font-size:0.72rem; font-weight:700; color:#334155;">🛡️ Ahorro previo:</label>
+                <input type="number" id="tr-cfg-init-savings" class="form-input" step="0.01" style="width:100%; font-weight:800;">
+              </div>
+            </div>
+          </div>
+
+          <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:0.75rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.5rem;">
+              <span style="font-size:0.78rem; font-weight:800; color:#065f46;">2. Porcentajes recomendados sobre Utilidad Libre:</span>
+              <div style="display:flex; gap:0.3rem; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="applyTreasuryPreset('balanced')" style="font-size:0.68rem;">⚖️ Equilibrado</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="applyTreasuryPreset('growth')" style="font-size:0.68rem;">🚀 Crecer Negocio</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="applyTreasuryPreset('debt')" style="font-size:0.68rem;">💳 Pagar Deudas</button>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem;">
+              <div>
+                <label style="font-size:0.72rem; font-weight:700; color:#334155;">🧾 Reserva Fiscal / SAT (%):</label>
+                <input type="number" id="tr-cfg-pct-tax" class="form-input" min="0" max="100" step="1" style="width:100%; font-weight:800;">
+              </div>
+              <div>
+                <label style="font-size:0.72rem; font-weight:700; color:#334155;">📦 Negocio / Reinversión (%):</label>
+                <input type="number" id="tr-cfg-pct-biz" class="form-input" min="0" max="100" step="1" style="width:100%; font-weight:800;">
+              </div>
+              <div>
+                <label style="font-size:0.72rem; font-weight:700; color:#334155;">🛡️ Ahorro Blindado (%):</label>
+                <input type="number" id="tr-cfg-pct-save" class="form-input" min="0" max="100" step="1" style="width:100%; font-weight:800;">
+              </div>
+              <div>
+                <label style="font-size:0.72rem; font-weight:700; color:#334155;">👤 Tu Sueldo / Personal (%):</label>
+                <input type="number" id="tr-cfg-pct-owner" class="form-input" min="0" max="100" step="1" style="width:100%; font-weight:800;">
+              </div>
+            </div>
+            <div style="font-size:0.71rem; color:#047857; margin-top:0.45rem;">La suma ideal de los 4 porcentajes es <strong>100%</strong>. Recomendado base GASO: 15% Fiscal + 20% Negocio + 15% Ahorro + 50% Para Ti.</div>
+          </div>
+        </div>
+        <div class="modal-footer" style="padding:0.8rem 1.1rem; display:flex; justify-content:flex-end; gap:0.5rem; background:#f8fafc;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modal-treasury-config')">Cancelar</button>
+          <button type="submit" class="btn btn-primary" style="background:#047857; border-color:#047857; font-weight:800;">💾 Guardar Configuración</button>
         </div>
       </form>
     </div>
@@ -7411,6 +7695,7 @@ CLABE: 722969010514249300</textarea>
     let crmClients = [];
     let projectsHistory = [];
     let payablesHistory = [];
+    let financeRecords = [];
     let laborCatalog = [];
     let storeProducts = [];
 
@@ -7969,7 +8254,7 @@ CLABE: 722969010514249300</textarea>
     function updateHubSubnav(tabName) {
       const nav = document.getElementById('hub-subnav');
       if (!nav) return;
-      const isHubTab = ['dashboard', 'crm', 'projects', 'payables'].includes(tabName);
+      const isHubTab = ['dashboard', 'crm', 'projects', 'payables', 'treasury'].includes(tabName);
       const isTecnico = !!(currentAuthUser && currentAuthUser.role === 'TECNICO');
       const isSuper = !currentAuthUser || currentAuthUser.role === 'SUPERADMIN';
       nav.classList.toggle('visible', isHubTab && !isTecnico);
@@ -7977,8 +8262,10 @@ CLABE: 722969010514249300</textarea>
 
       const pDash = document.getElementById('hub-pill-dashboard');
       const pPay = document.getElementById('hub-pill-payables');
+      const pTre = document.getElementById('hub-pill-treasury');
       if (pDash) pDash.style.display = isSuper ? 'inline-flex' : 'none';
       if (pPay) pPay.style.display = isSuper ? 'inline-flex' : 'none';
+      if (pTre) pTre.style.display = isSuper ? 'inline-flex' : 'none';
 
       document.querySelectorAll('#hub-subnav .hub-pill').forEach(b => b.classList.remove('active'));
       const activePill = document.getElementById('hub-pill-' + tabName);
@@ -7988,7 +8275,8 @@ CLABE: 722969010514249300</textarea>
         dashboard: 'Métricas & Flujo General',
         crm: 'Clientes & CRM',
         projects: 'Cuentas por Cobrar (CxC)',
-        payables: 'Cuentas por Pagar (CxP)'
+        payables: 'Cuentas por Pagar (CxP)',
+        treasury: 'Flujo Diario, Tarjetas & Salud Financiera'
       };
       const bc = document.getElementById('hub-breadcrumb-active');
       if (bc) bc.textContent = labels[tabName] || 'Centro de Control';
@@ -8017,8 +8305,8 @@ CLABE: 722969010514249300</textarea>
         showToast("La Caja Fuerte es exclusiva para el Superusuario.");
         return;
       }
-      if ((tabName === 'dashboard' || tabName === 'payables') && currentAuthUser && currentAuthUser.role !== 'SUPERADMIN') {
-        showToast("El Dashboard financiero y Cuentas por Pagar son exclusivos para el Superusuario.");
+      if ((tabName === 'dashboard' || tabName === 'payables' || tabName === 'treasury') && currentAuthUser && currentAuthUser.role !== 'SUPERADMIN') {
+        showToast("El módulo financiero es exclusivo para el Superusuario.");
         return;
       }
       if (tabName === 'crm' && currentAuthUser && currentAuthUser.role === 'COTIZADOR') {
@@ -8035,7 +8323,7 @@ CLABE: 722969010514249300</textarea>
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
 
       const isSuper = !currentAuthUser || currentAuthUser.role === 'SUPERADMIN';
-      const isHubTab = ['dashboard', 'crm', 'projects', 'payables'].includes(tabName);
+      const isHubTab = ['dashboard', 'crm', 'projects', 'payables', 'treasury'].includes(tabName);
       const topKey = (isSuper && isHubTab) ? 'dashboard' : tabName;
       const activeBtn = document.getElementById('tab-btn-' + topKey);
       const activeBnav = document.getElementById('bnav-btn-' + topKey);
@@ -8054,6 +8342,9 @@ CLABE: 722969010514249300</textarea>
       }
       if (tabName === 'payables' && typeof renderPayablesView === 'function') {
         renderPayablesView();
+      }
+      if (tabName === 'treasury' && typeof renderTreasuryView === 'function') {
+        renderTreasuryView();
       }
       if (tabName === 'cotizador') {
         setTimeout(updateQRStamp, 100);
@@ -8129,6 +8420,10 @@ CLABE: 722969010514249300</textarea>
       const storedPayables = safeStorage.getItem('gaso_payables_history');
       if (storedPayables) {
         try { payablesHistory = JSON.parse(storedPayables); } catch(e) { payablesHistory = []; }
+      }
+      const storedFin = safeStorage.getItem('gaso_finance_records');
+      if (storedFin) {
+        try { financeRecords = JSON.parse(storedFin); } catch(e) { financeRecords = []; }
       }
       try { initLaborCatalog(); } catch(e) {}
       try { seedInitialProjectsIfNeeded(false); } catch(e) {}
@@ -9860,6 +10155,7 @@ function updateDashboardKPIs() { renderDashboard(); }
         : { totalAmount: prjGastos, pendingAmount: 0, paidAmount: prjGastos, pendingCount: 0, totalCount: 0 };
       const netCashFlow = round2(prjCobrado - cxp.paidAmount);
       const netResult = round2(prjSub - cxp.totalAmount);
+      const trLed = typeof computeTreasuryLedger === 'function' ? computeTreasuryLedger() : { cashBal: 0, bankBal: 0, savingsBal: 0 };
       const flowAuditFindings = typeof computeTraceabilityFindings === 'function' ? computeTraceabilityFindings() : [];
 
       const flowchartHtml =
@@ -9921,11 +10217,12 @@ function updateDashboardKPIs() { renderDashboard(); }
             '</div>' +
             '<div class="flow-arrow">→</div>' +
             '<div class="flow-node" style="border-color:#0284c7; background:linear-gradient(180deg,#f0f9ff 0%,#ffffff 55px);">' +
-              '<div class="flow-node-title" style="color:#0369a1;"><span>4. Resultado Neto</span><span>Real</span></div>' +
+              '<div class="flow-node-title" style="color:#0369a1;"><span>4. Tesorería &amp; Neto</span><span>Real</span></div>' +
               '<div class="flow-node-val" style="color:' + (netResult >= 0 ? '#15803d' : '#dc2626') + ';">' + dashFmt(netResult) + '</div>' +
-              '<div class="flow-node-sub">Flujo caja real (Cobrado − Pagado): <b style="color:' + (netCashFlow >= 0 ? '#0284c7' : '#dc2626') + ';">' + dashFmt(netCashFlow) + '</b></div>' +
+              '<div class="flow-node-sub">💵 Efec: <b>' + dashFmt(trLed.cashBal) + '</b> · 🏦 Banco: <b>' + dashFmt(trLed.bankBal) + '</b><br>🛡️ Ahorro: <b>' + dashFmt(trLed.savingsBal) + '</b></div>' +
               '<div class="flow-node-actions">' +
-                '<button type="button" class="btn btn-primary btn-sm" onclick="runDashboardAIBrief()" style="font-size:0.7rem; padding:0.2rem 0.45rem; background:#4f46e5; border-color:#4f46e5;">✨ Analizar IA</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'treasury\')" style="font-size:0.7rem; padding:0.2rem 0.45rem; color:#065f46; border-color:#86efac; font-weight:800;">💵 Flujo y Tarjetas</button>' +
+                '<button type="button" class="btn btn-primary btn-sm" onclick="runDashboardAIBrief()" style="font-size:0.7rem; padding:0.2rem 0.45rem; background:#4f46e5; border-color:#4f46e5;">✨ IA</button>' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -11459,14 +11756,16 @@ function updateDashboardKPIs() { renderDashboard(); }
     function cloudStrip(o) { var x = Object.assign({}, o); delete x._u; return JSON.stringify(x); }
     function cloudDiff() {
       var snap = cloudSnapLoad(), first = !snap;
-      snap = snap || { c: {}, q: {}, p: {}, py: {} };
+      snap = snap || { c: {}, q: {}, p: {}, py: {}, fn: {} };
       var firstP = !snap.p;
       var firstPy = !snap.py;
+      var firstFn = !snap.fn;
       if (!snap.p) snap.p = {};
       if (!snap.py) snap.py = {};
+      if (!snap.fn) snap.fn = {};
       var now = Date.now();
-      var out = { clients: [], quotes: [], projects: [], payables: [], delClients: [], delQuotes: [], delProjects: [], delPayables: [], sentC: {}, sentQ: {}, sentP: {}, sentPy: {} };
-      var seenC = {}, seenQ = {}, seenP = {}, seenPy = {};
+      var out = { clients: [], quotes: [], projects: [], payables: [], financeRecords: [], delClients: [], delQuotes: [], delProjects: [], delPayables: [], delFinanceRecords: [], sentC: {}, sentQ: {}, sentP: {}, sentPy: {}, sentFn: {} };
+      var seenC = {}, seenQ = {}, seenP = {}, seenPy = {}, seenFn = {};
       crmClients.forEach(function(c) {
         if (!c || !c.name) return;
         if (!c.id) c.id = 'cli-' + now + '-' + Math.random().toString(36).slice(2, 6);
@@ -11505,6 +11804,15 @@ function updateDashboardKPIs() { renderDashboard(); }
           out.payables.push(py); out.sentPy[py.id] = h;
         }
       });
+      (financeRecords || []).forEach(function(fn) {
+        if (!fn || !fn.id) return;
+        seenFn[fn.id] = 1;
+        var h = cloudStrip(fn);
+        if (snap.fn[fn.id] !== h) {
+          fn._u = now;
+          out.financeRecords.push(fn); out.sentFn[fn.id] = h;
+        }
+      });
       if (!first) {
         Object.keys(snap.c).forEach(function(k) { if (!seenC[k]) out.delClients.push({ key: k, _d: now }); });
         Object.keys(snap.q).forEach(function(k) { if (!seenQ[k]) out.delQuotes.push({ key: k, _d: now }); });
@@ -11514,6 +11822,9 @@ function updateDashboardKPIs() { renderDashboard(); }
       }
       if (!firstPy) {
         Object.keys(snap.py).forEach(function(k) { if (!seenPy[k]) out.delPayables.push({ key: k, _d: now }); });
+      }
+      if (!firstFn) {
+        Object.keys(snap.fn).forEach(function(k) { if (!seenFn[k]) out.delFinanceRecords.push({ key: k, _d: now }); });
       }
       return out;
     }
@@ -11533,33 +11844,37 @@ function updateDashboardKPIs() { renderDashboard(); }
       try {
         var r = await fetch('/crm', { method: 'POST', credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ op: 'sync', clients: d.clients, quotes: d.quotes, projects: d.projects, payables: d.payables, delClients: d.delClients, delQuotes: d.delQuotes, delProjects: d.delProjects, delPayables: d.delPayables }) });
+          body: JSON.stringify({ op: 'sync', clients: d.clients, quotes: d.quotes, projects: d.projects, payables: d.payables, financeRecords: d.financeRecords, delClients: d.delClients, delQuotes: d.delQuotes, delProjects: d.delProjects, delPayables: d.delPayables, delFinanceRecords: d.delFinanceRecords }) });
         if (r.status === 401) { cloudStatus('Sesión expirada: inicia sesión de nuevo', 'err'); return false; }
         var s = null;
         try { s = await r.json(); } catch (e) {}
         if (!r.ok || !s || !s.status) throw new Error((s && s.message) || ('HTTP ' + r.status));
-        var snap = cloudSnapLoad() || { c: {}, q: {}, p: {}, py: {} };
+        var snap = cloudSnapLoad() || { c: {}, q: {}, p: {}, py: {}, fn: {} };
         if (!snap.p) snap.p = {};
         if (!snap.py) snap.py = {};
+        if (!snap.fn) snap.fn = {};
         Object.keys(d.sentC).forEach(function(k) { snap.c[k] = d.sentC[k]; });
         Object.keys(d.sentQ).forEach(function(k) { snap.q[k] = d.sentQ[k]; });
         Object.keys(d.sentP).forEach(function(k) { snap.p[k] = d.sentP[k]; });
         Object.keys(d.sentPy).forEach(function(k) { snap.py[k] = d.sentPy[k]; });
+        Object.keys(d.sentFn).forEach(function(k) { snap.fn[k] = d.sentFn[k]; });
         d.delClients.forEach(function(x) { delete snap.c[x.key]; });
         d.delQuotes.forEach(function(x) { delete snap.q[x.key]; });
         d.delProjects.forEach(function(x) { delete snap.p[x.key]; });
         d.delPayables.forEach(function(x) { delete snap.py[x.key]; });
+        d.delFinanceRecords.forEach(function(x) { delete snap.fn[x.key]; });
         cloudSnapSave(snap);
         if (s.folioSeq) window.__cloudFolioSeq = s.folioSeq;
         if (CLOUD.dirty) { clearTimeout(CLOUD.timer); CLOUD.timer = setTimeout(cloudSync, 300); return true; }
         var before = JSON.stringify([crmClients, quotesHistory]);
         var prevPrjMap = {};
         (projectsHistory || []).forEach(function(p) { if (p && p.id) prevPrjMap[p.id] = Number(p._u) || 0; });
-        var sc = Array.isArray(s.clients) ? s.clients : [], sq = Array.isArray(s.quotes) ? s.quotes : [], sp = Array.isArray(s.projects) ? s.projects : [], spy = Array.isArray(s.payables) ? s.payables : [];
+        var sc = Array.isArray(s.clients) ? s.clients : [], sq = Array.isArray(s.quotes) ? s.quotes : [], sp = Array.isArray(s.projects) ? s.projects : [], spy = Array.isArray(s.payables) ? s.payables : [], sfn = Array.isArray(s.financeRecords) ? s.financeRecords : [];
         crmClients.splice.apply(crmClients, [0, crmClients.length].concat(sc));
         quotesHistory.splice.apply(quotesHistory, [0, quotesHistory.length].concat(sq));
         projectsHistory.splice.apply(projectsHistory, [0, projectsHistory.length].concat(sp));
         payablesHistory.splice.apply(payablesHistory, [0, payablesHistory.length].concat(spy));
+        financeRecords.splice.apply(financeRecords, [0, financeRecords.length].concat(sfn));
         try { seedInitialProjectsIfNeeded(true); } catch (e) {}
         try {
           if (safeStorage.getItem('gaso_folios_aligned_v1') !== 'true') {
@@ -11568,21 +11883,24 @@ function updateDashboardKPIs() { renderDashboard(); }
         } catch (e) {}
         // Totales del CRM siempre desde cotizaciones (no confiar en lastFolio/totalQuoted guardados en el cliente).
         try { recomputeAllCRMStats(); } catch (e) {}
-        var ns = { c: {}, q: {}, p: {}, py: {} };
+        var ns = { c: {}, q: {}, p: {}, py: {}, fn: {} };
         crmClients.forEach(function(c) { if (c && c.id) ns.c[c.id] = cloudStrip(c); });
         quotesHistory.forEach(function(q) { if (q && q.number) ns.q[q.number] = cloudStrip(q); });
         projectsHistory.forEach(function(p) { if (p && p.id) ns.p[p.id] = cloudStrip(p); });
         payablesHistory.forEach(function(py) { if (py && py.id) ns.py[py.id] = cloudStrip(py); });
+        financeRecords.forEach(function(fn) { if (fn && fn.id) ns.fn[fn.id] = cloudStrip(fn); });
         cloudSnapSave(ns);
         safeStorage.setItem('gaso_crm_clients', JSON.stringify(crmClients));
         safeStorage.setItem('gaso_quotes_history', JSON.stringify(quotesHistory));
         safeStorage.setItem('gaso_projects_history', JSON.stringify(projectsHistory));
         safeStorage.setItem('gaso_payables_history', JSON.stringify(payablesHistory));
+        safeStorage.setItem('gaso_finance_records', JSON.stringify(financeRecords));
         try { refreshCRMViews(); } catch (e) {}
         try {
           updateProjectsBadge();
           if (document.getElementById('pane-dashboard')?.classList.contains('active')) renderDashboard();
           if (document.getElementById('pane-payables')?.classList.contains('active') && typeof renderPayablesView === 'function') renderPayablesView();
+          if (document.getElementById('pane-treasury')?.classList.contains('active') && typeof renderTreasuryView === 'function') renderTreasuryView();
           if (document.getElementById('pane-projects')?.classList.contains('active')) {
             if (typeof activeProjectId !== 'undefined' && activeProjectId) {
               const detView = document.getElementById('projects-detail-view');
@@ -11605,7 +11923,7 @@ function updateDashboardKPIs() { renderDashboard(); }
         // Si el recálculo corrigió totales o sembró proyectos base, súbelos a la nube en el siguiente ciclo.
         try {
           var d2 = cloudDiff();
-          if ((d2.clients && d2.clients.length) || (d2.quotes && d2.quotes.length) || (d2.projects && d2.projects.length) || (d2.payables && d2.payables.length)) {
+          if ((d2.clients && d2.clients.length) || (d2.quotes && d2.quotes.length) || (d2.projects && d2.projects.length) || (d2.payables && d2.payables.length) || (d2.financeRecords && d2.financeRecords.length)) {
             clearTimeout(CLOUD.timer);
             CLOUD.timer = setTimeout(cloudSync, 800);
           }
@@ -16143,6 +16461,8 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       if (bnavCrm) bnavCrm.style.display = (!isSuper && isVentas) ? "flex" : "none";
       const bnavPay = document.getElementById("bnav-more-payables");
       if (bnavPay) bnavPay.style.display = isSuper ? "block" : "none";
+      const bnavTre = document.getElementById("bnav-more-treasury");
+      if (bnavTre) bnavTre.style.display = isSuper ? "block" : "none";
 
       // Lock issuer fiscal/banking fields if not SUPERADMIN
       const issuerIds = ["company-name", "company-tagline", "company-rfc", "company-phone", "company-address", "company-email", "company-professional", "banking-details"];
@@ -16161,7 +16481,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       } else if (activePane) {
         if (activePane.id === "pane-users" && !isSuper) switchTab("cotizador");
         if (activePane.id === "pane-vault" && !isSuper) switchTab("cotizador");
-        if ((activePane.id === "pane-dashboard" || activePane.id === "pane-payables") && !isSuper) switchTab("cotizador");
+        if ((activePane.id === "pane-dashboard" || activePane.id === "pane-payables" || activePane.id === "pane-treasury") && !isSuper) switchTab("cotizador");
         if (activePane.id === "pane-crm" && isCotizador) switchTab("cotizador");
         if (activePane.id === "pane-projects" && isCotizador) switchTab("cotizador");
         updateHubSubnav(activePane.id.replace('pane-', ''));
@@ -19648,22 +19968,40 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       persistProjects();
     }
 
+    function inferPaymentWallet(pay) {
+      if (pay && pay.wallet) return pay.wallet;
+      const c = String((pay && pay.concept) || '').toLowerCase();
+      if (/\b(efectivo|cash)\b/.test(c)) return 'efectivo';
+      if (/(mercado pago|\bmp\b|tarjeta)/.test(c)) return 'mp';
+      return 'banco';
+    }
+
     function renderProjectPayments() {
       const p = getActiveProject();
       if (!p) return;
       const tbody = document.getElementById('prj-det-payments-tbody');
       if (!tbody) return;
       if (!p.payments.length) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:0.85rem; color:var(--gray-500);">Sin abonos registrados aún.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:0.85rem; color:var(--gray-500);">Sin abonos registrados aún.</td></tr>`;
         return;
       }
-      tbody.innerHTML = p.payments.map((pay, idx) => `
+      tbody.innerHTML = p.payments.map((pay, idx) => {
+        const w = inferPaymentWallet(pay);
+        return `
         <tr>
           <td><input type="date" class="form-input" value="${escPrj(pay.date || '')}" onchange="updateProjectPayment(${idx}, 'date', this.value)" style="width:100%; font-size:0.75rem; padding:0.25rem;"></td>
           <td><input type="text" class="form-input no-uppercase" value="${escPrj(pay.concept || '')}" placeholder="Anticipo, transferencia, efectivo..." oninput="updateProjectPayment(${idx}, 'concept', this.value)" style="width:100%; font-size:0.78rem; padding:0.25rem 0.45rem;"></td>
+          <td>
+            <select class="form-select" onchange="updateProjectPayment(${idx}, 'wallet', this.value)" style="width:100%; font-size:0.75rem; font-weight:700; padding:0.25rem 0.35rem;">
+              <option value="banco"${w === 'banco' ? ' selected' : ''}>🏦 Transferencia</option>
+              <option value="efectivo"${w === 'efectivo' ? ' selected' : ''}>💵 Efectivo</option>
+              <option value="mp"${w === 'mp' ? ' selected' : ''}>💳 Mercado Pago</option>
+            </select>
+          </td>
           <td><input type="number" class="form-input" value="${pay.amount ?? 0}" min="0" step="10" oninput="updateProjectPayment(${idx}, 'amount', this.value)" style="width:100%; text-align:right; font-weight:800; color:#15803d; font-size:0.79rem; padding:0.25rem;"></td>
           <td style="text-align:center;"><button type="button" class="btn btn-outline btn-sm" onclick="removeProjectPayment(${idx})" style="padding:0.15rem 0.35rem; color:#dc2626;">✕</button></td>
-        </tr>`).join('');
+        </tr>`;
+      }).join('');
     }
 
     function addProjectPayment(preset) {
@@ -19673,6 +20011,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       p.payments.push({
         date: (preset && preset.date) || today,
         concept: (preset && preset.concept) || (p.payments.length === 0 ? 'Anticipo recibido' : 'Abono aplicado'),
+        wallet: (preset && preset.wallet) || 'banco',
         amount: (preset && preset.amount) || 0
       });
       p._u = Date.now();
@@ -19881,6 +20220,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           category: py.category || 'Compra Directa',
           concept: py.concept || '',
           status: py.status === 'Por pagar' ? 'Por pagar' : 'Pagado',
+          wallet: py.wallet || 'banco',
           amount: parseFloat(py.amount) || 0
         });
       });
@@ -20015,6 +20355,8 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       document.getElementById('pay-modal-concept').value = (item && item.concept) || '';
       document.getElementById('pay-modal-amount').value = item ? (Number(item.amount) || 0) : '';
       document.getElementById('pay-modal-status').value = (item && item.status) || 'Por pagar';
+      const wEl = document.getElementById('pay-modal-wallet');
+      if (wEl) wEl.value = (item && item.wallet) || 'banco';
       if (sel) sel.value = (item && item.projectId) || '';
       openModal('modal-payable-entry');
     }
@@ -20031,6 +20373,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         concept: (document.getElementById('pay-modal-concept').value || '').trim(),
         amount: round2(parseFloat(document.getElementById('pay-modal-amount').value) || 0),
         status: document.getElementById('pay-modal-status').value || 'Por pagar',
+        wallet: document.getElementById('pay-modal-wallet')?.value || 'banco',
         projectId: document.getElementById('pay-modal-project').value || '',
         _u: Date.now()
       };
@@ -20073,7 +20416,654 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       persistPayables();
       renderPayablesView();
       if (document.getElementById('pane-dashboard')?.classList.contains('active')) renderDashboard();
+      if (document.getElementById('pane-treasury')?.classList.contains('active')) renderTreasuryView();
       showToast('🗑️ Registro eliminado de CxP.');
+    }
+
+    /* ---- MÓDULO TESORERÍA, FLUJO DIARIO/SEMANAL, TARJETAS Y SALUD FINANCIERA ---- */
+    let currentTreasuryPeriod = 'week';
+    let treasuryGuideSimMode = false;
+
+    function getTreasuryConfig() {
+      let cfg = (financeRecords || []).find(r => r && r.kind === 'cfg' && r.id === 'treasury-cfg');
+      if (!cfg) {
+        cfg = {
+          id: 'treasury-cfg', kind: 'cfg',
+          initCash: 0, initBank: 0, initSavings: 0,
+          pctTax: 15, pctBiz: 20, pctSave: 15, pctOwner: 50, _u: 0
+        };
+      }
+      return cfg;
+    }
+
+    function persistFinanceRecords() {
+      try { safeStorage.setItem('gaso_finance_records', JSON.stringify(financeRecords)); } catch(e) {}
+      try { cloudPushSoon(); } catch(e) {}
+    }
+
+    function setTreasuryPeriod(p) {
+      currentTreasuryPeriod = p || 'week';
+      document.querySelectorAll('#treasury-period-pills .prj-pill').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-tr-period') === currentTreasuryPeriod);
+      });
+      renderTreasuryView();
+    }
+
+    function getTreasuryDateRange(period) {
+      const now = new Date();
+      const iso = d => {
+        const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), da = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${da}`;
+      };
+      const todayStr = iso(now);
+      if (period === 'today') return { start: todayStr, end: todayStr, label: 'Hoy' };
+      if (period === 'week') {
+        const day = now.getDay();
+        const diffToMon = (day === 0 ? -6 : 1 - day);
+        const mon = new Date(now); mon.setDate(now.getDate() + diffToMon);
+        const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+        return { start: iso(mon), end: iso(sun), label: 'Esta Semana' };
+      }
+      if (period === 'quincena') {
+        const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+        const s = d <= 15 ? new Date(y, m, 1) : new Date(y, m, 16);
+        const e = d <= 15 ? new Date(y, m, 15) : new Date(y, m + 1, 0);
+        return { start: iso(s), end: iso(e), label: d <= 15 ? '1ra Quincena' : '2da Quincena' };
+      }
+      if (period === 'month') {
+        const y = now.getFullYear(), m = now.getMonth();
+        return { start: iso(new Date(y, m, 1)), end: iso(new Date(y, m + 1, 0)), label: 'Este Mes' };
+      }
+      return { start: '0000-00-00', end: '9999-12-31', label: 'Histórico Total' };
+    }
+
+    function computeTreasuryLedger() {
+      const cfg = getTreasuryConfig();
+      const timeline = [];
+      let cashBal = Number(cfg.initCash || 0);
+      let bankBal = Number(cfg.initBank || 0);
+      let savingsBal = Number(cfg.initSavings || 0);
+
+      // 1. Ingresos reales de Proyectos (CxC) separados por Efectivo vs Banco/Transferencia
+      (projectsHistory || []).forEach(p => {
+        if (!p || p.status === 'Cancelado') return;
+        const folio = typeof getProjectDisplayFolio === 'function' ? getProjectDisplayFolio(p) : ('N.º ' + (p.folioNum || ''));
+        (Array.isArray(p.payments) ? p.payments : []).forEach((pay, idx) => {
+          const amt = parseFloat(pay.amount) || 0;
+          if (amt <= 0) return;
+          const w = inferPaymentWallet(pay);
+          const isCash = w === 'efectivo';
+          if (isCash) cashBal += amt;
+          else bankBal += amt;
+          timeline.push({
+            source: 'cxc',
+            projectId: p.id,
+            date: pay.date || p.date || '',
+            type: 'ingreso',
+            typeLabel: '💰 Cobro Cliente',
+            wallet: isCash ? 'efectivo' : 'banco',
+            walletLabel: isCash ? '💵 Efectivo' : (w === 'mp' ? '💳 Mercado Pago' : '🏦 Transferencia'),
+            category: 'Ingreso CxC',
+            concept: `${folio} · ${p.clientName || 'Cliente'} (${pay.concept || 'Abono'})`,
+            amount: amt,
+            sign: 1
+          });
+        });
+      });
+
+      // 2. Compras / Gastos Pagados del negocio (CxP)
+      if (typeof computePayablesLedger === 'function') {
+        const cxp = computePayablesLedger();
+        cxp.rows.filter(r => r.status === 'Pagado' && r.amount > 0).forEach(r => {
+          const w = r.wallet || 'banco';
+          if (w === 'efectivo') cashBal -= r.amount;
+          else if (w === 'banco') bankBal -= r.amount;
+          timeline.push({
+            source: 'cxp',
+            projectId: r.projectId || '',
+            date: r.date || '',
+            type: 'negocio_gasto',
+            typeLabel: '💸 Compra CxP',
+            wallet: w,
+            walletLabel: w === 'efectivo' ? '💵 Efectivo' : (w === 'tarjeta' ? '💳 Tarjeta' : '🏦 Banco'),
+            category: r.category || 'Compra Negocio',
+            concept: `${r.vendor || 'Proveedor'} · ${r.concept || ''}`,
+            amount: r.amount,
+            sign: -1
+          });
+        });
+      }
+
+      // 3. Movimientos diarios / personales / tarjetas / ahorro (financeRecords kind === 'mov')
+      const movLabels = {
+        hormiga: '🍔 Comida / Gustito',
+        corriente: '🏠 Gasto Corriente',
+        sueldo: '👤 Mi Sueldo / Retiro',
+        tarjeta: '💳 Pago Tarjeta / Crédito',
+        ahorro: '🛡️ Depósito Ahorro',
+        negocio_gasto: '🔧 Gasto Negocio',
+        ingreso: '➕ Ingreso Extra'
+      };
+      (financeRecords || []).filter(r => r && r.kind === 'mov').forEach(mov => {
+        const amt = parseFloat(mov.amount) || 0;
+        if (amt <= 0) return;
+        const w = mov.wallet || 'efectivo';
+        const isInc = mov.type === 'ingreso';
+        if (isInc) {
+          if (w === 'efectivo') cashBal += amt;
+          else if (w === 'banco') bankBal += amt;
+        } else {
+          if (w === 'efectivo') cashBal -= amt;
+          else if (w === 'banco') bankBal -= amt;
+          if (mov.type === 'ahorro') savingsBal += amt;
+        }
+        timeline.push({
+          source: 'mov',
+          id: mov.id,
+          date: mov.date || '',
+          type: mov.type || 'hormiga',
+          typeLabel: movLabels[mov.type] || 'Movimiento',
+          wallet: w,
+          walletLabel: w === 'efectivo' ? '💵 Efectivo' : (w === 'tarjeta' ? '💳 Tarjeta' : '🏦 Banco'),
+          category: mov.category || 'General',
+          concept: mov.concept || '',
+          amount: amt,
+          sign: isInc ? 1 : -1
+        });
+      });
+
+      timeline.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      return {
+        cfg,
+        cashBal: round2(cashBal),
+        bankBal: round2(bankBal),
+        totalLiquid: round2(cashBal + bankBal),
+        savingsBal: round2(savingsBal),
+        timeline
+      };
+    }
+
+    function computeNextDueDate(obl) {
+      const baseStr = obl.nextDueDate || new Date().toISOString().slice(0, 10);
+      const base = new Date(baseStr + 'T12:00:00');
+      if (isNaN(base.getTime())) return new Date().toISOString().slice(0, 10);
+      const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (obl.freq === 'semanal') { base.setDate(base.getDate() + 7); return iso(base); }
+      if (obl.freq === 'catorcenal') { base.setDate(base.getDate() + 14); return iso(base); }
+      if (obl.freq === 'quincenal') {
+        const y = base.getFullYear(), m = base.getMonth(), d = base.getDate();
+        if (d < 15) return iso(new Date(y, m, 15));
+        const lastDay = new Date(y, m + 1, 0).getDate();
+        if (d < lastDay) return iso(new Date(y, m, lastDay));
+        return iso(new Date(y, m + 1, 15));
+      }
+      // mensual / tarjeta_mensual
+      const targetDay = parseInt(obl.payDay, 10) || base.getDate();
+      const nextMonth = new Date(base.getFullYear(), base.getMonth() + 1, 1, 12);
+      const maxD = new Date(nextMonth.getFullYear(), nextMonth.getMonth() + 1, 0).getDate();
+      nextMonth.setDate(Math.min(targetDay, maxD));
+      return iso(nextMonth);
+    }
+
+    function computeObligationMeta(obl) {
+      const today = new Date();
+      today.setHours(12, 0, 0, 0);
+      const due = new Date((obl.nextDueDate || new Date().toISOString().slice(0, 10)) + 'T12:00:00');
+      const diffDays = Math.round((due.getTime() - today.getTime()) / 86400000);
+      let urgency = 'ok';
+      let badge = `En ${diffDays} días`;
+      if (diffDays < 0) { urgency = 'danger'; badge = `Vencido hace ${Math.abs(diffDays)}d`; }
+      else if (diffDays === 0) { urgency = 'danger'; badge = '🔴 Vence HOY'; }
+      else if (diffDays <= 5) { urgency = 'warn'; badge = `⏳ En ${diffDays} día(s)`; }
+      else if (diffDays <= 15) { urgency = 'quincena'; badge = `🗓️ Esta quincena (${diffDays}d)`; }
+
+      let cutoffMsg = '';
+      if (obl.freq === 'tarjeta_mensual' && obl.cutoffDay) {
+        const curDay = today.getDate();
+        const cut = parseInt(obl.cutoffDay, 10);
+        const dc = cut - curDay;
+        if (dc === 0) cutoffMsg = '✂️ HOY ES TU CORTE';
+        else if (dc > 0 && dc <= 3) cutoffMsg = `✂️ Corte en ${dc} día(s) (día ${cut})`;
+        else cutoffMsg = `Corte día ${cut}`;
+      }
+      return { diffDays, urgency, badge, cutoffMsg };
+    }
+
+    function renderTreasuryView() {
+      const wGrid = document.getElementById('treasury-wallets-grid');
+      if (!wGrid) return;
+      const dateEl = document.getElementById('tr-mov-date');
+      if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
+
+      const led = computeTreasuryLedger();
+      const obligations = (financeRecords || []).filter(r => r && r.kind === 'obl');
+      let totalDebt = 0, due15Days = 0, dueCorriente15 = 0;
+      const urgentAlerts = [];
+      obligations.forEach(o => {
+        const inst = parseFloat(o.installment) || 0;
+        const bal = parseFloat(o.balance);
+        if (!isNaN(bal) && bal > 0) totalDebt += bal;
+        else if (o.freq !== 'mensual' || /tarjeta|coppel|didi|nova|kueski|credito|crédito/i.test(o.name || '')) totalDebt += inst;
+        const meta = computeObligationMeta(o);
+        if (meta.diffDays <= 15) {
+          due15Days += inst;
+          if (o.freq === 'mensual' && !/tarjeta|coppel|didi|nova|kueski|credito|crédito/i.test(o.name || '')) dueCorriente15 += inst;
+          urgentAlerts.push({ o, meta });
+        } else if (meta.cutoffMsg && (meta.cutoffMsg.includes('CORTE') || meta.cutoffMsg.includes('Corte en'))) {
+          urgentAlerts.push({ o, meta });
+        }
+      });
+
+      const cxpPending = typeof computePayablesLedger === 'function' ? computePayablesLedger().pendingAmount : 0;
+
+      wGrid.innerHTML = `
+        <div class="prj-kpi-card" style="border-left:4px solid #16a34a;">
+          <div class="prj-kpi-lbl">💵 Caja Efectivo (En Mano)</div>
+          <div class="prj-kpi-val" style="color:${led.cashBal >= 0 ? '#15803d' : '#dc2626'};">${fmtMXN(led.cashBal)}</div>
+          <div class="prj-kpi-sub">Lo que debes tener físico hoy (Inicial: ${fmtMXN(led.cfg.initCash)})</div>
+        </div>
+        <div class="prj-kpi-card" style="border-left:4px solid #0284c7;">
+          <div class="prj-kpi-lbl">🏦 Banco / Transferencias / MP</div>
+          <div class="prj-kpi-val" style="color:${led.bankBal >= 0 ? '#0284c7' : '#dc2626'};">${fmtMXN(led.bankBal)}</div>
+          <div class="prj-kpi-sub">Total líquido disponible: <strong>${fmtMXN(led.totalLiquid)}</strong></div>
+        </div>
+        <div class="prj-kpi-card" style="border-left:4px solid #d97706;">
+          <div class="prj-kpi-lbl">💳 Compromisos Tarjetas + CxP</div>
+          <div class="prj-kpi-val" style="color:#b45309;">${fmtMXN(due15Days + cxpPending)}</div>
+          <div class="prj-kpi-sub">15d Tarjetas/Créd: ${fmtMXN(due15Days)} · CxP Prov: ${fmtMXN(cxpPending)}</div>
+        </div>
+        <div class="prj-kpi-card" style="border-left:4px solid #7e22ce;">
+          <div class="prj-kpi-lbl">🛡️ Fondo de Ahorro Blindado</div>
+          <div class="prj-kpi-val" style="color:#7e22ce;">${fmtMXN(led.savingsBal)}</div>
+          <div class="prj-kpi-sub">Apartado fuera de gasto diario · Deuda créd.: ${fmtMXN(totalDebt)}</div>
+        </div>`;
+
+      // Periodo filtrado
+      const range = getTreasuryDateRange(currentTreasuryPeriod);
+      const periodItems = led.timeline.filter(t => t.date >= range.start && t.date <= range.end);
+      let perIn = 0, perBizOut = 0, perHormiga = 0, perCorriente = 0, perTarjeta = 0, perSueldo = 0, perAhorro = 0;
+      periodItems.forEach(t => {
+        if (t.sign > 0) perIn += t.amount;
+        else if (t.type === 'hormiga') perHormiga += t.amount;
+        else if (t.type === 'corriente') perCorriente += t.amount;
+        else if (t.type === 'tarjeta') perTarjeta += t.amount;
+        else if (t.type === 'sueldo') perSueldo += t.amount;
+        else if (t.type === 'ahorro') perAhorro += t.amount;
+        else perBizOut += t.amount;
+      });
+
+      // Render Guía "Te llevo de la mano"
+      renderTreasuryGuide({ led, range, perIn, perBizOut, perHormiga, perCorriente, perTarjeta, perSueldo, due15Days, cxpPending });
+
+      // Render Alertas & Lista de Obligaciones (Tarjetas / Quincenas)
+      const alertsEl = document.getElementById('treasury-obligations-alerts');
+      if (alertsEl) {
+        if (urgentAlerts.length) {
+          alertsEl.innerHTML = `<div style="background:#fff7ed; border:1px solid #fdba74; border-radius:9px; padding:0.55rem 0.75rem; font-size:0.78rem; color:#9a3412;">
+            <strong>🔔 Recordatorios activos de corte / pago:</strong> ` +
+            urgentAlerts.map(a => `<span style="display:inline-block; background:#ffffff; border:1px solid #fed7aa; border-radius:6px; padding:2px 7px; margin:2px 4px 2px 0; font-weight:700;">${escPrj(a.o.name)}: ${escPrj(a.meta.badge)} (${fmtMXN(a.o.installment)})${a.meta.cutoffMsg ? ' · ' + escPrj(a.meta.cutoffMsg) : ''}</span>`).join('') +
+            `</div>`;
+        } else {
+          alertsEl.innerHTML = '';
+        }
+      }
+
+      const oblEl = document.getElementById('treasury-obligations-list');
+      if (oblEl) {
+        if (!obligations.length) {
+          oblEl.innerHTML = `<div style="text-align:center; padding:1rem; color:#78350f; font-size:0.81rem; background:#fffbeb; border-radius:8px;">
+            Aún no registras tus tarjetas ni pagos quincenales. Usa los botones de arriba (<strong>+ DiDi Card</strong>, <strong>+ Coppel</strong>, <strong>+ Nova Card</strong>, <strong>+ Kueski Pay</strong>) para que el sistema te avise tus cortes y cuánto apartar.
+          </div>`;
+        } else {
+          const sortedObl = obligations.slice().sort((a, b) => String(a.nextDueDate || '').localeCompare(String(b.nextDueDate || '')));
+          oblEl.innerHTML = `<div class="prj-table-wrap"><table class="crm-table" style="width:100%; font-size:0.78rem;">
+            <thead><tr><th>Tarjeta / Crédito / Gasto</th><th>Frecuencia y Corte</th><th>Próximo Pago</th><th style="text-align:right;">Cuota / Pago</th><th style="text-align:right;">Deuda Restante</th><th style="text-align:center;">Acciones</th></tr></thead>
+            <tbody>${sortedObl.map(o => {
+              const meta = computeObligationMeta(o);
+              const badgeColor = meta.urgency === 'danger' ? '#dc2626' : (meta.urgency === 'warn' ? '#d97706' : (meta.urgency === 'quincena' ? '#0284c7' : '#15803d'));
+              const freqTxt = { tarjeta_mensual: 'Tarjeta Mensual', quincenal: 'Quincenal (15/30)', catorcenal: 'Cada 14 días', mensual: 'Mensual', semanal: 'Semanal' }[o.freq] || o.freq;
+              return `<tr>
+                <td><strong>${escPrj(o.name)}</strong>${o.notes ? `<div style="font-size:0.7rem; color:#64748b;">${escPrj(o.notes)}</div>` : ''}</td>
+                <td><div>${escPrj(freqTxt)}</div>${meta.cutoffMsg ? `<div style="font-size:0.7rem; font-weight:800; color:#7c2d12;">${escPrj(meta.cutoffMsg)}</div>` : ''}</td>
+                <td><div style="font-weight:700;">${escPrj(o.nextDueDate || '-')}</div><span style="font-size:0.7rem; font-weight:800; color:${badgeColor};">${escPrj(meta.badge)}</span></td>
+                <td style="text-align:right; font-weight:900; color:#b45309;">${fmtMXN(o.installment)}</td>
+                <td style="text-align:right; color:#475569;">${Number(o.balance) > 0 ? fmtMXN(o.balance) : '—'}</td>
+                <td style="text-align:center; white-space:nowrap;">
+                  <button type="button" class="btn btn-success btn-sm" onclick="payObligationNow('${escPrj(o.id)}')" style="font-size:0.71rem; padding:0.2rem 0.45rem; background:#16a34a; border-color:#16a34a; font-weight:800;">✅ Pagar</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="openObligationModal('${escPrj(o.id)}')" style="font-size:0.71rem; padding:0.2rem 0.4rem;">✏️</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="deleteObligation('${escPrj(o.id)}')" style="font-size:0.71rem; padding:0.2rem 0.4rem; color:#dc2626;">✕</button>
+                </td>
+              </tr>`;
+            }).join('')}</tbody></table></div>`;
+        }
+      }
+
+      // Render Resumen Periodo + Tabla Flujo
+      const sumEl = document.getElementById('treasury-period-summary');
+      if (sumEl) {
+        const netPeriod = round2(perIn - (perBizOut + perHormiga + perCorriente + perTarjeta + perSueldo + perAhorro));
+        sumEl.innerHTML = `<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:0.5rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:0.65rem 0.8rem; font-size:0.76rem;">
+          <div><div style="color:#64748b; font-weight:700;">Ingresos (${escPrj(range.label)})</div><div style="font-size:0.95rem; font-weight:900; color:#15803d;">+${fmtMXN(perIn)}</div></div>
+          <div><div style="color:#64748b; font-weight:700;">Negocio / CxP</div><div style="font-size:0.95rem; font-weight:900; color:#7e22ce;">-${fmtMXN(perBizOut)}</div></div>
+          <div><div style="color:#64748b; font-weight:700;">Tarjetas + Corrientes</div><div style="font-size:0.95rem; font-weight:900; color:#b45309;">-${fmtMXN(perTarjeta + perCorriente)}</div></div>
+          <div><div style="color:#64748b; font-weight:700;">🍔 Comida / Gustitos</div><div style="font-size:0.95rem; font-weight:900; color:#dc2626;">-${fmtMXN(perHormiga)}</div></div>
+          <div><div style="color:#64748b; font-weight:700;">👤 Sueldo / 🛡️ Ahorro</div><div style="font-size:0.95rem; font-weight:900; color:#0284c7;">${fmtMXN(perSueldo + perAhorro)}</div></div>
+          <div><div style="color:#64748b; font-weight:700;">Balance Periodo</div><div style="font-size:0.95rem; font-weight:900; color:${netPeriod >= 0 ? '#15803d' : '#dc2626'};">${fmtMXN(netPeriod)}</div></div>
+        </div>`;
+      }
+
+      const tbody = document.getElementById('treasury-flow-tbody');
+      if (tbody) {
+        if (!periodItems.length) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:1.5rem; color:#64748b;">Sin movimientos en <strong>${escPrj(range.label)}</strong>. Usa "+ Anotar" o registra abonos en Proyectos.</td></tr>`;
+        } else {
+          tbody.innerHTML = periodItems.map(t => `
+            <tr>
+              <td style="white-space:nowrap;">${escPrj(t.date || '-')}</td>
+              <td><span style="font-weight:700;">${escPrj(t.typeLabel)}</span></td>
+              <td>${escPrj(t.walletLabel)}</td>
+              <td style="font-size:0.74rem; color:#475569;">${escPrj(t.category)}</td>
+              <td>${escPrj(t.concept)}</td>
+              <td style="text-align:right; font-weight:900; color:${t.sign > 0 ? '#15803d' : '#b91c1c'};">${t.sign > 0 ? '+' : '-'}${fmtMXN(t.amount)}</td>
+              <td style="text-align:center;">${t.source === 'mov' ? `<button type="button" class="btn btn-outline btn-sm" onclick="deleteTreasuryMovement('${escPrj(t.id)}')" style="padding:0.15rem 0.38rem; color:#dc2626; font-size:0.7rem;" title="Eliminar movimiento">✕</button>` : (t.projectId ? `<button type="button" class="btn btn-outline btn-sm" onclick="switchTab('projects'); openProjectDetail('${escPrj(t.projectId)}')" style="padding:0.15rem 0.38rem; font-size:0.7rem;" title="Ver en Proyecto">📂</button>` : '—')}</td>
+            </tr>`).join('');
+        }
+      }
+    }
+
+    function renderTreasuryGuide(ctx) {
+      const box = document.getElementById('treasury-guide-card');
+      if (!box) return;
+      const cfg = ctx.cfg;
+      const realGross = round2(ctx.perIn);
+      const realCost = round2(ctx.perBizOut);
+      const simIncomeInput = document.getElementById('tr-sim-income');
+      const simCostInput = document.getElementById('tr-sim-cost');
+      const gross = treasuryGuideSimMode ? (parseFloat(simIncomeInput?.value) || 10000) : realGross;
+      const cost = treasuryGuideSimMode ? (parseFloat(simCostInput?.value) || 0) : realCost;
+      const netGain = round2(Math.max(0, gross - cost));
+
+      const pTax = Number(cfg.pctTax ?? 15);
+      const pBiz = Number(cfg.pctBiz ?? 20);
+      const pSave = Number(cfg.pctSave ?? 15);
+      const pOwn = Number(cfg.pctOwner ?? 50);
+      const pSum = Math.max(1, pTax + pBiz + pSave + pOwn);
+
+      const amtTax = round2(netGain * (pTax / pSum));
+      const amtBiz = round2(netGain * (pBiz / pSum));
+      const amtSave = round2(netGain * (pSave / pSum));
+      const amtOwner = round2(netGain * (pOwn / pSum));
+
+      const creditBudget = round2(ctx.due15Days);
+      const hormigaSpent = round2(ctx.perHormiga);
+      const sueldoTaken = round2(ctx.perSueldo);
+      const ownerFree = round2(amtOwner - creditBudget - hormigaSpent - sueldoTaken);
+      const healthMsg = netGain <= 0
+        ? 'Registra cobros o activa el simulador (ej. $10,000) para ver paso a paso cuánto guardar.'
+        : (ownerFree >= 0
+            ? `✅ Vas sano: después de apartar Negocio, SAT, Ahorro y tus Tarjetas/Quincenas (${fmtMXN(creditBudget)}), aún te quedan <strong>${fmtMXN(ownerFree)}</strong> libres para comida/gustitos o pago personal.`
+            : `⚠️ Cuidado: tus compromisos de Tarjetas/Quincenas + comida/retiros superan tu parte personal por <strong>${fmtMXN(Math.abs(ownerFree))}</strong>. Frena gastos hormiga o cobra saldos pendientes CxC.`);
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.55rem; margin-bottom:0.75rem;">
+          <div>
+            <h3 style="margin:0; font-size:1.02rem; color:#065f46;">🧭 Guía "Te Llevo de la Mano" — Qué hacer con lo que cobraste (${escPrj(treasuryGuideSimMode ? 'Simulador' : ctx.range.label)})</h3>
+            <div style="font-size:0.75rem; color:#047857;">Regla recomendada: <b>${pTax}%</b> SAT · <b>${pBiz}%</b> Negocio · <b>${pSave}%</b> Ahorro · <b>${pOwn}%</b> Para Ti (de la utilidad libre después de costo/material).</div>
+          </div>
+          <div style="display:flex; gap:0.35rem; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm ${!treasuryGuideSimMode ? 'btn-primary' : 'btn-outline'}" onclick="treasuryGuideSimMode=false; renderTreasuryView();" style="font-size:0.74rem;">📊 Mis Cobros Reales (${fmtMXN(realGross)})</button>
+            <button type="button" class="btn btn-sm ${treasuryGuideSimMode ? 'btn-primary' : 'btn-outline'}" onclick="treasuryGuideSimMode=true; renderTreasuryView();" style="font-size:0.74rem; background:${treasuryGuideSimMode ? '#047857' : ''}; border-color:#047857;">🧮 Simular Cobro (ej. $10,000)</button>
+          </div>
+        </div>
+        ${treasuryGuideSimMode ? `
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:end; background:#ffffff; border:1px solid #86efac; border-radius:10px; padding:0.65rem 0.85rem; margin-bottom:0.75rem;">
+          <div>
+            <label style="font-size:0.72rem; font-weight:700; color:#334155; display:block;">Si cobraste hoy ($ MXN):</label>
+            <input type="number" id="tr-sim-income" class="form-input" value="${gross}" min="0" step="100" oninput="renderTreasuryView()" style="width:155px; font-weight:900; color:#15803d;">
+          </div>
+          <div>
+            <label style="font-size:0.72rem; font-weight:700; color:#334155; display:block;">Material / Proveedor que costó ($):</label>
+            <input type="number" id="tr-sim-cost" class="form-input" value="${cost}" min="0" step="100" oninput="renderTreasuryView()" style="width:170px; font-weight:800; color:#7e22ce;">
+          </div>
+          <div style="font-size:0.78rem; color:#065f46;"><strong>Ganancia Neta a repartir: ${fmtMXN(netGain)}</strong></div>
+        </div>` : ''}
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:0.6rem; margin-bottom:0.65rem;">
+          <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:0.6rem 0.75rem;">
+            <div style="font-size:0.7rem; font-weight:800; color:#64748b;">1. MATERIAL / PROVEEDORES</div>
+            <div style="font-size:1.05rem; font-weight:900; color:#475569;">${fmtMXN(cost)}</div>
+            <div style="font-size:0.7rem; color:#64748b;">Utilidad libre: <b>${fmtMXN(netGain)}</b></div>
+          </div>
+          <div style="background:#ffffff; border:1px solid #93c5fd; border-radius:10px; padding:0.6rem 0.75rem;">
+            <div style="font-size:0.7rem; font-weight:800; color:#1d4ed8;">2. NEGOCIO + SAT (${pTax + pBiz}%)</div>
+            <div style="font-size:1.05rem; font-weight:900; color:#1d4ed8;">${fmtMXN(round2(amtTax + amtBiz))}</div>
+            <div style="font-size:0.7rem; color:#475569;">SAT: ${fmtMXN(amtTax)} · Stock/Op: ${fmtMXN(amtBiz)}</div>
+          </div>
+          <div style="background:#ffffff; border:1px solid #d8b4fe; border-radius:10px; padding:0.6rem 0.75rem;">
+            <div style="font-size:0.7rem; font-weight:800; color:#7e22ce;">3. AHORRO BLINDADO (${pSave}%)</div>
+            <div style="font-size:1.05rem; font-weight:900; color:#7e22ce;">${fmtMXN(amtSave)}</div>
+            <div style="font-size:0.7rem; color:#64748b;">Apártalo en tu cuenta ahorro</div>
+          </div>
+          <div style="background:#ffffff; border:1.5px solid #16a34a; border-radius:10px; padding:0.6rem 0.75rem;">
+            <div style="font-size:0.7rem; font-weight:800; color:#15803d;">4. TU SUELDO / PERSONAL (${pOwn}%)</div>
+            <div style="font-size:1.05rem; font-weight:900; color:#15803d;">${fmtMXN(amtOwner)}</div>
+            <div style="font-size:0.7rem; color:#475569;">De aquí salen Tarjetas + Gustitos</div>
+          </div>
+        </div>
+        <div style="background:${ownerFree >= 0 ? '#ecfdf5' : '#fef2f2'}; border:1px solid ${ownerFree >= 0 ? '#86efac' : '#fca5a5'}; border-radius:9px; padding:0.6rem 0.85rem; font-size:0.8rem; color:${ownerFree >= 0 ? '#065f46' : '#991b1b'};">
+          ${healthMsg}
+        </div>`;
+    }
+
+    function applySmartTreasuryInput() {
+      const raw = (document.getElementById('tr-smart-input')?.value || '').trim();
+      if (!raw) return;
+      const mAmt = raw.match(/(\d+(?:[.,]\d{1,2})?)/);
+      const amount = mAmt ? parseFloat(mAmt[1].replace(',', '.')) : 0;
+      if (!(amount > 0)) {
+        showToast('Escribe al menos un monto numérico, ej: "comi 180 efectivo".');
+        return;
+      }
+      const lower = raw.toLowerCase();
+      const wallet = /\b(transf|transferencia|banco|tarjeta|mp|mercado|spei)\b/.test(lower) ? 'banco' : 'efectivo';
+      let type = 'hormiga', cat = 'Comida / Gustito';
+      if (/\b(cobre|cobr[eé]|ingreso|entrada|deposito|depósito|me pagaron|transfiri[oó])\b/.test(lower)) { type = 'ingreso'; cat = 'Ingreso Extra'; }
+      else if (/\b(ahorro|guard[eé]|apart[eé])\b/.test(lower)) { type = 'ahorro'; cat = 'Ahorro'; }
+      else if (/\b(didi|coppel|nova|kueski|tarjeta|credito|crédito)\b/.test(lower)) { type = 'tarjeta'; cat = 'Pago Crédito'; }
+      else if (/\b(luz|agua|renta|internet|cel|telefono|teléfono|recibo|gas)\b/.test(lower)) { type = 'corriente'; cat = 'Gasto Corriente'; }
+      else if (/\b(sueldo|retiro|pago personal|me pague|me pagué)\b/.test(lower)) { type = 'sueldo'; cat = 'Mi Sueldo'; }
+      else if (/\b(material|cable|camara|cámara|envio|envío|ayudante|gasolina|syscom|ct|tecnosinergia)\b/.test(lower)) { type = 'negocio_gasto'; cat = 'Operación GASO'; }
+
+      financeRecords.unshift({
+        id: 'mov-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        kind: 'mov',
+        date: new Date().toISOString().slice(0, 10),
+        type, wallet, category: cat, concept: raw, amount: round2(amount), _u: Date.now()
+      });
+      document.getElementById('tr-smart-input').value = '';
+      persistFinanceRecords();
+      renderTreasuryView();
+      showToast(`⚡ Registrado ${fmtMXN(amount)} en ${cat} (${wallet === 'efectivo' ? 'Efectivo' : 'Banco'}).`);
+    }
+
+    function submitTreasuryMovement(e) {
+      if (e) e.preventDefault();
+      const rec = {
+        id: 'mov-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        kind: 'mov',
+        date: document.getElementById('tr-mov-date').value || new Date().toISOString().slice(0, 10),
+        type: document.getElementById('tr-mov-type').value || 'hormiga',
+        wallet: document.getElementById('tr-mov-wallet').value || 'efectivo',
+        category: (document.getElementById('tr-mov-cat').value || '').trim() || 'General',
+        concept: (document.getElementById('tr-mov-concept').value || '').trim(),
+        amount: round2(parseFloat(document.getElementById('tr-mov-amount').value) || 0),
+        _u: Date.now()
+      };
+      financeRecords.unshift(rec);
+      document.getElementById('tr-mov-concept').value = '';
+      document.getElementById('tr-mov-amount').value = '';
+      persistFinanceRecords();
+      renderTreasuryView();
+      showToast('✅ Movimiento registrado.');
+    }
+
+    function deleteTreasuryMovement(id) {
+      if (!confirm('¿Eliminar este movimiento de tu flujo?')) return;
+      financeRecords = financeRecords.filter(r => !(r && r.id === id));
+      persistFinanceRecords();
+      renderTreasuryView();
+      showToast('🗑️ Movimiento eliminado.');
+    }
+
+    function toggleObligationFields() {
+      const f = document.getElementById('obl-modal-freq')?.value || 'tarjeta_mensual';
+      const cutWrap = document.getElementById('obl-cutoff-wrap');
+      const payWrap = document.getElementById('obl-payday-wrap');
+      if (cutWrap) cutWrap.style.display = f === 'tarjeta_mensual' ? 'block' : 'none';
+      if (payWrap) payWrap.style.display = (f === 'tarjeta_mensual' || f === 'mensual') ? 'block' : 'none';
+    }
+
+    function openObligationModal(editId, templateKey) {
+      const existing = editId ? financeRecords.find(r => r && r.kind === 'obl' && r.id === editId) : null;
+      const templates = {
+        didi: { name: 'DiDi Card', freq: 'tarjeta_mensual', cutoffDay: 5, payDay: 25, wallet: 'banco', notes: 'Pagar para no generar intereses' },
+        coppel: { name: 'Coppel (Ropa / Tienda)', freq: 'mensual', payDay: 15, wallet: 'efectivo', notes: 'Abono mensual / quincenal Coppel' },
+        nova: { name: 'Nova Card (Quincenal)', freq: 'quincenal', payDay: 15, wallet: 'banco', notes: 'Pago por quincena (15 y último de mes)' },
+        kueski: { name: 'Kueski Pay (Quincenal)', freq: 'quincenal', payDay: 15, wallet: 'banco', notes: 'Pago quincenal Kueski Pay' },
+        corriente: { name: 'Gasto Corriente (Luz/Agua/Renta/Cel)', freq: 'mensual', payDay: 1, wallet: 'banco', notes: 'Gasto fijo corriente del hogar/negocio' }
+      };
+      const t = existing || (templateKey ? templates[templateKey] : null) || {};
+      const today = new Date();
+      const defNext = (() => {
+        const y = today.getFullYear(), m = today.getMonth(), d = today.getDate();
+        if (t.freq === 'quincenal') {
+          const target = d <= 15 ? new Date(y, m, 15) : new Date(y, m + 1, 0);
+          return `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}-${String(target.getDate()).padStart(2, '0')}`;
+        }
+        return today.toISOString().slice(0, 10);
+      })();
+
+      document.getElementById('obl-modal-id').value = existing ? existing.id : '';
+      document.getElementById('obl-modal-title').textContent = existing ? '✏️ Editar Tarjeta / Crédito' : '💳 Tarjeta / Crédito / Gasto Corriente';
+      document.getElementById('obl-modal-name').value = t.name || '';
+      document.getElementById('obl-modal-freq').value = t.freq || 'tarjeta_mensual';
+      document.getElementById('obl-modal-installment').value = t.installment || '';
+      document.getElementById('obl-modal-balance').value = t.balance || '';
+      document.getElementById('obl-modal-wallet').value = t.wallet || 'banco';
+      document.getElementById('obl-modal-cutoff-day').value = t.cutoffDay || '';
+      document.getElementById('obl-modal-pay-day').value = t.payDay || '';
+      document.getElementById('obl-modal-next-due').value = t.nextDueDate || defNext;
+      document.getElementById('obl-modal-notes').value = t.notes || '';
+      toggleObligationFields();
+      openModal('modal-obligation-entry');
+    }
+
+    function saveObligationModal(e) {
+      if (e) e.preventDefault();
+      const id = (document.getElementById('obl-modal-id').value || '').trim() || ('obl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+      const rec = {
+        id,
+        kind: 'obl',
+        name: (document.getElementById('obl-modal-name').value || '').trim(),
+        freq: document.getElementById('obl-modal-freq').value || 'tarjeta_mensual',
+        installment: round2(parseFloat(document.getElementById('obl-modal-installment').value) || 0),
+        balance: round2(parseFloat(document.getElementById('obl-modal-balance').value) || 0),
+        wallet: document.getElementById('obl-modal-wallet').value || 'banco',
+        cutoffDay: parseInt(document.getElementById('obl-modal-cutoff-day').value, 10) || null,
+        payDay: parseInt(document.getElementById('obl-modal-pay-day').value, 10) || null,
+        nextDueDate: document.getElementById('obl-modal-next-due').value || new Date().toISOString().slice(0, 10),
+        notes: (document.getElementById('obl-modal-notes').value || '').trim(),
+        _u: Date.now()
+      };
+      const idx = financeRecords.findIndex(r => r && r.id === id);
+      if (idx >= 0) financeRecords[idx] = rec;
+      else financeRecords.push(rec);
+      persistFinanceRecords();
+      closeModal('modal-obligation-entry');
+      renderTreasuryView();
+      showToast('💳 Obligación / Tarjeta guardada.');
+    }
+
+    function payObligationNow(id) {
+      const o = financeRecords.find(r => r && r.kind === 'obl' && r.id === id);
+      if (!o) return;
+      const amt = parseFloat(o.installment) || 0;
+      if (!confirm(`¿Registrar pago de ${fmtMXN(amt)} a "${o.name}" desde ${o.wallet === 'efectivo' ? 'Caja Efectivo' : 'Banco / Transferencia'} y recorrer a su siguiente fecha de corte/pago?`)) return;
+      const isCorriente = o.freq === 'mensual' && !/tarjeta|coppel|didi|nova|kueski|credito|crédito/i.test(o.name || '');
+      const todayStr = new Date().toISOString().slice(0, 10);
+      financeRecords.unshift({
+        id: 'mov-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        kind: 'mov',
+        date: todayStr,
+        type: isCorriente ? 'corriente' : 'tarjeta',
+        wallet: o.wallet || 'banco',
+        category: isCorriente ? 'Gasto Corriente' : 'Pago Tarjeta / Crédito',
+        concept: `Pago ${o.name}`,
+        amount: amt,
+        _u: Date.now()
+      });
+      if (Number(o.balance) > 0) o.balance = round2(Math.max(0, Number(o.balance) - amt));
+      o.lastPaidDate = todayStr;
+      o.nextDueDate = computeNextDueDate(o);
+      o._u = Date.now();
+      persistFinanceRecords();
+      renderTreasuryView();
+      showToast(`✅ Pago registrado para ${o.name}. Próximo pago: ${o.nextDueDate}.`);
+    }
+
+    function deleteObligation(id) {
+      const o = financeRecords.find(r => r && r.kind === 'obl' && r.id === id);
+      if (!o || !confirm(`¿Eliminar "${o.name}" del calendario de pagos?`)) return;
+      financeRecords = financeRecords.filter(r => !(r && r.id === id));
+      persistFinanceRecords();
+      renderTreasuryView();
+      showToast('🗑️ Obligación eliminada.');
+    }
+
+    function applyTreasuryPreset(mode) {
+      const p = {
+        balanced: [15, 20, 15, 50],
+        growth: [15, 30, 15, 40],
+        debt: [15, 15, 10, 60]
+      }[mode] || [15, 20, 15, 50];
+      document.getElementById('tr-cfg-pct-tax').value = p[0];
+      document.getElementById('tr-cfg-pct-biz').value = p[1];
+      document.getElementById('tr-cfg-pct-save').value = p[2];
+      document.getElementById('tr-cfg-pct-owner').value = p[3];
+    }
+
+    function openTreasuryConfigModal() {
+      const cfg = getTreasuryConfig();
+      document.getElementById('tr-cfg-init-cash').value = Number(cfg.initCash || 0);
+      document.getElementById('tr-cfg-init-bank').value = Number(cfg.initBank || 0);
+      document.getElementById('tr-cfg-init-savings').value = Number(cfg.initSavings || 0);
+      document.getElementById('tr-cfg-pct-tax').value = Number(cfg.pctTax ?? 15);
+      document.getElementById('tr-cfg-pct-biz').value = Number(cfg.pctBiz ?? 20);
+      document.getElementById('tr-cfg-pct-save').value = Number(cfg.pctSave ?? 15);
+      document.getElementById('tr-cfg-pct-owner').value = Number(cfg.pctOwner ?? 50);
+      openModal('modal-treasury-config');
+    }
+
+    function saveTreasuryConfigModal(e) {
+      if (e) e.preventDefault();
+      const rec = {
+        id: 'treasury-cfg',
+        kind: 'cfg',
+        initCash: round2(parseFloat(document.getElementById('tr-cfg-init-cash').value) || 0),
+        initBank: round2(parseFloat(document.getElementById('tr-cfg-init-bank').value) || 0),
+        initSavings: round2(parseFloat(document.getElementById('tr-cfg-init-savings').value) || 0),
+        pctTax: parseFloat(document.getElementById('tr-cfg-pct-tax').value) || 0,
+        pctBiz: parseFloat(document.getElementById('tr-cfg-pct-biz').value) || 0,
+        pctSave: parseFloat(document.getElementById('tr-cfg-pct-save').value) || 0,
+        pctOwner: parseFloat(document.getElementById('tr-cfg-pct-owner').value) || 0,
+        _u: Date.now()
+      };
+      const idx = financeRecords.findIndex(r => r && r.id === 'treasury-cfg');
+      if (idx >= 0) financeRecords[idx] = rec;
+      else financeRecords.push(rec);
+      persistFinanceRecords();
+      closeModal('modal-treasury-config');
+      renderTreasuryView();
+      showToast('⚙️ Saldos iniciales y reglas guardadas.');
     }
 
     function importExpensesFromQuote() {
