@@ -12338,7 +12338,12 @@ ${promptText}`;
         const cpus = list.filter(it => /^(CPUINT|CPUAMD)/i.test(it.sku || '') || /\bprocesador\b/i.test(it.concept || ''));
         const mobos = list.filter(it => /^MBD/i.test(it.sku || '') || /\b(motherboard|tarjeta madre)\b/i.test(it.concept || ''));
         const rams = list.filter(it => /^MEM/i.test(it.sku || '') || /\b(memoria ram|ddr4|ddr5|udimm|dimm)\b/i.test(it.concept || ''));
-        const psus = list.filter(it => /\bfuente\s+de\s+poder\b/i.test(it.concept || '') || /\bcon fuente|incluye fuente\b/i.test(`${it.concept || ''} ${it.description || ''}`));
+        const psus = list.filter(it => /\bfuente\s+de\s+poder\b/i.test(it.concept || '') || /\b(con fuente|incluye fuente|fuente(\s+de\s+poder)?\s*(\d+\s*w)?\s*incluida|fuente\s+(de\s+poder\s+)?\d+\s*w)\b/i.test(`${it.concept || ''} ${it.description || ''}`));
+        if (cpus.length) {
+          const cpuTxt = `${cpus[0].concept || ''} ${cpus[0].sku || ''}`;
+          if (/\bi[3579]-\d{4,5}k[f]?\b/i.test(cpuTxt)) warnings.push('El CPU serie K no incluye disipador en caja: verifica agregar Cooler.');
+          if (/\bi[3579]-\d{4,5}k?f\b/i.test(cpuTxt)) warnings.push('El CPU serie F no tiene gráficos integrados: requiere tarjeta de video dedicada.');
+        }
         if (!mobos.length) warnings.push('Falta Tarjeta Madre compatible en las partidas.');
         if (!rams.length) warnings.push('Falta Memoria RAM de escritorio en las partidas.');
         if (!psus.length) warnings.push('Verifica si el gabinete incluye fuente de poder o agrega una Fuente ATX.');

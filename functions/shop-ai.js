@@ -75,6 +75,15 @@ function validateAndAuditRecommendations(blueprint, rawRecs, slotGroups, catData
         warnings.push(`⚠️ Revisa compatibilidad de socket: procesador ${cSock} vs tarjeta madre ${mSock}.`);
       }
     }
+    if (cpus.length) {
+      const cpuTxt = cpus[0].item.desc;
+      if (/\bi[3579]-\d{4,5}k[f]?\b/i.test(cpuTxt)) {
+        warnings.push("Nota técnica: los procesadores Intel serie K no incluyen disipador/cooler en caja; agrega un disipador LGA1700 compatible.");
+      }
+      if (/\bi[3579]-\d{4,5}f\b|\bi[3579]-\d{4,5}kf\b/i.test(cpuTxt)) {
+        warnings.push("Nota técnica: este procesador serie F no incluye gráficos integrados; requiere tarjeta de video dedicada.");
+      }
+    }
     if (mobos.length && rams.length) {
       const mRam = mobos[0]._specs.ramType;
       const rRam = rams[0]._specs.ramType;
