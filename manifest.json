@@ -46,5 +46,35 @@
       "label": "GASO Cotizador y CRM Escritorio"
     }
   ],
-  "categories": ["business", "productivity", "utilities"]
+  "categories": ["business", "productivity", "utilities"],
+  "shortcuts": [
+    {
+      "name": "Tienda Virtual GASO",
+      "short_name": "Tienda",
+      "description": "Catálogo público y pedidos en línea",
+      "url": "/tienda",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Cuentas y Proyectos",
+      "short_name": "Cuentas",
+      "description": "Control de obras, cobranza y checklists",
+      "url": "/#projects",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Nuevo Presupuesto",
+      "short_name": "Cotizador",
+      "description": "Elaborar cotización o nota de venta",
+      "url": "/#cotizador",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Cartera CRM",
+      "short_name": "CRM",
+      "description": "Clientes y prospectos web",
+      "url": "/#crm",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
 }

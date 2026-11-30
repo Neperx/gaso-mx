@@ -4830,6 +4830,9 @@ CLABE: 722969010514249300</textarea>
               <p style="font-size:0.84rem; color:var(--gray-500); margin:0.2rem 0 0;">Cuentas abiertas por proyecto, partidas acumuladas con IA, historial multi-abono, WhatsApp de cobro y Estado de Cuenta PDF.</p>
             </div>
             <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="syncProjectsFromCloudNow()" title="Traer pedidos de Tienda, transferencias reportadas, firmas y abonos desde la nube">
+                ☁️ Sincronizar Ahora
+              </button>
               <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="exportProjectsAccountingCSV()" title="Exportar reporte contable y rentabilidad real de proyectos a CSV / Excel" style="color:#15803d; border-color:#86efac; background:#f0fdf4; font-weight:700;">
                 📊 Reporte Contable (CSV)
               </button>
@@ -10549,6 +10552,8 @@ function updateDashboardKPIs() { renderDashboard(); }
         if (s.folioSeq) window.__cloudFolioSeq = s.folioSeq;
         if (CLOUD.dirty) { clearTimeout(CLOUD.timer); CLOUD.timer = setTimeout(cloudSync, 300); return true; }
         var before = JSON.stringify([crmClients, quotesHistory]);
+        var prevPrjMap = {};
+        (projectsHistory || []).forEach(function(p) { if (p && p.id) prevPrjMap[p.id] = Number(p._u) || 0; });
         var sc = Array.isArray(s.clients) ? s.clients : [], sq = Array.isArray(s.quotes) ? s.quotes : [], sp = Array.isArray(s.projects) ? s.projects : [];
         crmClients.splice.apply(crmClients, [0, crmClients.length].concat(sc));
         quotesHistory.splice.apply(quotesHistory, [0, quotesHistory.length].concat(sq));
@@ -10570,7 +10575,28 @@ function updateDashboardKPIs() { renderDashboard(); }
         safeStorage.setItem('gaso_quotes_history', JSON.stringify(quotesHistory));
         safeStorage.setItem('gaso_projects_history', JSON.stringify(projectsHistory));
         try { refreshCRMViews(); } catch (e) {}
-        try { updateProjectsBadge(); if (document.getElementById('pane-projects')?.classList.contains('active')) renderProjectsDashboard(); } catch (e) {}
+        try {
+          updateProjectsBadge();
+          if (document.getElementById('pane-dashboard')?.classList.contains('active')) renderDashboard();
+          if (document.getElementById('pane-projects')?.classList.contains('active')) {
+            if (typeof activeProjectId !== 'undefined' && activeProjectId) {
+              const detView = document.getElementById('projects-detail-view');
+              const isEditingField = !!(document.activeElement && detView && detView.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+              const activeObj = (projectsHistory || []).find(function(x) { return x && x.id === activeProjectId; });
+              if (!isEditingField && activeObj && (Number(activeObj._u) || 0) > (prevPrjMap[activeProjectId] || 0)) {
+                openProjectDetail(activeProjectId);
+              }
+            } else {
+              renderProjectsDashboard();
+            }
+          }
+          var newShopOrders = (projectsHistory || []).filter(function(p) {
+            return p && (p.source === 'Tienda Virtual' || String(p.id || '').indexOf('prj-shop-') === 0) && prevPrjMap[p.id] == null;
+          });
+          if (Object.keys(prevPrjMap).length > 0 && newShopOrders.length > 0) {
+            showToast('🛒 Nuevo pedido recibido desde la Tienda Virtual (' + newShopOrders.length + ').');
+          }
+        } catch (e) {}
         // Si el recálculo corrigió totales o sembró proyectos base, súbelos a la nube en el siguiente ciclo.
         try {
           var d2 = cloudDiff();
@@ -17968,6 +17994,18 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
 
     function getActiveProject() {
       return (projectsHistory || []).find(p => p.id === activeProjectId) || null;
+    }
+
+    async function syncProjectsFromCloudNow() {
+      showToast('☁️ Sincronizando cartera, tienda y portal con la nube...');
+      const ok = await cloudSync();
+      if (ok) {
+        if (activeProjectId) openProjectDetail(activeProjectId);
+        else renderProjectsDashboard();
+        showToast('✅ Datos actualizados desde la nube.');
+      } else {
+        showToast('⚠️ No se pudo sincronizar ahorita. Verifica tu conexión.');
+      }
     }
 
     function createNewProjectAccount() {

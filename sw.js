@@ -1,10 +1,12 @@
 // Service Worker para GASO MX - PWA & Android TWA con soporte Offline robusto
-const CACHE_NAME = 'gaso-pwa-v36';
+const CACHE_NAME = 'gaso-pwa-v37';
 const STATIC_RESOURCES = [
   '/',
   '/index.html',
   '/manifest.json',
   '/logo.png',
+  '/portada.jpg',
+  '/aviso-privacidad.html',
   '/icon-192.png',
   '/icon-512.png',
   '/icon-maskable.png',
@@ -47,6 +49,11 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/gemini') ||
     url.pathname.startsWith('/portal') ||
     url.pathname.startsWith('/cuenta') ||
+    url.pathname.startsWith('/shop') ||
+    url.pathname.startsWith('/tienda') ||
+    url.pathname.startsWith('/lead') ||
+    url.pathname.startsWith('/config') ||
+    url.pathname.startsWith('/webhook-mp') ||
     url.pathname.startsWith('/vault') ||
     url.pathname.startsWith('/mercadopago') ||
     url.pathname.startsWith('/api/') ||
