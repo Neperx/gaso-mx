@@ -4497,12 +4497,16 @@
 
       <!-- Quick Action Controls (Symmetric & Clean) -->
       <div class="toolbar-actions" style="gap:0.4rem;">
+        <button type="button" id="top-doc-tracer-btn" class="btn btn-outline btn-sm hide-for-tecnico" onclick="openDocTracerModal()" style="border-color:#93c5fd; color:#eff6ff; background:rgba(30,58,138,0.55); font-weight:700;" title="Buscador Global y Auditoría de Trazabilidad (Cotizaciones, Notas de Venta y Proyectos)">
+          🗂️ Documentos
+        </button>
         <button type="button" id="top-web-alerts-btn" class="btn btn-sm hide-for-tecnico" onclick="openPendingWebActivity()" style="display:none; background:#fef3c7; color:#92400e; border:1px solid #f59e0b; font-weight:800;" title="Pedidos de Tienda, pagos reportados o firmas recibidas">
           🔔 <span id="top-web-alerts-count">0</span>
         </button>
         <div class="actions-menu" id="actions-menu">
           <button type="button" class="btn btn-primary btn-sm" id="btn-actions-toggle" onclick="toggleActionsMenu(event)" aria-haspopup="true" aria-expanded="false" style="font-weight:700;">⚡ Acciones ▾</button>
           <div class="actions-menu-list" id="actions-menu-list" role="menu">
+            <button type="button" role="menuitem" onclick="closeActionsMenu(); openDocTracerModal()">🗂️ Abrir Historial / Documentos</button>
             <button type="button" role="menuitem" onclick="closeActionsMenu(); startNewQuote()">➕ Nueva cotización</button>
             <button type="button" role="menuitem" onclick="closeActionsMenu(); saveCurrentQuote()">💾 Guardar</button>
             <button type="button" role="menuitem" id="btn-export-pdf" onclick="closeActionsMenu(); exportDirectPDF()">📥 Descargar PDF</button>
@@ -5240,6 +5244,9 @@ CLABE: 722969010514249300</textarea>
               <button type="button" class="btn btn-outline btn-sm hide-for-tecnico" onclick="deleteActiveProject()" style="color:#dc2626; border-color:#fca5a5;" title="Eliminar proyecto">🗑️</button>
             </div>
           </div>
+
+          <!-- Banner de Trazabilidad / Rescate de Cotización (si el proyecto está vacío y el cliente tiene COT/NV) -->
+          <div id="prj-det-trace-banner" class="prj-card hide-for-tecnico" style="display:none; background:#eff6ff; border:1.5px solid #3b82f6; padding:0.75rem 1rem;"></div>
 
           <!-- Banner de Aprobación / Firma Digital del Cliente (si aprobó desde su Link Único) -->
           <div id="prj-det-approval-banner" class="prj-card" style="display:none; background:#ecfdf5; border:1.5px solid #16a34a; padding:0.75rem 1rem;"></div>
@@ -6655,6 +6662,36 @@ CLABE: 722969010514249300</textarea>
       </div>
       <div class="modal-footer" style="padding:0.75rem 1rem; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:flex-end;">
         <button type="button" class="btn btn-outline" onclick="closeModal('modal-project-portal')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TRAZADOR GLOBAL DE DOCUMENTOS Y AUDITORÍA DE ENLACES -->
+  <div class="modal-backdrop no-print" id="modal-doc-tracer">
+    <div class="modal-box" style="max-width:920px; width:95%; background:#ffffff; border-radius:14px; overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg, #0f172a, #023e8a); color:#ffffff;">
+        <div>
+          <h3 id="doc-tracer-title" style="color:#ffffff; margin:0; font-size:1.05rem;">🗂️ Trazador Global de Documentos &amp; Expedientes</h3>
+          <div style="font-size:0.74rem; color:#bae6fd;">Encuentra al instante Cotizaciones (COT), Notas de Venta (NV), Proyectos y enlaces faltantes</div>
+        </div>
+        <button class="modal-close" onclick="closeModal('modal-doc-tracer')" style="color:#ffffff;">✕</button>
+      </div>
+      <div class="modal-body" style="padding:1rem 1.2rem; display:flex; flex-direction:column; gap:0.8rem;">
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+          <input type="search" id="doc-tracer-search" class="form-input no-uppercase" placeholder="🔎 Buscar por cliente (ej. Rodas), folio (COT-2026-051, NV-...), RFC o monto..." oninput="renderDocTracer()" style="flex:1; min-width:230px; font-size:0.84rem;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('doc-tracer-search').value=''; renderDocTracer()">Limpiar</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="cloudSync().then(()=>renderDocTracer())" title="Actualizar desde base de datos D1">☁️ Refrescar Nube</button>
+        </div>
+        <div class="prj-pill-bar" id="doc-tracer-tabs">
+          <button type="button" class="prj-pill active" data-tracer-tab="quotes" onclick="setDocTracerTab('quotes')">📄 Cotizaciones &amp; Notas (<span id="tr-cnt-quotes">0</span>)</button>
+          <button type="button" class="prj-pill" data-tracer-tab="projects" onclick="setDocTracerTab('projects')">📂 Proyectos / Cuentas (<span id="tr-cnt-projects">0</span>)</button>
+          <button type="button" class="prj-pill" data-tracer-tab="audit" onclick="setDocTracerTab('audit')">🩺 Auditoría de Trazabilidad (<span id="tr-cnt-audit">0</span>)</button>
+        </div>
+        <div id="doc-tracer-body" style="max-height:56vh; overflow-y:auto; border:1px solid #e2e8f0; border-radius:10px; padding:0.65rem; background:#f8fafc;"></div>
+      </div>
+      <div class="modal-footer" style="padding:0.7rem 1.1rem; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <span style="font-size:0.74rem; color:#64748b;">Fuente: Memoria sincronizada con Cloudflare D1 (<code>gaso_quotes</code>, <code>gaso_projects</code>, <code>gaso_clients</code>)</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-doc-tracer')">Cerrar</button>
       </div>
     </div>
   </div>
@@ -8917,6 +8954,16 @@ ${JSON.stringify(list)}`;
             ? `https://wa.me/${digits.length === 10 ? '52' + digits : digits}?text=${encodeURIComponent('Hola ' + (cli.contact || cli.name) + ', te saluda GASO Ingeniería respecto a tu solicitud.')}`
             : '';
 
+          const clientKey = _normCliName(cli.name);
+          const clientProjects = (projectsHistory || []).filter(p => p && p.status !== 'Cancelado' && _normCliName(p.clientName) === clientKey);
+          const clientQuotes = (quotesHistory || []).filter(q => q && q.status !== 'cancelled' && q.client && _normCliName(q.client.name) === clientKey);
+          const folioBtn = cli.lastFolio && cli.lastFolio !== 'WEB'
+            ? `<button type="button" onclick="openQuoteByNumber('${escapeHtml(cli.lastFolio)}')" style="background:#eff6ff; border:1px solid #bfdbfe; color:#023e8a; border-radius:6px; padding:1px 6px; font-size:0.73rem; font-weight:800; cursor:pointer;" title="Abrir ${escapeHtml(cli.lastFolio)} directo en Cotizador">📄 ${escapeHtml(cli.lastFolio)}</button>`
+            : `<span style="font-size:0.75rem; color:var(--gray-500);">${escapeHtml(cli.lastFolio || '')}</span>`;
+          const prjLinkHtml = clientProjects.length
+            ? `<div style="margin-top:3px; display:flex; gap:4px; flex-wrap:wrap;">${clientProjects.slice(0, 2).map(p => `<button type="button" onclick="switchTab('projects'); openProjectDetail('${escPrj(p.id)}')" style="background:#f0fdf4; border:1px solid #86efac; color:#15803d; border-radius:6px; padding:1px 6px; font-size:0.7rem; font-weight:800; cursor:pointer;" title="Abrir proyecto en Cuentas">📂 ${escapeHtml(getProjectDisplayFolio(p))}</button>`).join('')}</div>`
+            : '';
+
           tr.innerHTML = `
             <td>
               <strong style="color:var(--gray-900); font-size:0.9rem;">${escapeHtml(cli.name)}</strong>${webBadge}
@@ -8931,13 +8978,15 @@ ${JSON.stringify(list)}`;
             </td>
             <td>
               <div style="font-weight:600;">${escapeHtml(cli.lastDate || 'Sin cotizaciones')}</div>
-              <div style="font-size:0.75rem; color:var(--gray-500);">${escapeHtml(cli.lastFolio || '')}</div>
+              <div>${folioBtn}</div>
+              ${prjLinkHtml}
             </td>
             <td style="text-align:right; font-weight:600;">$${Number(cli.totalQuoted || 0).toLocaleString('es-MX', {minimumFractionDigits:2})}</td>
             <td style="text-align:right; font-weight:800; color:var(--success);">$${Number(cli.totalWon || 0).toLocaleString('es-MX', {minimumFractionDigits:2})}</td>
             <td style="text-align:center;">
               <div style="display:flex; gap:0.3rem; justify-content:center; flex-wrap:wrap;">
                 ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="color:#16a34a; border-color:#86efac; text-decoration:none;" title="Escribir por WhatsApp">📲</a>` : ''}
+                <button class="btn btn-outline btn-sm" onclick="openClientDossierModal(${idx})" title="Ver expediente completo (Cotizaciones, Notas y Proyectos)" style="color:#4f46e5; border-color:#c7d2fe; font-weight:800;">🗂️ ${clientQuotes.length + clientProjects.length}</button>
                 <button class="btn btn-outline btn-sm" onclick="draftCRMFollowupWithAI(${idx})" title="Redactar seguimiento personalizado con IA" style="color:#0284c7; border-color:#7dd3fc; font-weight:800;">✨ IA</button>
                 <button class="btn btn-primary btn-sm" onclick="quoteForCRMClient(${idx})" title="Crear nueva cotización para este cliente">Cotizar</button>
                 <button class="btn btn-outline btn-sm" onclick="createProjectForCRMClient(${idx})" title="Abrir o crear proyecto / cuenta" style="color:#023e8a; border-color:#93c5fd;">📂</button>
@@ -9010,12 +9059,31 @@ ${JSON.stringify(list)}`;
     function createProjectForCRMClient(idx) {
       const cli = crmClients[idx];
       if (!cli) return;
-      const existing = (projectsHistory || []).find(p => p && p.status !== 'Corte Cerrado' && (p.clientName || '').trim().toLowerCase() === (cli.name || '').trim().toLowerCase());
-      switchTab('projects');
+      const clientKey = _normCliName(cli.name);
+      const existing = (projectsHistory || []).find(p => p && p.status !== 'Corte Cerrado' && p.status !== 'Cancelado' && _normCliName(p.clientName) === clientKey);
       if (existing) {
+        switchTab('projects');
         openProjectDetail(existing.id);
         return;
       }
+      const clientQuotes = (quotesHistory || [])
+        .map((q, qIdx) => ({ q, qIdx }))
+        .filter(({ q }) => q && q.status !== 'cancelled' && q.client && _normCliName(q.client.name) === clientKey);
+      if (clientQuotes.length === 1) {
+        const only = clientQuotes[0];
+        if (confirm(`"${cli.name}" ya tiene la cotización ${only.q.number} (${fmtMXN(only.q.totalAmount || 0)}).\n\n¿Deseas convertir ${only.q.number} en Proyecto trayendo todas sus partidas y precios? (Recomendado)\n\n• Pulsa Aceptar para convertir ${only.q.number}.\n• Pulsa Cancelar para ver su expediente o abrir un proyecto en blanco.`)) {
+          convertQuoteToProjectByIndex(only.qIdx);
+          return;
+        }
+        openClientDossierModal(idx);
+        return;
+      }
+      if (clientQuotes.length > 1) {
+        openClientDossierModal(idx);
+        showToast(`"${cli.name}" tiene ${clientQuotes.length} documentos previos. Elige cuál pasar a Proyecto o crea uno nuevo.`);
+        return;
+      }
+      switchTab('projects');
       const { folioCode, folioNum } = reserveNextUnifiedFolio();
       const np = {
         id: 'prj-' + Date.now(),
@@ -11205,6 +11273,20 @@ function updateDashboardKPIs() { renderDashboard(); }
           data.linkedProjectId = quotesHistory[existingIdx].linkedProjectId;
           data.linkedProjectFolio = quotesHistory[existingIdx].linkedProjectFolio;
         }
+        // Mantener trazabilidad viva con proyectos si la COT se convirtió a Nota de Venta (NV)
+        if (data.status === 'sales_note' && data.refCotFolio) {
+          (projectsHistory || []).forEach(p => {
+            if (!p) return;
+            if (p.refCotFolio === data.refCotFolio || p.id === data.linkedProjectId) {
+              if (!Array.isArray(p.linkedQuoteNumbers)) p.linkedQuoteNumbers = [];
+              if (!p.linkedQuoteNumbers.includes(data.number)) {
+                p.linkedQuoteNumbers.push(data.number);
+                p._u = Date.now();
+              }
+            }
+          });
+          try { safeStorage.setItem('gaso_projects_history', JSON.stringify(projectsHistory)); } catch (e) {}
+        }
         if (existingIdx >= 0) {
           quotesHistory[existingIdx] = data;
         } else {
@@ -11499,8 +11581,8 @@ function updateDashboardKPIs() { renderDashboard(); }
       QUOTE_AUTOSAVE.dirty = false;
       currentLoadedQuoteNumber = q.number;
       document.getElementById('quote-number').value = q.number || 'COT-2026-001';
-      if (q.refCotFolio && document.getElementById('ref-cot-folio')) {
-        document.getElementById('ref-cot-folio').textContent = q.refCotFolio;
+      if (document.getElementById('ref-cot-folio')) {
+        document.getElementById('ref-cot-folio').textContent = q.refCotFolio || '';
       }
       if (q.date) document.getElementById('quote-date').value = q.date;
       if (q.expiryDate) document.getElementById('quote-expiry-date').value = q.expiryDate;
@@ -11563,6 +11645,7 @@ function updateDashboardKPIs() { renderDashboard(); }
 
       handleStatusChange();
       calculateTotals();
+      updateQuoteToProjectButtonState();
       try { safeStorage.setItem('gaso_last_open_folio', q.number); } catch (e) {}
       updateQuoteEditChip('Editando · ' + q.number);
       switchTab('cotizador');
@@ -18743,7 +18826,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         _u: Date.now()
       });
       projectsHistory.push(np);
-      persistProjects(`Proyecto N.º ${nextFolio} creado.`);
+      persistProjects(`Proyecto ${folioCode} creado.`);
       openProjectDetail(np.id);
       setTimeout(() => { document.getElementById('prj-det-client')?.focus(); }, 100);
     }
@@ -18798,6 +18881,30 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       }
 
       renderProjectMPBadge(p);
+      const traceBanner = document.getElementById('prj-det-trace-banner');
+      if (traceBanner) {
+        const cliKey = _normCliName(p.clientName || '');
+        const matchQuotes = (!p.refCotFolio && (!p.items || p.items.length === 0) && cliKey)
+          ? (quotesHistory || []).filter(q => q && q.status !== 'cancelled' && q.client && _normCliName(q.client.name) === cliKey)
+          : [];
+        if (matchQuotes.length) {
+          traceBanner.style.display = 'block';
+          traceBanner.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem;">
+              <div style="font-size:0.82rem; color:#1e3a8a;">
+                🔗 <strong>Trazabilidad detectada:</strong> Este proyecto está vacío pero <strong>${escPrj(p.clientName)}</strong> tiene cotización/nota en archivo:
+                ${matchQuotes.map(mq => `<span style="display:inline-block; background:#fff; border:1px solid #93c5fd; border-radius:6px; padding:2px 7px; font-weight:800; margin-left:4px;">${escPrj(mq.number)} (${fmtMXN(mq.totalAmount || 0)})</span>`).join('')}
+              </div>
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                ${matchQuotes.slice(0, 2).map(mq => `<button type="button" class="btn btn-primary btn-sm" style="background:#023e8a; border-color:#023e8a; font-weight:800;" onclick="hydrateProjectFromQuote('${escPrj(p.id)}','${escPrj(mq.number)}')">📥 Importar Partidas de ${escPrj(mq.number)}</button>`).join('')}
+                <button type="button" class="btn btn-outline btn-sm" onclick="openQuoteByNumber('${escPrj(matchQuotes[0].number)}')">✏️ Ver en Cotizador</button>
+              </div>
+            </div>`;
+        } else {
+          traceBanner.style.display = 'none';
+          traceBanner.innerHTML = '';
+        }
+      }
       const cotRefBtn = document.getElementById('prj-det-cot-ref-badge');
       if (cotRefBtn) {
         if (p.refCotFolio) {
@@ -18842,7 +18949,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
 
       const importCostBtn = document.getElementById('btn-prj-import-costs');
       if (importCostBtn) {
-        const hasSrcQuote = !!(p.refCotFolio && (quotesHistory || []).some(q => q && q.number === p.refCotFolio));
+        const hasSrcQuote = !!(p.refCotFolio && findQuoteByAnyRef(p.refCotFolio) >= 0);
         importCostBtn.style.display = hasSrcQuote ? 'inline-flex' : 'none';
       }
 
@@ -20439,15 +20546,258 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       persistProjects(`✅ Proyecto N.º ${p.folioNum} aprobado y pasado a Cuentas por Cobrar.`);
     }
 
+    function findQuoteByAnyRef(folio) {
+      const target = String(folio || '').trim().toUpperCase();
+      if (!target) return -1;
+      const list = quotesHistory || [];
+      let idx = list.findIndex(q => q && String(q.number || '').trim().toUpperCase() === target);
+      if (idx >= 0) return idx;
+      return list.findIndex(q => q && String(q.refCotFolio || '').trim().toUpperCase() === target);
+    }
+
+    async function openQuoteByNumber(folio) {
+      let idx = findQuoteByAnyRef(folio);
+      if (idx < 0) {
+        try { await cloudSync(); } catch (e) {}
+        idx = findQuoteByAnyRef(folio);
+      }
+      if (idx < 0) {
+        showToast(`No se encontró el documento ${folio}. Abriendo Trazador Global...`);
+        openDocTracerModal(folio, 'quotes');
+        return;
+      }
+      closeModal('modal-doc-tracer');
+      loadQuoteFromHistory(idx);
+    }
+
     function openSourceQuoteFromProject() {
       const p = getActiveProject();
       if (!p || !p.refCotFolio) return;
-      const idx = (quotesHistory || []).findIndex(q => q && q.number === p.refCotFolio);
-      if (idx < 0) {
-        showToast(`No se encontró la cotización ${p.refCotFolio} en el historial local.`);
+      openQuoteByNumber(p.refCotFolio);
+    }
+
+    function hydrateProjectFromQuote(prjId, quoteNumber) {
+      const p = (projectsHistory || []).find(x => x && x.id === prjId);
+      const qIdx = findQuoteByAnyRef(quoteNumber);
+      if (!p || qIdx < 0) { showToast('No se pudo localizar el proyecto o la cotización.'); return; }
+      const q = quotesHistory[qIdx];
+      const fx = q.currency === 'USD' ? (parseFloat(exchangeRate) || 1) : 1;
+      const discountPct = parseFloat(q.discountPct) || 0;
+      const discFactor = discountPct > 0 ? Math.max(0, 1 - discountPct / 100) : 1;
+      const rawItems = Array.isArray(q.items) ? q.items : [];
+      const prjItems = rawItems
+        .filter(it => it && (it.concept || it.description || parseFloat(it.price) > 0))
+        .map((it, i) => {
+          const isAnnex = it.itemCategory === 'ANEXO';
+          const unitPrice = isAnnex ? 0 : round2((parseFloat(it.price) || 0) * fx * discFactor);
+          const skuStr = String(it.sku || '').trim();
+          const stMatch = skuStr ? (storeProducts || []).find(sp => sp && sp.sku === skuStr) : null;
+          const unitCostMxn = it.baseCost > 0 ? round2((parseFloat(it.baseCost) || 0) * fx) : (stMatch ? round2(stMatch.currency === 'USD' ? stMatch.rawPrice * fx : stMatch.rawPrice) : 0);
+          return {
+            id: 'pi-' + Date.now().toString(36) + '-' + i,
+            sku: skuStr,
+            store: stMatch ? stMatch.store : (it.itemCategory === 'MANO_OBRA' || it.itemCategory === 'SERVICIO' ? 'Mano de Obra / Servicio' : ''),
+            baseCostMxn: unitCostMxn,
+            title: String(it.concept || it.sku || `Partida ${i + 1}`).trim(),
+            desc: String(it.description || '').trim(),
+            qty: isAnnex ? 1 : (parseFloat(it.quantity) || 1),
+            unit: String(it.unit || 'Serv.').split(' - ')[0].trim() || 'Serv.',
+            unitPrice
+          };
+        });
+      if (!prjItems.length) { showToast('La cotización no tiene partidas válidas para importar.'); return; }
+      if (!confirm(`¿Importar las ${prjItems.length} partida(s) de ${q.number} (${fmtMXN(q.totalAmount || 0)}) dentro de este proyecto ${getProjectDisplayFolio(p)} y vincularlos?`)) return;
+      p.items = (p.items || []).concat(prjItems);
+      p.refCotFolio = q.number;
+      p.linkedQuoteNumbers = Array.from(new Set([...(p.linkedQuoteNumbers || []), q.number, q.refCotFolio].filter(Boolean)));
+      p.useIva = !!(q.billingWithInvoice !== false && rawItems.some(it => it.applyIva !== false));
+      p.useResico = !!(p.useIva && q.clientType === 'moral' && q.resicoRet);
+      const titles = prjItems.filter(it => it.unitPrice > 0 || it.title).slice(0, 3).map(it => it.title);
+      if (!p.concept || p.concept === 'Servicios Técnicos Integrales') p.concept = titles.join(' + ');
+      p._u = Date.now();
+      recomputeProjectTotals(p);
+      q.linkedProjectId = p.id;
+      q.linkedProjectFolio = p.folioNum;
+      q.updatedAt = new Date().toISOString();
+      if (q.status === 'draft' || q.status === 'sent') q.status = 'approved';
+      safeStorage.setItem('gaso_quotes_history', JSON.stringify(quotesHistory));
+      persistProjects(`🔗 Partidas de ${q.number} vinculadas e importadas a ${getProjectDisplayFolio(p)}.`);
+      try { recomputeAllCRMStats(); refreshCRMViews(); } catch (e) {}
+      closeModal('modal-doc-tracer');
+      switchTab('projects');
+      openProjectDetail(p.id);
+    }
+
+    let _docTracerTab = 'quotes';
+    function openDocTracerModal(initialQuery, tabMode) {
+      _docTracerTab = tabMode || 'quotes';
+      const inp = document.getElementById('doc-tracer-search');
+      if (inp) inp.value = initialQuery != null ? String(initialQuery) : '';
+      openModal('modal-doc-tracer');
+      setDocTracerTab(_docTracerTab);
+    }
+
+    function openClientDossierModal(idx) {
+      const cli = crmClients[idx];
+      if (!cli) return;
+      const titleEl = document.getElementById('doc-tracer-title');
+      if (titleEl) titleEl.textContent = '🗂️ Expediente: ' + cli.name;
+      openDocTracerModal(cli.name, 'quotes');
+    }
+
+    function setDocTracerTab(tab) {
+      _docTracerTab = tab || 'quotes';
+      document.querySelectorAll('#doc-tracer-tabs .prj-pill').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-tracer-tab') === _docTracerTab);
+      });
+      renderDocTracer();
+    }
+
+    function computeTraceabilityFindings() {
+      const findings = [];
+      const activePrjs = (projectsHistory || []).filter(p => p && p.status !== 'Cancelado');
+      activePrjs.forEach(p => {
+        recomputeProjectTotals(p);
+        const cliKey = _normCliName(p.clientName || '');
+        if ((!p.items || p.items.length === 0) && (p.totalAmount || 0) <= 0 && cliKey) {
+          const matchQ = (quotesHistory || []).find(q => q && q.status !== 'cancelled' && q.client && _normCliName(q.client.name) === cliKey && (q.items || []).length > 0);
+          if (matchQ) {
+            findings.push({
+              kind: 'empty_prj_with_quote',
+              severity: 'high',
+              title: `Proyecto ${getProjectDisplayFolio(p)} (${p.clientName}) está en $0.00 pero tiene ${matchQ.number} (${fmtMXN(matchQ.totalAmount || 0)})`,
+              detail: 'Se creó la ficha de proyecto sin importar las partidas de su cotización.',
+              prjId: p.id,
+              quoteNumber: matchQ.number
+            });
+          } else {
+            findings.push({
+              kind: 'empty_prj',
+              severity: 'med',
+              title: `Proyecto ${getProjectDisplayFolio(p)} (${p.clientName || 'Sin cliente'}) no tiene partidas ni monto`,
+              detail: `Estado actual: ${p.status}. Abre el proyecto para capturar partidas o eliminarlo si fue prueba.`,
+              prjId: p.id
+            });
+          }
+        }
+      });
+      (quotesHistory || []).forEach((q, qIdx) => {
+        if (!q || q.status === 'cancelled' || q.status === 'rejected') return;
+        const linked = findLinkedProjectForQuote(q.number, q.refCotFolio);
+        if ((q.status === 'approved' || q.status === 'sales_note') && !linked && (parseFloat(q.totalAmount) || 0) > 0) {
+          findings.push({
+            kind: 'won_quote_no_prj',
+            severity: 'med',
+            title: `${q.number} (${(q.client && q.client.name) || 'S/N'} · ${fmtMXN(q.totalAmount || 0)}) está ${q.status === 'sales_note' ? 'en Nota de Venta' : 'Aprobada'} sin Proyecto en Cuentas`,
+            detail: 'Puedes pasarla a Cuentas para controlar entregas, pagos SPEI/MP y Link Único.',
+            qIdx,
+            quoteNumber: q.number
+          });
+        }
+      });
+      return findings;
+    }
+
+    function renderDocTracer() {
+      const body = document.getElementById('doc-tracer-body');
+      if (!body) return;
+      const qTxt = normText(document.getElementById('doc-tracer-search')?.value || '').trim();
+      const quotesAll = (quotesHistory || []).map((q, idx) => ({ q, idx })).filter(({ q }) => q && q.number);
+      const prjsAll = (projectsHistory || []).filter(p => p && p.id);
+      const findings = computeTraceabilityFindings();
+
+      const quotesFiltered = quotesAll.filter(({ q }) => {
+        if (!qTxt) return true;
+        const hay = normText(`${q.number} ${q.refCotFolio || ''} ${q.client?.name || ''} ${q.client?.rfc || ''} ${q.totalAmount || ''} ${(q.items || []).map(i => i.concept || '').join(' ')}`);
+        return hay.includes(qTxt);
+      });
+      const prjsFiltered = prjsAll.filter(p => {
+        if (!qTxt) return true;
+        const hay = normText(`${getProjectDisplayFolio(p)} ${p.refCotFolio || ''} ${p.clientName || ''} ${p.concept || ''} ${p.status || ''}`);
+        return hay.includes(qTxt);
+      });
+      const auditFiltered = findings.filter(f => !qTxt || normText(`${f.title} ${f.detail} ${f.quoteNumber || ''}`).includes(qTxt));
+
+      const cq = document.getElementById('tr-cnt-quotes'); if (cq) cq.textContent = quotesFiltered.length;
+      const cp = document.getElementById('tr-cnt-projects'); if (cp) cp.textContent = prjsFiltered.length;
+      const ca = document.getElementById('tr-cnt-audit'); if (ca) ca.textContent = auditFiltered.length;
+
+      if (_docTracerTab === 'quotes') {
+        if (!quotesFiltered.length) {
+          body.innerHTML = '<div style="padding:1.5rem; text-align:center; color:#64748b; font-size:0.84rem;">No hay cotizaciones ni notas que coincidan con la búsqueda.</div>';
+          return;
+        }
+        body.innerHTML = quotesFiltered.map(({ q, idx }) => {
+          const st = (typeof DASH_STATUS !== 'undefined' && DASH_STATUS[q.status]) ? DASH_STATUS[q.status] : [q.status, '#475569'];
+          const linked = findLinkedProjectForQuote(q.number, q.refCotFolio);
+          return `
+            <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:0.7rem 0.9rem; margin-bottom:0.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
+              <div>
+                <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+                  <strong style="color:#023e8a; font-family:monospace; font-size:0.9rem;">${escapeHtml(q.number)}</strong>
+                  <span style="font-size:0.72rem; font-weight:800; color:${st[1]};">${escapeHtml(st[0])}</span>
+                  ${q.refCotFolio && q.refCotFolio !== q.number ? `<span style="font-size:0.7rem; color:#64748b;">↔ ${escapeHtml(q.refCotFolio)}</span>` : ''}
+                  <span style="font-size:0.74rem; color:#64748b;">· ${escapeHtml(q.date || '')}</span>
+                </div>
+                <div style="font-size:0.83rem; font-weight:700; color:#0f172a; margin-top:2px;">${escapeHtml((q.client && q.client.name) || 'Sin cliente')}</div>
+                <div style="font-size:0.73rem; color:#475569;">${(q.items || []).length} partida(s) · <strong>${fmtMXN(q.totalAmount || 0)}</strong></div>
+              </div>
+              <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('modal-doc-tracer'); loadQuoteFromHistory(${idx})">✏️ Abrir en Cotizador</button>
+                ${linked
+                  ? `<button type="button" class="btn btn-outline btn-sm" style="color:#0f766e; border-color:#5eead4;" onclick="closeModal('modal-doc-tracer'); switchTab('projects'); openProjectDetail('${escPrj(linked.id)}')">📂 ${escapeHtml(getProjectDisplayFolio(linked))}</button>`
+                  : (q.status !== 'cancelled' && q.status !== 'rejected'
+                      ? `<button type="button" class="btn btn-outline btn-sm" style="color:#4f46e5; border-color:#c7d2fe;" onclick="closeModal('modal-doc-tracer'); convertQuoteToProjectByIndex(${idx})">🚀 Pasar a Proyecto</button>`
+                      : '')}
+              </div>
+            </div>`;
+        }).join('');
         return;
       }
-      loadQuoteFromHistory(idx);
+
+      if (_docTracerTab === 'projects') {
+        if (!prjsFiltered.length) {
+          body.innerHTML = '<div style="padding:1.5rem; text-align:center; color:#64748b; font-size:0.84rem;">No hay proyectos que coincidan.</div>';
+          return;
+        }
+        body.innerHTML = prjsFiltered.map(p => {
+          recomputeProjectTotals(p);
+          return `
+            <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:0.7rem 0.9rem; margin-bottom:0.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
+              <div>
+                <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+                  <strong style="color:#0f172a; font-family:monospace; font-size:0.9rem;">${escapeHtml(getProjectDisplayFolio(p))}</strong>
+                  <span style="font-size:0.72rem; font-weight:800; color:#0369a1;">${escapeHtml(p.status || '')}</span>
+                  ${p.refCotFolio ? `<button type="button" onclick="openQuoteByNumber('${escapeHtml(p.refCotFolio)}')" style="background:#eef2ff; border:1px solid #c7d2fe; color:#4f46e5; border-radius:6px; padding:1px 6px; font-size:0.7rem; font-weight:800; cursor:pointer;">📄 Origen: ${escapeHtml(p.refCotFolio)}</button>` : ''}
+                </div>
+                <div style="font-size:0.83rem; font-weight:700; color:#0f172a; margin-top:2px;">${escapeHtml(p.clientName || 'Sin cliente')}</div>
+                <div style="font-size:0.73rem; color:#475569;">${(p.items || []).length} partida(s) · Total: <strong>${fmtMXN(p.totalAmount || 0)}</strong> · Saldo: <strong style="color:${(p.balanceAmount || 0) > 0 ? '#b45309' : '#15803d'};">${fmtMXN(p.balanceAmount || 0)}</strong></div>
+              </div>
+              <div style="display:flex; gap:0.35rem;">
+                <button type="button" class="btn btn-primary btn-sm" style="background:#023e8a; border-color:#023e8a;" onclick="closeModal('modal-doc-tracer'); switchTab('projects'); openProjectDetail('${escPrj(p.id)}')">📂 Abrir Proyecto</button>
+              </div>
+            </div>`;
+        }).join('');
+        return;
+      }
+
+      if (!auditFiltered.length) {
+        body.innerHTML = '<div style="padding:1.5rem; text-align:center; color:#15803d; font-weight:800; font-size:0.88rem;">✅ ¡Trazabilidad íntegra! No hay proyectos vacíos con cotizaciones huérfanas ni documentos desconectados.</div>';
+        return;
+      }
+      body.innerHTML = auditFiltered.map(f => `
+        <div style="background:#ffffff; border:1.5px solid ${f.severity === 'high' ? '#ef4444' : '#f59e0b'}; border-radius:10px; padding:0.75rem 0.9rem; margin-bottom:0.55rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
+          <div>
+            <div style="font-weight:800; font-size:0.84rem; color:${f.severity === 'high' ? '#b91c1c' : '#92400e'};">${f.severity === 'high' ? '🚨' : '⚠️'} ${escapeHtml(f.title)}</div>
+            <div style="font-size:0.75rem; color:#475569; margin-top:2px;">${escapeHtml(f.detail)}</div>
+          </div>
+          <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+            ${f.kind === 'empty_prj_with_quote' ? `<button type="button" class="btn btn-primary btn-sm" style="background:#16a34a; border-color:#16a34a; font-weight:800;" onclick="hydrateProjectFromQuote('${escPrj(f.prjId)}','${escPrj(f.quoteNumber)}')">🔗 Importar ${escapeHtml(f.quoteNumber)}</button>` : ''}
+            ${f.prjId ? `<button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-doc-tracer'); switchTab('projects'); openProjectDetail('${escPrj(f.prjId)}')">📂 Abrir Proyecto</button>` : ''}
+            ${f.kind === 'won_quote_no_prj' ? `<button type="button" class="btn btn-primary btn-sm" onclick="closeModal('modal-doc-tracer'); convertQuoteToProjectByIndex(${f.qIdx})">🚀 Pasar a Proyecto</button>` : ''}
+            ${f.quoteNumber ? `<button type="button" class="btn btn-outline btn-sm" onclick="openQuoteByNumber('${escPrj(f.quoteNumber)}')">✏️ Ver ${escapeHtml(f.quoteNumber)}</button>` : ''}
+          </div>
+        </div>`).join('');
     }
 
     /* ---- Nivel 2: Surtido por Proveedor, Evidencias Fotográficas y Pólizas Recurrentes ---- */
