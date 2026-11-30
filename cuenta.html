@@ -441,6 +441,25 @@
               </div>
             </div>
           ` : "")}
+
+          ${p.deliveryFeedback ? `
+            <div style="margin-top:0.85rem; background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:0.75rem 0.95rem; font-size:0.82rem; color:#166534;">
+              <strong>${"⭐".repeat(Math.max(1, Math.min(5, p.deliveryFeedback.rating || 5)))} (${p.deliveryFeedback.rating}/5)</strong> · Recepción de entrega confirmada el ${esc(String(p.deliveryFeedback.ratedAt || "").slice(0, 10))}
+              ${p.deliveryFeedback.comment ? `<div style="margin-top:0.2rem; color:#15803d;">"${esc(p.deliveryFeedback.comment)}"</div>` : ""}
+            </div>
+          ` : ((p.status === "Liquidado" || p.status === "Ejecutado / Por cobrar") ? `
+            <div class="no-print" style="margin-top:0.9rem; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:0.85rem 1rem;">
+              <div style="font-weight:800; font-size:0.86rem; color:#023e8a; margin-bottom:0.35rem;">⭐ Confirmar Recepción y Calificar el Servicio</div>
+              <div style="display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center; margin-bottom:0.45rem;" id="rate-stars-${esc(p.id)}">
+                ${[1, 2, 3, 4, 5].map(n => `<button type="button" class="btn" style="padding:0.28rem 0.55rem; font-size:0.78rem;" onclick="selectPortalRating('${esc(p.id)}', ${n}, this)">${"⭐".repeat(n)}</button>`).join("")}
+              </div>
+              <input type="hidden" id="rate-val-${esc(p.id)}" value="5">
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                <input type="text" id="rate-comment-${esc(p.id)}" placeholder="Cuéntanos cómo quedó tu instalación o entrega (opcional)..." style="flex:1; min-width:200px; padding:0.45rem 0.65rem; border:1px solid #cbd5e1; border-radius:8px; font-size:0.8rem;">
+                <button type="button" id="btn-rate-${esc(p.id)}" class="btn btn-primary" onclick="submitPortalFeedback('${esc(p.id)}')">✅ Enviar Calificación</button>
+              </div>
+            </div>
+          ` : "")}
         </div>`;
     }
 
@@ -580,6 +599,40 @@
       } catch (err) {
         alert("❌ " + (err.message || "Error al enviar aviso de pago."));
         if (btn) { btn.disabled = false; btn.textContent = "✅ Enviar Aviso de Pago a GASO"; }
+      }
+    }
+
+    function selectPortalRating(pid, stars, btn) {
+      const inp = document.getElementById("rate-val-" + pid);
+      if (inp) inp.value = String(stars);
+      document.querySelectorAll("#rate-stars-" + pid + " button").forEach(b => {
+        b.style.background = "#ffffff";
+        b.style.borderColor = "#cbd5e1";
+      });
+      if (btn) {
+        btn.style.background = "#fef3c7";
+        btn.style.borderColor = "#f59e0b";
+      }
+    }
+
+    async function submitPortalFeedback(pid) {
+      const rating = parseInt(document.getElementById("rate-val-" + pid)?.value || "5", 10) || 5;
+      const comment = (document.getElementById("rate-comment-" + pid)?.value || "").trim();
+      const btn = document.getElementById("btn-rate-" + pid);
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Enviando..."; }
+      try {
+        const res = await fetch("/portal", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: PORTAL_TOKEN, pin: _verifiedPortalPin, action: "rate_delivery", projectId: pid, rating, comment })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.message || "No se pudo guardar tu calificación.");
+        renderPortal(data);
+        alert("⭐ ¡Muchas gracias! Tu calificación ayuda a GASO Ingeniería a seguir mejorando.");
+      } catch (err) {
+        alert("❌ " + (err.message || "Error al guardar calificación."));
+        if (btn) { btn.disabled = false; btn.textContent = "✅ Enviar Calificación"; }
       }
     }
 

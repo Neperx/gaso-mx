@@ -4204,6 +4204,9 @@
 
       <!-- Quick Action Controls (Symmetric & Clean) -->
       <div class="toolbar-actions" style="gap:0.4rem;">
+        <button type="button" id="top-web-alerts-btn" class="btn btn-sm hide-for-tecnico" onclick="openPendingWebActivity()" style="display:none; background:#fef3c7; color:#92400e; border:1px solid #f59e0b; font-weight:800;" title="Pedidos de Tienda, pagos reportados o firmas recibidas">
+          🔔 <span id="top-web-alerts-count">0</span>
+        </button>
         <div class="actions-menu" id="actions-menu">
           <button type="button" class="btn btn-primary btn-sm" id="btn-actions-toggle" onclick="toggleActionsMenu(event)" aria-haspopup="true" aria-expanded="false" style="font-weight:700;">⚡ Acciones ▾</button>
           <div class="actions-menu-list" id="actions-menu-list" role="menu">
@@ -9035,10 +9038,13 @@ function updateDashboardKPIs() { renderDashboard(); }
           const prjMargin = prjSub > 0 ? ((prjNetProfit / prjSub) * 100).toFixed(1) : '0.0';
           const shopOrdersN = actPrjs.filter(p => p.source === 'Tienda Virtual' || String(p.id || '').startsWith('prj-shop-')).length;
           const webLeadsN = (crmClients || []).filter(c => c && (c.source === 'Sitio web' || c.lastFolio === 'WEB')).length;
+          const ratedList = (projectsHistory || []).filter(p => p && p.deliveryFeedback && p.deliveryFeedback.rating > 0);
+          const avgRating = ratedList.length ? (ratedList.reduce((s, p) => s + Number(p.deliveryFeedback.rating || 0), 0) / ratedList.length).toFixed(1) : '';
           return '<div class="dash-card" style="margin-bottom:0.9rem; border:1.5px solid #93c5fd; background:linear-gradient(180deg,#f8fbff 0%,#ffffff 120px);">' +
             '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">' +
             '<h3 style="margin:0; color:#023e8a;">💼 Salud Financiera de Proyectos y Ecosistema Conectado</h3>' +
             '<div style="display:flex; gap:0.4rem; flex-wrap:wrap;">' +
+            (avgRating ? '<span style="background:#f0fdf4; color:#15803d; border:1px solid #86efac; padding:0.2rem 0.55rem; border-radius:999px; font-size:0.74rem; font-weight:800;">⭐ ' + avgRating + '/5 (' + ratedList.length + ')</span>' : '') +
             (pendingReportsN ? '<span style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:0.2rem 0.55rem; border-radius:999px; font-size:0.74rem; font-weight:800;">🔔 ' + pendingReportsN + ' transferencia(s) por validar</span>' : '') +
             '<button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'projects\'); setProjectFilter(\'shop\')" style="font-size:0.74rem; color:#0369a1; border-color:#7dd3fc;">🛒 Tienda: ' + shopOrdersN + '</button>' +
             '<button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'crm\'); setCrmFilter(\'web\')" style="font-size:0.74rem; color:#1d4ed8; border-color:#93c5fd;">🌐 Leads Web: ' + webLeadsN + '</button>' +
@@ -9492,7 +9498,8 @@ function updateDashboardKPIs() { renderDashboard(); }
           <td class="store-c-desc" style="max-width:360px; font-size:0.8rem; color:var(--gray-700);">${escapeHtml(p.desc)}${p.taxNote === 'sin_iva_usd' ? '<div style="font-size:0.68rem;color:#64748b;margin-top:2px;">Precio distribuidor USD (sin IVA)</div>' : (!hasPrice ? '<div style="font-size:0.68rem;color:#b45309;margin-top:2px;font-weight:700;">Venta en línea restringida / Consultar precio en distribuidor</div>' : '')}</td>
           <td class="store-c-cost" style="text-align:right;"><div style="font-weight:600; color:var(--gray-800);">${hasPrice ? ('$' + baseCostMxn.toLocaleString("es-MX", {minimumFractionDigits:2, maximumFractionDigits:2}) + ' MXN') : 'Consultar'}</div><div style="font-family:monospace; font-size:0.7rem; color:var(--gray-500);">${rawPriceLabel}</div></td>
           <td class="store-c-price" style="text-align:right; font-weight:800; color:var(--primary-dark); font-size:0.95rem;">${hasPrice ? ('$' + finalSellPrice.toLocaleString("es-MX", {minimumFractionDigits:2, maximumFractionDigits:2}) + ' MXN') : 'Cotizar'}</td>
-          <td class="store-col-action" style="text-align:center;">
+          <td class="store-col-action" style="text-align:center; white-space:nowrap;">
+            <button class="btn btn-outline btn-sm" data-sku="${escapeHtml(p.sku)}" onclick="copyPublicShopUrlForSku(this.dataset.sku)" title="Copiar enlace público en /tienda para cliente" style="margin-right:0.25rem;">🔗</button>
             <button class="btn btn-success btn-sm" data-sku="${escapeHtml(p.sku)}" onclick="insertStoreProductToQuote(this.dataset.sku, ${finalSellPrice.toFixed(2)})">+ Agregar</button>
           </td>
         `;
@@ -9674,6 +9681,37 @@ function updateDashboardKPIs() { renderDashboard(); }
       insertStoreProductToQuote(sku);
       showToast('✅ Producto ' + sku + ' agregado a la cotización.');
       closeModal('modal-catalog-search');
+    }
+
+    function copyPublicShopUrlForSku(sku) {
+      const u = window.location.origin + '/tienda?q=' + encodeURIComponent(sku || '');
+      copyTextWithFallback(u, `🔗 Enlace público de ${sku} en Tienda Virtual copiado.`);
+    }
+
+    function refreshTopWebAlertsBadge() {
+      const btn = document.getElementById('top-web-alerts-btn');
+      const cntEl = document.getElementById('top-web-alerts-count');
+      if (!btn || !cntEl) return;
+      if (typeof currentAuthUser !== 'undefined' && currentAuthUser && (currentAuthUser.role === 'COTIZADOR' || currentAuthUser.role === 'TECNICO')) {
+        btn.style.display = 'none';
+        return;
+      }
+      const shopPend = (projectsHistory || []).filter(p => p && p.status === 'Cotizado' && (p.source === 'Tienda Virtual' || String(p.id || '').startsWith('prj-shop-'))).length;
+      const rpPend = (projectsHistory || []).reduce((s, p) => s + ((p && Array.isArray(p.reportedPayments)) ? p.reportedPayments.filter(r => r && r.status === 'pending').length : 0), 0);
+      const total = shopPend + rpPend;
+      cntEl.textContent = total;
+      btn.style.display = total > 0 ? 'inline-flex' : 'none';
+      btn.title = `${shopPend} pedido(s) Tienda pendientes · ${rpPend} transferencia(s) por validar`;
+    }
+
+    function openPendingWebActivity() {
+      const withRp = (projectsHistory || []).find(p => p && Array.isArray(p.reportedPayments) && p.reportedPayments.some(r => r && r.status === 'pending'));
+      switchTab('projects');
+      if (withRp) {
+        openProjectDetail(withRp.id);
+      } else {
+        setProjectFilter('shop');
+      }
     }
 
     function insertStoreProductToQuote(sku, priceMxn) {
@@ -14749,6 +14787,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
 
       applyRolePermissions(user);
       renderUsersAndLogs();
+      try { if (typeof refreshTopWebAlertsBadge === 'function') refreshTopWebAlertsBadge(); } catch (e) {}
 
       if (showWelcomeToast) {
         showToast(`Bienvenido, ${user.fullName || user.username} (${roleLabels[user.role] || user.role}).`);
@@ -17689,6 +17728,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
     function updateProjectsBadge() {
       const el = document.getElementById('projects-badge-count');
       if (el) el.textContent = (projectsHistory || []).filter(p => p && p.status !== 'Liquidado' && p.status !== 'Corte Cerrado' && p.status !== 'Cancelado').length;
+      try { if (typeof refreshTopWebAlertsBadge === 'function') refreshTopWebAlertsBadge(); } catch (e) {}
     }
 
     function getNextProjectFolio() {
@@ -18019,19 +18059,27 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       }
       const approveBanner = document.getElementById('prj-det-approval-banner');
       if (approveBanner) {
-        if (p.clientApproval && p.clientApproval.approvedAt) {
+        const hasApproval = !!(p.clientApproval && p.clientApproval.approvedAt);
+        const hasRating = !!(p.deliveryFeedback && p.deliveryFeedback.rating > 0);
+        if (hasApproval || hasRating) {
           approveBanner.style.display = 'block';
           approveBanner.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
-              <div>
-                <div style="font-weight:900; color:#15803d; font-size:0.9rem;">✅ APROBADO Y FIRMADO POR EL CLIENTE DESDE LINK ÚNICO</div>
-                <div style="font-size:0.8rem; color:#065f46; margin-top:0.15rem;">
-                  <strong>Autorizó:</strong> ${escPrj(p.clientApproval.signerName)} · <strong>Fecha:</strong> ${escPrj(String(p.clientApproval.approvedAt).slice(0, 16).replace('T', ' '))}
-                  ${p.clientApproval.comment ? ` · <em>"${escPrj(p.clientApproval.comment)}"</em>` : ''}
+            ${hasApproval ? `
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+                <div>
+                  <div style="font-weight:900; color:#15803d; font-size:0.9rem;">✅ APROBADO Y FIRMADO POR EL CLIENTE DESDE LINK ÚNICO</div>
+                  <div style="font-size:0.8rem; color:#065f46; margin-top:0.15rem;">
+                    <strong>Autorizó:</strong> ${escPrj(p.clientApproval.signerName)} · <strong>Fecha:</strong> ${escPrj(String(p.clientApproval.approvedAt).slice(0, 16).replace('T', ' '))}
+                    ${p.clientApproval.comment ? ` · <em>"${escPrj(p.clientApproval.comment)}"</em>` : ''}
+                  </div>
                 </div>
-              </div>
-              ${p.clientApproval.signatureDataUrl ? `<img src="${escPrj(p.clientApproval.signatureDataUrl)}" alt="Firma cliente" style="height:54px; background:#fff; border:1px solid #86efac; border-radius:6px; padding:3px;">` : ''}
-            </div>`;
+                ${p.clientApproval.signatureDataUrl ? `<img src="${escPrj(p.clientApproval.signatureDataUrl)}" alt="Firma cliente" style="height:54px; background:#fff; border:1px solid #86efac; border-radius:6px; padding:3px;">` : ''}
+              </div>` : ''}
+            ${hasRating ? `
+              <div style="${hasApproval ? 'margin-top:0.55rem; padding-top:0.55rem; border-top:1px dashed #86efac;' : ''} font-size:0.82rem; color:#166534;">
+                <strong>${'⭐'.repeat(Math.max(1, Math.min(5, p.deliveryFeedback.rating)))} (${p.deliveryFeedback.rating}/5)</strong> · Calificación de entrega recibida (${escPrj(String(p.deliveryFeedback.ratedAt || '').slice(0, 10))})
+                ${p.deliveryFeedback.comment ? ` — <em>"${escPrj(p.deliveryFeedback.comment)}"</em>` : ''}
+              </div>` : ''}`;
         } else {
           approveBanner.style.display = 'none';
           approveBanner.innerHTML = '';

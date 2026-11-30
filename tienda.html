@@ -1115,9 +1115,12 @@
                 <div style="font-size:1.45rem; font-weight:900; color:#023e8a; margin-top:0.35rem;">${mxn(unitShown)} <span style="font-size:0.82rem;">MXN</span></div>
                 <div style="font-size:0.76rem; color:#475569; margin-top:0.15rem;">Sin IVA: <strong>${mxn(it.priceMxn)}</strong> · Con IVA (16%): <strong>${mxn(withIvaVal)}</strong></div>
               </div>
-              <div style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.65rem;">
+              <div style="display:flex; gap:0.4rem; align-items:center; margin-bottom:0.45rem;">
                 <input type="number" id="det-qty-${esc(it.id)}" value="1" min="1" max="99" class="shop-input" style="width:74px; text-align:center; font-weight:800;">
                 <button type="button" class="btn btn-primary" style="flex:1;" onclick="addToShopCartFromDetail('${esc(it.id)}')">🛒 Agregar al Carrito</button>
+              </div>
+              <div style="display:flex; gap:0.35rem; margin-bottom:0.65rem;">
+                ${[2, 4, 8, 10].map(q => `<button type="button" class="quick-chip" style="padding:0.2rem 0.55rem;" onclick="document.getElementById('det-qty-${esc(it.id)}').value=${q}">x${q}</button>`).join("")}
               </div>
               <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
                 <a href="https://wa.me/522223763195?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener" class="btn btn-green btn-sm" style="flex:1;">📲 Consultar por WhatsApp</a>
@@ -1366,6 +1369,9 @@
           <button type="button" class="btn" style="width:100%; border-color:#023e8a; color:#023e8a;" onclick="exportShopCartPDF()">
             📥 Descargar Cotización Estimada en PDF
           </button>
+          <button type="button" class="btn" style="width:100%; border-color:#94a3b8; color:#334155;" onclick="shareShopCartLink()">
+            🔗 Compartir Enlace del Carrito
+          </button>
         </div>`;
       refreshCartTotalsDisplay();
     }
@@ -1547,19 +1553,53 @@
       }
     }
 
+    function shareShopCartLink() {
+      if (!_cart.length) return;
+      const spec = _cart.map(c => `${c.id}:${Math.max(1, parseInt(c.qty, 10) || 1)}`).join(",");
+      const link = window.location.origin + "/tienda?cart=" + encodeURIComponent(spec);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(() => alert("🔗 Enlace del carrito copiado para compartir:\n" + link)).catch(() => prompt("Copia el enlace del carrito:", link));
+      } else {
+        prompt("Copia el enlace del carrito:", link);
+      }
+    }
+
+    async function loadSharedCartFromUrl(spec) {
+      if (!spec) return;
+      const pairs = String(spec).split(",").map(s => s.split(":")).filter(p => p[0]);
+      if (!pairs.length) return;
+      const ids = pairs.map(p => p[0].trim()).slice(0, 30);
+      const qtyMap = {};
+      pairs.forEach(p => { qtyMap[p[0].trim().toLowerCase()] = Math.max(1, Math.min(999, parseInt(p[1], 10) || 1)); });
+      try {
+        const res = await fetch("/shop?ids=" + encodeURIComponent(ids.join(",")));
+        const data = await res.json();
+        if (res.ok && data.ok && Array.isArray(data.items) && data.items.length) {
+          _cart = data.items.map(it => ({
+            id: it.id, sku: it.sku, brand: it.brand, desc: it.desc, priceMxn: it.priceMxn, qty: qtyMap[it.id.toLowerCase()] || 1
+          }));
+          saveCart();
+          openCartDrawer(true);
+        }
+      } catch (e) {}
+    }
+
     (function initShopBoot() {
       const ivaChk = document.getElementById("shop-show-iva");
       if (ivaChk) ivaChk.checked = _showWithIva;
+      let sharedCartSpec = "";
       try {
         const up = new URLSearchParams(window.location.search);
         if (up.get("q") && document.getElementById("shop-search")) document.getElementById("shop-search").value = up.get("q");
         if (up.get("cat")) _shopCat = up.get("cat");
         if (up.get("avail") && document.getElementById("shop-avail")) document.getElementById("shop-avail").value = up.get("avail");
+        if (up.get("cart")) sharedCartSpec = up.get("cart");
       } catch (e) {}
       saveCart();
       updateFavBadge();
       renderRecentStrip();
       loadShopProducts(1);
+      if (sharedCartSpec) loadSharedCartFromUrl(sharedCartSpec);
     })();
   </script>
 </body>

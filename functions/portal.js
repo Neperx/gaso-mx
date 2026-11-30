@@ -68,6 +68,13 @@ function sanitizeProjectForClient(p) {
           signatureDataUrl: String(p.clientApproval.signatureDataUrl || "")
         }
       : null,
+    deliveryFeedback: p.deliveryFeedback && typeof p.deliveryFeedback === "object"
+      ? {
+          rating: Number(p.deliveryFeedback.rating) || 0,
+          comment: String(p.deliveryFeedback.comment || ""),
+          ratedAt: String(p.deliveryFeedback.ratedAt || "")
+        }
+      : null,
     evidences: (Array.isArray(p.evidences) ? p.evidences : [])
       .filter((ev) => ev && ev.visibleToClient && typeof ev.dataUrl === "string" && ev.dataUrl.startsWith("data:image/"))
       .slice(0, 12)
@@ -346,6 +353,40 @@ export async function onRequestPost(context) {
       return resp(200, {
         ok: true,
         paymentReported: true,
+        locked: false,
+        clientName: link.client_name,
+        projects
+      });
+    }
+
+    if (action === "rate_delivery") {
+      const projectId = String(body.projectId || "").trim();
+      const rating = Math.min(5, Math.max(1, parseInt(body.rating, 10) || 0));
+      const comment = String(body.comment || "").trim().slice(0, 300);
+
+      if (!projectId || !(rating >= 1 && rating <= 5)) {
+        return resp(400, { ok: false, message: "Selecciona una calificación entre 1 y 5 estrellas." });
+      }
+      const pRow = await db.prepare("SELECT id, data FROM gaso_projects WHERE id = ?1").bind(projectId).first();
+      if (!pRow || !pRow.data) return resp(404, { ok: false, message: "Proyecto no encontrado." });
+      const pObj = JSON.parse(pRow.data);
+      if (normalizeClientKey(pObj.clientName) !== link.client_key) {
+        return resp(403, { ok: false, message: "No autorizado para este proyecto." });
+      }
+
+      pObj.deliveryFeedback = {
+        rating,
+        comment,
+        ratedAt: new Date().toISOString()
+      };
+      pObj._u = Math.max(Number(pObj._u) || 0, Date.now());
+      await db.prepare("UPDATE gaso_projects SET data = ?1, updated_at = CURRENT_TIMESTAMP WHERE id = ?2")
+        .bind(JSON.stringify(pObj), pRow.id).run();
+
+      const projects = await loadClientProjects(db, link.client_key);
+      return resp(200, {
+        ok: true,
+        rated: true,
         locked: false,
         clientName: link.client_name,
         projects
