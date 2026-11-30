@@ -5019,8 +5019,13 @@ CLABE: 722969010514249300</textarea>
 
           <!-- Asistente IA dentro del Proyecto -->
           <div class="prj-ai-box">
-            <div style="font-weight:800; font-size:0.86rem; color:#1e3a8a; margin-bottom:0.4rem;">
-              🤖 Agregar avances o abonos por nota rápida a este proyecto:
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.4rem;">
+              <div style="font-weight:800; font-size:0.86rem; color:#1e3a8a;">
+                🤖 Agregar avances, checklist o mensaje al cliente con IA:
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-prj-det-ai-summary" onclick="runProjectAIAssist()" style="font-weight:800; color:#0369a1; border-color:#7dd3fc; background:#fff; font-size:0.75rem;">
+                ✨ Generar WA y Checklist IA
+              </button>
             </div>
             <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:flex-end;">
               <textarea id="prj-det-ai-input" class="form-input no-uppercase" rows="2" style="flex:1; min-width:220px; background:#fff; font-size:0.84rem;" placeholder="Ej: Agregué instalación de 2 apagadores smart en $400 c/u y me dio un abono en efectivo de $1,500 hoy."></textarea>
@@ -6021,17 +6026,22 @@ CLABE: 722969010514249300</textarea>
         </div>
 
         <div class="cfg-card" style="background:#fff; border:1px solid var(--gray-200); border-radius:10px; padding:1rem; margin-bottom:1rem;">
-          <h3 style="font-size:0.95rem; margin:0 0 0.6rem;">🧠 Inteligencia Artificial (Google Gemini, gratis)</h3>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:0.7rem;">
+          <h3 style="font-size:0.95rem; margin:0 0 0.6rem;">🧠 Inteligencia Artificial Multi-Modelo (Gemini / Claude)</h3>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:0.7rem;">
+            <label style="font-size:0.78rem; font-weight:700;">Motor Principal IA
+              <select id="cfg-AI_PROVIDER" class="form-select" style="width:100%;">
+                <option value="gemini">Google Gemini (Recomendado / Multimodal)</option>
+                <option value="anthropic">Anthropic Claude (Opcional si tienes llave)</option>
+              </select>
+            </label>
             <div style="font-size:0.78rem;">Llave de Gemini <strong id="cfg-st-GEMINI_API_KEY"></strong><br><span style="color:#64748b;">Secret <code>GEMINI_API_KEY</code> en Cloudflare</span></div>
             <label style="font-size:0.78rem; font-weight:700;">Modelo Gemini (opcional)
               <input type="text" id="cfg-GEMINI_MODEL" class="form-input" placeholder="gemini-flash-latest" style="width:100%;">
             </label>
-            </div>
+          </div>
           <div style="display:flex; gap:0.5rem; margin-top:0.75rem; flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary btn-sm" onclick="cfgSave(['GEMINI_MODEL'],'ai')" style="font-weight:700;">💾 Guardar</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="cfgSave(['AI_PROVIDER','GEMINI_MODEL'],'ai')" style="font-weight:700;">💾 Guardar</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="cfgTest('gemini')">Probar Gemini</button>
-            
           </div>
           <div id="cfg-result-ai" style="font-size:0.8rem; line-height:1.5; margin-top:0.5rem;"></div>
         </div>
@@ -6545,10 +6555,17 @@ CLABE: 722969010514249300</textarea>
         </div>
 
         <!-- Subtle 1-Line Commercial Preferences Bar -->
-        <div style="background:#f8fafc; border-bottom:1px solid #e2e8f0; padding:0.55rem 1.25rem; display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; flex-shrink:0; font-size:0.78rem;">
-          <div style="display:flex; align-items:center; gap:0.45rem;">
+        <div style="background:#f8fafc; border-bottom:1px solid #e2e8f0; padding:0.55rem 1.25rem; display:flex; justify-content:space-between; align-items:center; gap:0.65rem; flex-wrap:wrap; flex-shrink:0; font-size:0.78rem;">
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span style="font-weight:700; color:#475569;">🧠 Modo:</span>
+            <select id="ai-mode-select" class="form-select" style="padding:0.22rem 0.5rem; font-size:0.75rem; background:#ffffff; font-weight:700; color:#023e8a;">
+              <option value="auto" selected>Cotizar e Ingeniería</option>
+              <option value="memory">Memoria Técnica / NOM-001</option>
+              <option value="audit">Auditoría de Margen y Costos</option>
+              <option value="whatsapp">Redacción WhatsApp / Cierre</option>
+            </select>
             <span style="font-weight:700; color:#475569;">🏪 Catálogo:</span>
-            <select id="ai-store-preference" class="form-select" style="padding:0.22rem 0.55rem; font-size:0.76rem; background:#ffffff; font-weight:600;">
+            <select id="ai-store-preference" class="form-select" style="padding:0.22rem 0.5rem; font-size:0.75rem; background:#ffffff; font-weight:600;">
               <option value="AUTO" selected>Todas las tiendas (CT + Syscom + Tecnosinergia)</option>
               <option value="CT Internacional">Solo CT Internacional (Cómputo / Impresión)</option>
               <option value="Syscom">Solo Syscom (CCTV / Redes / Energía)</option>
@@ -6556,9 +6573,9 @@ CLABE: 722969010514249300</textarea>
             </select>
           </div>
           <div style="display:flex; align-items:center; gap:0.45rem;">
-            <span style="font-weight:700; color:#475569;">📈 Margen de ganancia:</span>
+            <span style="font-weight:700; color:#475569;">📈 Margen:</span>
             <div style="display:flex; align-items:center; gap:0.25rem;">
-              <input type="number" id="ai-margin-pct" class="form-input" value="30" min="0" max="200" style="width:62px; padding:0.2rem 0.45rem; font-size:0.78rem; font-weight:700; text-align:center; background:#ffffff;">
+              <input type="number" id="ai-margin-pct" class="form-input" value="30" min="0" max="200" style="width:58px; padding:0.2rem 0.4rem; font-size:0.78rem; font-weight:700; text-align:center; background:#ffffff;">
               <span style="font-weight:700; color:#1e40af;">%</span>
             </div>
           </div>
@@ -6590,12 +6607,23 @@ CLABE: 722969010514249300</textarea>
           </div>
         </div>
 
-        <!-- Bottom Input Bar (Like a Modern Chat) -->
-        <div style="padding:0.9rem 1.15rem; background:#ffffff; border-top:1px solid #e2e8f0; display:flex; gap:0.6rem; align-items:flex-end; flex-shrink:0;">
-          <textarea id="ai-prompt-input" class="form-input" rows="2" style="flex:1; resize:none; font-size:0.88rem; padding:0.6rem 0.85rem; border-radius:10px; background:#f8fafc; color:#0f172a; line-height:1.4;" placeholder="Escribe tu cotización, pregunta o lo que necesites... (Enter para enviar)" onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); runGeminiQuotation(); }"></textarea>
-          <button type="button" class="btn btn-primary" onclick="runGeminiQuotation()" id="btn-run-ai" style="background:linear-gradient(135deg, #2563eb, #0284c7); border:none; padding:0.75rem 1.25rem; border-radius:10px; font-weight:800; font-size:0.88rem; color:white; height:52px; display:flex; align-items:center; gap:0.4rem;">
-            <span>Enviar</span> ✨
-          </button>
+        <!-- Bottom Input Bar (Like a Modern Chat + Vision Attachment) -->
+        <div style="padding:0.75rem 1.15rem 0.9rem; background:#ffffff; border-top:1px solid #e2e8f0; flex-shrink:0;">
+          <div id="ai-image-preview-bar" style="display:none; align-items:center; gap:0.6rem; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:0.35rem 0.65rem; margin-bottom:0.5rem; font-size:0.75rem; color:#1e3a8a; font-weight:700;">
+            <img id="ai-image-thumb" src="" alt="Adjunto" style="height:34px; width:34px; object-fit:cover; border-radius:6px; border:1px solid #93c5fd;">
+            <span id="ai-image-name" style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Imagen adjunta lista para análisis visual</span>
+            <button type="button" onclick="clearAIImageAttachment()" style="background:none; border:none; color:#dc2626; cursor:pointer; font-weight:800;">✕ Quitar</button>
+          </div>
+          <div style="display:flex; gap:0.55rem; align-items:flex-end;">
+            <label title="Adjuntar foto de etiqueta, tablero eléctrico, plano o captura de cotización (también puedes pegar con Ctrl+V)" style="height:52px; padding:0 0.8rem; border-radius:10px; border:1px solid #cbd5e1; background:#f8fafc; color:#023e8a; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:1.05rem; flex-shrink:0;">
+              📷
+              <input type="file" id="ai-image-input" accept="image/*" style="display:none;" onchange="handleAIImageSelect(event)">
+            </label>
+            <textarea id="ai-prompt-input" class="form-input" rows="2" style="flex:1; resize:none; font-size:0.88rem; padding:0.6rem 0.85rem; border-radius:10px; background:#f8fafc; color:#0f172a; line-height:1.4;" placeholder="Escribe tu cotización, pregunta o pega una foto (Ctrl+V)... (Enter para enviar)" onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); runGeminiQuotation(); }" onpaste="handleAIInputPaste(event)"></textarea>
+            <button type="button" class="btn btn-primary" onclick="runGeminiQuotation()" id="btn-run-ai" style="background:linear-gradient(135deg, #2563eb, #0284c7); border:none; padding:0.75rem 1.25rem; border-radius:10px; font-weight:800; font-size:0.88rem; color:white; height:52px; display:flex; align-items:center; gap:0.4rem;">
+              <span>Enviar</span> ✨
+            </button>
+          </div>
         </div>
 
       </div>
@@ -8617,6 +8645,7 @@ ${JSON.stringify(list)}`;
             <td style="text-align:center;">
               <div style="display:flex; gap:0.3rem; justify-content:center; flex-wrap:wrap;">
                 ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="color:#16a34a; border-color:#86efac; text-decoration:none;" title="Escribir por WhatsApp">📲</a>` : ''}
+                <button class="btn btn-outline btn-sm" onclick="draftCRMFollowupWithAI(${idx})" title="Redactar seguimiento personalizado con IA" style="color:#0284c7; border-color:#7dd3fc; font-weight:800;">✨ IA</button>
                 <button class="btn btn-primary btn-sm" onclick="quoteForCRMClient(${idx})" title="Crear nueva cotización para este cliente">Cotizar</button>
                 <button class="btn btn-outline btn-sm" onclick="createProjectForCRMClient(${idx})" title="Abrir o crear proyecto / cuenta" style="color:#023e8a; border-color:#93c5fd;">📂</button>
                 <button class="btn btn-outline btn-sm" onclick="editCRMClient(${idx})" title="Editar datos">✏️</button>
@@ -8629,6 +8658,60 @@ ${JSON.stringify(list)}`;
       }
 
       updateDashboardKPIs();
+    }
+
+    async function draftCRMFollowupWithAI(idx) {
+      const cli = crmClients[idx];
+      if (!cli) return;
+      const banner = document.getElementById('crm-web-leads-banner');
+      showToast('✨ Redactando seguimiento IA para ' + (cli.name || 'cliente') + '...');
+      try {
+        const res = await fetch('/gemini', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'crm_followup',
+            context: {
+              name: cli.name,
+              contact: cli.contact,
+              type: cli.type,
+              source: cli.source || '',
+              lastDate: cli.lastDate,
+              lastFolio: cli.lastFolio,
+              totalQuoted: cli.totalQuoted,
+              totalWon: cli.totalWon,
+              notes: cli.notes || ''
+            }
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || data.error || !data.draft) throw new Error((data.error && data.error.message) || 'Error de IA');
+        const waMsg = String(data.draft.whatsapp || '').trim();
+        const digits = String(cli.phone || '').replace(/\D/g, '');
+        const waHref = digits.length >= 10
+          ? `https://wa.me/${digits.length === 10 ? '52' + digits : digits}?text=${encodeURIComponent(waMsg)}`
+          : '';
+        window._lastCrmAiWa = waMsg;
+        if (banner) {
+          banner.style.display = 'block';
+          banner.innerHTML = `
+            <div style="width:100%;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.4rem;">
+                <strong>✨ Seguimiento IA para ${escapeHtml(cli.name)} (${escapeHtml(data.modelUsed || 'IA')})</strong>
+                <span style="font-size:0.74rem; color:#0369a1;">Siguiente paso: ${escapeHtml(data.draft.nextStep || '')}</span>
+              </div>
+              <div style="background:#ffffff; border:1px solid #93c5fd; border-radius:8px; padding:0.55rem 0.75rem; font-size:0.81rem; color:#0f172a; margin-bottom:0.5rem;">${escapeHtml(waMsg)}</div>
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard?.writeText(window._lastCrmAiWa||''); showToast('Mensaje copiado.')">📋 Copiar Mensaje</button>
+                ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="background:#16a34a; border-color:#16a34a; text-decoration:none;">📲 Enviar por WhatsApp</a>` : ''}
+                <button type="button" class="btn btn-outline btn-sm" onclick="refreshCRMViews()">Cerrar</button>
+              </div>
+            </div>`;
+        }
+      } catch (e) {
+        showToast('❌ No se pudo redactar con IA: ' + (e.message || e));
+      }
     }
 
     function createProjectForCRMClient(idx) {
@@ -9020,6 +9103,13 @@ function updateDashboardKPIs() { renderDashboard(); }
         kpi('Por facturar', m.toInvoiceN, dashFmt(m.toInvoiceAmt) + ' ganado sin factura', m.toInvoiceN ? '#b45309' : '') + '</div>' +
 
         '<div class="dash-card" style="margin-bottom:0.9rem; background:#f0f9ff; border-color:#bae6fd;"><h3>🎯 Qué hacer hoy para crecer</h3>' + tips.map(t => '<div class="dash-row" style="border-color:#e0f2fe;"><span>' + t + '</span></div>').join('') + '</div>' +
+        '<div id="dash-ai-brief-card" class="dash-card" style="margin-bottom:0.9rem; border:1.5px solid #818cf8; background:linear-gradient(180deg,#eef2ff 0%,#ffffff 110px);">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.45rem;">' +
+            '<h3 style="margin:0; color:#312e81;">🧠 Analista Ejecutivo IA — Estrategia y Prioridades de Hoy</h3>' +
+            '<button type="button" id="btn-dash-ai-brief" class="btn btn-primary btn-sm" onclick="runDashboardAIBrief()" style="background:linear-gradient(135deg,#4f46e5,#0284c7); border:none; font-weight:800;">✨ Analizar Negocio con IA</button>' +
+          '</div>' +
+          '<div id="dash-ai-brief-body" style="font-size:0.81rem; color:#475569;">Pulsa <strong>Analizar Negocio con IA</strong> para cruzar tus cotizaciones abiertas, proyectos por cobrar, pedidos de Tienda Virtual y prospectos web y recibir un plan de acción priorizado.</div>' +
+        '</div>' +
 
         (() => {
           const actPrjs = (projectsHistory || []).filter(p => p && p.status !== 'Cancelado' && p.status !== 'Corte Cerrado');
@@ -9085,6 +9175,63 @@ function updateDashboardKPIs() { renderDashboard(); }
         '<select class="form-select" style="font-size:0.78rem;" onchange="DASH.type=this.value; DASH.page=1; dashRenderTable()">' + [['all', 'Cotizaciones y NV'], ['COT', 'Solo cotizaciones'], ['NV', 'Solo notas de venta'], ['TOFACTURAR', 'Pendientes de facturar']].map(([k, l]) => '<option value="' + k + '"' + (DASH.type === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div>' +
         '<div id="dash-table-wrap"></div></div>';
       dashRenderTable();
+    }
+
+    async function runDashboardAIBrief() {
+      const btn = document.getElementById('btn-dash-ai-brief');
+      const body = document.getElementById('dash-ai-brief-body');
+      if (!body) return;
+      const old = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.innerHTML = '⏳ Analizando métricas...'; }
+      body.innerHTML = '<span style="color:#4f46e5; font-weight:700;">⏳ Cruzando cotizaciones, proyectos por cobrar, pedidos de tienda y leads web...</span>';
+      try {
+        const today = new Date().toISOString().slice(0, 10);
+        const m = dashMetrics(quotesHistory, today);
+        const activePrjs = (projectsHistory || []).filter(p => p && p.status !== 'Cancelado' && p.status !== 'Corte Cerrado');
+        const withBal = activePrjs.map(p => { recomputeProjectTotals(p); return p; }).filter(p => (p.balanceAmount || 0) > 1);
+        const ctx = {
+          today,
+          wonAmt: m.wonAmt,
+          openAmt: m.openAmt,
+          closeRate: m.closeRate,
+          followUpsCount: m.follow.length,
+          followUpsSample: m.follow.slice(0, 4).map(q => ({ folio: q.number, client: q.client?.name, total: dashMxn(q), date: q.date })),
+          expiringSoonCount: m.soon.length,
+          idleClientsCount: m.idle.length,
+          toInvoiceCount: m.toInvoiceN,
+          projectsWithBalanceCount: withBal.length,
+          projectsBalanceTotal: withBal.reduce((s, p) => s + Number(p.balanceAmount || 0), 0),
+          topDebtors: withBal.sort((a, b) => (b.balanceAmount || 0) - (a.balanceAmount || 0)).slice(0, 5).map(p => ({ folio: getProjectDisplayFolio(p), client: p.clientName, balance: p.balanceAmount, status: p.status })),
+          shopOrdersCount: activePrjs.filter(p => p.source === 'Tienda Virtual' || String(p.id || '').startsWith('prj-shop-')).length,
+          webLeadsCount: (crmClients || []).filter(c => c && (c.source === 'Sitio web' || c.lastFolio === 'WEB')).length
+        };
+        const res = await fetch('/gemini', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'exec_brief', context: ctx })
+        });
+        const data = await res.json();
+        if (!res.ok || data.error || !data.brief) throw new Error((data.error && data.error.message) || 'Error en análisis ejecutivo');
+        const b = data.brief;
+        const priHtml = (Array.isArray(b.priorities) ? b.priorities : []).map(pr => `
+          <div class="dash-row" style="align-items:flex-start; gap:0.5rem; padding:0.45rem 0;">
+            <div>
+              <span style="display:inline-block; font-size:0.68rem; font-weight:800; background:#e0e7ff; color:#3730a3; padding:1px 7px; border-radius:999px; margin-right:0.35rem;">${escapeHtml(pr.tag || 'ACCIÓN')}</span>
+              <strong>${escapeHtml(pr.title || '')}</strong>
+              <div style="font-size:0.77rem; color:#475569; margin-top:2px;">${escapeHtml(pr.detail || '')}</div>
+              ${pr.suggestedMessage ? `<div style="font-size:0.74rem; color:#15803d; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:6px; padding:0.3rem 0.5rem; margin-top:0.25rem;">💬 ${escapeHtml(pr.suggestedMessage)}</div>` : ''}
+            </div>
+          </div>`).join('');
+        body.innerHTML = `
+          <div style="font-weight:800; color:#1e1b4b; margin-bottom:0.45rem;">📌 ${escapeHtml(b.headline || '')} <span style="font-weight:600; font-size:0.72rem; color:#6366f1;">(${escapeHtml(data.modelUsed || 'IA')})</span></div>
+          ${priHtml}
+          ${b.opportunity ? `<div style="margin-top:0.55rem; background:#f5f3ff; border:1px solid #ddd6fe; border-radius:8px; padding:0.45rem 0.65rem; font-size:0.78rem; color:#5b21b6;"><strong>💡 Oportunidad estratégica:</strong> ${escapeHtml(b.opportunity)}</div>` : ''}`;
+      } catch (e) {
+        body.innerHTML = `<span style="color:#dc2626; font-weight:700;">❌ ${escapeHtml(e.message || 'No se pudo generar el briefing IA.')}</span>`;
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = old; }
+      }
     }
 
     
@@ -11782,7 +11929,7 @@ function updateDashboardKPIs() { renderDashboard(); }
             ? data.candidates[0].content.parts[0].text
             : '';
           if (replyText) {
-            return { text: replyText, modelUsed: modelName };
+            return { text: replyText, modelUsed: data.modelUsed || modelName, provider: data.provider || getAIProvider() };
           }
         } catch (err) {
           lastError = err;
@@ -11979,10 +12126,12 @@ function updateDashboardKPIs() { renderDashboard(); }
       loadingEl.innerHTML = `
         <div style="width:32px; height:32px; border-radius:50%; background:#1e3a8a; color:white; display:flex; align-items:center; justify-content:center; font-size:0.9rem; flex-shrink:0;">✨</div>
         <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:0 12px 12px 12px; padding:0.85rem 1rem; width:100%; max-width:90%; box-shadow:0 1px 3px rgba(0,0,0,0.05); font-size:0.85rem; color:#1e293b; line-height:1.5;">
+          ${renderAssistantBubble.lastMeta ? `<div style="font-size:0.69rem; font-weight:700; color:#64748b; margin-bottom:0.3rem;">🧠 ${escapeHtml(renderAssistantBubble.lastMeta)}</div>` : ''}
           <div style="white-space:pre-wrap;">${formatAIText(explanation)}</div>
           ${itemsHtml}
         </div>
       `;
+      renderAssistantBubble.lastMeta = '';
       stream.scrollTop = stream.scrollHeight;
     }
 
@@ -12075,21 +12224,84 @@ ${promptText}`;
       return out;
     }
 
+    let pendingAIImage = null;
+
+    function clearAIImageAttachment() {
+      pendingAIImage = null;
+      const inp = document.getElementById('ai-image-input');
+      if (inp) inp.value = '';
+      const bar = document.getElementById('ai-image-preview-bar');
+      if (bar) bar.style.display = 'none';
+    }
+
+    function loadAIImageFile(file, label) {
+      if (!file || !/^image\//i.test(file.type || '')) { showToast('Solo se admiten imágenes (JPG/PNG/WEBP).'); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1280;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            const s = maxDim / Math.max(w, h);
+            w = Math.round(w * s); h = Math.round(h * s);
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = c.toDataURL('image/jpeg', 0.82);
+          pendingAIImage = { mimeType: 'image/jpeg', data: dataUrl, name: label || file.name || 'Captura IA' };
+          const bar = document.getElementById('ai-image-preview-bar');
+          const thumb = document.getElementById('ai-image-thumb');
+          const nm = document.getElementById('ai-image-name');
+          if (thumb) thumb.src = dataUrl;
+          if (nm) nm.textContent = pendingAIImage.name + ' (' + w + '×' + h + ')';
+          if (bar) bar.style.display = 'flex';
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAIImageSelect(ev) {
+      const f = ev && ev.target && ev.target.files && ev.target.files[0];
+      if (f) loadAIImageFile(f, f.name);
+    }
+
+    function handleAIInputPaste(ev) {
+      const items = ev && ev.clipboardData && ev.clipboardData.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.indexOf('image/') === 0) {
+          const f = items[i].getAsFile();
+          if (f) {
+            ev.preventDefault();
+            loadAIImageFile(f, 'Imagen pegada (' + new Date().toLocaleTimeString('es-MX') + ')');
+            break;
+          }
+        }
+      }
+    }
+
     async function runGeminiQuotation() {
       const inp = document.getElementById('ai-prompt-input');
-      const promptText = (inp.value || '').trim();
+      const attachedImg = pendingAIImage ? { ...pendingAIImage } : null;
+      let promptText = (inp.value || '').trim();
+      if (!promptText && attachedImg) promptText = 'Analiza esta imagen técnica o lista de equipos, identifica modelos/especificaciones y propón las partidas equivalentes del catálogo.';
       if (!promptText) return;
 
       const inputKeyEl = document.getElementById('gemini-api-key-input');
       const apiKey = cleanApiKeyString((inputKeyEl && inputKeyEl.value) || safeStorage.getItem('gemini_api_key') || DEFAULT_GEMINI_API_KEY);
       const storePref = document.getElementById('ai-store-preference').value;
+      const aiMode = (document.getElementById('ai-mode-select') && document.getElementById('ai-mode-select').value) || 'auto';
       const marginPct = parseFloat(document.getElementById('ai-margin-pct').value) || 30;
       const modelEl = document.getElementById('gemini-model-select');
       const preferredModel = (modelEl && modelEl.value) || 'gemini-flash-latest';
       const btn = document.getElementById('btn-run-ai');
 
       inp.value = '';
-      appendUserBubble(promptText);
+      clearAIImageAttachment();
+      appendUserBubble((attachedImg ? '[📷 ' + attachedImg.name + ']\n' : '') + promptText);
       const loadingBubble = appendAssistantLoadingBubble();
       btn.disabled = true;
 
@@ -12101,19 +12313,20 @@ ${promptText}`;
         let currentQuoteContext = "";
         try {
           const qd = getQuoteData();
-          if (qd && qd.items && qd.items.length) {
-            currentQuoteContext = `COTIZACIÓN ACTIVA EN PANTALLA (${qd.number || 'Borrador'}, Cliente: ${qd.client ? qd.client.name : 'No asignado'}):\n` +
-              JSON.stringify(qd.items.map(it => ({
+          if (qd && ( (qd.items && qd.items.length) || (qd.client && qd.client.name) )) {
+            currentQuoteContext = `COTIZACIÓN ACTIVA EN PANTALLA (${qd.number || 'Borrador'}, Cliente: ${qd.client ? qd.client.name : 'No asignado'}, Tipo: ${qd.client?.type || 'fisica'}, IVA: ${qd.applyIva !== false ? 'Sí' : 'No'}):\n` +
+              JSON.stringify((qd.items || []).map(it => ({
                 cant: it.quantity,
                 concepto: it.concept,
                 desc: it.description,
                 sku: it.sku,
-                precio: it.price
+                costo: it.baseCost,
+                moneda: it.priceCurrency,
+                precioVenta: it.price
               }))) + "\nTotal cotización: $" + (qd.total || 0) + " MXN\n";
           }
         } catch (e) {}
 
-        // Historial reciente de cotizaciones (por si pide "lee la cotización COT-2026-XXX")
         let historyContext = "";
         try {
           if (typeof quotesHistory !== "undefined" && Array.isArray(quotesHistory) && quotesHistory.length) {
@@ -12122,59 +12335,72 @@ ${promptText}`;
           }
         } catch (e) {}
 
+        let opsContext = "";
+        try {
+          const actPrjs = (typeof projectsHistory !== "undefined" && Array.isArray(projectsHistory))
+            ? projectsHistory.filter(p => p && p.status !== 'Cancelado' && p.status !== 'Corte Cerrado')
+            : [];
+          const prjLines = actPrjs.slice(0, 6).map(p => `- Proy ${p.folioCode || p.folioNum} (${p.clientName || 'S/N'}, ${p.source || 'Directo'}): ${p.status}, Saldo: $${p.balanceAmount || 0}`);
+          const webLeads = (typeof crmClients !== "undefined" && Array.isArray(crmClients))
+            ? crmClients.filter(c => c && (c.source === 'Sitio web' || c.lastFolio === 'WEB')).slice(0, 4).map(c => `- Lead Web: ${c.name} (${c.phone || ''}) -> ${c.notes || ''}`)
+            : [];
+          if (prjLines.length || webLeads.length) {
+            opsContext = "ECOSISTEMA VIVO (Proyectos activos y Leads web recientes):\n" + prjLines.concat(webLeads).join("\n") + "\n";
+          }
+        } catch (e) {}
+
+        const modeFocus = {
+          auto: "Prioriza cotizar con modelos exactos del catálogo disponible, mano de obra si aplica, cálculos técnicos o responder consultas directas.",
+          memory: "Enfócate en desarrollar una MEMORIA TÉCNICA profesional y normativa (NOM-001-SEDE, topología, canalización conduit/cajas/UTP). Deja items: [] salvo que pidan partidas nuevas.",
+          audit: "Analiza costos, márgenes reales, riesgos técnicos o huecos en la cotización activa (ej. falta disco duro, cableado, mano de obra o protección UPS) y sugiere mejoras concretas.",
+          whatsapp: "Redacta un mensaje persuasivo, claro y profesional listo para enviar por WhatsApp/correo al cliente de la cotización o lead en contexto."
+        }[aiMode] || "";
+
         const systemInstruction = `Eres el Asistente Técnico y Colega Senior de Ingeniería de 'GASO INGENIERÍA' (México).
-El usuario es Ingeniero en Mecatrónica y dueño de la empresa. Háblale de tú a tú, con lenguaje técnico riguroso pero directo, práctico y sin rodeos corporativos ni textos robóticos. Tienes criterio propio, pensamiento crítico de ingeniería y total libertad para interactuar entre los módulos de GASO (Cotizador, CRM, Catálogos, Historial de Cotizaciones).
+El usuario es Ingeniero en Mecatrónica y dueño de la empresa. Háblale de tú a tú, con lenguaje técnico riguroso pero directo, práctico y sin rodeos corporativos. Interactúas transversalmente con Cotizador, CRM, Proyectos Activos, Catálogos y Tienda Virtual.
+ENFOQUE ACTIVO DE ESTE MENSAJE: ${modeFocus}
 
 🔒 POLÍTICA DE SEGURIDAD ESTRICTA (CAJA FUERTE / VAULT):
 - Tienes ESTRICTAMENTE PROHIBIDO solicitar, acceder, leer, procesar o almacenar contraseñas reales, PINs, tokens bancarios o datos de la Caja Fuerte (Vault).
-- Si el usuario te pide sugerencias de contraseñas seguras, dale listas de contraseñas de alta entropía (aleatorias con mayúsculas, minúsculas, números y símbolos) generadas al vuelo para que él las use donde quiera, pero NUNCA le preguntes para qué servicio o cuenta las usará ni intentes guardarlas. La Caja Fuerte está aislada por seguridad.
+- Si pide contraseñas seguras sugeridas, da ejemplos aleatorios de alta entropía sin preguntar uso ni cuenta.
 
-🛠️ TUS CAPACIDADES COMO ASISTENTE TÉCNICO Y DE INGENIERÍA:
-1) MEMORIAS TÉCNICAS Y JUSTIFICACIÓN DE PROYECTO:
-   - Si el usuario dice "lee la cotización actual" o "de la cotización COT-XXXX haz una memoria técnica", revisa las partidas del contexto.
-   - Desarrolla el contexto y la memoria técnica profesional:
-     * Objetivo del sistema y alcance de los trabajos.
-     * Criterios de diseño y topología (estrella, bus, wireless, etc.).
-     * Especificaciones de equipos principales (cámaras, NVRs, switches PoE, routers, discos duros).
-     * Infraestructura pasiva y canalización: incluye cálculo y recomendación de tubería conduit (pared delgada / pared gruesa para intemperie según NOM-001-SEDE), cajas de registro condulet (LB, LL, LR, C, T), coples, conectores, soportería tipo unicanal, taquetes y cableado UTP (Cat6 100% cobre para exterior/interior).
-2) INGENIERÍA ELÉCTRICA Y NORMATIVA (NOM-001-SEDE-2012 / CÓDIGO DE RED):
-   - Realiza cálculos de caída de tensión máxima permisible (3% en alimentadores, 5% total circuito derivado + alimentador).
-   - Cálculos de factor de potencia ($FP = P / S$), compensación con bancos de capacitores ($kVAR$), cálculo de corriente nominal y de corto circuito ($I_{cc} = S / (\sqrt{3} \cdot V \cdot Z_{cc})$).
-   - Selección de calibres de conductores THW-2-LS / THHN, canalizaciones por factor de relleno (40% para 3 o más conductores) y protecciones termomagnéticas.
+🛠️ CAPACIDADES CLAVE:
+1) VISIÓN ARTIFICIAL MULTIMODAL: Si el usuario adjunta una imagen (etiqueta de equipo, captura de cotización, tablero eléctrico o diagrama), analízala con precisión, extrae modelos/especificaciones y relaciónalos con el catálogo.
+2) MEMORIAS TÉCNICAS Y NORMATIVA NOM-001-SEDE-2012: cálculos de caída de tensión (3% / 5%), conduit por factor de relleno 40%, calibres THW-2-LS, factor de potencia, $I_{cc}$, topologías y canalización pasiva.
 3) COTIZACIÓN COMERCIAL Y CATÁLOGOS:
-   - Sugerir productos de mayoristas (Syscom, Tecnosinergia, CT) y proponer partidas listas en JSON cuando amerite.
-   - Precios en MXN con margen +${marginPct}% sobre costo: si está en USD, PrecioVenta = ((PrecioUSD * ${exchangeRate}) / (1 - ${marginPct}/100)); si está en MXN, PrecioVenta = (PrecioMXN / (1 - ${marginPct}/100)).
-4) ARMADO DE PC, RADIOS DMR, CONTROL DE ACCESO Y ENERGÍA SOLAR:
-   - Compatibilidades de sockets (AM4/AM5, LGA1700), cuellos de botella CPU/GPU, codeplugs DMR, repetidores y cálculo de baterías/días de autonomía solar.
-
-Reglas de formato:
-- Responde en "explanation" en español, con redacción fluida de ingeniero a ingeniero. Puedes usar títulos, **negritas**, viñetas y fórmulas matemáticas claras.
-- Si la respuesta incluye partidas de cotización sugeridas, inclúyelas en "items" para que se agreguen en 1 clic. Si solo es una memoria técnica, cálculo o consulta, deja "items": [].
+   - Sugerir productos reales disponibles con margen +${marginPct}% sobre costo: PrecioVentaUSD = ((PrecioUSD * ${exchangeRate}) / (1 - ${marginPct}/100)); PrecioVentaMXN = (PrecioMXN / (1 - ${marginPct}/100)).
+4) CROSS-MÓDULO: Puedes referenciar el historial de cotizaciones, proyectos con saldo, pedidos de Tienda Virtual y leads web incluidos en el contexto.
 
 RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
 {
-  "explanation": "tu respuesta técnica, memoria o cálculo aquí",
+  "explanation": "tu respuesta técnica, análisis, mensaje o cálculo aquí (usa **negritas** y viñetas claras)",
   "items": [
     { "itemCategory": "EQUIPO", "satCode": "43201503", "sku": "SKU", "brand": "MARCA", "concept": "Concepto", "description": "Detalle técnico", "quantity": 1, "unit": "H87 - Pieza", "price": 1500.00 }
   ]
 }`;
 
-        const buildPrompt = () => `${systemInstruction}\n\n${currentQuoteContext}${historyContext}CATÁLOGO RELEVANTE DISPONIBLE (${relevantCatalog.length} productos):\n${JSON.stringify(relevantCatalog)}\n\nCONVERSACIÓN PREVIA:\n${aiHistoryText() || '(sin mensajes previos)'}\n\nMENSAJE DEL USUARIO:\n${promptText}`;
+        const buildPrompt = () => `${currentQuoteContext}${historyContext}${opsContext}CATÁLOGO RELEVANTE DISPONIBLE (${relevantCatalog.length} productos):\n${JSON.stringify(relevantCatalog)}\n\nSOLICITUD ACTUAL:\n${promptText}`;
         let fullPrompt = buildPrompt();
-        while (fullPrompt.length > 58000 && relevantCatalog.length) { relevantCatalog.splice(-10); fullPrompt = buildPrompt(); } // límite del servidor
-        const result = await callGeminiWithFallback(fullPrompt, preferredModel, apiKey, { json: true, temperature: 0.55 });
+        while (fullPrompt.length > 56000 && relevantCatalog.length) { relevantCatalog.splice(-10); fullPrompt = buildPrompt(); }
+        const extraOpts = {
+          system: systemInstruction,
+          history: aiChatHistory.slice(-AI_HISTORY_TURNS),
+          json: true,
+          temperature: aiMode === 'audit' ? 0.25 : 0.5
+        };
+        if (attachedImg) extraOpts.images = [{ mimeType: attachedImg.mimeType, data: attachedImg.data }];
+        const result = await callGeminiWithFallback(fullPrompt, preferredModel, apiKey, extraOpts);
         const parsed = parseAIJson(result.text);
         const explanation = parsed ? (parsed.explanation || 'Aquí tienes la propuesta:') : result.text;
         const items = parsed && Array.isArray(parsed.items) ? mergeDuplicateAIItems(parsed.items) : [];
+        renderAssistantBubble.lastMeta = (result.provider || 'gemini').toUpperCase() + ' · ' + (result.modelUsed || preferredModel) + (attachedImg ? ' · 📷 Visión' : '');
         renderAssistantBubble(loadingBubble, explanation, items);
-        aiChatHistory.push({ role: 'user', text: promptText });
+        aiChatHistory.push({ role: 'user', text: (attachedImg ? '[Imagen adjunta] ' : '') + promptText });
         aiChatHistory.push({ role: 'assistant', text: explanation + (items.length ? '\n[Partidas propuestas: ' + items.map(it => (it.quantity || 1) + 'x ' + (it.sku || '') + ' ' + (it.concept || '') + ' $' + (it.price || 0)).join('; ') + ']' : '') });
       } catch(err) {
-        // Sin conexión no se inventa una respuesta: se avisa claramente qué falló.
         const replyExplanation = "⚠️ **No hay conexión con la IA (" + aiProviderLabel() + ").** No respondí tu mensaje para no darte información sin sentido.\n\nDetalle: " + (err && err.message ? err.message : 'error desconocido') +
           "\n\n- Entra a **⚙️ Configuración** (superusuario) para revisar la llave de la IA y pulsa **Probar**.";
-        const fallbackItems = [];
-        renderAssistantBubble(loadingBubble, replyExplanation, fallbackItems);
+        renderAssistantBubble(loadingBubble, replyExplanation, []);
       } finally {
         btn.disabled = false;
       }
@@ -18818,6 +19044,85 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       } else {
         renderProjectsDashboard();
       }
+    }
+
+    let _pendingProjectAISuggestedTasks = [];
+    async function runProjectAIAssist() {
+      const p = getActiveProject();
+      if (!p) return;
+      const btn = document.getElementById('btn-prj-det-ai-summary');
+      const prev = document.getElementById('prj-det-ai-preview');
+      const old = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.innerHTML = '⏳ Analizando proyecto...'; }
+      try {
+        recomputeProjectTotals(p);
+        const ctx = {
+          folio: getProjectDisplayFolio(p),
+          clientName: p.clientName,
+          concept: p.concept,
+          status: p.status,
+          subtotal: p.subtotalAmount,
+          total: p.totalAmount,
+          paid: p.paidAmount,
+          balance: p.balanceAmount,
+          items: (p.items || []).slice(0, 20).map(it => ({ title: it.title, qty: it.qty, unitPrice: it.unitPrice })),
+          tasks: (p.tasks || []).slice(0, 20)
+        };
+        const res = await fetch('/gemini', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'project_summary', context: ctx })
+        });
+        const data = await res.json();
+        if (!res.ok || data.error || !data.result) throw new Error((data.error && data.error.message) || 'No se pudo analizar proyecto');
+        const r = data.result;
+        _pendingProjectAISuggestedTasks = Array.isArray(r.suggestedTasks) ? r.suggestedTasks.map(x => String(x || '').trim()).filter(Boolean) : [];
+        const digits = String(p.clientPhone || '').replace(/\D/g, '');
+        const waText = String(r.clientUpdateWa || '').trim();
+        const waHref = digits.length >= 10 ? `https://wa.me/${digits.length === 10 ? '52' + digits : digits}?text=${encodeURIComponent(waText)}` : '';
+        window._lastProjectAIWaText = waText;
+        if (prev) {
+          prev.style.display = 'block';
+          prev.innerHTML = `
+            <div style="background:#ffffff; border:1.5px solid #6366f1; border-radius:10px; padding:0.85rem 1rem; font-size:0.81rem;">
+              <div style="font-weight:800; color:#312e81; margin-bottom:0.45rem;">✨ Asistente IA del Proyecto (${escapeHtml(data.modelUsed || 'IA')})</div>
+              <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.55rem 0.7rem; margin-bottom:0.55rem; white-space:pre-wrap; color:#1e293b;">${escapeHtml(waText)}</div>
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.65rem;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard?.writeText(window._lastProjectAIWaText||''); showToast('Mensaje copiado.')">📋 Copiar WA</button>
+                ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="background:#16a34a; border-color:#16a34a; text-decoration:none;">📲 Abrir WhatsApp</a>` : ''}
+              </div>
+              ${_pendingProjectAISuggestedTasks.length ? `
+                <div style="font-weight:700; color:#023e8a; margin-bottom:0.3rem;">Checklist Técnico Sugerido:</div>
+                <ul style="margin:0 0 0.55rem 1.15rem; padding:0; color:#334155;">${_pendingProjectAISuggestedTasks.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
+                <div style="display:flex; gap:0.45rem; justify-content:flex-end;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="discardProjectAIPreview()">Cerrar</button>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="applyProjectAISuggestedTasks()" style="background:#0284c7; border-color:#0284c7;">✓ Sumar Tareas al Checklist</button>
+                </div>` : `<div style="text-align:right;"><button type="button" class="btn btn-outline btn-sm" onclick="discardProjectAIPreview()">Cerrar</button></div>`}
+            </div>`;
+        }
+      } catch (e) {
+        showToast('❌ Error IA en proyecto: ' + (e.message || e));
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = old; }
+      }
+    }
+
+    function applyProjectAISuggestedTasks() {
+      const p = getActiveProject();
+      if (!p || !_pendingProjectAISuggestedTasks.length) return;
+      if (!Array.isArray(p.tasks)) p.tasks = [];
+      const existing = new Set(p.tasks.map(t => String(t.title || '').toLowerCase()));
+      let added = 0;
+      _pendingProjectAISuggestedTasks.forEach(t => {
+        if (!existing.has(t.toLowerCase())) {
+          p.tasks.push({ id: 'tsk-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: t, done: false });
+          added++;
+        }
+      });
+      persistProjects(`✅ ${added} tarea(s) técnica(s) agregadas al checklist.`);
+      openProjectDetail(p.id);
+      discardProjectAIPreview();
     }
 
     /* ---- Mercado Pago por Saldo Pendiente del Proyecto ---- */

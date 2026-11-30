@@ -391,6 +391,69 @@
       font-size: 0.79rem;
     }
     .shop-ac-row:hover { background: #eff6ff; }
+    .shop-ai-fab {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      z-index: 80;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.48rem;
+      background: linear-gradient(135deg, #0284c7, #1d4ed8);
+      color: #ffffff;
+      border: 2px solid #7dd3fc;
+      border-radius: 999px;
+      padding: 0.72rem 1.15rem;
+      font-weight: 900;
+      font-size: 0.86rem;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(2, 62, 138, 0.38);
+      transition: transform 0.16s, box-shadow 0.16s;
+    }
+    .shop-ai-fab:hover { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(2, 62, 138, 0.45); }
+    .shop-ai-stream {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem;
+      background: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .shop-ai-bubble-user {
+      align-self: flex-end;
+      background: #023e8a;
+      color: #ffffff;
+      border-radius: 14px 14px 4px 14px;
+      padding: 0.65rem 0.9rem;
+      max-width: 85%;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .shop-ai-bubble-bot {
+      align-self: flex-start;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      border-radius: 4px 14px 14px 14px;
+      padding: 0.8rem 0.95rem;
+      max-width: 96%;
+      width: 100%;
+      font-size: 0.84rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .shop-ai-rec-card {
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 10px;
+      padding: 0.58rem 0.7rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      margin-top: 0.45rem;
+      flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
@@ -405,6 +468,9 @@
       </a>
       <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
         <a href="/" class="btn btn-sm">← Inicio</a>
+        <button type="button" class="btn btn-sm" style="background:linear-gradient(135deg,#eff6ff,#e0f2fe); border-color:#38bdf8; color:#023e8a; font-weight:800;" onclick="openShopAI()">
+          ✨ Asesor IA
+        </button>
         <button type="button" class="btn btn-sm" style="background:#f0f9ff; border-color:#7dd3fc; color:#0369a1;" onclick="openKitModal()">
           ⚡ Armador de Kits
         </button>
@@ -429,6 +495,7 @@
         <div style="font-size:0.83rem; color:#cbd5e1;">Arma kits completos con 1 clic, compara especificaciones, descarga cotización PDF o compra directo en línea.</div>
       </div>
       <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn" style="background:#38bdf8; border-color:#7dd3fc; color:#0f172a; font-weight:900;" onclick="openShopAI()">✨ Preguntar al Ingeniero IA</button>
         <button type="button" class="btn btn-green" onclick="openKitModal()">⚡ Armar Kit a la Medida</button>
         <div style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25); padding:0.48rem 0.85rem; border-radius:10px; font-size:0.75rem;">
           <div>🟢 Entrega rápida Puebla</div>
@@ -579,6 +646,48 @@
         <button type="button" class="btn btn-sm" onclick="closeCompareModal()">✕ Cerrar</button>
       </div>
       <div class="modal-body" id="compare-body" style="overflow-x:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Botón Flotante Asesor Virtual IA -->
+  <button type="button" id="shop-ai-fab" class="shop-ai-fab" onclick="openShopAI()" title="Asesor técnico GASO con Inteligencia Artificial">
+    ✨ Asesor IA · Armar Solución
+  </button>
+
+  <!-- Modal Drawer Asesor Virtual IA GASO -->
+  <div id="shop-ai-backdrop" class="cart-drawer-backdrop" onclick="if(event.target===this) closeShopAI()">
+    <div class="cart-drawer" style="max-width:500px;">
+      <div style="background:linear-gradient(135deg,#0f172a,#023e8a); color:#ffffff; padding:0.95rem 1.15rem; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-weight:900; font-size:1rem;">✨ Ingeniero Asesor IA · GASO</div>
+          <div style="font-size:0.73rem; color:#bae6fd;">Conectado al inventario real · Arma kits compatibles en 1 clic</div>
+        </div>
+        <div style="display:flex; gap:0.4rem;">
+          <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.15); border-color:rgba(255,255,255,0.25); color:#fff;" onclick="resetShopAIChat()">🧹 Limpiar</button>
+          <button type="button" class="btn btn-sm" onclick="closeShopAI()">✕</button>
+        </div>
+      </div>
+      <div class="shop-ai-stream" id="shop-ai-stream">
+        <div class="shop-ai-bubble-bot">
+          <div style="font-weight:800; color:#023e8a; margin-bottom:0.35rem;">👋 ¡Hola! Soy tu Asesor Técnico Virtual de GASO Ingeniería.</div>
+          <div style="color:#334155; font-size:0.82rem; line-height:1.45;">
+            Dime qué necesitas resolver (área, número de cámaras, pisos, presupuesto o equipos que ya tienes) y te recomiendo modelos reales compatibles listos para agregar a tu carrito.
+          </div>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.65rem;">
+            <button type="button" class="shop-cat-pill" style="font-size:0.74rem; padding:0.28rem 0.65rem;" onclick="sendShopAI('Necesito kit de 4 cámaras para exterior con grabador y respaldo UPS')">📹 4 cámaras exterior + UPS</button>
+            <button type="button" class="shop-cat-pill" style="font-size:0.74rem; padding:0.28rem 0.65rem;" onclick="sendShopAI('Qué necesito para dar buen Wi-Fi estable a un local de 2 pisos')">📡 Wi-Fi local 2 pisos</button>
+            <button type="button" class="shop-cat-pill" style="font-size:0.74rem; padding:0.28rem 0.65rem;" onclick="sendShopAI('Recomiéndame un checador biométrico de huella para 30 empleados con respaldo')">🕒 Checador 30 empleados</button>
+            <button type="button" class="shop-cat-pill" style="font-size:0.74rem; padding:0.28rem 0.65rem;" onclick="sendShopAI('Qué equipo es compatible o complementa lo que tengo en mi carrito')">🛒 Revisar mi carrito</button>
+          </div>
+        </div>
+      </div>
+      <div style="border-top:1px solid #cbd5e1; padding:0.75rem 0.9rem; background:#ffffff;">
+        <input type="text" id="shop-ai-hp" style="display:none;" tabindex="-1" autocomplete="off">
+        <div style="display:flex; gap:0.5rem; align-items:flex-end;">
+          <textarea id="shop-ai-input" class="shop-input" rows="2" style="flex:1; resize:none; padding:0.5rem 0.7rem; font-size:0.84rem;" placeholder="Ej: Busco 6 cámaras de noche a color para bodega y NVR..." onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendShopAI(); }"></textarea>
+          <button type="button" id="btn-shop-ai-send" class="btn btn-primary" style="height:46px; padding:0 1rem; white-space:nowrap;" onclick="sendShopAI()">Enviar ✨</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1561,6 +1670,150 @@
         navigator.clipboard.writeText(link).then(() => alert("🔗 Enlace del carrito copiado para compartir:\n" + link)).catch(() => prompt("Copia el enlace del carrito:", link));
       } else {
         prompt("Copia el enlace del carrito:", link);
+      }
+    }
+
+    let _shopAiHistory = [];
+    let _shopAiBatches = {};
+
+    function formatShopAiText(txt) {
+      return esc(txt)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+        .replace(/\n/g, "<br>");
+    }
+
+    function openShopAI(prefillPrompt) {
+      const el = document.getElementById("shop-ai-backdrop");
+      if (!el) return;
+      el.classList.add("open");
+      setTimeout(() => document.getElementById("shop-ai-input")?.focus(), 100);
+      if (prefillPrompt) sendShopAI(prefillPrompt);
+    }
+
+    function closeShopAI() {
+      document.getElementById("shop-ai-backdrop")?.classList.remove("open");
+    }
+
+    function resetShopAIChat() {
+      _shopAiHistory = [];
+      const stream = document.getElementById("shop-ai-stream");
+      if (!stream) return;
+      stream.innerHTML = `
+        <div class="shop-ai-bubble-bot">
+          <div style="font-weight:800; color:#023e8a;">🔄 Chat reiniciado</div>
+          <div style="color:#475569; font-size:0.81rem; margin-top:0.2rem;">¿Qué proyecto o equipo buscas cotizar ahora?</div>
+        </div>`;
+    }
+
+    function addShopAiBatchToCart(batchId) {
+      const list = _shopAiBatches[batchId];
+      if (!Array.isArray(list) || !list.length) return;
+      list.forEach(rec => {
+        if (!rec || !rec.item) return;
+        const it = rec.item;
+        _shopItemsById[it.id] = it;
+        const qty = Math.max(1, parseInt(rec.qty, 10) || 1);
+        const existing = _cart.find(c => c.id === it.id);
+        if (existing) existing.qty += qty;
+        else _cart.push({ id: it.id, sku: it.sku, brand: it.brand, desc: it.desc, priceMxn: it.priceMxn, qty });
+      });
+      saveCart();
+      renderCartDrawer();
+      closeShopAI();
+      openCartDrawer(true);
+    }
+
+    async function sendShopAI(overrideMsg) {
+      const inp = document.getElementById("shop-ai-input");
+      const btn = document.getElementById("btn-shop-ai-send");
+      const stream = document.getElementById("shop-ai-stream");
+      const msg = String(overrideMsg != null ? overrideMsg : (inp ? inp.value : "")).trim();
+      if (!msg || !stream) return;
+      if (overrideMsg == null && inp) inp.value = "";
+
+      const uDiv = document.createElement("div");
+      uDiv.className = "shop-ai-bubble-user";
+      uDiv.textContent = msg;
+      stream.appendChild(uDiv);
+
+      const loadDiv = document.createElement("div");
+      loadDiv.className = "shop-ai-bubble-bot";
+      loadDiv.innerHTML = `<span style="color:#0284c7; font-weight:700;">⏳ Analizando catálogo y compatibilidad técnica...</span>`;
+      stream.appendChild(loadDiv);
+      stream.scrollTop = stream.scrollHeight;
+
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch("/shop-ai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            botField: document.getElementById("shop-ai-hp")?.value || "",
+            message: msg,
+            history: _shopAiHistory.slice(-6),
+            cart: _cart.map(c => ({ id: c.id, qty: c.qty }))
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.message || "Error al consultar asesor IA.");
+
+        const recs = Array.isArray(data.recommendedItems) ? data.recommendedItems : [];
+        let recsHtml = "";
+        if (recs.length) {
+          const batchId = "ai_" + Date.now();
+          _shopAiBatches[batchId] = recs;
+          let sumBatch = 0;
+          recs.forEach(r => {
+            if (!r || !r.item) return;
+            _shopItemsById[r.item.id] = r.item;
+            const q = Math.max(1, parseInt(r.qty, 10) || 1);
+            sumBatch += displayUnitPrice(r.item.priceMxn) * q;
+          });
+          recsHtml = recs.map(r => {
+            const it = r.item;
+            const q = Math.max(1, parseInt(r.qty, 10) || 1);
+            return `
+              <div class="shop-ai-rec-card">
+                <div style="flex:1; min-width:190px;">
+                  <div style="font-size:0.7rem; font-weight:800; color:#0284c7; text-transform:uppercase;">${esc(r.role || it.category)} · ${q} pza(s)</div>
+                  <div style="font-weight:800; font-size:0.8rem; color:#0f172a; margin-top:2px;"><code>${esc(it.sku)}</code> · ${esc(it.brand)}</div>
+                  <div style="font-size:0.74rem; color:#475569; margin-top:2px;">${esc(it.desc)}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-weight:900; color:#15803d; font-size:0.88rem;">${mxn(displayUnitPrice(it.priceMxn) * q)}</div>
+                  <div style="font-size:0.67rem; color:#64748b; margin-bottom:0.25rem;">${_showWithIva ? "IVA incl." : "Antes IVA"}</div>
+                  <div style="display:flex; gap:0.25rem; justify-content:flex-end;">
+                    <button type="button" class="btn btn-sm" style="padding:0.2rem 0.45rem; font-size:0.71rem;" onclick="openProductDetail('${esc(it.id)}')">Ver</button>
+                    <button type="button" class="btn btn-primary btn-sm" style="padding:0.2rem 0.5rem; font-size:0.71rem;" onclick="addToShopCartDirect('${esc(it.id)}', ${q})">+ 🛒</button>
+                  </div>
+                </div>
+              </div>`;
+          }).join("");
+
+          recsHtml += `
+            <div style="margin-top:0.65rem; padding-top:0.55rem; border-top:1px dashed #cbd5e1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <div style="font-size:0.78rem; font-weight:800; color:#0f172a;">Total solución: <span style="color:#15803d;">${mxn(sumBatch)} MXN</span></div>
+              <button type="button" class="btn btn-green btn-sm" onclick="addShopAiBatchToCart('${batchId}')">⚡ Agregar todo al carrito</button>
+            </div>`;
+        }
+
+        const chipsHtml = Array.isArray(data.followUpSuggestions) && data.followUpSuggestions.length
+          ? `<div style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-top:0.6rem;">${data.followUpSuggestions.map(s => `<button type="button" class="shop-cat-pill" style="font-size:0.72rem; padding:0.22rem 0.55rem;" onclick="sendShopAI('${esc(s).replace(/'/g, "\\'")}')">${esc(s)}</button>`).join("")}</div>`
+          : "";
+
+        loadDiv.innerHTML = `
+          <div style="line-height:1.48; color:#1e293b;">${formatShopAiText(data.reply || "")}</div>
+          ${recsHtml}
+          ${chipsHtml}`;
+
+        _shopAiHistory.push({ role: "user", text: msg });
+        _shopAiHistory.push({ role: "assistant", text: String(data.reply || "").slice(0, 600) });
+      } catch (err) {
+        loadDiv.innerHTML = `<div style="color:#dc2626; font-weight:700;">❌ ${esc(err.message || "No se pudo consultar.")}</div>`;
+      } finally {
+        if (btn) btn.disabled = false;
+        stream.scrollTop = stream.scrollHeight;
       }
     }
 
