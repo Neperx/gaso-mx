@@ -32,11 +32,21 @@ function serializeSlotsForPrompt(slotGroups) {
   return out;
 }
 
-function validateAndAuditRecommendations(blueprint, rawRecs, slotGroups, catData) {
+function extractStorageGb(desc) {
+  const s = normSearch(desc || "");
+  const mTb = s.match(/\b(1|2|4|6|8)\s*tb\b/);
+  if (mTb) return (parseInt(mTb[1], 10) || 1) * 1000;
+  const mGb = s.match(/\b(120|128|240|250|256|480|500|512|960)\s*g(?:b)?\b/);
+  if (mGb) return parseInt(mGb[1], 10) || 0;
+  return 0;
+}
+
+function validateAndAuditRecommendations(blueprint, rawRecs, slotGroups, catData, domainCtx = {}) {
   const outItems = [];
   const seenIds = new Set();
   const warnings = [];
   const allCandidates = Object.values(slotGroups).flat();
+  const { storagePref, isBudgetBuild, ramSizeReq } = domainCtx;
 
   for (const r of rawRecs.slice(0, 8)) {
     if (!r || !r.id) continue;
@@ -60,6 +70,34 @@ function validateAndAuditRecommendations(blueprint, rawRecs, slotGroups, catData
       _specs: specs,
       _raw: found
     });
+  }
+
+  // Corrector determinista de almacenamiento: si pidió 240GB / 256GB / 480GB SSD y el LLM metió 1TB por error, corregir contra el SSD real disponible en ALMACENAMIENTO_INTERNO
+  if (blueprint === "pc_desktop_build" && storagePref && storagePref.targetGb > 0 && Array.isArray(slotGroups.ALMACENAMIENTO_INTERNO)) {
+    const storIdx = outItems.findIndex((x) => /^(DDU|SSD)/i.test(x.item.sku) || /\b(ssd|disco duro|nvme|m\.2)\b/i.test(x.item.desc.slice(0, 50)));
+    if (storIdx >= 0) {
+      const chosenGb = extractStorageGb(outItems[storIdx].item.desc);
+      const tgt = storagePref.targetGb;
+      if (chosenGb && Math.abs(chosenGb - tgt) > 100) {
+        const exactMatch = slotGroups.ALMACENAMIENTO_INTERNO.find((c) => {
+          const g = extractStorageGb(c.desc);
+          return g >= tgt * 0.9 && g <= tgt * 1.15 && (!isBudgetBuild || c.priceMxn < 4500);
+        });
+        if (exactMatch && exactMatch.id !== outItems[storIdx].item.id) {
+          seenIds.delete(outItems[storIdx].item.id);
+          seenIds.add(exactMatch.id);
+          outItems[storIdx] = {
+            role: `Almacenamiento SSD ${storagePref.label}`,
+            qty: 1,
+            item: publicDto(exactMatch),
+            _specs: extractHardwareSpecs(exactMatch),
+            _raw: exactMatch
+          };
+        } else {
+          warnings.push(`Capacidad solicitada (${storagePref.label}): no hubo stock exacto económico; se sugiere ${chosenGb >= 1000 ? (chosenGb / 1000) + "TB" : chosenGb + "GB"}.`);
+        }
+      }
+    }
   }
 
   if (blueprint === "pc_desktop_build" && outItems.length) {
@@ -224,19 +262,30 @@ export async function onRequestPost(context) {
       blueprintRules
     ].join("\n");
 
+    const constraintsNote = blueprint === "pc_desktop_build"
+      ? [
+          domainCtx.isBudgetBuild ? "- PRIORIDAD ECONÓMICA: elige la opción más económica y compatible en cada slot." : "",
+          domainCtx.ramSizeReq ? `- RAM SOLICITADA: ${domainCtx.ramSizeReq.toUpperCase()} exactos (o 2 módulos que sumen esa capacidad).` : "",
+          domainCtx.storagePref && domainCtx.storagePref.label
+            ? `- ALMACENAMIENTO SOLICITADO: ${domainCtx.storagePref.isSsd ? "SSD " : ""}${domainCtx.storagePref.label}. ELIGE DE PREFERENCIA ESA CAPACIDAD EXACTA en ALMACENAMIENTO_INTERNO (NUNCA digas que no hay ni pongas 1TB si en ALMACENAMIENTO_INTERNO aparece uno de ${domainCtx.storagePref.label}).`
+            : ""
+        ].filter(Boolean).join("\n")
+      : "";
+
     const advisorPrompt = [
       cartSummary.length ? `CARRITO ACTUAL DEL CLIENTE (precios antes de IVA):\n${JSON.stringify(cartSummary)}` : "CARRITO ACTUAL DEL CLIENTE: vacío",
+      constraintsNote ? `RESTRICCIONES_DEL_CLIENTE:\n${constraintsNote}` : "",
       `CANDIDATOS_POR_COMPONENTE (reales en inventario):\n${JSON.stringify(groupedPayload)}`,
       `CONSULTA DEL CLIENTE: ${message}`,
       "RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:",
       "{",
-      '  "reply": "Explicación técnica clara, compatibilidad verificada (ej. Socket LGA1700, DDR4) y si faltó algún componente en inventario dilo claramente",',
+      '  "reply": "Explicación técnica clara, compatibilidad verificada (ej. Socket LGA1700, DDR4) y solo menciona faltantes si realmente no aparecen en CANDIDATOS_POR_COMPONENTE",',
       '  "recommendations": [',
       '    { "id": "id_exacto", "qty": 1, "role": "Rol del componente (máx 45 chars)" }',
       "  ],",
       '  "followUpSuggestions": ["Pregunta técnica útil 1", "Pregunta técnica útil 2"]',
       "}"
-    ].join("\n");
+    ].filter(Boolean).join("\n");
 
     const aiRes = await llm.askJson(
       advisorPrompt,
@@ -249,7 +298,7 @@ export async function onRequestPost(context) {
     }
 
     const rawRecs = Array.isArray(aiRes.data.recommendations) ? aiRes.data.recommendations : [];
-    const audited = validateAndAuditRecommendations(blueprint, rawRecs, slotGroups, catData);
+    const audited = validateAndAuditRecommendations(blueprint, rawRecs, slotGroups, catData, domainCtx);
     let replyText = String(aiRes.data.reply || "Aquí tienes la propuesta técnica compatible basada en nuestro inventario:");
     if (audited.warnings.length) {
       replyText += "\n\n**Revisión técnica:**\n• " + audited.warnings.join("\n• ");

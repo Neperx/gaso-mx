@@ -12296,6 +12296,7 @@ function updateDashboardKPIs() { renderDashboard(); }
         if (p._isAccessory) score -= 18;
         const approxMxn = p.currency === 'USD' ? p.rawPrice * exchangeRate : p.rawPrice;
         if (filterOpts.minRawMxn && approxMxn < filterOpts.minRawMxn) continue;
+        if (filterOpts.preferBudget) score -= Math.min(80, Math.round(approxMxn / 250));
         if (approxMxn > 25000 && !qLower.includes('servidor') && !qLower.includes('empresarial')) score -= 20;
         scored.push({ p, score });
       }
@@ -12559,15 +12560,24 @@ ${promptText}`;
       });
 
       if (blueprint === 'pc_desktop_build') {
+        const isBudgetBuild = /\b(economico|economica|economicos|economicas|barato|barata|basico|basica|ofimatica)\b/.test(qNorm);
         const cpuTier = /\bi9\b/.test(qNorm) ? 'i9' : (/\bi7\b/.test(qNorm) ? 'core i7' : (/\bi5\b/.test(qNorm) ? 'core i5' : (/\bi3\b/.test(qNorm) ? 'core i3' : (/\bryzen\s*7\b/.test(qNorm) ? 'ryzen 7' : (/\bryzen\s*5\b/.test(qNorm) ? 'ryzen 5' : 'procesador')))));
         const sockHint = /\bryzen|amd|am4|am5\b/.test(qNorm) ? 'am4 am5 b550 b650' : 'lga1700 b760 h610';
-        const ramSize = /\b32\s*gb\b/i.test(qNorm) ? '32gb' : (/\b8\s*gb\b/i.test(qNorm) ? '8gb' : '16gb');
-        const storCap = /\b2\s*tb\b/i.test(qNorm) ? '2tb' : (/\b500\s*gb|512\s*gb|480\s*gb\b/i.test(qNorm) ? '500gb' : '1tb');
+        const ramSize = /\b32\s*g(?:b)?\b/i.test(qNorm) ? '32gb' : (/\b16\s*g(?:b)?\b/i.test(qNorm) ? '16gb' : (/\b8\s*g(?:b)?\b/i.test(qNorm) ? '8gb' : '16gb'));
+        const isSsd = /\b(ssd|nvme|m\.2|solido)\b/.test(qNorm);
+        const mTb = qNorm.match(/\b(1|2|4|6|8)\s*tb\b/);
+        const mGb = qNorm.match(/(?:\b(120|128|240|250|256|480|500|512|960)\s*g(?:b)?\b|(?:ssd|nvme|m\.2|disco(?:\s+duro)?|almacenamiento)\s+(?:de\s+)?(120|128|240|250|256|480|500|512|960)\b)/);
+        const targetGb = mGb ? (parseInt(mGb[1] || mGb[2], 10) || 0) : (mTb ? (parseInt(mTb[1], 10) || 1) * 1000 : 0);
+        const storTokens = targetGb === 120 || targetGb === 128 ? '120gb 120g 128gb 240gb' :
+          (targetGb >= 240 && targetGb <= 256 ? '240gb 240g 250gb 256gb 480gb' :
+          (targetGb >= 480 && targetGb <= 512 ? '480gb 480g 500gb 512gb' :
+          (targetGb >= 2000 ? Math.round(targetGb / 1000) + 'tb' : (isSsd ? '480gb 500gb 240gb 1tb' : '1tb'))));
 
         add(findRelevantCatalogItems(cpuTier + ' procesador', storePref, 10, {
           requireRe: /^(CPUINT|CPUAMD)|\bprocesador\s+(intel|amd|core|ryzen)\b/i,
           excludeHeadRe: /\b(laptop|portatil|mini pc|barebone|computadora|tableta|router|switch)\b/i,
           preferSkuRe: /^(CPUINT|CPUAMD)/i,
+          preferBudget: isBudgetBuild,
           allowZeroToken: true
         }), 'SLOT_CPU_PROCESADOR');
 
@@ -12575,6 +12585,7 @@ ${promptText}`;
           requireRe: /^MBD|\b(motherboard|tarjeta madre)\b/i,
           excludeHeadRe: /\b(gabinete|laptop|portatil|mini pc|computadora)\b/i,
           preferSkuRe: /^MBD/i,
+          preferBudget: isBudgetBuild,
           allowZeroToken: true
         }), 'SLOT_TARJETA_MADRE');
 
@@ -12583,13 +12594,16 @@ ${promptText}`;
           excludeHeadRe: /\b(laptop|portatil|computadora|mini pc|tableta|tablet|switch|servidor|thinkcentre|barebone)\b/i,
           excludeFullRe: /\b(laptop|portatil|notebook|so-?dimm)\b/i,
           preferSkuRe: /^MEM/i,
+          preferBudget: isBudgetBuild,
           allowZeroToken: true
         }), 'SLOT_MEMORIA_RAM');
 
-        add(findRelevantCatalogItems('ssd nvme disco duro ' + storCap, storePref, 10, {
-          requireRe: /^(DDU|SSD)|\b(ssd|disco duro|nvme|m\.2)\b/i,
-          excludeHeadRe: /\b(externo|usb|laptop|portatil|computadora|nube|servidor virtual|gabinete|adaptador|cable)\b/i,
-          minRawMxn: 400,
+        add(findRelevantCatalogItems((isSsd ? 'ssd ' : 'ssd nvme disco duro ') + storTokens, storePref, 10, {
+          requireRe: isSsd ? /\b(ssd|solid state|nvme|m\.2|sataiii|sata iii)\b/i : /^(DDU|SSD)|\b(ssd|disco duro|nvme|m\.2)\b/i,
+          excludeHeadRe: /\b(externo|usb|laptop|portatil|computadora|nube|servidor virtual|gabinete|adaptador|cable|elements|expansion|passport|canvio|portable|hpe)\b/i,
+          excludeFullRe: /\b(externo|usb\s*3\.|elements|expansion|passport|canvio|hpe|smart\s*carrier|proliant|poweredge|enterprise)\b/i,
+          preferBudget: isBudgetBuild,
+          minRawMxn: 380,
           allowZeroToken: true
         }), 'SLOT_ALMACENAMIENTO');
 
@@ -12597,12 +12611,14 @@ ${promptText}`;
           requireRe: /^GAB|\bgabinete\b/i,
           excludeHeadRe: /\b(fuente de poder|maletin|funda|mochila|rack|pared|cctv|ventilador)\b/i,
           preferSkuRe: /^GAB/i,
+          preferBudget: isBudgetBuild,
           allowZeroToken: true
         }), 'SLOT_GABINETE');
 
         add(findRelevantCatalogItems('fuente de poder atx 500w 600w', storePref, 8, {
           requireRe: /\bfuente\s+de\s+poder\b/i,
           excludeHeadRe: /\b(gabinete|no break|ups|cctv|poe|regulador)\b/i,
+          preferBudget: isBudgetBuild,
           allowZeroToken: true
         }), 'SLOT_FUENTE_PODER');
       }
@@ -12649,6 +12665,14 @@ ${promptText}`;
           const mr = ramOf(`${mobos[0].concept} ${mobos[0].description}`);
           const rr = ramOf(`${rams[0].concept} ${rams[0].description}`);
           if (mr && rr && mr !== rr) warnings.push(`Incompatibilidad RAM: Motherboard requiere ${mr} y se eligió ${rr}.`);
+        }
+        const mReqGb = normalizeAITypos(promptText || '').match(/(?:\b(120|128|240|250|256|480|500|512)\s*g(?:b)?\b|(?:ssd|nvme|disco(?:\s+duro)?)\s+(?:de\s+)?(120|128|240|250|256|480|500|512)\b)/);
+        if (mReqGb) {
+          const reqGb = parseInt(mReqGb[1] || mReqGb[2], 10);
+          const storItem = list.find(it => /^(DDU|SSD)/i.test(it.sku || '') || /\b(ssd|disco duro|nvme|m\.2)\b/i.test(it.concept || ''));
+          if (storItem && /\b1\s*tb\b/i.test(`${storItem.concept || ''} ${storItem.description || ''}`) && reqGb <= 512) {
+            warnings.push(`Pediste almacenamiento de ${reqGb}GB pero se propuso 1TB ("${(storItem.concept || '').slice(0, 40)}").`);
+          }
         }
       } else if (blueprint === 'cctv_kit') {
         const hasRec = list.some(it => /\b(nvr|dvr|xvr)\b/i.test(`${it.concept || ''} ${it.sku || ''}`));
