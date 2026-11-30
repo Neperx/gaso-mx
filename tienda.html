@@ -1205,6 +1205,9 @@
         return;
       }
 
+      let pf = {};
+      try { pf = JSON.parse(localStorage.getItem("gaso_shop_customer_prefill") || "{}") || {}; } catch (e) {}
+
       body.innerHTML = `
         <div style="margin-bottom:0.85rem;">
           ${_cart.map((it, idx) => `
@@ -1229,10 +1232,10 @@
         <div style="border-top:1px dashed #cbd5e1; padding-top:0.85rem; display:flex; flex-direction:column; gap:0.5rem;">
           <div style="font-weight:800; font-size:0.88rem; color:#0f172a;">Datos para tu Pedido o Cotización PDF</div>
           <input type="text" id="chk-hp" style="display:none;" tabindex="-1">
-          <input type="text" id="chk-name" class="shop-input" placeholder="Nombre completo o Razón Social *">
-          <input type="tel" id="chk-phone" class="shop-input" placeholder="WhatsApp / Teléfono (10 dígitos) *" maxlength="14">
-          <input type="email" id="chk-email" class="shop-input" placeholder="Correo electrónico (opcional)">
-          <input type="text" id="chk-zone" class="shop-input" placeholder="Municipio / Colonia entrega (ej. Puebla)">
+          <input type="text" id="chk-name" class="shop-input" value="${esc(pf.name || "")}" placeholder="Nombre completo o Razón Social *">
+          <input type="tel" id="chk-phone" class="shop-input" value="${esc(pf.phone || "")}" placeholder="WhatsApp / Teléfono (10 dígitos) *" maxlength="14">
+          <input type="email" id="chk-email" class="shop-input" value="${esc(pf.email || "")}" placeholder="Correo electrónico (opcional)">
+          <input type="text" id="chk-zone" class="shop-input" value="${esc(pf.zone || "")}" placeholder="Municipio / Colonia entrega (ej. Puebla)">
           <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; font-weight:700; color:#0369a1; cursor:pointer;">
             <input type="checkbox" id="chk-install"> 🔧 Quiero agregar servicio de instalación profesional
           </label>
@@ -1405,7 +1408,10 @@
           mercadopagoUrl: data.mercadopagoUrl || "",
           date: new Date().toISOString().slice(0, 10)
         }, ..._savedOrders].slice(0, 10);
-        try { localStorage.setItem(SHOP_ORDERS_KEY, JSON.stringify(_savedOrders)); } catch (e) {}
+        try {
+          localStorage.setItem("gaso_shop_customer_prefill", JSON.stringify({ name, phone, email, zone }));
+          localStorage.setItem(SHOP_ORDERS_KEY, JSON.stringify(_savedOrders));
+        } catch (e) {}
 
         const waMsg = `Hola GASO INGENIERÍA, acabo de generar el pedido ${data.folioCode} en su Tienda Virtual por ${mxn(data.totalAmount)} MXN (${data.itemCount} partida(s)). Nombre: ${name}.`;
         _cart = [];

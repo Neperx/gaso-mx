@@ -3521,6 +3521,11 @@
           </button>
         </div>
 
+        <form onsubmit="event.preventDefault(); searchShopFromHero();" style="display:flex; gap:0.4rem; margin-top:0.85rem; max-width:460px;">
+          <input type="search" id="pub-hero-shop-q" class="form-input no-uppercase" placeholder="🔎 Busca equipo o SKU en Tienda (NVR, cámara, UPS, switch)..." style="flex:1; font-size:0.8rem; padding:0.48rem 0.7rem; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:8px;">
+          <button type="submit" class="btn-exec-wa" style="border:none; cursor:pointer; padding:0.48rem 0.85rem; font-size:0.8rem; white-space:nowrap;">Buscar</button>
+        </form>
+
         <div class="exec-trust-row" style="gap:0.45rem;">
           <span class="exec-trust-pill" style="font-size:0.72rem; padding:0.28rem 0.58rem;">✅ Ingeniería Garantizada</span>
           <span class="exec-trust-pill" style="font-size:0.72rem; padding:0.28rem 0.58rem;">📱 Portal en Vivo</span>
@@ -3633,7 +3638,10 @@
             <button type="button" class="btn-exec-wa" style="width:100%; justify-content:center; border:none; cursor:pointer; background:#16a34a; color:#fff; font-weight:800;" onclick="applySimToLeadForm()">
               📋 Solicitar Cotización Formal
             </button>
-            <a id="pub-sim-wa-link" href="https://wa.me/522223763195" target="_blank" rel="noopener" style="display:inline-flex; justify-content:center; align-items:center; gap:0.4rem; padding:0.55rem 0.9rem; border-radius:8px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.28); color:#ffffff; text-decoration:none; font-size:0.8rem; font-weight:700;">
+            <a id="pub-sim-shop-link" href="/tienda?cat=Videovigilancia+CCTV" style="display:inline-flex; justify-content:center; align-items:center; gap:0.4rem; padding:0.52rem 0.9rem; border-radius:8px; background:#0284c7; border:1px solid #38bdf8; color:#ffffff; text-decoration:none; font-size:0.8rem; font-weight:800;">
+              🛒 Ver Equipos Reales en Tienda
+            </a>
+            <a id="pub-sim-wa-link" href="https://wa.me/522223763195" target="_blank" rel="noopener" style="display:inline-flex; justify-content:center; align-items:center; gap:0.4rem; padding:0.5rem 0.9rem; border-radius:8px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.28); color:#ffffff; text-decoration:none; font-size:0.8rem; font-weight:700;">
               📲 Consultar este Paquete por WhatsApp
             </a>
           </div>
@@ -4011,6 +4019,7 @@
           <input type="text" id="pub-portal-token-input" class="form-input no-uppercase" placeholder="Ej. https://gaso-mx.pages.dev/cuenta?t=... o código" style="width:100%; font-size:0.82rem; padding:0.5rem 0.65rem; margin-bottom:0.65rem;" onkeydown="if(event.key==='Enter'){event.preventDefault(); goToPublicPortalByInput();}">
           <div id="pub-portal-err" style="display:none; font-size:0.75rem; color:#b91c1c; font-weight:700; margin-bottom:0.5rem;"></div>
           <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; background:#023e8a; border-color:#023e8a; font-weight:800; padding:0.58rem;" onclick="goToPublicPortalByInput()">🔓 Abrir Mi Estado de Cuenta</button>
+          <div id="pub-portal-recent-orders" style="display:none; margin-top:0.8rem; padding-top:0.7rem; border-top:1px dashed #cbd5e1;"></div>
           <div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px dashed #cbd5e1; text-align:center; font-size:0.76rem; color:#475569;">
             ¿Extraviaste tu enlace o NIP?
             <a href="https://wa.me/522223763195?text=Hola%20GASO%20INGENIER%C3%8DA%2C%20%C2%BFme%20pueden%20reenviar%20mi%20Link%20%C3%9Anico%20de%20Portal%20de%20Cliente%3F" target="_blank" rel="noopener" style="color:#15803d; font-weight:800; text-decoration:underline; margin-left:0.25rem;">📲 Solicitar reenvío por WhatsApp</a>
@@ -4864,6 +4873,7 @@ CLABE: 722969010514249300</textarea>
                 <button type="button" class="prj-pill hide-for-tecnico" data-filter="pending" onclick="setProjectFilter('pending')">💰 Con Saldo Pendiente</button>
                 <button type="button" class="prj-pill hide-for-tecnico" data-filter="exec_due" onclick="setProjectFilter('exec_due')">🚨 Ejecutado / Por Cobrar</button>
                 <button type="button" class="prj-pill" data-filter="quoted" onclick="setProjectFilter('quoted')">📝 Cotizados</button>
+                <button type="button" class="prj-pill" data-filter="shop" onclick="setProjectFilter('shop')">🛒 Pedidos Tienda</button>
                 <button type="button" class="prj-pill hide-for-tecnico" data-filter="recurring" onclick="setProjectFilter('recurring')">🔁 Pólizas</button>
                 <button type="button" class="prj-pill hide-for-tecnico" data-filter="paid" onclick="setProjectFilter('paid')">✅ Liquidados</button>
                 <button type="button" class="prj-pill hide-for-tecnico" data-filter="cuts" onclick="setProjectFilter('cuts')">✂️ Cortes Cerrados</button>
@@ -9016,11 +9026,15 @@ function updateDashboardKPIs() { renderDashboard(); }
           });
           withBal.sort((a, b) => (b.balanceAmount || 0) - (a.balanceAmount || 0));
           const prjMargin = prjSub > 0 ? ((prjNetProfit / prjSub) * 100).toFixed(1) : '0.0';
+          const shopOrdersN = actPrjs.filter(p => p.source === 'Tienda Virtual' || String(p.id || '').startsWith('prj-shop-')).length;
+          const webLeadsN = (crmClients || []).filter(c => c && (c.source === 'Sitio web' || c.lastFolio === 'WEB')).length;
           return '<div class="dash-card" style="margin-bottom:0.9rem; border:1.5px solid #93c5fd; background:linear-gradient(180deg,#f8fbff 0%,#ffffff 120px);">' +
             '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">' +
-            '<h3 style="margin:0; color:#023e8a;">💼 Salud Financiera de Proyectos y Cartera Activa</h3>' +
+            '<h3 style="margin:0; color:#023e8a;">💼 Salud Financiera de Proyectos y Ecosistema Conectado</h3>' +
             '<div style="display:flex; gap:0.4rem; flex-wrap:wrap;">' +
             (pendingReportsN ? '<span style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:0.2rem 0.55rem; border-radius:999px; font-size:0.74rem; font-weight:800;">🔔 ' + pendingReportsN + ' transferencia(s) por validar</span>' : '') +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'projects\'); setProjectFilter(\'shop\')" style="font-size:0.74rem; color:#0369a1; border-color:#7dd3fc;">🛒 Tienda: ' + shopOrdersN + '</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'crm\'); setCrmFilter(\'web\')" style="font-size:0.74rem; color:#1d4ed8; border-color:#93c5fd;">🌐 Leads Web: ' + webLeadsN + '</button>' +
             '<button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'projects\')" style="font-size:0.74rem;">📋 Ir a Cuentas / Proyectos</button>' +
             '</div></div>' +
             '<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:0.65rem; margin-bottom:0.75rem;">' +
@@ -17092,6 +17106,21 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         const msg = `Hola GASO INGENIERÍA, me interesa cotizar: ${item.title} (${modeText}, rango ${priceText}).`;
         waEl.href = 'https://wa.me/522223763195?text=' + encodeURIComponent(msg);
       }
+      const shopEl = document.getElementById('pub-sim-shop-link');
+      if (shopEl) {
+        const catMap = {
+          cctv: 'Videovigilancia CCTV',
+          domotica: 'Control de Acceso y Domótica',
+          redes: 'Redes, Wi-Fi y Enlaces',
+          electricidad: 'Energía, UPS y Protección',
+          ti: 'Cómputo, Laptops y Servidores'
+        };
+        shopEl.href = '/tienda?cat=' + encodeURIComponent(catMap[PUB_SIM_STATE.cat] || 'Videovigilancia CCTV');
+      }
+    }
+    function searchShopFromHero() {
+      const q = (document.getElementById('pub-hero-shop-q')?.value || '').trim();
+      window.location.href = q ? ('/tienda?q=' + encodeURIComponent(q)) : '/tienda';
     }
     function setPublicSimCat(cat, btn) {
       PUB_SIM_STATE.cat = cat;
@@ -17136,7 +17165,19 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
     function openPublicPortalAccessModal() {
       const m = document.getElementById('modal-public-portal-access');
       const err = document.getElementById('pub-portal-err');
+      const rec = document.getElementById('pub-portal-recent-orders');
       if (err) err.style.display = 'none';
+      if (rec) {
+        let orders = [];
+        try { orders = JSON.parse(localStorage.getItem('gaso_public_shop_orders_v1') || '[]') || []; } catch (e) {}
+        if (orders.length) {
+          rec.style.display = 'block';
+          rec.innerHTML = `<div style="font-size:0.74rem; font-weight:800; color:#023e8a; margin-bottom:0.35rem;">📦 Pedidos recientes en este dispositivo:</div>` +
+            orders.slice(0, 3).map(o => `<div style="display:flex; justify-content:space-between; align-items:center; font-size:0.76rem; background:#f8fafc; border:1px solid #cbd5e1; border-radius:7px; padding:0.4rem 0.55rem; margin-bottom:0.3rem;"><span><strong>${escapeHtml(o.folioCode)}</strong> · NIP: <code>${escapeHtml(o.portalPin || '-')}</code></span><a href="${escapeHtml(o.portalUrl)}" style="color:#0284c7; font-weight:800; text-decoration:none;">Abrir →</a></div>`).join('');
+        } else {
+          rec.style.display = 'none';
+        }
+      }
       if (m) m.style.display = 'flex';
       const inp = document.getElementById('pub-portal-token-input');
       if (inp) setTimeout(() => inp.focus(), 80);
@@ -17801,6 +17842,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         if (projectFilterMode === 'pending' && !(p.status !== 'Cancelado' && p.status !== 'Corte Cerrado' && (p.balanceAmount || 0) > 0.01)) return false;
         if (projectFilterMode === 'exec_due' && p.status !== 'Ejecutado / Por cobrar') return false;
         if (projectFilterMode === 'quoted' && p.status !== 'Cotizado') return false;
+        if (projectFilterMode === 'shop' && p.source !== 'Tienda Virtual' && !String(p.id || '').startsWith('prj-shop-')) return false;
         if (projectFilterMode === 'recurring' && !p.isRecurring) return false;
         if (projectFilterMode === 'paid' && p.status !== 'Liquidado') return false;
         if (projectFilterMode === 'cuts' && p.status !== 'Corte Cerrado') return false;
@@ -17841,12 +17883,16 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         const rpPill = pendingRpN
           ? `<div class="hide-for-tecnico" style="font-size:0.68rem; font-weight:800; color:#b45309; margin-top:0.2rem;">🔔 ${pendingRpN} pago reportado</div>`
           : '';
+        const isShopOrd = p.source === 'Tienda Virtual' || String(p.id || '').startsWith('prj-shop-');
+        const shopPill = isShopOrd
+          ? `<div style="font-size:0.66rem; font-weight:800; color:#0369a1; margin-top:0.18rem;">🛒 Tienda Virtual</div>`
+          : '';
         return `
           <tr style="cursor:pointer; ${isCut ? 'opacity:0.78;' : ''}" onclick="openProjectDetail('${escPrj(p.id)}')">
             <td style="text-align:center; font-weight:900; color:#023e8a; white-space:nowrap; font-size:0.74rem; font-family:monospace;">${escPrj(dispFolio)}</td>
             <td style="font-weight:800; color:#0f172a; line-height:1.28;">${escPrj(p.clientName)}</td>
             <td title="${escPrj(scope)}"><div class="prj-scope-clamp">${p.prevFolioRef ? `<span style="color:#b45309; font-weight:700;">[De ${escPrj(p.prevFolioCode || ('N.º ' + p.prevFolioRef))}]</span> ` : ''}${escPrj(scope)}</div></td>
-            <td>${getProjectStatusBadge(p.status)}${taskPill}${rpPill}</td>
+            <td>${getProjectStatusBadge(p.status)}${shopPill}${taskPill}${rpPill}</td>
             <td class="prj-money-cell hide-for-tecnico" style="font-weight:700;">${fmtMXN(p.totalAmount)}</td>
             <td class="prj-money-cell hide-for-tecnico" style="color:${p.paidAmount > 0 ? '#15803d' : '#64748b'}; font-weight:700;">${paidTxt}</td>
             <td class="prj-money-cell hide-for-tecnico" style="font-weight:900; color:${!isCut && p.balanceAmount > 0.01 ? '#b45309' : '#15803d'};">${balCell}</td>
@@ -19497,16 +19543,27 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       };
       (p.items || []).forEach((it, idx) => {
         let storeMatch = null;
-        if (it.sku) {
-          storeMatch = (storeProducts || []).find(sp => sp && sp.sku === it.sku);
-        }
+        const matchSku = (candidate) => {
+          const c = String(candidate || '').trim().toLowerCase();
+          if (!c || c.length < 2) return null;
+          return (storeProducts || []).find(sp => sp && (
+            String(sp.sku || '').trim().toLowerCase() === c ||
+            String(sp.model || '').trim().toLowerCase() === c ||
+            String(sp.code || '').trim().toLowerCase() === c
+          )) || null;
+        };
+        if (it.sku) storeMatch = matchSku(it.sku);
         if (!storeMatch && it.title) {
-          const tNorm = normText(it.title);
-          const firstSku = (it.title.match(/[A-Z0-9]{3,}[-A-Z0-9]+/i) || [])[0];
-          if (firstSku) {
-            storeMatch = (storeProducts || []).find(sp => sp && (sp.sku === firstSku || sp.code === firstSku));
-          } else if (tNorm.length >= 6) {
-            storeMatch = (storeProducts || []).find(sp => sp && sp._descNorm && sp._descNorm === tNorm);
+          if (it.title.includes('·')) {
+            storeMatch = matchSku(it.title.split('·')[0].trim());
+          }
+          if (!storeMatch) {
+            const firstSku = (it.title.match(/[A-Z0-9]{2,}[-A-Z0-9]{1,}/i) || [])[0];
+            if (firstSku) storeMatch = matchSku(firstSku);
+          }
+          if (!storeMatch) {
+            const tNorm = normText(it.title);
+            if (tNorm.length >= 6) storeMatch = (storeProducts || []).find(sp => sp && sp._descNorm && sp._descNorm === tNorm);
           }
         }
         const provider = (storeMatch && storeMatch.store)

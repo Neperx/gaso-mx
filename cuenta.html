@@ -147,9 +147,12 @@
           <div style="font-size:0.74rem; color:#bae6fd;">Portal Seguro de Estado de Cuenta · Solo Lectura</div>
         </div>
       </div>
-      <div style="font-size:0.78rem; color:#e2e8f0; text-align:right;">
-        GASO INGENIERÍA · Atención a Clientes<br>
-        Tel / WhatsApp: 22.23.76.31.95
+      <div style="font-size:0.78rem; color:#e2e8f0; text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:0.35rem;">
+        <div>GASO INGENIERÍA · Atención a Clientes · Tel / WhatsApp: 22.23.76.31.95</div>
+        <div class="no-print" style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+          <a href="/" style="background:rgba(255,255,255,0.14); color:#fff; text-decoration:none; padding:0.24rem 0.6rem; border-radius:6px; font-weight:700; font-size:0.73rem;">🏠 Inicio</a>
+          <a href="/tienda" style="background:#0284c7; color:#fff; text-decoration:none; padding:0.24rem 0.6rem; border-radius:6px; font-weight:800; font-size:0.73rem;">🛒 Tienda Virtual</a>
+        </div>
       </div>
     </div>
   </header>
@@ -190,6 +193,13 @@
 
       <div class="kpi-row" id="portal-kpis"></div>
       <div id="portal-active-list"></div>
+      <div class="card no-print" style="background:linear-gradient(135deg,#f8fafc,#eff6ff); border:1px solid #93c5fd; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+        <div>
+          <div style="font-weight:900; color:#023e8a; font-size:0.94rem;">🛒 ¿Deseas ampliar tu proyecto o comprar más equipos?</div>
+          <div class="muted">Explora más de 20,000 productos en nuestra Tienda Virtual con precio directo e instalación opcional.</div>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="openShopFromPortal()">🛒 Ir a Tienda Virtual con mis Datos</button>
+      </div>
       <div id="portal-closed-wrap" style="display:none;">
         <h3 style="font-size:1rem; color:#475569; margin:1.25rem 0 0.5rem;">📂 Cortes Anteriores Cerrados (Historial)</h3>
         <div id="portal-closed-list"></div>
@@ -520,6 +530,17 @@
     function closePortalPhoto() {
       document.getElementById("portal-lightbox").classList.remove("open");
       document.getElementById("lb-img").src = "";
+    }
+
+    function openShopFromPortal() {
+      try {
+        const name = (document.getElementById("portal-client-title")?.textContent || "").trim();
+        if (name && name !== "Cliente") {
+          const prev = JSON.parse(localStorage.getItem("gaso_shop_customer_prefill") || "{}") || {};
+          localStorage.setItem("gaso_shop_customer_prefill", JSON.stringify(Object.assign(prev, { name })));
+        }
+      } catch (e) {}
+      window.location.href = "/tienda";
     }
 
     function togglePayReportBox(pid) {
