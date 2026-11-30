@@ -1,5 +1,5 @@
 import { resp, clientIp } from "../lib/session.js";
-import { loadPublicCatalog, publicDto, normSearch, round2 } from "../lib/shop-catalog.js";
+import { loadPublicCatalog, publicDto, normSearch, normalizeTechTypos, round2 } from "../lib/shop-catalog.js";
 import settings from "../lib/settings.js";
 
 const orderRateMap = new Map();
@@ -104,7 +104,7 @@ export async function onRequestGet(context) {
       return resp(200, { ok: true, kit: { id: kitId, title: cfg.title, subtitle: cfg.subtitle, slots } });
     }
 
-    const q = normSearch(url.searchParams.get("q") || "").trim();
+    const q = normalizeTechTypos(url.searchParams.get("q") || "").trim();
     const cat = (url.searchParams.get("cat") || "ALL").trim();
     const brand = (url.searchParams.get("brand") || "ALL").trim();
     const avail = (url.searchParams.get("avail") || "all").trim();
@@ -133,11 +133,13 @@ export async function onRequestGet(context) {
       if (minPrice > 0 && it.priceMxn < minPrice) continue;
       if (maxPrice > 0 && it.priceMxn > maxPrice) continue;
 
-      let score = it._rank * 14 + (it._core ? 65 : 0) + (it._isAcc ? -25 : 15) + (it.priceMxn >= 600 && it.priceMxn <= 35000 ? 18 : 0);
+      let score = it._rank * 14 + (it._core ? 55 : 0) + (it._isAcc ? -25 : 15) + (it.priceMxn >= 600 && it.priceMxn <= 35000 ? 18 : 0);
       if (tokens.length) {
         let ok = true;
+        const head = it._head || "";
         for (const tk of tokens) {
           const tkC = tk.replace(/[^a-z0-9]/g, "");
+          if (head.includes(tk)) score += 45;
           if (!it._norm.includes(tk) && (!tkC || !it._normClean.includes(tkC))) {
             ok = false;
             break;

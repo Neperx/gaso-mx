@@ -11938,39 +11938,73 @@ function updateDashboardKPIs() { renderDashboard(); }
       throw lastError || new Error('No se pudo conectar con ' + aiProviderLabel() + '.');
     }
 
-    function findRelevantCatalogItems(queryText, storePref = 'AUTO', maxItems = 100) {
+    function normalizeAITypos(str) {
+      return normText(str || '')
+        .replace(/\bdiscoduro[a-z]?\b/g, 'disco duro')
+        .replace(/\bdiscos?duros?\b/g, 'disco duro')
+        .replace(/\btargeta\b/g, 'tarjeta')
+        .replace(/\bgab[ei]+n[ae]+t+[ae]?\b/g, 'gabinete')
+        .replace(/\bprocesdor\b/g, 'procesador')
+        .replace(/\bcamras?\b/g, 'camara')
+        .replace(/\bnobreak\b/g, 'no break')
+        .replace(/\b(\d+)\s*(gb|tb|mp|ch|w)\b/gi, '$1$2');
+    }
+
+    function detectAIBlueprint(promptText) {
+      const q = normalizeAITypos(promptText || '');
+      const mentionsLaptop = /\b(laptop|portatil|notebook|macbook|ultrabook)\b/.test(q);
+      const mentionsDesktopParts = /\b(gabinete|tarjeta madre|motherboard|fuente de poder|procesador)\b/.test(q) ||
+        (/\b(computadora|pc|cpu)\b/.test(q) && /\b(ram|disco|ssd|nvme|i3|i5|i7|i9|ryzen)\b/.test(q) && !mentionsLaptop);
+      if (!mentionsLaptop && mentionsDesktopParts) return 'pc_desktop_build';
+      if (mentionsLaptop) return 'laptop_request';
+      if (/\b(camara|cctv|videovigilancia|dvr|nvr|xvr|colorvu)\b/.test(q)) return 'cctv_kit';
+      if (/\b(wifi|wi-fi|access point|switch|router|antena|enlace)\b/.test(q)) return 'wifi_network';
+      return 'general';
+    }
+
+    function findRelevantCatalogItems(queryText, storePref = 'AUTO', maxItems = 100, filterOpts = {}) {
       ensureStoreSearchIndex();
       const filterStoreLower = storePref === 'AUTO' ? '' : storePref.toLowerCase();
-      const words = normText(queryText || '')
+      const qLower = normalizeAITypos(queryText || '');
+      const words = qLower
         .replace(/[^a-z0-9\s]/g, ' ')
         .split(/\s+/)
-        .filter(w => w.length >= 2 && !['para','con','una','uno','del','las','los','que','necesita','cliente','cotizar','cotizame','quiero'].includes(w));
+        .filter(w => w.length >= 2 && !['para','con','una','uno','del','las','los','que','necesita','cliente','cotizar','cotizame','quiero','busco','tienes'].includes(w));
 
-      const qLower = normText(queryText || '');
       const chMatch = qLower.match(/\b(4|8|16|32|64)\s*(canales|ch)\b/);
       const targetChannels = chMatch ? chMatch[1] : null;
       const scored = [];
       for (let i = 0; i < storeProducts.length; i++) {
         const p = storeProducts[i];
         if (filterStoreLower && !p.store.toLowerCase().includes(filterStoreLower)) continue;
+        const skuUp = String(p.sku || '').toUpperCase();
+        const head = normText(String(p.desc || '').slice(0, 75));
+        if (filterOpts.excludeHeadRe && filterOpts.excludeHeadRe.test(head)) continue;
+        if (filterOpts.excludeFullRe && filterOpts.excludeFullRe.test(p._fullNorm)) continue;
+        if (filterOpts.requireRe && !filterOpts.requireRe.test(skuUp + ' ' + p._fullNorm)) continue;
+
         let score = 0;
+        let matchedWords = 0;
         for (let wIdx = 0; wIdx < words.length; wIdx++) {
           const w = words[wIdx];
           const wSing = w.length > 4 && w.endsWith('s') ? w.slice(0, -1) : w;
-          if (p._skuNorm === w) score += 80;
-          else if (p._firstWords.includes(w) || p._firstWords.includes(wSing)) score += 25;
-          else if (p._fullNorm.includes(w) || p._fullNorm.includes(wSing)) score += 10;
+          if (p._skuNorm === w) { score += 120; matchedWords += 2; }
+          else if (head.includes(w) || head.includes(wSing)) { score += 42; matchedWords += 1; }
+          else if (p._firstWords.includes(w) || p._firstWords.includes(wSing)) { score += 26; matchedWords += 1; }
+          else if (p._fullNorm.includes(w) || p._fullNorm.includes(wSing)) { score += 10; matchedWords += 1; }
         }
-        if (score > 0) {
-          if (targetChannels) {
-            const chRe = new RegExp('\\b' + targetChannels + '\\s*(canales|ch)\\b');
-            if (chRe.test(p._descNorm)) score += 45;
-          }
-          if (p._isAccessory) score -= 15;
-          const approxMxn = p.currency === 'USD' ? p.rawPrice * exchangeRate : p.rawPrice;
-          if (approxMxn > 25000 && !qLower.includes('servidor') && !qLower.includes('empresarial')) score -= 20;
-          scored.push({ p, score });
+        if (words.length && score === 0 && !filterOpts.allowZeroToken) continue;
+        if (matchedWords >= Math.min(2, words.length)) score += 25;
+        if (filterOpts.preferSkuRe && filterOpts.preferSkuRe.test(skuUp)) score += 80;
+        if (targetChannels) {
+          const chRe = new RegExp('\\b' + targetChannels + '\\s*(canales|ch)\\b');
+          if (chRe.test(p._descNorm)) score += 45;
         }
+        if (p._isAccessory) score -= 18;
+        const approxMxn = p.currency === 'USD' ? p.rawPrice * exchangeRate : p.rawPrice;
+        if (filterOpts.minRawMxn && approxMxn < filterOpts.minRawMxn) continue;
+        if (approxMxn > 25000 && !qLower.includes('servidor') && !qLower.includes('empresarial')) score -= 20;
+        scored.push({ p, score });
       }
       scored.sort((a, b) => b.score - a.score);
       return scored.slice(0, maxItems).map(x => x.p);
@@ -12069,16 +12103,32 @@ function updateDashboardKPIs() { renderDashboard(); }
       let itemsHtml = "";
 
       if (items && items.length > 0) {
+        const aiMargin = parseFloat(document.getElementById('ai-margin-pct')?.value || 30) || 30;
         items.forEach(it => {
-          if (!it.satCode && it.sku) {
-            const found = storeProducts.find(p => p.sku === it.sku);
-            if (found && found.satCode) it.satCode = found.satCode;
+          const found = it.sku ? storeProducts.find(p => String(p.sku || '').toLowerCase() === String(it.sku || '').toLowerCase()) : null;
+          if (found) {
+            if (!it.satCode && found.satCode) it.satCode = found.satCode;
+            if (!it.brand && found.brand) it.brand = found.brand;
+            const baseMxn = found.currency === 'USD' ? (Number(found.rawPrice) * exchangeRate) : Number(found.rawPrice);
+            if (baseMxn > 0) it.price = calcPriceByMarginFormula(baseMxn, aiMargin);
           }
           if (!it.satCode && (it.itemCategory === 'MANO_OBRA' || it.itemCategory === 'SERVICIO')) it.satCode = suggestServiceSat(`${it.concept || ''} ${it.description || ''}`, it.itemCategory);
           it.satCode = it.satCode || '43211500';
         });
         aiProposalRegistry[propId] = items;
         lastGeneratedAIParts = items;
+
+        const audit = auditAIProposalCompatibility(items, renderAssistantBubble.lastPrompt || '');
+        renderAssistantBubble._lastAuditWarnings = audit.warnings.join(' | ');
+        const auditBanner = audit.warnings.length
+          ? `<div style="margin-top:0.55rem; background:#fffbeb; border:1px solid #f59e0b; border-radius:8px; padding:0.5rem 0.7rem; font-size:0.75rem; color:#92400e;">
+               <div style="font-weight:800; display:flex; justify-content:space-between; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+                 <span>⚠️ Auditoría Técnica (${audit.warnings.length} observación):</span>
+                 <button type="button" class="btn btn-outline btn-sm" style="padding:0.15rem 0.5rem; font-size:0.7rem; border-color:#d97706; color:#92400e;" onclick="requestAICorrection('${propId}')">🔧 Corregir con IA</button>
+               </div>
+               <ul style="margin:0.25rem 0 0 1.1rem; padding:0;">${audit.warnings.map(w => `<li>${escapeHtml(w)}</li>`).join('')}</ul>
+             </div>`
+          : `<div style="margin-top:0.55rem; background:#f0fdf4; border:1px solid #86efac; border-radius:8px; padding:0.32rem 0.65rem; font-size:0.73rem; color:#15803d; font-weight:700;">🟢 Compatibilidad y precios de catálogo verificados (${audit.summaryLabel})</div>`;
 
         let rowsHtml = "";
         let sumSubtotal = 0;
@@ -12128,10 +12178,12 @@ function updateDashboardKPIs() { renderDashboard(); }
         <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:0 12px 12px 12px; padding:0.85rem 1rem; width:100%; max-width:90%; box-shadow:0 1px 3px rgba(0,0,0,0.05); font-size:0.85rem; color:#1e293b; line-height:1.5;">
           ${renderAssistantBubble.lastMeta ? `<div style="font-size:0.69rem; font-weight:700; color:#64748b; margin-bottom:0.3rem;">🧠 ${escapeHtml(renderAssistantBubble.lastMeta)}</div>` : ''}
           <div style="white-space:pre-wrap;">${formatAIText(explanation)}</div>
+          ${typeof auditBanner !== 'undefined' ? auditBanner : ''}
           ${itemsHtml}
         </div>
       `;
       renderAssistantBubble.lastMeta = '';
+      renderAssistantBubble.lastPrompt = '';
       stream.scrollTop = stream.scrollHeight;
     }
 
@@ -12203,10 +12255,122 @@ ${promptText}`;
 
     function gatherCatalogContext(promptText, searches, storePref) {
       const seen = new Set(), out = [];
-      const add = list => list.forEach(p => { const k = p.store + '|' + p.sku; if (!seen.has(k) && out.length < 140) { seen.add(k); out.push(p); } });
-      (searches || []).forEach(q => add(findRelevantCatalogItems(q, storePref, 18)));
-      if (!searches || searches.length) add(findRelevantCatalogItems(promptText, storePref, searches ? 30 : 110));
-      return out.map(p => ({ store: p.store, sku: p.sku, satCode: p.satCode || '', brand: p.brand, category: p.category, desc: p.desc, price: p.rawPrice, currency: p.currency }));
+      const blueprint = detectAIBlueprint(promptText);
+      const qNorm = normalizeAITypos(promptText);
+      const add = (list, roleHint) => list.forEach(p => {
+        const k = p.store + '|' + p.sku;
+        if (!seen.has(k) && out.length < 130) {
+          seen.add(k);
+          out.push(roleHint ? Object.assign({}, p, { _roleHint: roleHint }) : p);
+        }
+      });
+
+      if (blueprint === 'pc_desktop_build') {
+        const cpuTier = /\bi9\b/.test(qNorm) ? 'i9' : (/\bi7\b/.test(qNorm) ? 'core i7' : (/\bi5\b/.test(qNorm) ? 'core i5' : (/\bi3\b/.test(qNorm) ? 'core i3' : (/\bryzen\s*7\b/.test(qNorm) ? 'ryzen 7' : (/\bryzen\s*5\b/.test(qNorm) ? 'ryzen 5' : 'procesador')))));
+        const sockHint = /\bryzen|amd|am4|am5\b/.test(qNorm) ? 'am4 am5 b550 b650' : 'lga1700 b760 h610';
+        const ramSize = /\b32\s*gb\b/i.test(qNorm) ? '32gb' : (/\b8\s*gb\b/i.test(qNorm) ? '8gb' : '16gb');
+        const storCap = /\b2\s*tb\b/i.test(qNorm) ? '2tb' : (/\b500\s*gb|512\s*gb|480\s*gb\b/i.test(qNorm) ? '500gb' : '1tb');
+
+        add(findRelevantCatalogItems(cpuTier + ' procesador', storePref, 10, {
+          requireRe: /^(CPUINT|CPUAMD)|\bprocesador\s+(intel|amd|core|ryzen)\b/i,
+          excludeHeadRe: /\b(laptop|portatil|mini pc|barebone|computadora|tableta|router|switch)\b/i,
+          preferSkuRe: /^(CPUINT|CPUAMD)/i,
+          allowZeroToken: true
+        }), 'SLOT_CPU_PROCESADOR');
+
+        add(findRelevantCatalogItems('motherboard ' + sockHint, storePref, 12, {
+          requireRe: /^MBD|\b(motherboard|tarjeta madre)\b/i,
+          excludeHeadRe: /\b(gabinete|laptop|portatil|mini pc|computadora)\b/i,
+          preferSkuRe: /^MBD/i,
+          allowZeroToken: true
+        }), 'SLOT_TARJETA_MADRE');
+
+        add(findRelevantCatalogItems('memoria ram ' + ramSize + ' ddr4 ddr5', storePref, 12, {
+          requireRe: /^(MEM|DDUMEM)|\bmemoria\s*(ram)?\b.*\b(ddr4|ddr5|udimm|dimm)\b/i,
+          excludeHeadRe: /\b(laptop|portatil|computadora|mini pc|tableta|tablet|switch|servidor|thinkcentre|barebone)\b/i,
+          excludeFullRe: /\b(laptop|portatil|notebook|so-?dimm)\b/i,
+          preferSkuRe: /^MEM/i,
+          allowZeroToken: true
+        }), 'SLOT_MEMORIA_RAM');
+
+        add(findRelevantCatalogItems('ssd nvme disco duro ' + storCap, storePref, 10, {
+          requireRe: /^(DDU|SSD)|\b(ssd|disco duro|nvme|m\.2)\b/i,
+          excludeHeadRe: /\b(externo|usb|laptop|portatil|computadora|nube|servidor virtual|gabinete|adaptador|cable)\b/i,
+          minRawMxn: 400,
+          allowZeroToken: true
+        }), 'SLOT_ALMACENAMIENTO');
+
+        add(findRelevantCatalogItems('gabinete atx micro atx', storePref, 10, {
+          requireRe: /^GAB|\bgabinete\b/i,
+          excludeHeadRe: /\b(fuente de poder|maletin|funda|mochila|rack|pared|cctv|ventilador)\b/i,
+          preferSkuRe: /^GAB/i,
+          allowZeroToken: true
+        }), 'SLOT_GABINETE');
+
+        add(findRelevantCatalogItems('fuente de poder atx 500w 600w', storePref, 8, {
+          requireRe: /\bfuente\s+de\s+poder\b/i,
+          excludeHeadRe: /\b(gabinete|no break|ups|cctv|poe|regulador)\b/i,
+          allowZeroToken: true
+        }), 'SLOT_FUENTE_PODER');
+      }
+
+      (searches || []).forEach(q => add(findRelevantCatalogItems(q, storePref, 15)));
+      if (!searches || searches.length) add(findRelevantCatalogItems(promptText, storePref, searches ? 20 : 80));
+      return out.map(p => ({ roleHint: p._roleHint || '', store: p.store, sku: p.sku, satCode: p.satCode || '', brand: p.brand, category: p.category, desc: p.desc, price: p.rawPrice, currency: p.currency }));
+    }
+
+    function auditAIProposalCompatibility(items, promptText) {
+      const warnings = [];
+      const blueprint = detectAIBlueprint(promptText || '');
+      const list = Array.isArray(items) ? items : [];
+      const sockOf = (txt) => {
+        const m = String(txt || '').match(/\b(lga\s?1700|lga\s?1200|lga\s?1151|lga\s?1851|am4|am5)\b/i);
+        return m ? m[1].toUpperCase().replace(/\s+/g, '') : '';
+      };
+      const ramOf = (txt) => {
+        const m = String(txt || '').match(/\b(ddr4|ddr5|d4|d5)\b/i);
+        return m ? (/5/.test(m[1]) ? 'DDR5' : 'DDR4') : '';
+      };
+
+      if (blueprint === 'pc_desktop_build') {
+        const hasLaptop = list.find(it => /\b(laptop|portatil|notebook|maletin|docking)\b/i.test(`${it.concept || ''} ${it.description || ''}`));
+        if (hasLaptop) warnings.push('Se detectó una laptop/accesorio portátil ("' + (hasLaptop.concept || '').slice(0, 45) + '") en un ensamble PC con gabinete.');
+        const cpus = list.filter(it => /^(CPUINT|CPUAMD)/i.test(it.sku || '') || /\bprocesador\b/i.test(it.concept || ''));
+        const mobos = list.filter(it => /^MBD/i.test(it.sku || '') || /\b(motherboard|tarjeta madre)\b/i.test(it.concept || ''));
+        const rams = list.filter(it => /^MEM/i.test(it.sku || '') || /\b(memoria ram|ddr4|ddr5|udimm|dimm)\b/i.test(it.concept || ''));
+        const psus = list.filter(it => /\bfuente\s+de\s+poder\b/i.test(it.concept || '') || /\bcon fuente|incluye fuente\b/i.test(`${it.concept || ''} ${it.description || ''}`));
+        if (!mobos.length) warnings.push('Falta Tarjeta Madre compatible en las partidas.');
+        if (!rams.length) warnings.push('Falta Memoria RAM de escritorio en las partidas.');
+        if (!psus.length) warnings.push('Verifica si el gabinete incluye fuente de poder o agrega una Fuente ATX.');
+        if (cpus.length && mobos.length) {
+          const cs = sockOf(`${cpus[0].concept} ${cpus[0].description}`);
+          const ms = sockOf(`${mobos[0].concept} ${mobos[0].description}`);
+          if (cs && ms && cs !== ms) warnings.push(`Incompatibilidad de Socket: CPU ${cs} vs Motherboard ${ms}.`);
+        }
+        if (mobos.length && rams.length) {
+          const mr = ramOf(`${mobos[0].concept} ${mobos[0].description}`);
+          const rr = ramOf(`${rams[0].concept} ${rams[0].description}`);
+          if (mr && rr && mr !== rr) warnings.push(`Incompatibilidad RAM: Motherboard requiere ${mr} y se eligió ${rr}.`);
+        }
+      } else if (blueprint === 'cctv_kit') {
+        const hasRec = list.some(it => /\b(nvr|dvr|xvr)\b/i.test(`${it.concept || ''} ${it.sku || ''}`));
+        const hasCam = list.some(it => /\b(camara|bala|domo|turret)\b/i.test(it.concept || ''));
+        const hasDisk = list.some(it => /\b(disco duro|purple|skyhawk|tb)\b/i.test(it.concept || ''));
+        if (hasCam && !hasRec) warnings.push('El kit CCTV no incluye grabador NVR/XVR.');
+        if (hasRec && !hasDisk) warnings.push('Recuerda incluir Disco Duro para videovigilancia (Purple/SkyHawk).');
+      }
+      return {
+        warnings,
+        summaryLabel: blueprint === 'pc_desktop_build' ? 'Ensamble PC Escritorio' : (blueprint === 'cctv_kit' ? 'Sistema CCTV' : 'Catálogo GASO')
+      };
+    }
+
+    function requestAICorrection(propId) {
+      const prev = renderAssistantBubble._lastAuditWarnings || 'Revisa compatibilidad (socket, DDR4/DDR5, componentes faltantes o no usar laptops en ensamble desktop).';
+      const inp = document.getElementById('ai-prompt-input');
+      if (!inp) return;
+      inp.value = 'Corrige la propuesta anterior resolviendo exactamente las observaciones técnicas (sin laptops ni relleno, solo componentes compatibles del catálogo real): ' + prev;
+      runGeminiQuotation();
     }
 
     // La IA a veces repite la misma partida en varias líneas: un servicio repetido se deja una sola vez
@@ -12306,7 +12470,8 @@ ${promptText}`;
       btn.disabled = true;
 
       try {
-        const searches = await planCatalogSearches(promptText, preferredModel, apiKey);
+        const bp = detectAIBlueprint(promptText);
+        const searches = bp === 'pc_desktop_build' ? [] : await planCatalogSearches(promptText, preferredModel, apiKey);
         const relevantCatalog = gatherCatalogContext(promptText, searches, storePref);
 
         // --- CONTEXTO SEGURO DEL SISTEMA (EXCLUYENDO CAJA FUERTE POR SEGURIDAD) ---
@@ -12367,8 +12532,10 @@ ENFOQUE ACTIVO DE ESTE MENSAJE: ${modeFocus}
 🛠️ CAPACIDADES CLAVE:
 1) VISIÓN ARTIFICIAL MULTIMODAL: Si el usuario adjunta una imagen (etiqueta de equipo, captura de cotización, tablero eléctrico o diagrama), analízala con precisión, extrae modelos/especificaciones y relaciónalos con el catálogo.
 2) MEMORIAS TÉCNICAS Y NORMATIVA NOM-001-SEDE-2012: cálculos de caída de tensión (3% / 5%), conduit por factor de relleno 40%, calibres THW-2-LS, factor de potencia, $I_{cc}$, topologías y canalización pasiva.
-3) COTIZACIÓN COMERCIAL Y CATÁLOGOS:
-   - Sugerir productos reales disponibles con margen +${marginPct}% sobre costo: PrecioVentaUSD = ((PrecioUSD * ${exchangeRate}) / (1 - ${marginPct}/100)); PrecioVentaMXN = (PrecioMXN / (1 - ${marginPct}/100)).
+3) COTIZACIÓN COMERCIAL Y COMPATIBILIDAD ESTRICTA:
+   - Sugerir productos reales de CATÁLOGO RELEVANTE DISPONIBLE usando su SKU exacto y roleHint.
+   - REGLA CRÍTICA PC DE ESCRITORIO VS LAPTOP: Si el usuario pide gabinete, tarjeta madre, procesador o "computadora con ... y gabinete", NUNCA sugieras una laptop ni accesorios de laptop (maletín/docking). Selecciona piezas compatibles: CPU (ej. Core i7 LGA1700) + TARJETA MADRE mismo socket (LGA1700 con LGA1700) + RAM mismo tipo (DDR4 o DDR5, en UDIMM/DIMM de escritorio sumando la capacidad pedida) + SSD/HDD interno + GABINETE + FUENTE DE PODER ATX (si el gabinete no incluye fuente). Si algún slot falta en catálogo, indícalo claro sin inventar SKUs ni meter sustitutos incompatibles.
+   - Precios en MXN con margen +${marginPct}% sobre costo: si está en USD, PrecioVenta = ((PrecioUSD * ${exchangeRate}) / (1 - ${marginPct}/100)); si está en MXN, PrecioVenta = (PrecioMXN / (1 - ${marginPct}/100)).
 4) CROSS-MÓDULO: Puedes referenciar el historial de cotizaciones, proyectos con saldo, pedidos de Tienda Virtual y leads web incluidos en el contexto.
 
 RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
@@ -12393,6 +12560,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         const parsed = parseAIJson(result.text);
         const explanation = parsed ? (parsed.explanation || 'Aquí tienes la propuesta:') : result.text;
         const items = parsed && Array.isArray(parsed.items) ? mergeDuplicateAIItems(parsed.items) : [];
+        renderAssistantBubble.lastPrompt = promptText;
         renderAssistantBubble.lastMeta = (result.provider || 'gemini').toUpperCase() + ' · ' + (result.modelUsed || preferredModel) + (attachedImg ? ' · 📷 Visión' : '');
         renderAssistantBubble(loadingBubble, explanation, items);
         aiChatHistory.push({ role: 'user', text: (attachedImg ? '[Imagen adjunta] ' : '') + promptText });
