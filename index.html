@@ -6397,7 +6397,7 @@ CLABE: 722969010514249300</textarea>
         <!-- Filtros y buscador del modal -->
         <div style="padding:0.75rem 1rem; background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; flex-direction:column; gap:0.5rem;">
           <div style="display:flex; gap:0.5rem; align-items:center;">
-            <input type="text" id="modal-cat-search-input" class="form-input" placeholder="Buscar por SKU, Marca o Modelo (ej. Dahua, Kingston, Router)..." style="flex:1; font-size:0.92rem; padding:0.55rem 0.8rem; border:2px solid #0284c7; border-radius:8px;" oninput="debounceModalCatSearch()">
+            <input type="text" id="modal-cat-search-input" class="form-input" placeholder="Buscar por SKU, Marca o Modelo (ej. Dahua, Kingston, Router)..." style="flex:1; font-size:0.92rem; padding:0.55rem 0.8rem; border:2px solid #0284c7; border-radius:8px;" oninput="debounceModalCatSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();executeModalCatSearch();}">
             <button type="button" class="btn btn-primary" onclick="executeModalCatSearch()" style="background:#0284c7; border:none; font-weight:700; padding:0.55rem 0.9rem;">
               Buscar
             </button>
@@ -6405,10 +6405,10 @@ CLABE: 722969010514249300</textarea>
 
           <div style="display:flex; gap:0.4rem; overflow-x:auto; padding-bottom:2px; align-items:center;">
             <span style="font-size:0.74rem; font-weight:800; color:#475569; text-transform:uppercase;">Tienda:</span>
-            <button type="button" class="btn btn-sm modal-store-pill active" id="modal-pill-all" onclick="setModalStoreFilter('ALL')" style="font-size:0.74rem; padding:0.25rem 0.55rem; border-radius:14px;">Todas</button>
-            <button type="button" class="btn btn-sm modal-store-pill" id="modal-pill-ct" onclick="setModalStoreFilter('CT Internacional')" style="font-size:0.74rem; padding:0.25rem 0.55rem; border-radius:14px; background:#f1f5f9; color:#334155;">🏢 CT</button>
-            <button type="button" class="btn btn-sm modal-store-pill" id="modal-pill-syscom" onclick="setModalStoreFilter('Syscom')" style="font-size:0.74rem; padding:0.25rem 0.55rem; border-radius:14px; background:#f1f5f9; color:#334155;">📡 Syscom</button>
-            <button type="button" class="btn btn-sm modal-store-pill" id="modal-pill-tecno" onclick="setModalStoreFilter('Tecnosinergia')" style="font-size:0.74rem; padding:0.25rem 0.55rem; border-radius:14px; background:#f1f5f9; color:#334155;">🔒 Tecno</button>
+            <button type="button" class="btn btn-sm modal-store-pill active" id="modal-pill-all" onclick="setModalStoreFilter('ALL')" style="font-size:0.74rem; padding:0.25rem 0.55rem; border-radius:14px;">Todas <span id="modal-pill-count-all"></span></button>
+            <button type="button" class="btn btn-sm modal-store-pill" id="modal-pill-ct" onclick="setModalStoreFilter('CT Internacional')" style="font-size:0.74rem; padding:0.25rem 0.55rem; border-radius:14px; background:#f1f5f9; color:#334155;">🏢 CT <span id="modal-pill-count-ct"></span></button>
+            <button type="button" class="btn btn-sm modal-store-pill" id="modal-pill-syscom" onclick="setModalStoreFilter('Syscom')" style="font-size:0.74rem; padding:0.25rem 0.55rem; border-radius:14px; background:#f1f5f9; color:#334155;">📡 Syscom <span id="modal-pill-count-syscom"></span></button>
+            <button type="button" class="btn btn-sm modal-store-pill" id="modal-pill-tecno" onclick="setModalStoreFilter('Tecnosinergia')" style="font-size:0.74rem; padding:0.25rem 0.55rem; border-radius:14px; background:#f1f5f9; color:#334155;">🔒 Tecno <span id="modal-pill-count-tecno"></span></button>
             
             <div style="margin-left:auto; display:flex; align-items:center; gap:0.25rem;">
               <span style="font-size:0.72rem; color:#64748b;">Margen:</span>
@@ -10655,7 +10655,7 @@ function updateDashboardKPIs() { renderDashboard(); }
       "portatil": ["laptop", "notebook", "portatil", "macbook"],
       "pc": ["computadora", "desktop", "escritorio", "all in one", "sff", "mini pc"],
       "computadora": ["computadora", "laptop", "notebook", "desktop", "all in one"],
-      "disco": ["ssd", "disco duro", "hdd", "nvme", "m.2"],
+      "disco": ["ssd", "disco duro", "hdd", "nvme", "m.2", "almacenamiento"],
       "ssd": ["ssd", "estado solido", "nvme", "m.2"],
       "memoria": ["memoria", "ram", "ddr4", "ddr5", "usb", "microsd"],
       "ram": ["memoria", "ddr4", "ddr5", "dimm", "sodimm"],
@@ -10670,6 +10670,24 @@ function updateDashboardKPIs() { renderDashboard(); }
       "ch": ["ch", "canales", "canal"],
       "poe": ["poe", "poe+", "802.3af", "802.3at"],
       "iq": ["iq", "ia", "ai", "inteligencia artificial"],
+      "wifi": ["wifi", "wi-fi", "wifi6", "wi-fi 6", "inalambrico", "802.11", "wlan"],
+      "wi-fi": ["wifi", "wi-fi", "wifi6", "wi-fi 6", "inalambrico", "802.11", "wlan"],
+      "mbps": ["mbps", "mbs", "mb/s", "gbps", "gbp", "bps"],
+      "gbps": ["gbps", "gbp", "mbps", "mb/s"],
+      "router": ["router", "enrutador", "ruteador", "gateway", "mesh"],
+      "enrutador": ["router", "enrutador", "ruteador"],
+      "ruteador": ["router", "enrutador", "ruteador"],
+      "ap": ["ap", "access point", "punto de acceso"],
+      "repetidor": ["repetidor", "extensor", "expansor", "mesh"],
+      "extensor": ["extensor", "expansor", "repetidor", "mesh"],
+      "expansor": ["expansor", "extensor", "repetidor", "mesh"],
+      "switch": ["switch", "conmutador"],
+      "mesh": ["mesh", "deco", "omada", "malla"],
+      "cat6": ["cat6", "cat 6", "categoria 6"],
+      "cat6a": ["cat6a", "cat 6a", "categoria 6a"],
+      "cat5e": ["cat5e", "cat 5e", "categoria 5e"],
+      "cable": ["cable", "bobina", "patch", "utp", "ftp"],
+      "fuente": ["fuente", "fuente de poder", "psu", "eliminador", "adaptador"],
       "impresora": ["impresora", "multifuncional", "laserjet", "ecotank", "smart tank", "pixma", "brother"],
       "multifuncional": ["multifuncional", "impresora", "ecotank", "smart tank", "laserjet"],
       "nobreak": ["no-break", "no break", "ups", "respaldo"],
@@ -10682,6 +10700,10 @@ function updateDashboardKPIs() { renderDashboard(); }
       "telefono": ["telefono", "ip", "conmutador", "ucm", "grandstream"]
     };
 
+    const OPTIONAL_UNIT_TOKENS = new Set([
+      "mbps", "mbs", "gbps", "gbp", "ghz", "mhz", "bps", "watts", "vac", "vca", "vcd", "dbi", "mah"
+    ]);
+
     function singularizeSearchToken(term) {
       if (!term || term.length <= 4) return term;
       if (/(canales|conectores|sensores|repetidores|adaptadores|interruptores|lectores|monitores|grabadores|discos|puertos|switches)$/i.test(term)) {
@@ -10691,6 +10713,29 @@ function updateDashboardKPIs() { renderDashboard(); }
       if (term.endsWith("es") && term.length > 5 && !/[aeiou]es$/i.test(term)) return term.slice(0, -2);
       if (term.endsWith("s")) return term.slice(0, -1);
       return term;
+    }
+
+    function normalizeStoreQuery(rawQuery) {
+      let q = normText(rawQuery)
+        .replace(/\bwi[\s\-]?fi\b/g, "wifi")
+        .replace(/\bwiffi\b/g, "wifi")
+        .replace(/\bdiscoduro[a-z]?\b/g, "disco duro")
+        .replace(/\btargeta\b/g, "tarjeta")
+        .replace(/\bprocesdor\b/g, "procesador")
+        .replace(/\bnobreak\b/g, "no break")
+        .replace(/\b(ax|ac|be|cat)\s+(\d{1,5})\b/g, "$1$2")
+        .trim();
+      const rawTerms = q ? q.split(/\s+/).filter(t => t.length > 0) : [];
+      const terms = [];
+      for (let t = 0; t < rawTerms.length; t++) {
+        if (/^\d+$/.test(rawTerms[t]) && rawTerms[t + 1] && /^(canales|canal|ch)$/i.test(rawTerms[t + 1])) {
+          terms.push(rawTerms[t] + "-" + rawTerms[t + 1]);
+          t++;
+        } else {
+          terms.push(rawTerms[t]);
+        }
+      }
+      return { normQuery: q, terms };
     }
 
     function matchesSingleStoreToken(p, token) {
@@ -10704,7 +10749,6 @@ function updateDashboardKPIs() { renderDashboard(); }
       ) {
         return true;
       }
-      // Equivalencia directa canales <-> ch (ej. "32-canales" / "32 canales" <-> "32ch")
       const chMatch = token.match(/^(\d+)-?(canales|canal|ch)$/);
       if (chMatch) {
         const num = chMatch[1];
@@ -10722,7 +10766,6 @@ function updateDashboardKPIs() { renderDashboard(); }
           }
         }
       }
-      // Sub-partes si el término lleva guiones, diagonales o paréntesis (ej. "32-canales", "nvr304-32b-p16-iq")
       if (/[-_\/()]/.test(token)) {
         const parts = token.split(/[-_\/()]+/).filter(x => x.length >= 2 || /^\d+$/.test(x));
         if (parts.length > 1 && parts.every(sub => matchesSingleStoreToken(p, sub))) {
@@ -10732,27 +10775,9 @@ function updateDashboardKPIs() { renderDashboard(); }
       return false;
     }
 
-    function queryStoreProducts(rawQuery, storeFilter, catFilter, sortOrder) {
-      ensureStoreSearchIndex();
-      let normQuery = normText(rawQuery).trim();
-      // Convertir patrones "32 canales" -> "32-canales" adicionalmente en la evaluación sin romper otras búsquedas
-      const terms = normQuery ? normQuery.split(/\s+/).filter(t => t.length > 0) : [];
-      const userAskedAccessory = terms.some(t => ["cable","conector","funda","mochila","maletin","cubierta","refaccion","soporte","montaje","bracket","jack","plug","tapa","etiqueta","mousepad"].includes(t));
+    function _collectStoreMatches(terms, normQuery, storeFilter, catFilter, userAskedAccessory) {
       const filterStoreLower = !storeFilter || storeFilter === "ALL" ? "" : storeFilter.toLowerCase();
-      const rate = exchangeRate;
       const matched = [];
-
-      // También pre-detectar pares "<num> canales|ch" en términos adyacentes ("32 canales" -> "32ch")
-      const joinedPairTerms = [];
-      for (let t = 0; t < terms.length; t++) {
-        if (/^\d+$/.test(terms[t]) && terms[t + 1] && /^(canales|canal|ch)$/i.test(terms[t + 1])) {
-          joinedPairTerms.push(terms[t] + "-" + terms[t + 1]);
-          t++;
-        } else {
-          joinedPairTerms.push(terms[t]);
-        }
-      }
-
       for (let i = 0; i < storeProducts.length; i++) {
         const p = storeProducts[i];
         if (!p) continue;
@@ -10760,10 +10785,10 @@ function updateDashboardKPIs() { renderDashboard(); }
         if (catFilter && catFilter !== "ALL" && p.category !== catFilter) continue;
 
         let score = 0;
-        if (joinedPairTerms.length > 0) {
+        if (terms.length > 0) {
           let allMatched = true;
-          for (let tIdx = 0; tIdx < joinedPairTerms.length; tIdx++) {
-            const term = joinedPairTerms[tIdx];
+          for (let tIdx = 0; tIdx < terms.length; tIdx++) {
+            const term = terms[tIdx];
             if (!matchesSingleStoreToken(p, term)) {
               allMatched = false;
               break;
@@ -10780,18 +10805,29 @@ function updateDashboardKPIs() { renderDashboard(); }
             if (p._catNorm.includes(term) || p._catNorm.includes(termSingular)) score += 180;
             if (p._descNorm.includes(term)) score += 80;
           }
-
           if (!allMatched) continue;
 
-          if (joinedPairTerms.length > 1 && p._descNorm.includes(normQuery)) {
-            score += 450;
-          }
-          if (!userAskedAccessory && p._isAccessory) {
-            score -= 350;
-          }
+          if (terms.length > 1 && p._descNorm.includes(normQuery)) score += 450;
+          if (!userAskedAccessory && p._isAccessory) score -= 350;
         }
-
         matched.push({ p, score });
+      }
+      return matched;
+    }
+
+    function queryStoreProducts(rawQuery, storeFilter, catFilter, sortOrder) {
+      ensureStoreSearchIndex();
+      const { normQuery, terms } = normalizeStoreQuery(rawQuery);
+      const userAskedAccessory = terms.some(t => ["cable","conector","funda","mochila","maletin","cubierta","refaccion","soporte","montaje","bracket","jack","plug","tapa","etiqueta","mousepad"].includes(t));
+      const rate = exchangeRate;
+
+      let matched = _collectStoreMatches(terms, normQuery, storeFilter, catFilter, userAskedAccessory);
+      // Si la búsqueda exacta da 0 pero incluye unidades técnicas sueltas (ej. "mbps", "ghz"), reintentar sin la unidad manteniendo modelo/capacidad
+      if (matched.length === 0 && terms.length > 1) {
+        const coreTerms = terms.filter(t => !OPTIONAL_UNIT_TOKENS.has(t));
+        if (coreTerms.length > 0 && coreTerms.length < terms.length) {
+          matched = _collectStoreMatches(coreTerms, coreTerms.join(" "), storeFilter, catFilter, userAskedAccessory);
+        }
       }
 
       if (sortOrder === "price_asc") {
@@ -10808,11 +10844,59 @@ function updateDashboardKPIs() { renderDashboard(); }
         });
       } else if (sortOrder === "sku_asc") {
         matched.sort((a, b) => a.p.sku.localeCompare(b.p.sku));
-      } else if (joinedPairTerms.length > 0) {
+      } else if (terms.length > 0) {
         matched.sort((a, b) => b.score - a.score);
       }
 
       return matched;
+    }
+
+    function renderCrossStoreHint(rawQuery, activeStore, contextKind) {
+      const qTrim = String(rawQuery || "").trim();
+      if (!qTrim && activeStore === "ALL") return "";
+      const stores = [
+        { key: "CT Internacional", icon: "🏢", short: "CT Internacional" },
+        { key: "Syscom", icon: "📡", short: "Syscom" },
+        { key: "Tecnosinergia", icon: "🔒", short: "Tecnosinergia" }
+      ];
+      const byStore = [];
+      let totalOther = 0;
+      stores.forEach(s => {
+        if (s.key === activeStore) return;
+        const n = qTrim ? queryStoreProducts(qTrim, s.key, "ALL", "relevance").length : 0;
+        if (n > 0) {
+          totalOther += n;
+          byStore.push({ ...s, n });
+        }
+      });
+
+      const sysTotal = storeProducts.filter(p => p.store === "Syscom").length;
+      let diagNote = "";
+      if (activeStore === "Syscom") {
+        diagNote = sysTotal === 0
+          ? `<div style="margin-top:0.65rem; padding:0.55rem 0.75rem; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; color:#92400e; font-size:0.78rem; max-width:520px; margin-left:auto; margin-right:auto;">⚠️ El catálogo de <strong>Syscom</strong> tiene 0 productos cargados. Reintenta carga o sincroniza en ⚙️ Configuración → Syscom.</div>`
+          : `<div style="margin-top:0.65rem; padding:0.55rem 0.75rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; color:#475569; font-size:0.76rem; max-width:540px; margin-left:auto; margin-right:auto;">ℹ️ <strong>Syscom</strong> tiene <strong>${sysTotal.toLocaleString("es-MX")}</strong> productos cargados actualmente (si falta una categoría como Redes/Routers, actualiza tu enlace CSV completo en <strong>⚙️ Configuración → Syscom</strong>).</div>`;
+      }
+
+      if (totalOther === 0) return diagNote;
+
+      const btns = byStore.map(s => {
+        const fn = contextKind === "modal"
+          ? `setModalStoreFilter('${s.key}')`
+          : `setStoreFilter('${s.key}'); document.getElementById('store-category-filter').value='ALL'; resetStoreLimitAndRender();`;
+        return `<button type="button" class="btn btn-outline btn-sm" onclick="${fn}" style="font-weight:700; border-color:#0284c7; color:#0369a1; background:#f0f9ff;">${s.icon} Ver ${s.n} en ${s.short}</button>`;
+      }).join(" ");
+
+      const allFn = contextKind === "modal"
+        ? `setModalStoreFilter('ALL')`
+        : `setStoreFilter('ALL'); document.getElementById('store-category-filter').value='ALL'; resetStoreLimitAndRender();`;
+
+      return diagNote + `
+        <div style="margin-top:0.75rem; display:flex; flex-wrap:wrap; gap:0.45rem; justify-content:center; align-items:center;">
+          ${btns}
+          <button type="button" class="btn btn-primary btn-sm" onclick="${allFn}" style="font-weight:700; background:#0284c7; border:none;">🌐 Ver ${totalOther} en Todas las Tiendas</button>
+        </div>
+      `;
     }
 
     function renderStoreProducts() {
@@ -10867,11 +10951,8 @@ function updateDashboardKPIs() { renderDashboard(); }
               extraHint = `<div style="margin-top:0.65rem;"><button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('store-category-filter').value='ALL'; resetStoreLimitAndRender();" style="font-weight:700;">📂 Ver ${allCatMatches} coincidencia(s) en "Todas las Categorías"</button></div>`;
             }
           }
-          if (!extraHint && currentStoreFilter !== "ALL" && rawQuery.trim()) {
-            const allStoreMatches = queryStoreProducts(rawQuery, "ALL", "ALL", "relevance").length;
-            if (allStoreMatches > 0) {
-              extraHint = `<div style="margin-top:0.65rem;"><button type="button" class="btn btn-outline btn-sm" onclick="setStoreFilter('ALL'); document.getElementById('store-category-filter').value='ALL'; resetStoreLimitAndRender();" style="font-weight:700;">🌐 Ver ${allStoreMatches} coincidencia(s) en "Todas las Tiendas"</button></div>`;
-            }
+          if (!extraHint && currentStoreFilter !== "ALL") {
+            extraHint = renderCrossStoreHint(rawQuery, currentStoreFilter, "store");
           }
           tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--gray-500); padding:2.5rem;">No se encontraron productos coincidentes con los filtros seleccionados. Intenta con otros términos o cambia a "Todas las Categorías".${extraHint}</td></tr>`;
         }
@@ -10909,7 +10990,7 @@ function updateDashboardKPIs() { renderDashboard(); }
           <td class="store-c-price" style="text-align:right; font-weight:800; color:var(--primary-dark); font-size:0.95rem;">${hasPrice ? ('$' + finalSellPrice.toLocaleString("es-MX", {minimumFractionDigits:2, maximumFractionDigits:2}) + ' MXN') : 'Cotizar'}</td>
           <td class="store-col-action" style="text-align:center; white-space:nowrap;">
             <button class="btn btn-outline btn-sm" data-sku="${escapeHtml(p.sku)}" onclick="copyPublicShopUrlForSku(this.dataset.sku)" title="Copiar enlace público en /tienda para cliente" style="margin-right:0.25rem;">🔗</button>
-            <button class="btn btn-success btn-sm" data-sku="${escapeHtml(p.sku)}" onclick="insertStoreProductToQuote(this.dataset.sku, ${finalSellPrice.toFixed(2)})">+ Agregar</button>
+            <button class="btn btn-success btn-sm" data-sku="${escapeHtml(p.sku)}" data-store="${escapeHtml(p.store)}" onclick="insertStoreProductToQuote(this.dataset.sku, ${finalSellPrice.toFixed(2)}, this.dataset.store)">+ Agregar</button>
           </td>
         `;
         fragment.appendChild(tr);
@@ -10934,25 +11015,59 @@ function updateDashboardKPIs() { renderDashboard(); }
     // --- MODAL DE BÚSQUEDA RÁPIDA DE CATÁLOGO DESDE COTIZADOR ---
     let _modalCatStoreFilter = 'ALL';
     let _modalCatDebounceTimer = null;
+    let _modalCatLoading = false;
+
+    function updateModalStoreCounts() {
+      let all = 0, ct = 0, sys = 0, tec = 0;
+      for (let i = 0; i < storeProducts.length; i++) {
+        const p = storeProducts[i];
+        if (!p) continue;
+        all++;
+        if (p.store === 'CT Internacional') ct++;
+        else if (p.store === 'Syscom') sys++;
+        else if (p.store === 'Tecnosinergia') tec++;
+      }
+      const setTxt = (id, n) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = '(' + n.toLocaleString('es-MX') + ')';
+      };
+      setTxt('modal-pill-count-all', all);
+      setTxt('modal-pill-count-ct', ct);
+      setTxt('modal-pill-count-syscom', sys);
+      setTxt('modal-pill-count-tecno', tec);
+    }
 
     function openCatalogSearchModal() {
-      // Si aún no están cargados los catálogos en memoria, activar carga
-      if (!_catalogsLoaded) {
-        loadProtectedCatalogs().then(() => {
-          executeModalCatSearch();
-        });
-      }
       const storeMarkup = document.getElementById('store-markup-pct');
       const modalMarkup = document.getElementById('modal-cat-markup');
       if (storeMarkup && modalMarkup) {
         modalMarkup.value = storeMarkup.value || 30;
       }
+      updateModalStoreCounts();
       openModal('modal-catalog-search');
+
+      const hasTecno = storeProducts.some(p => p && p.store === 'Tecnosinergia');
+      if (!_catalogsLoaded || !hasTecno) {
+        _modalCatLoading = true;
+        const container = document.getElementById('modal-cat-results');
+        if (container && storeProducts.length === 0) {
+          container.innerHTML = `<div style="text-align:center; padding:2.5rem 1rem; color:#0369a1; font-weight:700;">⏳ Cargando catálogos de CT, Syscom y Tecnosinergia…</div>`;
+        }
+        const jobs = [];
+        if (!_catalogsLoaded) jobs.push(loadProtectedCatalogs().catch(() => false));
+        if (!hasTecno && typeof quickSyncTecnosinergia === 'function') jobs.push(quickSyncTecnosinergia(false).catch(() => false));
+        Promise.all(jobs).then(() => {
+          _modalCatLoading = false;
+          updateModalStoreCounts();
+          executeModalCatSearch();
+        });
+      }
+
       setTimeout(() => {
         const input = document.getElementById('modal-cat-search-input');
         if (input) {
           input.focus();
-          if (input.value.trim().length > 1) {
+          if (input.value.trim().length >= 1) {
             executeModalCatSearch();
           }
         }
@@ -10988,10 +11103,12 @@ function updateDashboardKPIs() { renderDashboard(); }
 
     function executeModalCatSearch() {
       const input = document.getElementById('modal-cat-search-input');
-      const term = input ? input.value.trim().toLowerCase() : '';
+      const rawQuery = input ? input.value : '';
+      const term = rawQuery.trim().toLowerCase();
       const container = document.getElementById('modal-cat-results');
       const countInfo = document.getElementById('modal-cat-count-info');
       if (!container) return;
+      updateModalStoreCounts();
 
       if (!term && _modalCatStoreFilter === 'ALL') {
         container.innerHTML = `
@@ -11005,20 +11122,26 @@ function updateDashboardKPIs() { renderDashboard(); }
         return;
       }
 
-      const markupPct = parseFloat(document.getElementById('modal-cat-markup') ? document.getElementById('modal-cat-markup').value : 30) || 30;
+      if (_modalCatLoading && storeProducts.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding:2.5rem 1rem; color:#0369a1; font-weight:700;">⏳ Cargando catálogos en memoria…</div>`;
+        return;
+      }
 
-      const matched = queryStoreProducts(input ? input.value : '', _modalCatStoreFilter, 'ALL', 'relevance');
+      const markupPct = parseFloat(document.getElementById('modal-cat-markup') ? document.getElementById('modal-cat-markup').value : 30) || 30;
+      const matched = queryStoreProducts(rawQuery, _modalCatStoreFilter, 'ALL', 'relevance');
 
       if (countInfo) {
         countInfo.textContent = 'Encontrados: ' + matched.length.toLocaleString('es-MX') + ' productos';
       }
 
       if (matched.length === 0) {
+        const crossHint = _modalCatStoreFilter !== 'ALL' ? renderCrossStoreHint(rawQuery, _modalCatStoreFilter, 'modal') : '';
         container.innerHTML = `
-          <div style="text-align:center; padding:2.5rem 1rem; color:#64748b;">
+          <div style="text-align:center; padding:2.2rem 1rem; color:#64748b;">
             <div style="font-size:2rem; margin-bottom:0.5rem;">📦</div>
-            <div style="font-weight:700; color:#0f172a; margin-bottom:0.3rem;">No se encontraron productos coincidentes</div>
-            <div style="font-size:0.8rem;">Prueba con otra palabra clave o selecciona "Todas" las tiendas.</div>
+            <div style="font-weight:700; color:#0f172a; margin-bottom:0.3rem;">No se encontraron productos coincidentes${_modalCatStoreFilter !== 'ALL' ? (' en ' + escapeHtml(_modalCatStoreFilter)) : ''}</div>
+            <div style="font-size:0.8rem;">Prueba con otra palabra clave o cambia de tienda abajo.</div>
+            ${crossHint}
           </div>
         `;
         return;
@@ -11062,7 +11185,7 @@ function updateDashboardKPIs() { renderDashboard(); }
                 <span style="font-size:0.66rem; text-transform:uppercase; font-weight:700; color:#64748b; display:block;">Precio Cotizado (MXN):</span>
                 <span style="font-size:1.15rem; font-weight:900; color:#0284c7;">${hasPrice ? ('$' + salePriceMxn.toLocaleString('es-MX', {minimumFractionDigits:2, maximumFractionDigits:2})) : 'Cotizar'}</span>
               </div>
-              <button type="button" class="btn btn-primary btn-sm" onclick="modalAddProductToQuote('${escapeHtml(p.sku)}')" style="background:#0284c7; border:none; font-weight:800; font-size:0.78rem; padding:0.4rem 0.8rem; border-radius:6px; box-shadow:0 1px 3px rgba(2,132,199,0.3);">
+              <button type="button" class="btn btn-primary btn-sm" data-sku="${escapeHtml(p.sku)}" data-store="${escapeHtml(p.store)}" onclick="modalAddProductToQuote(this.dataset.sku, this.dataset.store)" style="background:#0284c7; border:none; font-weight:800; font-size:0.78rem; padding:0.4rem 0.8rem; border-radius:6px; box-shadow:0 1px 3px rgba(2,132,199,0.3);">
                 ➕ Agregar
               </button>
             </div>
@@ -11082,12 +11205,12 @@ function updateDashboardKPIs() { renderDashboard(); }
       container.innerHTML = html;
     }
 
-    function modalAddProductToQuote(sku) {
+    function modalAddProductToQuote(sku, storeName) {
       const modalMarkup = parseFloat(document.getElementById('modal-cat-markup') ? document.getElementById('modal-cat-markup').value : 30) || 30;
       const storeMarkup = document.getElementById('store-markup-pct');
       if (storeMarkup) storeMarkup.value = modalMarkup;
       
-      insertStoreProductToQuote(sku);
+      insertStoreProductToQuote(sku, null, storeName);
       showToast('✅ Producto ' + sku + ' agregado a la cotización.');
       closeModal('modal-catalog-search');
     }
@@ -11123,8 +11246,8 @@ function updateDashboardKPIs() { renderDashboard(); }
       }
     }
 
-    function insertStoreProductToQuote(sku, priceMxn) {
-      const p = storeProducts.find(item => item.sku === sku);
+    function insertStoreProductToQuote(sku, priceMxn, storeName) {
+      const p = (storeName && storeProducts.find(item => item.sku === sku && item.store === storeName)) || storeProducts.find(item => item.sku === sku);
       if (!p) return;
 
       // Remove initial default row if it is blank / $0.00
