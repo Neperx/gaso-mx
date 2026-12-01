@@ -1,4 +1,5 @@
 import { resp, clientIp } from "../lib/session.js";
+import { ensureClientAccountTables, getClientSession, sanitizeClientRow } from "../lib/client-accounts.js";
 
 const pinAttempts = new Map();
 const MAX_PIN_FAILS = 5;
@@ -41,6 +42,7 @@ function sanitizeProjectForClient(p) {
     folioNum: parseInt(p.folioNum, 10) || 0,
     folioCode: String(p.folioCode || ""),
     refCotFolio: String(p.refCotFolio || ""),
+    source: String(p.source || ""),
     date: String(p.date || ""),
     clientName: String(p.clientName || ""),
     concept: String(p.concept || ""),
@@ -106,6 +108,62 @@ function sanitizeProjectForClient(p) {
     items,
     payments
   };
+}
+
+function sanitizeQuoteForClient(q) {
+  if (!q || q.status === "cancelled" || q.status === "draft") return null;
+  const items = (Array.isArray(q.items) ? q.items : []).map((it, idx) => ({
+    n: idx + 1,
+    concept: String(it.concept || it.title || `Concepto ${idx + 1}`),
+    description: String(it.description || ""),
+    quantity: Number(it.quantity) || 1,
+    unit: String(it.unit || "Pza"),
+    price: Number(it.price) || 0,
+    total: Number(it.total) || ((Number(it.quantity) || 1) * (Number(it.price) || 0))
+  }));
+  return {
+    number: String(q.number || ""),
+    refCotFolio: String(q.refCotFolio || ""),
+    date: String(q.date || ""),
+    expiryDate: String(q.expiryDate || ""),
+    status: String(q.status || "sent"),
+    currency: String(q.currency || "MXN"),
+    subtotalAmount: Number(q.subtotalAmount) || 0,
+    ivaAmount: Number(q.ivaAmount) || 0,
+    resicoAmount: Number(q.resicoAmount) || 0,
+    totalAmount: Number(q.totalAmount) || 0,
+    linkedProjectId: String(q.linkedProjectId || ""),
+    clientApproval: q.clientApproval && typeof q.clientApproval === "object"
+      ? { approvedAt: String(q.clientApproval.approvedAt || ""), signerName: String(q.clientApproval.signerName || "") }
+      : null,
+    items
+  };
+}
+
+async function loadClientQuotes(db, clientKey) {
+  const { results } = await db.prepare("SELECT data FROM gaso_quotes ORDER BY quote_date DESC, updated_at DESC").all().catch(() => ({ results: [] }));
+  const list = [];
+  for (const row of (results || [])) {
+    try {
+      const q = JSON.parse(row.data);
+      const qKey = normalizeClientKey(q && q.client && q.client.name);
+      if (qKey === clientKey) {
+        const clean = sanitizeQuoteForClient(q);
+        if (clean) list.push(clean);
+      }
+    } catch (e) {}
+  }
+  return list;
+}
+
+async function loadClientAccountSafe(db, clientKey) {
+  try {
+    await ensureClientAccountTables(db);
+    const row = await db.prepare("SELECT * FROM gaso_client_accounts WHERE client_key = ?1 AND active = 1").bind(clientKey).first();
+    return sanitizeClientRow(row);
+  } catch (e) {
+    return null;
+  }
 }
 
 async function ensurePortalTables(db) {
@@ -174,28 +232,59 @@ export async function onRequestGet(context) {
 
     const url = new URL(context.request.url);
     const token = (url.searchParams.get("t") || "").trim();
+    const sess = await getClientSession(context.request, context.env);
+
+    if (!token) {
+      if (!sess) {
+        return resp(401, { ok: false, requiresAuth: true, message: "Inicia sesión en tu cuenta o abre tu enlace único." });
+      }
+      const [projects, quotes, client] = await Promise.all([
+        loadClientProjects(db, sess.clientKey),
+        loadClientQuotes(db, sess.clientKey),
+        loadClientAccountSafe(db, sess.clientKey)
+      ]);
+      return resp(200, {
+        ok: true,
+        locked: false,
+        requiresPin: false,
+        mode: "session",
+        clientName: (client && client.name) || sess.clientName,
+        client,
+        projects,
+        quotes
+      });
+    }
+
     const link = await lookupToken(db, token);
     if (!link) {
       return resp(404, { ok: false, message: "Este enlace no es válido, ha expirado o fue revocado por GASO Ingeniería." });
     }
 
-    const requiresPin = !!(link.pin_hash && link.pin_hash.length > 0);
+    const requiresPin = !!(link.pin_hash && link.pin_hash.length > 0) && !(sess && sess.clientKey === link.client_key);
     if (requiresPin) {
       return resp(200, {
         ok: true,
         locked: true,
         requiresPin: true,
+        mode: "token",
         clientName: link.client_name
       });
     }
 
-    const projects = await loadClientProjects(db, link.client_key);
+    const [projects, quotes, client] = await Promise.all([
+      loadClientProjects(db, link.client_key),
+      loadClientQuotes(db, link.client_key),
+      loadClientAccountSafe(db, link.client_key)
+    ]);
     return resp(200, {
       ok: true,
       locked: false,
       requiresPin: false,
+      mode: sess && sess.clientKey === link.client_key ? "session" : "token",
       clientName: link.client_name,
-      projects
+      client,
+      projects,
+      quotes
     });
   } catch (e) {
     return resp(500, { ok: false, message: "Error al consultar estado de cuenta." });
@@ -214,40 +303,84 @@ export async function onRequestPost(context) {
     const token = String(body.token || "").trim();
     const pin = String(body.pin || "").trim();
     const action = String(body.action || "view").trim();
-    const link = await lookupToken(db, token);
-    if (!link) {
-      return resp(404, { ok: false, message: "Este enlace no es válido, ha expirado o fue revocado." });
-    }
+    const sess = await getClientSession(context.request, context.env);
 
     const headers = {};
     context.request.headers.forEach((v, k) => { headers[k] = v; });
     const reqIp = clientIp({ headers });
 
-    if (link.pin_hash) {
-      const rlKey = reqIp + ":" + token.slice(0, 12);
-      const now = Date.now();
-      const rec = pinAttempts.get(rlKey);
-      if (rec && rec.until > now) {
-        const mins = Math.ceil((rec.until - now) / 60000);
-        return resp(429, { ok: false, message: `Demasiados intentos fallidos. Espera ${mins} minutos o solicita un nuevo enlace.` });
-      }
+    let authKey = "";
+    let authName = "";
+    let authMode = "token";
 
-      const candidateHash = await sha256Hex(`${token}:${pin}`);
-      const ok = await constantTimeEqHex(candidateHash, link.pin_hash);
-      if (!ok) {
-        const fails = (rec && rec.resetAt > now ? rec.fails : 0) + 1;
-        const left = Math.max(0, MAX_PIN_FAILS - fails);
-        pinAttempts.set(rlKey, {
-          fails,
-          resetAt: now + PIN_WINDOW_MS,
-          until: fails >= MAX_PIN_FAILS ? now + PIN_WINDOW_MS : 0
-        });
-        return resp(401, {
-          ok: false,
-          message: left > 0 ? `NIP incorrecto. Te quedan ${left} intentos.` : "Demasiados intentos fallidos. Acceso bloqueado 15 minutos."
-        });
+    if (token) {
+      const link = await lookupToken(db, token);
+      if (!link) {
+        return resp(404, { ok: false, message: "Este enlace no es válido, ha expirado o fue revocado." });
       }
-      pinAttempts.delete(rlKey);
+      if (link.pin_hash && !(sess && sess.clientKey === link.client_key)) {
+        const rlKey = reqIp + ":" + token.slice(0, 12);
+        const now = Date.now();
+        const rec = pinAttempts.get(rlKey);
+        if (rec && rec.until > now) {
+          const mins = Math.ceil((rec.until - now) / 60000);
+          return resp(429, { ok: false, message: `Demasiados intentos fallidos. Espera ${mins} minutos o solicita un nuevo enlace.` });
+        }
+
+        const candidateHash = await sha256Hex(`${token}:${pin}`);
+        const ok = await constantTimeEqHex(candidateHash, link.pin_hash);
+        if (!ok) {
+          const fails = (rec && rec.resetAt > now ? rec.fails : 0) + 1;
+          const left = Math.max(0, MAX_PIN_FAILS - fails);
+          pinAttempts.set(rlKey, {
+            fails,
+            resetAt: now + PIN_WINDOW_MS,
+            until: fails >= MAX_PIN_FAILS ? now + PIN_WINDOW_MS : 0
+          });
+          return resp(401, {
+            ok: false,
+            message: left > 0 ? `NIP incorrecto. Te quedan ${left} intentos.` : "Demasiados intentos fallidos. Acceso bloqueado 15 minutos."
+          });
+        }
+        pinAttempts.delete(rlKey);
+      }
+      authKey = link.client_key;
+      authName = link.client_name;
+      authMode = (sess && sess.clientKey === link.client_key) ? "session" : "token";
+    } else if (sess) {
+      authKey = sess.clientKey;
+      authName = sess.clientName;
+      authMode = "session";
+    } else {
+      return resp(401, { ok: false, requiresAuth: true, message: "Sesión requerida." });
+    }
+
+    const loadAllForAuth = async () => {
+      const [projects, quotes, client] = await Promise.all([
+        loadClientProjects(db, authKey),
+        loadClientQuotes(db, authKey),
+        loadClientAccountSafe(db, authKey)
+      ]);
+      return { projects, quotes, client, mode: authMode, clientName: (client && client.name) || authName };
+    };
+
+    if (action === "approve_quote") {
+      const quoteNumber = String(body.quoteNumber || "").trim();
+      const signerName = String(body.signerName || authName || "").trim().slice(0, 120);
+      if (!quoteNumber) return resp(400, { ok: false, message: "Falta el folio de cotización." });
+      const qRow = await db.prepare("SELECT number, data FROM gaso_quotes WHERE number = ?1").bind(quoteNumber).first();
+      if (!qRow || !qRow.data) return resp(404, { ok: false, message: "Cotización no encontrada." });
+      const qObj = JSON.parse(qRow.data);
+      if (normalizeClientKey(qObj.client && qObj.client.name) !== authKey) {
+        return resp(403, { ok: false, message: "No autorizado para esta cotización." });
+      }
+      if (qObj.status === "sent" || qObj.status === "draft") qObj.status = "approved";
+      qObj.clientApproval = { approvedAt: new Date().toISOString(), signerName, ip: reqIp };
+      qObj._u = Math.max(Number(qObj._u) || 0, Date.now());
+      await db.prepare("UPDATE gaso_quotes SET status = ?1, data = ?2, updated_at = CURRENT_TIMESTAMP WHERE number = ?3")
+        .bind(qObj.status, JSON.stringify(qObj), qRow.number).run();
+      const pack = await loadAllForAuth();
+      return resp(200, Object.assign({ ok: true, quoteApproved: true, locked: false }, pack));
     }
 
     if (action === "approve") {
@@ -263,12 +396,12 @@ export async function onRequestPost(context) {
       const pRow = await db.prepare("SELECT id, data FROM gaso_projects WHERE id = ?1").bind(projectId).first();
       if (!pRow || !pRow.data) return resp(404, { ok: false, message: "Proyecto no encontrado." });
       const pObj = JSON.parse(pRow.data);
-      if (normalizeClientKey(pObj.clientName) !== link.client_key) {
+      if (normalizeClientKey(pObj.clientName) !== authKey) {
         return resp(403, { ok: false, message: "No autorizado para este proyecto." });
       }
       if (pObj.clientApproval && pObj.clientApproval.approvedAt) {
-        const projects = await loadClientProjects(db, link.client_key);
-        return resp(200, { ok: true, approved: true, alreadyApproved: true, clientName: link.client_name, projects });
+        const pack = await loadAllForAuth();
+        return resp(200, Object.assign({ ok: true, approved: true, alreadyApproved: true, locked: false }, pack));
       }
 
       const nowIso = new Date().toISOString();
@@ -278,7 +411,7 @@ export async function onRequestPost(context) {
         comment,
         signatureDataUrl,
         ip: reqIp,
-        viaTokenPrefix: token.slice(0, 8)
+        viaTokenPrefix: token ? token.slice(0, 8) : "session"
       };
       if (pObj.status === "Cotizado") {
         pObj.status = (Number(pObj.paidAmount) || 0) > 0 ? "En ejecución / Con saldo" : "En ejecución / Por cobrar";
@@ -289,7 +422,6 @@ export async function onRequestPost(context) {
         "UPDATE gaso_projects SET status = ?1, data = ?2, updated_at = CURRENT_TIMESTAMP WHERE id = ?3"
       ).bind(pObj.status, JSON.stringify(pObj), pRow.id).run();
 
-      // Si proviene de una cotización, marcarla como aprobada en D1 también
       if (pObj.refCotFolio) {
         try {
           const qRow = await db.prepare("SELECT number, data FROM gaso_quotes WHERE number = ?1").bind(pObj.refCotFolio).first();
@@ -304,14 +436,8 @@ export async function onRequestPost(context) {
         } catch (eQ) {}
       }
 
-      const projects = await loadClientProjects(db, link.client_key);
-      return resp(200, {
-        ok: true,
-        approved: true,
-        locked: false,
-        clientName: link.client_name,
-        projects
-      });
+      const pack = await loadAllForAuth();
+      return resp(200, Object.assign({ ok: true, approved: true, locked: false }, pack));
     }
 
     if (action === "report_payment") {
@@ -327,7 +453,7 @@ export async function onRequestPost(context) {
       const pRow = await db.prepare("SELECT id, data FROM gaso_projects WHERE id = ?1").bind(projectId).first();
       if (!pRow || !pRow.data) return resp(404, { ok: false, message: "Proyecto no encontrado." });
       const pObj = JSON.parse(pRow.data);
-      if (normalizeClientKey(pObj.clientName) !== link.client_key) {
+      if (normalizeClientKey(pObj.clientName) !== authKey) {
         return resp(403, { ok: false, message: "No autorizado para este proyecto." });
       }
 
@@ -343,7 +469,7 @@ export async function onRequestPost(context) {
         reference,
         note,
         status: "pending",
-        viaTokenPrefix: token.slice(0, 8)
+        viaTokenPrefix: token ? token.slice(0, 8) : "session"
       });
       pObj._u = Math.max(Number(pObj._u) || 0, Date.now());
 
@@ -351,14 +477,8 @@ export async function onRequestPost(context) {
         "UPDATE gaso_projects SET data = ?1, updated_at = CURRENT_TIMESTAMP WHERE id = ?2"
       ).bind(JSON.stringify(pObj), pRow.id).run();
 
-      const projects = await loadClientProjects(db, link.client_key);
-      return resp(200, {
-        ok: true,
-        paymentReported: true,
-        locked: false,
-        clientName: link.client_name,
-        projects
-      });
+      const pack = await loadAllForAuth();
+      return resp(200, Object.assign({ ok: true, paymentReported: true, locked: false }, pack));
     }
 
     if (action === "rate_delivery") {
@@ -372,7 +492,7 @@ export async function onRequestPost(context) {
       const pRow = await db.prepare("SELECT id, data FROM gaso_projects WHERE id = ?1").bind(projectId).first();
       if (!pRow || !pRow.data) return resp(404, { ok: false, message: "Proyecto no encontrado." });
       const pObj = JSON.parse(pRow.data);
-      if (normalizeClientKey(pObj.clientName) !== link.client_key) {
+      if (normalizeClientKey(pObj.clientName) !== authKey) {
         return resp(403, { ok: false, message: "No autorizado para este proyecto." });
       }
 
@@ -385,23 +505,12 @@ export async function onRequestPost(context) {
       await db.prepare("UPDATE gaso_projects SET data = ?1, updated_at = CURRENT_TIMESTAMP WHERE id = ?2")
         .bind(JSON.stringify(pObj), pRow.id).run();
 
-      const projects = await loadClientProjects(db, link.client_key);
-      return resp(200, {
-        ok: true,
-        rated: true,
-        locked: false,
-        clientName: link.client_name,
-        projects
-      });
+      const pack = await loadAllForAuth();
+      return resp(200, Object.assign({ ok: true, rated: true, locked: false }, pack));
     }
 
-    const projects = await loadClientProjects(db, link.client_key);
-    return resp(200, {
-      ok: true,
-      locked: false,
-      clientName: link.client_name,
-      projects
-    });
+    const pack = await loadAllForAuth();
+    return resp(200, Object.assign({ ok: true, locked: false }, pack));
   } catch (e) {
     return resp(500, { ok: false, message: "Error al verificar acceso." });
   }

@@ -4437,25 +4437,49 @@
     <!-- =============================================================== -->
     <!-- DOCK FLOTANTE PÚBLICO: 1) ASISTENTE IA  +  2) WHATSAPP DIRECTO  -->
     <!-- =============================================================== -->
-    <!-- Modal Público: Acceso a Portal de Cliente (Link Único / Token) -->
+    <!-- Modal Público: Acceso a Mi Cuenta GASO (Login, Registro o Link Único) -->
     <div id="modal-public-portal-access" style="display:none; position:fixed; inset:0; z-index:99; background:rgba(15,23,42,0.68); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this) closePublicPortalAccessModal()">
-      <div style="background:#ffffff; border-radius:14px; max-width:440px; width:100%; overflow:hidden; box-shadow:0 24px 48px rgba(15,23,42,0.4);">
+      <div style="background:#ffffff; border-radius:14px; max-width:460px; width:100%; overflow:hidden; box-shadow:0 24px 48px rgba(15,23,42,0.4);">
         <div style="background:linear-gradient(135deg,#0f172a,#023e8a); color:#fff; padding:0.9rem 1.1rem; display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <div style="font-weight:900; font-size:0.95rem;">🔑 Portal de Clientes GASO</div>
-            <div style="font-size:0.74rem; color:#bae6fd;">Consulta tu proyecto, fotos de avance y estado de cuenta</div>
+            <div style="font-weight:900; font-size:0.95rem;">🔑 Mi Cuenta GASO · Portal de Clientes</div>
+            <div style="font-size:0.74rem; color:#bae6fd;">Obras, cotizaciones, pedidos en Tienda y facturación CFDI</div>
           </div>
           <button type="button" class="modal-close" style="color:#fff; background:rgba(255,255,255,0.16);" onclick="closePublicPortalAccessModal()">✕</button>
         </div>
-        <div style="padding:1.1rem;">
-          <label style="font-size:0.78rem; font-weight:700; color:#1e293b; display:block; margin-bottom:0.35rem;">Pega tu enlace de cuenta o código de acceso:</label>
-          <input type="text" id="pub-portal-token-input" class="form-input no-uppercase" placeholder="Ej. https://gaso-mx.pages.dev/cuenta?t=... o código" style="width:100%; font-size:0.82rem; padding:0.5rem 0.65rem; margin-bottom:0.65rem;" onkeydown="if(event.key==='Enter'){event.preventDefault(); goToPublicPortalByInput();}">
-          <div id="pub-portal-err" style="display:none; font-size:0.75rem; color:#b91c1c; font-weight:700; margin-bottom:0.5rem;"></div>
-          <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; background:#023e8a; border-color:#023e8a; font-weight:800; padding:0.58rem;" onclick="goToPublicPortalByInput()">🔓 Abrir Mi Estado de Cuenta</button>
+        <div style="padding:1rem 1.1rem;">
+          <div style="display:flex; gap:0.35rem; margin-bottom:0.8rem; flex-wrap:wrap;">
+            <button type="button" id="pub-pa-tab-login" class="btn btn-primary btn-sm" style="flex:1;" onclick="switchPubPortalTab('login')">🔐 Iniciar Sesión</button>
+            <button type="button" id="pub-pa-tab-reg" class="btn btn-outline btn-sm" style="flex:1;" onclick="switchPubPortalTab('reg')">✨ Registrarme</button>
+            <button type="button" id="pub-pa-tab-link" class="btn btn-outline btn-sm" style="flex:1;" onclick="switchPubPortalTab('link')">🔗 Link Único</button>
+          </div>
+          <form id="pub-pa-login-form" onsubmit="submitPublicClientLogin(event)" style="display:flex; flex-direction:column; gap:0.55rem;">
+            <input type="text" id="pub-ca-login-id" class="form-input no-uppercase" placeholder="Teléfono (10 dígitos) o Correo *" style="width:100%; font-size:0.82rem; padding:0.5rem 0.65rem;" required>
+            <input type="password" id="pub-ca-login-pin" class="form-input" maxlength="6" inputmode="numeric" placeholder="Tu NIP (4 a 6 dígitos) *" style="width:100%; font-size:0.82rem; padding:0.5rem 0.65rem;" required>
+            <div id="pub-ca-login-err" style="display:none; font-size:0.75rem; color:#b91c1c; font-weight:700;"></div>
+            <button type="submit" id="pub-ca-login-btn" class="btn btn-primary" style="width:100%; justify-content:center; background:#023e8a; border-color:#023e8a; font-weight:800; padding:0.58rem;">🔓 Entrar a Mi Portal</button>
+          </form>
+          <form id="pub-pa-reg-form" onsubmit="submitPublicClientRegister(event)" style="display:none; flex-direction:column; gap:0.5rem;">
+            <input type="text" id="pub-ca-reg-name" class="form-input no-uppercase" placeholder="Nombre completo o Razón Social *" style="width:100%; font-size:0.81rem;" required>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.45rem;">
+              <input type="tel" id="pub-ca-reg-phone" class="form-input" placeholder="WhatsApp 10 díg. *" style="width:100%; font-size:0.81rem;" required>
+              <input type="password" id="pub-ca-reg-pin" class="form-input" maxlength="6" inputmode="numeric" placeholder="Crea tu NIP (4–6) *" style="width:100%; font-size:0.81rem;" required>
+            </div>
+            <input type="email" id="pub-ca-reg-email" class="form-input no-uppercase" placeholder="Correo (opcional)" style="width:100%; font-size:0.81rem;">
+            <input type="text" id="pub-ca-reg-zone" class="form-input no-uppercase" placeholder="Zona / Dirección de entrega (opcional)" style="width:100%; font-size:0.81rem;">
+            <div id="pub-ca-reg-err" style="display:none; font-size:0.75rem; color:#b91c1c; font-weight:700;"></div>
+            <button type="submit" id="pub-ca-reg-btn" class="btn btn-success" style="width:100%; justify-content:center; font-weight:800; padding:0.55rem;">✨ Crear Cuenta y Entrar</button>
+          </form>
+          <div id="pub-pa-link-form" style="display:none;">
+            <label style="font-size:0.78rem; font-weight:700; color:#1e293b; display:block; margin-bottom:0.35rem;">Pega tu enlace de cuenta o código de acceso:</label>
+            <input type="text" id="pub-portal-token-input" class="form-input no-uppercase" placeholder="Ej. https://gaso-mx.pages.dev/cuenta?t=... o código" style="width:100%; font-size:0.82rem; padding:0.5rem 0.65rem; margin-bottom:0.65rem;" onkeydown="if(event.key==='Enter'){event.preventDefault(); goToPublicPortalByInput();}">
+            <div id="pub-portal-err" style="display:none; font-size:0.75rem; color:#b91c1c; font-weight:700; margin-bottom:0.5rem;"></div>
+            <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; background:#023e8a; border-color:#023e8a; font-weight:800; padding:0.58rem;" onclick="goToPublicPortalByInput()">🔗 Abrir Con Enlace</button>
+          </div>
           <div id="pub-portal-recent-orders" style="display:none; margin-top:0.8rem; padding-top:0.7rem; border-top:1px dashed #cbd5e1;"></div>
           <div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px dashed #cbd5e1; text-align:center; font-size:0.76rem; color:#475569;">
-            ¿Extraviaste tu enlace o NIP?
-            <a href="https://wa.me/522223763195?text=Hola%20GASO%20INGENIER%C3%8DA%2C%20%C2%BFme%20pueden%20reenviar%20mi%20Link%20%C3%9Anico%20de%20Portal%20de%20Cliente%3F" target="_blank" rel="noopener" style="color:#15803d; font-weight:800; text-decoration:underline; margin-left:0.25rem;">📲 Solicitar reenvío por WhatsApp</a>
+            ¿Extraviaste tu NIP o necesitas activación?
+            <a href="https://wa.me/522223763195?text=Hola%20GASO%20INGENIER%C3%8DA%2C%20%C2%BFme%20pueden%20activar%20o%20reenviar%20mi%20acceso%20a%20Mi%20Cuenta%20GASO%3F" target="_blank" rel="noopener" style="color:#15803d; font-weight:800; text-decoration:underline; margin-left:0.25rem;">📲 Solicitar por WhatsApp</a>
           </div>
         </div>
       </div>
@@ -7105,6 +7129,57 @@ CLABE: 722969010514249300</textarea>
     </div>
   </div>
 
+  <!-- MODAL: ACTIVAR / GESTIONAR ACCESO PERMANENTE CLIENTE (CRM -> PORTAL Y TIENDA) -->
+  <div class="modal-backdrop no-print" id="modal-crm-client-access">
+    <div class="modal-box" style="max-width:480px; background:#ffffff; border-radius:14px; overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#0f172a,#023e8a); color:#ffffff;">
+        <div>
+          <h3 style="color:#ffffff; margin:0; font-size:1.05rem;">🔑 Acceso Mi Cuenta &amp; Tienda Virtual</h3>
+          <div id="crm-ca-sub" style="font-size:0.74rem; color:#bae6fd;">Vincula a tu cliente con sesión permanente</div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('modal-crm-client-access')" style="color:#ffffff;">✕</button>
+      </div>
+      <form onsubmit="saveCRMAccessModal(event)" style="margin:0;">
+        <div class="modal-body" style="padding:1.1rem; display:flex; flex-direction:column; gap:0.75rem;">
+          <input type="hidden" id="crm-ca-idx">
+          <div id="crm-ca-status-box" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; padding:0.65rem 0.85rem; font-size:0.78rem; color:#334155;">⏳ Verificando acceso...</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem;">
+            <div>
+              <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Teléfono de acceso (10 díg.):</label>
+              <input type="tel" id="crm-ca-phone" class="form-input" placeholder="2221234567" style="width:100%; font-weight:700;">
+            </div>
+            <div>
+              <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">NIP nuevo (4–6 díg., vacío = auto):</label>
+              <input type="text" id="crm-ca-pin" class="form-input" maxlength="6" inputmode="numeric" placeholder="Auto 4 dígitos" style="width:100%; font-weight:800;">
+            </div>
+          </div>
+          <div>
+            <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Correo electrónico (opcional):</label>
+            <input type="email" id="crm-ca-email" class="form-input no-uppercase" placeholder="correo@cliente.com" style="width:100%;">
+          </div>
+          <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; font-weight:800; color:#6b21a8; background:#faf5ff; border:1px solid #d8b4fe; border-radius:8px; padding:0.55rem 0.7rem; cursor:pointer;">
+            <input type="checkbox" id="crm-ca-vip"> ⭐ Cliente VIP: Permitir pedir en Tienda con Cargo a su Cuenta (CxC)
+          </label>
+          <div id="crm-ca-invite-wrap" style="display:none;">
+            <label style="font-size:0.74rem; font-weight:800; color:#15803d; display:block; margin-bottom:0.2rem;">📲 Invitación lista para enviar al cliente:</label>
+            <textarea id="crm-ca-invite-txt" class="form-input no-uppercase" rows="4" readonly style="width:100%; font-size:0.77rem; background:#f0fdf4;"></textarea>
+            <div style="display:flex; gap:0.45rem; margin-top:0.4rem;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyTextWithFallback(document.getElementById('crm-ca-invite-txt').value, '📋 Acceso copiado.')">📋 Copiar</button>
+              <button type="button" class="btn btn-success btn-sm" onclick="sendCRMAccessWhatsApp()">📲 Enviar por WhatsApp</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer" style="padding:0.8rem 1.1rem; display:flex; justify-content:space-between; gap:0.5rem; background:#f8fafc;">
+          <button type="button" id="crm-ca-revoke-btn" class="btn btn-outline btn-sm" style="display:none; color:#dc2626; border-color:#fca5a5;" onclick="revokeCRMAccessModal()">🚫 Revocar Acceso</button>
+          <div style="display:flex; gap:0.5rem; margin-left:auto;">
+            <button type="button" class="btn btn-outline" onclick="closeModal('modal-crm-client-access')">Cerrar</button>
+            <button type="submit" id="crm-ca-save-btn" class="btn btn-primary" style="background:#023e8a; border-color:#023e8a; font-weight:800;">🔑 Guardar / Generar PIN</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: CONFIGURAR HUELLA / BIOMETRÍA (SOLO MÓVIL / APK) -->
   <div class="modal-backdrop mobile-only-ui no-print" id="modal-bio-setup">
     <div class="modal-box" style="max-width:440px; background:#ffffff; border-radius:14px; overflow:hidden; box-shadow:0 20px 40px rgba(0,0,0,0.25);">
@@ -9721,6 +9796,7 @@ ${JSON.stringify(list)}`;
                   <button type="button" class="btn btn-outline btn-sm" onclick="toggleGasoDropdown('${ddId}', event)" title="Más acciones del cliente" style="font-weight:800;">⋮</button>
                   <div class="gaso-dd-list">
                     <button type="button" onclick="closeAllGasoDropdowns(); createProjectForCRMClient(${idx})" style="color:#023e8a;">💰 Ver / Abrir Cuenta CxC</button>
+                    <button type="button" onclick="closeAllGasoDropdowns(); openCRMAccessModal(${idx})" style="color:#4f46e5;">🔑 Acceso Mi Cuenta / Tienda</button>
                     <button type="button" onclick="closeAllGasoDropdowns(); draftCRMFollowupWithAI(${idx})" style="color:#0284c7;">✨ Redactar Seguimiento IA</button>
                     ${waHref ? `<button type="button" onclick="closeAllGasoDropdowns(); window.open('${waHref}','_blank','noopener')" style="color:#16a34a;">📲 Escribir por WhatsApp</button>` : ''}
                     <div class="gaso-dd-sep"></div>
@@ -18933,12 +19009,78 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         }
       }
       if (m) m.style.display = 'flex';
-      const inp = document.getElementById('pub-portal-token-input');
+      switchPubPortalTab('login');
+      const inp = document.getElementById('pub-ca-login-id');
       if (inp) setTimeout(() => inp.focus(), 80);
     }
     function closePublicPortalAccessModal() {
       const m = document.getElementById('modal-public-portal-access');
       if (m) m.style.display = 'none';
+    }
+    function switchPubPortalTab(tab) {
+      const map = { login: 'pub-pa-login-form', reg: 'pub-pa-reg-form', link: 'pub-pa-link-form' };
+      Object.keys(map).forEach(k => {
+        const b = document.getElementById('pub-pa-tab-' + k);
+        if (b) {
+          b.classList.toggle('btn-primary', k === tab);
+          b.classList.toggle('btn-outline', k !== tab);
+        }
+        const f = document.getElementById(map[k]);
+        if (f) f.style.display = k === tab ? (k === 'link' ? 'block' : 'flex') : 'none';
+      });
+    }
+    async function submitPublicClientLogin(e) {
+      if (e) e.preventDefault();
+      const err = document.getElementById('pub-ca-login-err');
+      const btn = document.getElementById('pub-ca-login-btn');
+      if (err) err.style.display = 'none';
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Verificando...'; }
+      try {
+        const res = await fetch('/client-auth', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'login',
+            identifier: document.getElementById('pub-ca-login-id').value,
+            pin: document.getElementById('pub-ca-login-pin').value
+          })
+        });
+        const d = await res.json();
+        if (!res.ok || !d.ok) throw new Error(d.message || 'No se pudo iniciar sesión.');
+        window.location.href = '/cuenta';
+      } catch (ex) {
+        if (err) { err.textContent = ex.message || 'Error de acceso.'; err.style.display = 'block'; }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🔓 Entrar a Mi Portal'; }
+      }
+    }
+    async function submitPublicClientRegister(e) {
+      if (e) e.preventDefault();
+      const err = document.getElementById('pub-ca-reg-err');
+      const btn = document.getElementById('pub-ca-reg-btn');
+      if (err) err.style.display = 'none';
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Creando cuenta...'; }
+      try {
+        const res = await fetch('/client-auth', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'register',
+            name: document.getElementById('pub-ca-reg-name').value,
+            phone: document.getElementById('pub-ca-reg-phone').value,
+            pin: document.getElementById('pub-ca-reg-pin').value,
+            email: document.getElementById('pub-ca-reg-email').value,
+            zone: document.getElementById('pub-ca-reg-zone').value
+          })
+        });
+        const d = await res.json();
+        if (!res.ok || !d.ok) throw new Error(d.message || 'No se pudo crear la cuenta.');
+        window.location.href = '/cuenta';
+      } catch (ex) {
+        if (err) { err.textContent = ex.message || 'Error al registrar.'; err.style.display = 'block'; }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '✨ Crear Cuenta y Entrar'; }
+      }
     }
     function goToPublicPortalByInput() {
       const raw = (document.getElementById('pub-portal-token-input')?.value || '').trim();
@@ -23599,6 +23741,136 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       const txt = document.getElementById('portal-generated-invite')?.value;
       if (!p || !txt) return;
       const phone = typeof formatMexicanWhatsAppPhone === 'function' ? formatMexicanWhatsAppPhone(p.clientPhone) : '';
+      const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(txt)}` : `https://wa.me/?text=${encodeURIComponent(txt)}`;
+      window.open(url, '_blank', 'noopener');
+    }
+
+    /* ---- Gestión de Acceso Permanente de Clientes desde CRM (Mi Cuenta + Tienda VIP) ---- */
+    async function openCRMAccessModal(idx) {
+      const cli = crmClients[idx];
+      if (!cli) return;
+      document.getElementById('crm-ca-idx').value = String(idx);
+      document.getElementById('crm-ca-sub').textContent = cli.name || 'Cliente';
+      document.getElementById('crm-ca-phone').value = String(cli.phone || '').replace(/\D/g, '');
+      document.getElementById('crm-ca-pin').value = '';
+      document.getElementById('crm-ca-email').value = cli.email || '';
+      document.getElementById('crm-ca-vip').checked = false;
+      document.getElementById('crm-ca-invite-wrap').style.display = 'none';
+      document.getElementById('crm-ca-revoke-btn').style.display = 'none';
+      const stBox = document.getElementById('crm-ca-status-box');
+      stBox.style.background = '#f8fafc'; stBox.style.color = '#334155';
+      stBox.textContent = '⏳ Consultando estado de cuenta web...';
+      openModal('modal-crm-client-access');
+      try {
+        const res = await fetch('/crm', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ op: 'client-access-get', clientName: cli.name, phone: cli.phone || '' })
+        });
+        const d = await res.json();
+        const acc = d && d.account;
+        if (acc && acc.active) {
+          stBox.style.background = '#ecfdf5'; stBox.style.color = '#065f46';
+          stBox.innerHTML = `✅ <b>Cuenta activa en Mi Cuenta GASO &amp; Tienda</b> · Acceso por teléfono: <code>${escapeHtml(acc.phone || '-')}</code>${acc.allowAccountCharge ? ' · ⭐ VIP Crédito habilitado' : ''}`;
+          if (acc.phone) document.getElementById('crm-ca-phone').value = acc.phone;
+          if (acc.email) document.getElementById('crm-ca-email').value = acc.email;
+          document.getElementById('crm-ca-vip').checked = !!acc.allowAccountCharge;
+          document.getElementById('crm-ca-revoke-btn').style.display = 'inline-flex';
+        } else {
+          stBox.style.background = '#fffbeb'; stBox.style.color = '#92400e';
+          stBox.innerHTML = '🔒 Aún no tiene acceso permanente activo. Pulsa <b>Guardar / Generar PIN</b> para activárselo en 1 clic.';
+        }
+      } catch (e) {
+        stBox.textContent = 'Listo para activar acceso permanente.';
+      }
+    }
+
+    async function saveCRMAccessModal(e) {
+      if (e) e.preventDefault();
+      const idx = parseInt(document.getElementById('crm-ca-idx').value, 10);
+      const cli = crmClients[idx];
+      if (!cli) return;
+      const phone = document.getElementById('crm-ca-phone').value.trim();
+      const email = document.getElementById('crm-ca-email').value.trim();
+      const pin = document.getElementById('crm-ca-pin').value.trim();
+      const allowAccountCharge = !!document.getElementById('crm-ca-vip').checked;
+      const btn = document.getElementById('crm-ca-save-btn');
+      btn.disabled = true; btn.textContent = '⏳ Guardando...';
+      try {
+        const res = await fetch('/crm', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            op: 'client-access-save',
+            clientName: cli.name,
+            phone,
+            email,
+            pin,
+            allowAccountCharge,
+            profile: {
+              contact: cli.contact || cli.name,
+              address: cli.address || '',
+              rfc: cli.rfc || '',
+              type: cli.type || 'fisica',
+              regimen: cli.regimen || '',
+              usoCfdi: cli.usoCfdi || 'G03',
+              cpFiscal: cli.cpFiscal || ''
+            }
+          })
+        });
+        const d = await res.json();
+        if (!res.ok || !d.status) throw new Error(d.message || 'No se pudo guardar');
+        if (phone && !cli.phone) { cli.phone = phone; cli._u = Date.now(); safeStorage.setItem('gaso_crm_clients', JSON.stringify(crmClients)); }
+        const stBox = document.getElementById('crm-ca-status-box');
+        stBox.style.background = '#ecfdf5'; stBox.style.color = '#065f46';
+        stBox.innerHTML = `✅ <b>Acceso guardado</b>${d.issuedPin ? ` · Nuevo NIP generado: <code>${escapeHtml(d.issuedPin)}</code>` : ''}${allowAccountCharge ? ' · ⭐ VIP Cargo a Cuenta' : ''}`;
+        document.getElementById('crm-ca-revoke-btn').style.display = 'inline-flex';
+        const loginUrl = `${window.location.origin}/cuenta`;
+        const shopUrl = `${window.location.origin}/tienda`;
+        const msgLines = [
+          `Hola ${(cli.contact || cli.name || 'Cliente').split(/\s+/)[0]}, ya quedó activada tu cuenta en *GASO Ingeniería* para consultar tus estados de cuenta, cotizaciones, facturación y comprar directo en nuestra Tienda Virtual:`,
+          ``,
+          `🔗 Portal Clientes: ${loginUrl}`,
+          `🛒 Tienda Virtual: ${shopUrl}`,
+          `📱 Teléfono de acceso: ${phone || d.account?.phone || '-'}`,
+          ...(d.issuedPin ? [`🔐 Tu NIP personal: ${d.issuedPin}`] : [`🔐 Usa tu NIP personal actual`])
+        ].join('\n');
+        document.getElementById('crm-ca-invite-txt').value = msgLines;
+        document.getElementById('crm-ca-invite-wrap').style.display = 'block';
+        showToast('🔑 Acceso de cliente actualizado.');
+      } catch (err) {
+        showToast('❌ ' + (err.message || 'Error al activar acceso'));
+      } finally {
+        btn.disabled = false; btn.textContent = '🔑 Guardar / Generar PIN';
+      }
+    }
+
+    async function revokeCRMAccessModal() {
+      const idx = parseInt(document.getElementById('crm-ca-idx').value, 10);
+      const cli = crmClients[idx];
+      if (!cli || !confirm(`¿Desactivar el acceso web de ${cli.name}?`)) return;
+      try {
+        await fetch('/crm', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ op: 'client-access-revoke', clientName: cli.name })
+        });
+        document.getElementById('crm-ca-revoke-btn').style.display = 'none';
+        document.getElementById('crm-ca-invite-wrap').style.display = 'none';
+        const stBox = document.getElementById('crm-ca-status-box');
+        stBox.style.background = '#fef2f2'; stBox.style.color = '#991b1b';
+        stBox.textContent = '🚫 Acceso revocado.';
+        showToast('🚫 Acceso web del cliente desactivado.');
+      } catch (e) { showToast('❌ Error al revocar.'); }
+    }
+
+    function sendCRMAccessWhatsApp() {
+      const idx = parseInt(document.getElementById('crm-ca-idx').value, 10);
+      const cli = crmClients[idx];
+      const txt = document.getElementById('crm-ca-invite-txt')?.value;
+      const rawPhone = document.getElementById('crm-ca-phone')?.value || (cli && cli.phone) || '';
+      if (!txt) return;
+      const phone = typeof formatMexicanWhatsAppPhone === 'function' ? formatMexicanWhatsAppPhone(rawPhone) : '';
       const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(txt)}` : `https://wa.me/?text=${encodeURIComponent(txt)}`;
       window.open(url, '_blank', 'noopener');
     }

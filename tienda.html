@@ -477,6 +477,9 @@
         <button type="button" class="btn btn-sm" onclick="openOrdersModal()">
           📦 Mis Pedidos
         </button>
+        <button type="button" id="btn-shop-account" class="btn btn-sm" style="background:#f8fafc; border-color:#93c5fd; color:#023e8a; font-weight:800;" onclick="handleShopAccountClick()">
+          🔑 Mi Cuenta
+        </button>
         <button type="button" id="btn-shop-favs" class="btn btn-sm" onclick="toggleSavedFilter()">
           ❤️ Guardados (<span id="shop-fav-count">0</span>)
         </button>
@@ -687,6 +690,50 @@
           <textarea id="shop-ai-input" class="shop-input" rows="2" style="flex:1; resize:none; padding:0.5rem 0.7rem; font-size:0.84rem;" placeholder="Ej: Busco 6 cámaras de noche a color para bodega y NVR..." onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendShopAI(); }"></textarea>
           <button type="button" id="btn-shop-ai-send" class="btn btn-primary" style="height:46px; padding:0 1rem; white-space:nowrap;" onclick="sendShopAI()">Enviar ✨</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cuenta de Cliente (Login / Registro conectado a GASO) -->
+  <div id="shop-client-auth-backdrop" class="cart-drawer-backdrop" style="align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this) closeShopClientAuthModal()">
+    <div style="background:#fff; border-radius:14px; max-width:440px; width:100%; overflow:hidden; box-shadow:0 24px 48px rgba(15,23,42,0.35);">
+      <div style="background:linear-gradient(135deg,#0f172a,#023e8a); color:#fff; padding:0.9rem 1.1rem; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-weight:900; font-size:0.98rem;" id="shop-ca-title">🔑 Mi Cuenta GASO</div>
+          <div style="font-size:0.73rem; color:#bae6fd;">Autocompleta tus envíos, facturas y consulta tus proyectos</div>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeShopClientAuthModal()">✕</button>
+      </div>
+      <div id="shop-ca-logged-box" style="display:none; padding:1.1rem;">
+        <div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; padding:0.85rem; margin-bottom:0.85rem;">
+          <div style="font-weight:900; color:#023e8a; font-size:0.98rem;" id="shop-ca-user-name"></div>
+          <div style="font-size:0.78rem; color:#475569; margin-top:0.2rem;" id="shop-ca-user-meta"></div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:0.5rem;">
+          <a href="/cuenta" class="btn btn-primary" style="text-align:center; justify-content:center;">📂 Abrir Mi Portal (Obras, Cotizaciones y Facturación)</a>
+          <button type="button" class="btn" style="color:#dc2626; border-color:#fca5a5;" onclick="logoutShopClient()">🚪 Cerrar Sesión</button>
+        </div>
+      </div>
+      <div id="shop-ca-guest-box" style="padding:1rem;">
+        <div style="display:flex; gap:0.4rem; margin-bottom:0.8rem;">
+          <button type="button" id="shop-ca-tab-login" class="btn btn-sm btn-primary" style="flex:1;" onclick="switchShopAuthTab('login')">Iniciar Sesión</button>
+          <button type="button" id="shop-ca-tab-reg" class="btn btn-sm" style="flex:1;" onclick="switchShopAuthTab('reg')">Registrarme</button>
+        </div>
+        <form id="shop-ca-login-form" onsubmit="submitShopClientLogin(event)" style="display:flex; flex-direction:column; gap:0.6rem;">
+          <input type="text" id="shop-ca-login-id" class="shop-input" placeholder="Teléfono (10 dígitos) o Correo *" required>
+          <input type="password" id="shop-ca-login-pin" class="shop-input" maxlength="6" inputmode="numeric" placeholder="Tu NIP (4–6 dígitos) *" required>
+          <div id="shop-ca-login-err" style="display:none; color:#b91c1c; font-size:0.76rem; font-weight:700;"></div>
+          <button type="submit" id="shop-ca-login-btn" class="btn btn-primary">🔓 Entrar con Mi Cuenta</button>
+        </form>
+        <form id="shop-ca-reg-form" onsubmit="submitShopClientRegister(event)" style="display:none; flex-direction:column; gap:0.55rem;">
+          <input type="text" id="shop-ca-reg-name" class="shop-input" placeholder="Nombre completo o Razón Social *" required>
+          <input type="tel" id="shop-ca-reg-phone" class="shop-input" placeholder="WhatsApp / Teléfono (10 dígitos) *" required>
+          <input type="password" id="shop-ca-reg-pin" class="shop-input" maxlength="6" inputmode="numeric" placeholder="Crea un NIP (4–6 dígitos) *" required>
+          <input type="email" id="shop-ca-reg-email" class="shop-input" placeholder="Correo (opcional)">
+          <input type="text" id="shop-ca-reg-zone" class="shop-input" placeholder="Zona / Dirección de entrega (opcional)">
+          <div id="shop-ca-reg-err" style="display:none; color:#b91c1c; font-size:0.76rem; font-weight:700;"></div>
+          <button type="submit" id="shop-ca-reg-btn" class="btn btn-green">✨ Crear Cuenta y Conectar</button>
+        </form>
       </div>
     </div>
   </div>
@@ -1417,6 +1464,23 @@
 
       let pf = {};
       try { pf = JSON.parse(localStorage.getItem("gaso_shop_customer_prefill") || "{}") || {}; } catch (e) {}
+      if (_shopClientUser) {
+        const cp = _shopClientUser.profile || {};
+        pf = Object.assign({}, pf, {
+          name: _shopClientUser.name || pf.name || "",
+          phone: _shopClientUser.phone || cp.phone || pf.phone || "",
+          email: _shopClientUser.email || cp.email || pf.email || "",
+          zone: cp.address || pf.zone || "",
+          rfc: cp.rfc || pf.rfc || ""
+        });
+      }
+      const hasRfc = !!(pf.rfc && pf.rfc.length >= 12);
+      const acctBanner = _shopClientUser
+        ? `<div style="background:#ecfdf5; border:1px solid #86efac; color:#065f46; border-radius:8px; padding:0.45rem 0.65rem; font-size:0.76rem; font-weight:700;">👤 Sesión activa: <b>${esc(_shopClientUser.name)}</b> (tus datos ya están listos).</div>`
+        : `<div style="background:#f8fafc; border:1px dashed #93c5fd; color:#1e3a8a; border-radius:8px; padding:0.42rem 0.65rem; font-size:0.74rem; display:flex; justify-content:space-between; align-items:center; gap:0.4rem;"><span>¿Ya tienes cuenta GASO? Autollena tus datos en 1 clic.</span><button type="button" class="btn btn-sm" onclick="handleShopAccountClick()" style="padding:0.18rem 0.5rem; font-size:0.71rem;">🔑 Entrar</button></div>`;
+      const vipBox = (_shopClientUser && _shopClientUser.allowAccountCharge)
+        ? `<label style="display:flex; align-items:center; gap:0.45rem; font-size:0.79rem; font-weight:800; color:#6b21a8; background:#faf5ff; border:1px solid #d8b4fe; border-radius:8px; padding:0.45rem 0.65rem; cursor:pointer;"><input type="checkbox" id="chk-charge-account" checked> ⭐ Cargar pedido directo a mi Cuenta / Crédito GASO autorizado</label>`
+        : "";
 
       body.innerHTML = `
         <div style="margin-bottom:0.85rem;">
@@ -1441,6 +1505,8 @@
         </div>
         <div style="border-top:1px dashed #cbd5e1; padding-top:0.85rem; display:flex; flex-direction:column; gap:0.5rem;">
           <div style="font-weight:800; font-size:0.88rem; color:#0f172a;">Datos para tu Pedido o Cotización PDF</div>
+          ${acctBanner}
+          ${vipBox}
           <input type="text" id="chk-hp" style="display:none;" tabindex="-1">
           <input type="text" id="chk-name" class="shop-input" value="${esc(pf.name || "")}" placeholder="Nombre completo o Razón Social *">
           <input type="tel" id="chk-phone" class="shop-input" value="${esc(pf.phone || "")}" placeholder="WhatsApp / Teléfono (10 dígitos) *" maxlength="14">
@@ -1460,10 +1526,10 @@
           </div>
           <div id="chk-promo-msg" style="font-size:0.74rem; font-weight:700;">${_appliedPromo.pct > 0 ? `✅ Cupón ${_appliedPromo.code} aplicado (-${_appliedPromo.pct}%).` : ""}</div>
           <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; font-weight:700; color:#0f172a; cursor:pointer;">
-            <input type="checkbox" id="chk-iva" ${_showWithIva ? "checked" : ""} onchange="refreshCartTotalsDisplay()"> 🧾 Requiero Factura CFDI (+16% IVA)
+            <input type="checkbox" id="chk-iva" ${(_showWithIva || hasRfc) ? "checked" : ""} onchange="refreshCartTotalsDisplay()"> 🧾 Requiero Factura CFDI (+16% IVA)
           </label>
-          <div id="chk-rfc-wrap" style="display:${_showWithIva ? "block" : "none"};">
-            <input type="text" id="chk-rfc" class="shop-input" placeholder="Tu RFC (12 o 13 caracteres)" maxlength="13" oninput="this.value=this.value.toUpperCase(); refreshCartTotalsDisplay()" style="width:100%; font-family:monospace;">
+          <div id="chk-rfc-wrap" style="display:${(_showWithIva || hasRfc) ? "block" : "none"};">
+            <input type="text" id="chk-rfc" class="shop-input" value="${esc(pf.rfc || "")}" placeholder="Tu RFC (12 o 13 caracteres)" maxlength="13" oninput="this.value=this.value.toUpperCase(); refreshCartTotalsDisplay()" style="width:100%; font-family:monospace;">
           </div>
           <textarea id="chk-notes" class="shop-input" rows="2" placeholder="Notas o detalles de entrega / instalación..."></textarea>
           <div id="chk-err" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; padding:0.45rem 0.65rem; border-radius:6px; font-size:0.78rem; font-weight:700;"></div>
@@ -1614,10 +1680,12 @@
       try {
         const res = await fetch("/shop", {
           method: "POST",
+          credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             botField: document.getElementById("chk-hp")?.value || "",
             promoCode: _appliedPromo.code || "",
+            chargeToAccount: !!document.getElementById("chk-charge-account")?.checked,
             customer: { name, phone, email, zone, wantsInvoice, rfc, wantsInstall, deliveryMode, notes },
             items: _cart.map(c => ({ id: c.id, qty: c.qty }))
           })
@@ -1837,6 +1905,135 @@
       } catch (e) {}
     }
 
+    let _shopClientUser = null;
+
+    function updateShopAccountButton() {
+      const btn = document.getElementById("btn-shop-account");
+      if (!btn) return;
+      if (_shopClientUser) {
+        const shortN = String(_shopClientUser.name || "Cliente").split(/\s+/)[0].slice(0, 14);
+        btn.innerHTML = `👤 ${esc(shortN)}`;
+        btn.style.background = "#ecfdf5";
+        btn.style.borderColor = "#86efac";
+        btn.style.color = "#15803d";
+      } else {
+        btn.innerHTML = "🔑 Mi Cuenta";
+        btn.style.background = "#f8fafc";
+        btn.style.borderColor = "#93c5fd";
+        btn.style.color = "#023e8a";
+      }
+    }
+
+    async function loadShopClientSession() {
+      try {
+        const res = await fetch("/client-auth", { credentials: "same-origin", cache: "no-store" });
+        const d = await res.json();
+        _shopClientUser = (res.ok && d.authenticated && d.client) ? d.client : null;
+      } catch (e) { _shopClientUser = null; }
+      updateShopAccountButton();
+    }
+
+    function handleShopAccountClick() {
+      const m = document.getElementById("shop-client-auth-backdrop");
+      if (!m) return;
+      const loggedBox = document.getElementById("shop-ca-logged-box");
+      const guestBox = document.getElementById("shop-ca-guest-box");
+      if (_shopClientUser) {
+        if (loggedBox) loggedBox.style.display = "block";
+        if (guestBox) guestBox.style.display = "none";
+        document.getElementById("shop-ca-title").textContent = "👤 Mi Cuenta Conectada";
+        document.getElementById("shop-ca-user-name").textContent = _shopClientUser.name;
+        document.getElementById("shop-ca-user-meta").textContent = `${_shopClientUser.phone || ""}${_shopClientUser.email ? " · " + _shopClientUser.email : ""}${_shopClientUser.allowAccountCharge ? " · ⭐ VIP Cargo a Cuenta" : ""}`;
+      } else {
+        if (loggedBox) loggedBox.style.display = "none";
+        if (guestBox) guestBox.style.display = "block";
+        document.getElementById("shop-ca-title").textContent = "🔑 Mi Cuenta GASO";
+      }
+      m.classList.add("open");
+    }
+
+    function closeShopClientAuthModal() {
+      document.getElementById("shop-client-auth-backdrop")?.classList.remove("open");
+    }
+
+    function switchShopAuthTab(tab) {
+      document.getElementById("shop-ca-login-form").style.display = tab === "login" ? "flex" : "none";
+      document.getElementById("shop-ca-reg-form").style.display = tab === "reg" ? "flex" : "none";
+      document.getElementById("shop-ca-tab-login").classList.toggle("btn-primary", tab === "login");
+      document.getElementById("shop-ca-tab-reg").classList.toggle("btn-primary", tab === "reg");
+    }
+
+    async function submitShopClientLogin(e) {
+      if (e) e.preventDefault();
+      const errEl = document.getElementById("shop-ca-login-err");
+      const btn = document.getElementById("shop-ca-login-btn");
+      errEl.style.display = "none"; btn.disabled = true; btn.textContent = "⏳ Entrando...";
+      try {
+        const res = await fetch("/client-auth", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "login",
+            identifier: document.getElementById("shop-ca-login-id").value,
+            pin: document.getElementById("shop-ca-login-pin").value
+          })
+        });
+        const d = await res.json();
+        if (!res.ok || !d.ok) throw new Error(d.message || "Error al iniciar sesión");
+        _shopClientUser = d.client;
+        updateShopAccountButton();
+        closeShopClientAuthModal();
+        if (document.getElementById("cart-backdrop")?.classList.contains("open")) renderCartDrawer();
+      } catch (err) {
+        errEl.textContent = err.message; errEl.style.display = "block";
+      } finally {
+        btn.disabled = false; btn.textContent = "🔓 Entrar con Mi Cuenta";
+      }
+    }
+
+    async function submitShopClientRegister(e) {
+      if (e) e.preventDefault();
+      const errEl = document.getElementById("shop-ca-reg-err");
+      const btn = document.getElementById("shop-ca-reg-btn");
+      errEl.style.display = "none"; btn.disabled = true; btn.textContent = "⏳ Creando...";
+      try {
+        const res = await fetch("/client-auth", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "register",
+            name: document.getElementById("shop-ca-reg-name").value,
+            phone: document.getElementById("shop-ca-reg-phone").value,
+            pin: document.getElementById("shop-ca-reg-pin").value,
+            email: document.getElementById("shop-ca-reg-email").value,
+            zone: document.getElementById("shop-ca-reg-zone").value
+          })
+        });
+        const d = await res.json();
+        if (!res.ok || !d.ok) throw new Error(d.message || "Error al registrar");
+        _shopClientUser = d.client;
+        updateShopAccountButton();
+        closeShopClientAuthModal();
+        if (document.getElementById("cart-backdrop")?.classList.contains("open")) renderCartDrawer();
+      } catch (err) {
+        errEl.textContent = err.message; errEl.style.display = "block";
+      } finally {
+        btn.disabled = false; btn.textContent = "✨ Crear Cuenta y Conectar";
+      }
+    }
+
+    async function logoutShopClient() {
+      try {
+        await fetch("/client-auth", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "logout" }) });
+      } catch (e) {}
+      _shopClientUser = null;
+      updateShopAccountButton();
+      closeShopClientAuthModal();
+      if (document.getElementById("cart-backdrop")?.classList.contains("open")) renderCartDrawer();
+    }
+
     (function initShopBoot() {
       const ivaChk = document.getElementById("shop-show-iva");
       if (ivaChk) ivaChk.checked = _showWithIva;
@@ -1851,6 +2048,7 @@
       saveCart();
       updateFavBadge();
       renderRecentStrip();
+      loadShopClientSession();
       loadShopProducts(1);
       if (sharedCartSpec) loadSharedCartFromUrl(sharedCartSpec);
     })();

@@ -130,6 +130,16 @@
       overflow: hidden;
       box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
     }
+    .portal-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .portal-tab-btn {
+      padding: 0.48rem 0.9rem; border-radius: 999px; border: 1.5px solid #cbd5e1;
+      background: #fff; color: #334155; font-weight: 800; font-size: 0.81rem; cursor: pointer;
+    }
+    .portal-tab-btn.active { background: #023e8a; color: #fff; border-color: #023e8a; }
+    .portal-inp {
+      width: 100%; padding: 0.52rem 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 0.86rem; background: #fff; color: #0f172a;
+    }
     @media print {
       .no-print { display: none !important; }
       body { background: #fff; }
@@ -179,30 +189,148 @@
       </form>
     </div>
 
+    <div id="portal-auth-gate" class="card" style="display:none; max-width:460px; margin:1.75rem auto;">
+      <div style="text-align:center; margin-bottom:0.85rem;">
+        <div style="font-size:2.1rem;">👤</div>
+        <h2 style="margin:0.25rem 0 0.2rem; font-size:1.2rem; color:#0f172a;">Mi Cuenta GASO Ingeniería</h2>
+        <div class="muted">Consulta tus obras, cotizaciones, pedidos de Tienda Virtual y facturación</div>
+      </div>
+      <div class="portal-tabs" style="justify-content:center; margin-bottom:0.9rem;">
+        <button type="button" class="portal-tab-btn active" id="auth-tab-login" onclick="switchClientAuthTab('login')">🔑 Iniciar Sesión</button>
+        <button type="button" class="portal-tab-btn" id="auth-tab-register" onclick="switchClientAuthTab('register')">✨ Registrarme</button>
+        <button type="button" class="portal-tab-btn" id="auth-tab-token" onclick="switchClientAuthTab('token')">🔗 Link Único</button>
+      </div>
+      <form id="client-login-form" onsubmit="submitClientLogin(event)" style="display:flex; flex-direction:column; gap:0.65rem;">
+        <div>
+          <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:0.2rem;">Teléfono (10 dígitos) o Correo:</label>
+          <input type="text" id="ca-login-id" class="portal-inp" placeholder="Ej. 2221234567 o correo@empresa.com" required>
+        </div>
+        <div>
+          <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:0.2rem;">Tu NIP de acceso (4 a 6 dígitos):</label>
+          <input type="password" id="ca-login-pin" class="portal-inp" maxlength="6" inputmode="numeric" placeholder="••••" required>
+        </div>
+        <div id="ca-login-err" style="display:none; color:#b91c1c; font-size:0.79rem; font-weight:700;"></div>
+        <button type="submit" id="ca-login-btn" class="btn btn-primary" style="width:100%;">🔓 Entrar a Mi Cuenta</button>
+        <div class="muted" style="text-align:center; font-size:0.75rem;">
+          ¿Ya eres cliente y no tienes tu NIP? <a href="https://wa.me/522223763195?text=Hola%20GASO%2C%20quiero%20activar%20mi%20acceso%20de%20Mi%20Cuenta%20GASO" target="_blank" rel="noopener" style="color:#15803d; font-weight:800;">Solicítalo por WhatsApp</a>
+        </div>
+      </form>
+      <form id="client-register-form" onsubmit="submitClientRegister(event)" style="display:none; flex-direction:column; gap:0.6rem;">
+        <div>
+          <label style="font-size:0.77rem; font-weight:700; display:block; margin-bottom:0.15rem;">Nombre completo o Razón Social *</label>
+          <input type="text" id="ca-reg-name" class="portal-inp" placeholder="Ej. Juan Pérez o Empresa SA" required>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.55rem;">
+          <div>
+            <label style="font-size:0.77rem; font-weight:700; display:block; margin-bottom:0.15rem;">WhatsApp (10 dígitos) *</label>
+            <input type="tel" id="ca-reg-phone" class="portal-inp" placeholder="2221234567" required>
+          </div>
+          <div>
+            <label style="font-size:0.77rem; font-weight:700; display:block; margin-bottom:0.15rem;">Crea tu NIP (4–6 dígitos) *</label>
+            <input type="password" id="ca-reg-pin" class="portal-inp" maxlength="6" inputmode="numeric" placeholder="Ej. 1234" required>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.55rem;">
+          <div>
+            <label style="font-size:0.77rem; font-weight:700; display:block; margin-bottom:0.15rem;">Correo (opcional)</label>
+            <input type="email" id="ca-reg-email" class="portal-inp" placeholder="correo@ejemplo.com">
+          </div>
+          <div>
+            <label style="font-size:0.77rem; font-weight:700; display:block; margin-bottom:0.15rem;">Zona / Dirección (opcional)</label>
+            <input type="text" id="ca-reg-zone" class="portal-inp" placeholder="Ej. Angelópolis, Puebla">
+          </div>
+        </div>
+        <div id="ca-reg-err" style="display:none; color:#b91c1c; font-size:0.79rem; font-weight:700;"></div>
+        <button type="submit" id="ca-reg-btn" class="btn btn-green" style="width:100%;">✨ Crear Mi Cuenta y Entrar</button>
+      </form>
+      <div id="client-token-form" style="display:none; flex-direction:column; gap:0.6rem;">
+        <label style="font-size:0.78rem; font-weight:700;">Pega tu enlace o código temporal de GASO:</label>
+        <input type="text" id="ca-token-input" class="portal-inp" placeholder="https://gaso-mx.pages.dev/cuenta?t=...">
+        <button type="button" class="btn btn-primary" style="width:100%;" onclick="openPortalWithTokenInput()">🔗 Abrir Enlace</button>
+      </div>
+    </div>
+
     <div id="portal-content" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; margin-bottom:0.85rem;">
         <div>
-          <div class="muted" style="font-weight:700; text-transform:uppercase;">Cuenta Exclusiva de Cliente</div>
+          <div class="muted" style="font-weight:700; text-transform:uppercase;">Cuenta Exclusiva de Cliente <span id="portal-vip-badge" style="display:none; background:#fef3c7; color:#92400e; padding:1px 7px; border-radius:999px; font-size:0.68rem; margin-left:4px;">⭐ Cliente VIP / Crédito</span></div>
           <h1 id="portal-client-title" style="margin:0; font-size:1.4rem; color:#0f172a;"></h1>
         </div>
-        <div class="no-print" style="display:flex; gap:0.5rem;">
-          <button type="button" class="btn" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
-          <a class="btn btn-green" href="https://wa.me/522223763195" target="_blank" rel="noopener">📲 Contactar a GASO</a>
+        <div class="no-print" style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button type="button" class="btn" onclick="openShopFromPortal()" style="background:#f0f9ff; border-color:#7dd3fc; color:#0369a1;">🛒 Ir a Tienda</button>
+          <button type="button" class="btn" onclick="window.print()">🖨️ Imprimir / PDF</button>
+          <a class="btn btn-green" href="https://wa.me/522223763195" target="_blank" rel="noopener">📲 WhatsApp</a>
+          <button type="button" id="portal-logout-btn" class="btn" onclick="logoutClientSession()" style="display:none; color:#dc2626; border-color:#fca5a5;">🚪 Salir</button>
+        </div>
+      </div>
+
+      <!-- Invitación para convertir enlace temporal en acceso permanente -->
+      <div id="portal-upgrade-account-card" class="card no-print" style="display:none; background:linear-gradient(135deg,#eef2ff,#eff6ff); border:1.5px solid #818cf8;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+          <div>
+            <div style="font-weight:900; color:#312e81; font-size:0.93rem;">🔐 Guarda tu Acceso Permanente (sin depender de links)</div>
+            <div class="muted">Define tu teléfono y un NIP de 4 dígitos para entrar directo desde la web y autocompletar tus compras en la Tienda Virtual.</div>
+          </div>
+          <form onsubmit="activatePermanentFromToken(event)" style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+            <input type="tel" id="up-phone" class="portal-inp" style="width:140px;" placeholder="Tel. 10 dígitos" required>
+            <input type="password" id="up-pin" class="portal-inp" style="width:105px;" maxlength="6" inputmode="numeric" placeholder="NIP (4-6)" required>
+            <button type="submit" id="up-btn" class="btn btn-primary" style="background:#4f46e5; border-color:#4f46e5;">✨ Guardar Acceso</button>
+          </form>
         </div>
       </div>
 
       <div class="kpi-row" id="portal-kpis"></div>
-      <div id="portal-active-list"></div>
-      <div class="card no-print" style="background:linear-gradient(135deg,#f8fafc,#eff6ff); border:1px solid #93c5fd; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
-        <div>
-          <div style="font-weight:900; color:#023e8a; font-size:0.94rem;">🛒 ¿Deseas ampliar tu proyecto o comprar más equipos?</div>
-          <div class="muted">Explora más de 20,000 productos en nuestra Tienda Virtual con precio directo e instalación opcional.</div>
-        </div>
-        <button type="button" class="btn btn-primary" onclick="openShopFromPortal()">🛒 Ir a Tienda Virtual con mis Datos</button>
+
+      <div class="portal-tabs no-print" id="portal-main-tabs">
+        <button type="button" class="portal-tab-btn active" data-ptab="projects" onclick="setPortalMainTab('projects')">📋 Mis Cuentas y Obras (<span id="ptab-cnt-prj">0</span>)</button>
+        <button type="button" class="portal-tab-btn" data-ptab="quotes" onclick="setPortalMainTab('quotes')">📄 Mis Cotizaciones (<span id="ptab-cnt-qt">0</span>)</button>
+        <button type="button" class="portal-tab-btn" data-ptab="shop" onclick="setPortalMainTab('shop')">🛒 Pedidos Tienda (<span id="ptab-cnt-shop">0</span>)</button>
+        <button type="button" class="portal-tab-btn" data-ptab="profile" onclick="setPortalMainTab('profile')">🧾 Mis Datos / Facturación CFDI</button>
       </div>
-      <div id="portal-closed-wrap" style="display:none;">
-        <h3 style="font-size:1rem; color:#475569; margin:1.25rem 0 0.5rem;">📂 Cortes Anteriores Cerrados (Historial)</h3>
-        <div id="portal-closed-list"></div>
+
+      <div id="ptab-pane-projects">
+        <div id="portal-active-list"></div>
+        <div id="portal-closed-wrap" style="display:none;">
+          <h3 style="font-size:1rem; color:#475569; margin:1.25rem 0 0.5rem;">📂 Cortes Anteriores Cerrados (Historial)</h3>
+          <div id="portal-closed-list"></div>
+        </div>
+      </div>
+
+      <div id="ptab-pane-quotes" style="display:none;">
+        <div id="portal-quotes-list"></div>
+      </div>
+
+      <div id="ptab-pane-shop" style="display:none;">
+        <div class="card no-print" style="background:linear-gradient(135deg,#f8fafc,#eff6ff); border:1px solid #93c5fd; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+          <div>
+            <div style="font-weight:900; color:#023e8a; font-size:0.94rem;">🛒 Tienda Virtual Conectada a tu Cuenta</div>
+            <div class="muted">Explora más de 20,000 productos. Tus datos de contacto y facturación se llenarán automáticamente al confirmar pedido.</div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="openShopFromPortal()">🛒 Comprar en Tienda Virtual</button>
+        </div>
+        <div id="portal-shop-orders-list"></div>
+      </div>
+
+      <div id="ptab-pane-profile" style="display:none;">
+        <div class="card">
+          <h3 style="margin:0 0 0.35rem; color:#023e8a;">🧾 Mis Datos de Contacto y Facturación (CFDI 4.0)</h3>
+          <p class="muted" style="margin:0 0 0.85rem;">Mantén actualizados tus datos para agilizar entregas, pedidos de Tienda Virtual y emisión de facturas.</p>
+          <div id="portal-profile-guest-msg" style="display:none; background:#fffbeb; border:1px solid #fcd34d; padding:0.75rem; border-radius:8px; color:#92400e; font-size:0.82rem; margin-bottom:0.75rem;">
+            Entraste con un enlace temporal. Guarda tu acceso permanente arriba (Teléfono + NIP) para editar tus datos fiscales y usarlos en la Tienda.
+          </div>
+          <form id="portal-profile-form" onsubmit="saveClientProfile(event)" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:0.75rem;">
+            <div><label style="font-size:0.75rem; font-weight:700;">Contacto / Atención:</label><input type="text" id="prof-contact" class="portal-inp"></div>
+            <div><label style="font-size:0.75rem; font-weight:700;">Teléfono / WhatsApp:</label><input type="tel" id="prof-phone" class="portal-inp"></div>
+            <div><label style="font-size:0.75rem; font-weight:700;">Correo Electrónico:</label><input type="email" id="prof-email" class="portal-inp"></div>
+            <div><label style="font-size:0.75rem; font-weight:700;">RFC (CFDI 4.0):</label><input type="text" id="prof-rfc" class="portal-inp" maxlength="13" style="text-transform:uppercase;"></div>
+            <div><label style="font-size:0.75rem; font-weight:700;">Código Postal Fiscal:</label><input type="text" id="prof-cp" class="portal-inp" maxlength="5"></div>
+            <div><label style="font-size:0.75rem; font-weight:700;">Uso CFDI preferido:</label><select id="prof-uso" class="portal-inp"><option value="G03">G03 - Gastos en general</option><option value="G01">G01 - Adquisición de mercancías</option><option value="I04">I04 - Equipo de cómputo y accesorios</option><option value="I08">I08 - Otra maquinaria y equipo</option><option value="S01">S01 - Sin efectos fiscales</option></select></div>
+            <div style="grid-column:1 / -1;"><label style="font-size:0.75rem; font-weight:700;">Dirección / Zona de entrega:</label><input type="text" id="prof-address" class="portal-inp"></div>
+            <div style="grid-column:1 / -1; display:flex; justify-content:flex-end; gap:0.5rem;">
+              <button type="submit" id="prof-save-btn" class="btn btn-primary">💾 Guardar Mis Datos</button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
 
@@ -465,17 +593,100 @@
     }
 
     let _portalProjectsById = {};
+    let _portalClientAccount = null;
+    let _portalAuthMode = "token";
+
+    function setPortalMainTab(tab) {
+      document.querySelectorAll("#portal-main-tabs .portal-tab-btn").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-ptab") === tab);
+      });
+      ["projects", "quotes", "shop", "profile"].forEach(k => {
+        const el = document.getElementById("ptab-pane-" + k);
+        if (el) el.style.display = k === tab ? "block" : "none";
+      });
+    }
+
+    function renderQuoteCard(q) {
+      const stMap = {
+        sent: ["Enviada / Por aprobar", "#dbeafe", "#1d4ed8"],
+        approved: ["Aprobada", "#dcfce7", "#15803d"],
+        sales_note: ["Nota de Venta", "#e0f2fe", "#0369a1"],
+        rejected: ["No aceptada", "#fee2e2", "#b91c1c"]
+      };
+      const st = stMap[q.status] || [q.status, "#f1f5f9", "#334155"];
+      const itemsRows = (q.items || []).map(it => `
+        <tr>
+          <td style="text-align:center; width:46px; font-weight:800;">${it.n}</td>
+          <td><div style="font-weight:700;">${esc(it.concept)}</div>${it.description ? `<div class="muted" style="font-size:0.75rem;">${esc(it.description)}</div>` : ""}</td>
+          <td style="text-align:center;">${esc(it.quantity)} ${esc(it.unit)}</td>
+          <td style="text-align:right; font-weight:800;">${mxn(it.total)} ${esc(q.currency || "MXN")}</td>
+        </tr>`).join("");
+      const canApprove = q.status === "sent" && !(q.clientApproval && q.clientApproval.approvedAt);
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem; border-bottom:1px solid #e2e8f0; padding-bottom:0.65rem;">
+            <div>
+              <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                <span style="background:#0f172a; color:#fff; padding:0.2rem 0.65rem; border-radius:7px; font-weight:900;">${esc(q.number)}</span>
+                <span class="badge" style="background:${st[1]}; color:${st[2]};">${esc(st[0])}</span>
+              </div>
+              <div class="muted" style="margin-top:0.25rem;">Fecha: ${esc(q.date || "-")}${q.expiryDate ? ` · Vigencia: ${esc(q.expiryDate)}` : ""}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:1.1rem; font-weight:900; color:#023e8a;">${mxn(q.totalAmount)} ${esc(q.currency || "MXN")}</div>
+              ${canApprove ? `<button type="button" class="btn btn-green" style="margin-top:0.35rem; padding:0.38rem 0.75rem; font-size:0.78rem;" onclick="approveClientQuote('${esc(q.number)}')">✅ Aprobar Cotización</button>` : ""}
+            </div>
+          </div>
+          <table><thead><tr><th style="width:46px; text-align:center;">N.º</th><th>Concepto</th><th style="width:90px; text-align:center;">Cant.</th><th style="width:120px; text-align:right;">Importe</th></tr></thead><tbody>${itemsRows}</tbody></table>
+        </div>`;
+    }
+
     function renderPortal(data) {
       document.getElementById("portal-loading").style.display = "none";
       document.getElementById("portal-pin-gate").style.display = "none";
+      document.getElementById("portal-auth-gate").style.display = "none";
       document.getElementById("portal-content").style.display = "block";
       document.getElementById("portal-client-title").textContent = data.clientName || "Cliente";
 
+      _portalClientAccount = data.client || null;
+      _portalAuthMode = data.mode || (PORTAL_TOKEN ? "token" : "session");
+
+      const logoutBtn = document.getElementById("portal-logout-btn");
+      if (logoutBtn) logoutBtn.style.display = _portalAuthMode === "session" ? "inline-flex" : "none";
+      const vipBadge = document.getElementById("portal-vip-badge");
+      if (vipBadge) vipBadge.style.display = (_portalClientAccount && _portalClientAccount.allowAccountCharge) ? "inline-block" : "none";
+      const upCard = document.getElementById("portal-upgrade-account-card");
+      if (upCard) upCard.style.display = (PORTAL_TOKEN && (!_portalClientAccount || _portalAuthMode !== "session")) ? "block" : "none";
+
+      // Rellenar perfil CFDI
+      const prof = (_portalClientAccount && _portalClientAccount.profile) || {};
+      const gMsg = document.getElementById("portal-profile-guest-msg");
+      const pForm = document.getElementById("portal-profile-form");
+      if (gMsg) gMsg.style.display = _portalAuthMode === "session" ? "none" : "block";
+      if (pForm) {
+        const setV = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ""; };
+        setV("prof-contact", prof.contact || data.clientName || "");
+        setV("prof-phone", prof.phone || (_portalClientAccount && _portalClientAccount.phone) || "");
+        setV("prof-email", prof.email || (_portalClientAccount && _portalClientAccount.email) || "");
+        setV("prof-rfc", prof.rfc || "");
+        setV("prof-cp", prof.cpFiscal || "");
+        setV("prof-uso", prof.usoCfdi || "G03");
+        setV("prof-address", prof.address || "");
+        const saveBtn = document.getElementById("prof-save-btn");
+        if (saveBtn) saveBtn.disabled = _portalAuthMode !== "session";
+      }
+
       const all = Array.isArray(data.projects) ? data.projects : [];
+      const quotes = Array.isArray(data.quotes) ? data.quotes : [];
       _portalProjectsById = {};
       all.forEach(p => { if (p && p.id) _portalProjectsById[p.id] = p; });
       const active = all.filter(p => p.status !== "Corte Cerrado");
       const closed = all.filter(p => p.status === "Corte Cerrado");
+      const shopOrders = all.filter(p => p.source === "Tienda Virtual" || String(p.id || "").startsWith("prj-shop-"));
+
+      const cPrj = document.getElementById("ptab-cnt-prj"); if (cPrj) cPrj.textContent = String(active.length);
+      const cQt = document.getElementById("ptab-cnt-qt"); if (cQt) cQt.textContent = String(quotes.length);
+      const cShop = document.getElementById("ptab-cnt-shop"); if (cShop) cShop.textContent = String(shopOrders.length);
 
       const totalSaldo = active.reduce((s, p) => s + (Number(p.balanceAmount) || 0), 0);
       const totalPaid = all.reduce((s, p) => s + (Number(p.paidAmount) || 0), 0);
@@ -490,8 +701,8 @@
           <div class="kpi-v" style="color:#15803d;">${mxn(totalPaid)} MXN</div>
         </div>
         <div class="kpi" style="border-left:4px solid #023e8a;">
-          <div class="kpi-l">Notas Activas</div>
-          <div class="kpi-v" style="color:#023e8a;">${active.length}</div>
+          <div class="kpi-l">Notas / Cotizaciones</div>
+          <div class="kpi-v" style="color:#023e8a;">${active.length} / ${quotes.length}</div>
         </div>`;
 
       document.getElementById("portal-active-list").innerHTML = active.length
@@ -505,6 +716,21 @@
       } else {
         closedWrap.style.display = "none";
       }
+
+      const quotesEl = document.getElementById("portal-quotes-list");
+      if (quotesEl) {
+        quotesEl.innerHTML = quotes.length
+          ? quotes.map(renderQuoteCard).join("")
+          : `<div class="card muted" style="text-align:center;">No tienes cotizaciones registradas aún.</div>`;
+      }
+
+      const shopEl = document.getElementById("portal-shop-orders-list");
+      if (shopEl) {
+        shopEl.innerHTML = shopOrders.length
+          ? shopOrders.map(renderNoteCard).join("")
+          : `<div class="card muted" style="text-align:center;">Aún no has realizado pedidos en la Tienda Virtual con esta cuenta.</div>`;
+      }
+
       active.filter(p => !p.clientApproval && p.status === "Cotizado").forEach(p => initPortalSigPad(p.id));
     }
 
@@ -555,10 +781,16 @@
     function openShopFromPortal() {
       try {
         const name = (document.getElementById("portal-client-title")?.textContent || "").trim();
-        if (name && name !== "Cliente") {
-          const prev = JSON.parse(localStorage.getItem("gaso_shop_customer_prefill") || "{}") || {};
-          localStorage.setItem("gaso_shop_customer_prefill", JSON.stringify(Object.assign(prev, { name })));
-        }
+        const prof = (_portalClientAccount && _portalClientAccount.profile) || {};
+        const prev = JSON.parse(localStorage.getItem("gaso_shop_customer_prefill") || "{}") || {};
+        const next = Object.assign(prev, {
+          name: name && name !== "Cliente" ? name : prev.name || "",
+          phone: prof.phone || prev.phone || "",
+          email: prof.email || prev.email || "",
+          zone: prof.address || prev.zone || "",
+          rfc: prof.rfc || prev.rfc || ""
+        });
+        localStorage.setItem("gaso_shop_customer_prefill", JSON.stringify(next));
       } catch (e) {}
       window.location.href = "/tienda";
     }
@@ -582,6 +814,7 @@
       try {
         const res = await fetch("/portal", {
           method: "POST",
+          credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             token: PORTAL_TOKEN,
@@ -624,6 +857,7 @@
       try {
         const res = await fetch("/portal", {
           method: "POST",
+          credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ token: PORTAL_TOKEN, pin: _verifiedPortalPin, action: "rate_delivery", projectId: pid, rating, comment })
         });
@@ -656,6 +890,7 @@
       try {
         const res = await fetch("/portal", {
           method: "POST",
+          credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             token: PORTAL_TOKEN,
@@ -677,16 +912,188 @@
       }
     }
 
-    async function initPortal() {
-      if (!PORTAL_TOKEN) {
-        document.getElementById("portal-loading").style.display = "none";
-        document.getElementById("portal-error").style.display = "block";
-        document.getElementById("portal-error-msg").textContent = "Falta el token de acceso en el enlace.";
-        return;
-      }
+    async function approveClientQuote(quoteNumber) {
+      const signerName = (document.getElementById("portal-client-title")?.textContent || "Cliente").trim();
+      if (!confirm(`¿Confirmas aprobar la cotización ${quoteNumber} para proceder con GASO Ingeniería?`)) return;
       try {
-        const res = await fetch("/portal?t=" + encodeURIComponent(PORTAL_TOKEN), { cache: "no-store" });
+        const res = await fetch("/portal", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: PORTAL_TOKEN, pin: _verifiedPortalPin, action: "approve_quote", quoteNumber, signerName })
+        });
         const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.message || "No se pudo aprobar la cotización.");
+        renderPortal(data);
+        alert(`✅ Cotización ${quoteNumber} aprobada. En breve nuestro equipo se comunica contigo.`);
+      } catch (err) {
+        alert("❌ " + (err.message || "Error al aprobar cotización."));
+      }
+    }
+
+    function switchClientAuthTab(tab) {
+      ["login", "register", "token"].forEach(k => {
+        document.getElementById("auth-tab-" + k)?.classList.toggle("active", k === tab);
+        const f = document.getElementById("client-" + k + "-form");
+        if (f) f.style.display = k === tab ? "flex" : "none";
+      });
+    }
+
+    async function submitClientLogin(e) {
+      if (e) e.preventDefault();
+      const errEl = document.getElementById("ca-login-err");
+      const btn = document.getElementById("ca-login-btn");
+      errEl.style.display = "none";
+      btn.disabled = true; btn.textContent = "⏳ Verificando...";
+      try {
+        const res = await fetch("/client-auth", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "login",
+            identifier: document.getElementById("ca-login-id").value,
+            pin: document.getElementById("ca-login-pin").value
+          })
+        });
+        const d = await res.json();
+        if (!res.ok || !d.ok) throw new Error(d.message || "No se pudo iniciar sesión.");
+        await initPortal();
+      } catch (err) {
+        errEl.textContent = err.message || "Error de acceso.";
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false; btn.textContent = "🔓 Entrar a Mi Cuenta";
+      }
+    }
+
+    async function submitClientRegister(e) {
+      if (e) e.preventDefault();
+      const errEl = document.getElementById("ca-reg-err");
+      const btn = document.getElementById("ca-reg-btn");
+      errEl.style.display = "none";
+      btn.disabled = true; btn.textContent = "⏳ Creando cuenta...";
+      try {
+        const res = await fetch("/client-auth", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "register",
+            name: document.getElementById("ca-reg-name").value,
+            phone: document.getElementById("ca-reg-phone").value,
+            pin: document.getElementById("ca-reg-pin").value,
+            email: document.getElementById("ca-reg-email").value,
+            zone: document.getElementById("ca-reg-zone").value
+          })
+        });
+        const d = await res.json();
+        if (!res.ok || !d.ok) throw new Error(d.message || "No se pudo registrar.");
+        await initPortal();
+      } catch (err) {
+        errEl.textContent = err.message || "Error al registrar.";
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false; btn.textContent = "✨ Crear Mi Cuenta y Entrar";
+      }
+    }
+
+    function openPortalWithTokenInput() {
+      const raw = (document.getElementById("ca-token-input")?.value || "").trim();
+      if (!raw) return;
+      let tok = raw;
+      try {
+        if (/^https?:\/\//i.test(raw) || raw.includes("t=")) {
+          const u = new URL(raw.startsWith("http") ? raw : "https://gaso-mx.pages.dev/" + raw.replace(/^\/+/, ""));
+          tok = u.searchParams.get("t") || tok;
+        }
+      } catch (e) {}
+      window.location.href = "/cuenta?t=" + encodeURIComponent(tok);
+    }
+
+    async function activatePermanentFromToken(e) {
+      if (e) e.preventDefault();
+      const btn = document.getElementById("up-btn");
+      btn.disabled = true; btn.textContent = "⏳ Guardando...";
+      try {
+        const res = await fetch("/client-auth", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "activate_from_token",
+            token: PORTAL_TOKEN,
+            linkPin: _verifiedPortalPin,
+            phone: document.getElementById("up-phone").value,
+            newPin: document.getElementById("up-pin").value
+          })
+        });
+        const d = await res.json();
+        if (!res.ok || !d.ok) throw new Error(d.message || "No se pudo activar.");
+        alert("✅ ¡Listo! Ya puedes entrar siempre con tu teléfono y NIP desde la web o la Tienda Virtual.");
+        await initPortal();
+      } catch (err) {
+        alert("❌ " + (err.message || "Error al guardar acceso."));
+      } finally {
+        btn.disabled = false; btn.textContent = "✨ Guardar Acceso";
+      }
+    }
+
+    async function saveClientProfile(e) {
+      if (e) e.preventDefault();
+      const btn = document.getElementById("prof-save-btn");
+      btn.disabled = true; btn.textContent = "⏳ Guardando...";
+      try {
+        const res = await fetch("/client-auth", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "update_profile",
+            contact: document.getElementById("prof-contact").value,
+            phone: document.getElementById("prof-phone").value,
+            email: document.getElementById("prof-email").value,
+            rfc: document.getElementById("prof-rfc").value,
+            cpFiscal: document.getElementById("prof-cp").value,
+            usoCfdi: document.getElementById("prof-uso").value,
+            address: document.getElementById("prof-address").value
+          })
+        });
+        const d = await res.json();
+        if (!res.ok || !d.ok) throw new Error(d.message || "No se pudo guardar.");
+        _portalClientAccount = d.client;
+        alert("✅ Datos actualizados y sincronizados con GASO Ingeniería.");
+      } catch (err) {
+        alert("❌ " + (err.message || "Error al guardar perfil."));
+      } finally {
+        btn.disabled = false; btn.textContent = "💾 Guardar Mis Datos";
+      }
+    }
+
+    async function logoutClientSession() {
+      try {
+        await fetch("/client-auth", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "logout" })
+        });
+      } catch (e) {}
+      if (PORTAL_TOKEN) window.location.href = "/cuenta";
+      else window.location.reload();
+    }
+
+    async function initPortal() {
+      try {
+        const url = PORTAL_TOKEN ? ("/portal?t=" + encodeURIComponent(PORTAL_TOKEN)) : "/portal";
+        const res = await fetch(url, { cache: "no-store", credentials: "same-origin" });
+        const data = await res.json();
+        if (res.status === 401 && data.requiresAuth) {
+          document.getElementById("portal-loading").style.display = "none";
+          document.getElementById("portal-content").style.display = "none";
+          document.getElementById("portal-auth-gate").style.display = "block";
+          return;
+        }
         if (!res.ok || !data.ok) throw new Error(data.message || "Enlace inválido");
         if (data.requiresPin) {
           document.getElementById("portal-loading").style.display = "none";
@@ -719,6 +1126,7 @@
       try {
         const res = await fetch("/portal", {
           method: "POST",
+          credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ token: PORTAL_TOKEN, pin })
         });

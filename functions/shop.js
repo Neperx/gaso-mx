@@ -1,5 +1,6 @@
 import { resp, clientIp } from "../lib/session.js";
 import { loadPublicCatalog, publicDto, normSearch, normalizeTechTypos, round2 } from "../lib/shop-catalog.js";
+import { getClientSession, normClientKey, normPhone } from "../lib/client-accounts.js";
 import settings from "../lib/settings.js";
 
 const orderRateMap = new Map();
@@ -347,12 +348,26 @@ export async function onRequestPost(context) {
     const maxRow = await db.prepare("SELECT COALESCE(MAX(folio_num), 350) AS maxF FROM gaso_projects").first();
     const seqRow = await db.prepare("SELECT COALESCE(MAX(seq), 0) AS maxS FROM gaso_folio_seq").first().catch(() => null);
     const nextNum = Math.max(Number(maxRow?.maxF) || 350, Number(seqRow?.maxS) || 0) + 1;
+    const clientSess = await getClientSession(context.request, context.env);
+    let vipAccountCharge = false;
+    let canonicalName = name.toUpperCase();
+    let canonicalKey = normClientKey(canonicalName);
+    if (clientSess) {
+      try {
+        const acc = await db.prepare("SELECT * FROM gaso_client_accounts WHERE id = ?1 AND active = 1").bind(clientSess.accountId).first();
+        if (acc) {
+          canonicalName = String(acc.client_name || canonicalName).toUpperCase();
+          canonicalKey = String(acc.client_key || canonicalKey);
+          vipAccountCharge = Number(acc.allow_account_charge) === 1 && !!body.chargeToAccount;
+        }
+      } catch (e) {}
+    }
+
     const year = new Date().getFullYear();
     const folioCode = `COT-${year}-${String(nextNum).padStart(3, "0")}`;
     const today = new Date().toISOString().slice(0, 10);
-    const upperName = name.toUpperCase();
+    const upperName = canonicalName;
     const prjId = "prj-shop-" + now.toString(36) + "-" + Math.random().toString(36).slice(2, 6);
-    const cliId = "cli-shop-" + now.toString(36);
 
     const projectObj = {
       id: prjId,
@@ -361,8 +376,8 @@ export async function onRequestPost(context) {
       date: today,
       clientName: upperName,
       clientPhone: phone,
-      concept: `Pedido Tienda Virtual (${resolvedItems.length} partida(s) · ${deliveryTxt})` + (appliedPromo ? ` · Cupón ${appliedPromo}` : "") + (notes ? ` · ${notes}` : ""),
-      status: "Cotizado",
+      concept: `Pedido Tienda Virtual (${resolvedItems.length} partida(s) · ${deliveryTxt})` + (appliedPromo ? ` · Cupón ${appliedPromo}` : "") + (vipAccountCharge ? " · ⭐ Cargo a Cuenta VIP" : "") + (notes ? ` · ${notes}` : ""),
+      status: vipAccountCharge ? "En ejecución / Por cobrar" : "Cotizado",
       useIva: wantsInvoice,
       useResico: isMoral,
       prevBalanceAmount: 0,
@@ -378,6 +393,7 @@ export async function onRequestPost(context) {
       expenses: [],
       tasks: [],
       source: "Tienda Virtual",
+      clientAccountCharge: vipAccountCharge,
       _u: now
     };
 
@@ -385,7 +401,7 @@ export async function onRequestPost(context) {
     const portalToken = randomTokenHex(16);
     const portalPin = String(1000 + (crypto.getRandomValues(new Uint16Array(1))[0] % 9000));
     const pinHash = await sha256Hex(`${portalToken}:${portalPin}`);
-    const clientKey = upperName.toLowerCase().replace(/\s+/g, " ").trim();
+    const clientKey = canonicalKey;
 
     // Link opcional de Mercado Pago cuando es compra directa sin cotización de instalación pendiente
     let mpCheckoutUrl = "";
@@ -430,39 +446,67 @@ export async function onRequestPost(context) {
       } catch (eMp) {}
     }
 
-    const clientObj = {
-      id: cliId,
-      name: upperName,
-      type: isMoral ? "moral" : "fisica",
-      rfc: rfc || "XAXX010101000",
-      contact: name,
-      phone,
-      email,
-      address: zone,
-      cpFiscal: "",
-      regimen: isMoral ? "601" : "626",
-      usoCfdi: "G03",
-      lastDate: today,
-      lastFolio: folioCode,
-      totalQuoted: totalAmount,
-      totalWon: 0,
-      quotesCount: 1,
-      source: "Sitio web",
-      notes: `Pedido Tienda ${folioCode}` + (notes ? ` · ${notes}` : ""),
-      _u: now
-    };
+    // Vincular o insertar cliente en CRM sin duplicar registros existentes
+    let existingCliRow = null;
+    try {
+      const { results: cliRows } = await db.prepare("SELECT id, name, data FROM gaso_clients").all();
+      const normP = normPhone(phone);
+      for (const r of (cliRows || [])) {
+        let c = null;
+        try { c = JSON.parse(r.data); } catch (e) {}
+        if (!c) continue;
+        if (normClientKey(c.name || r.name) === clientKey || (normP && normPhone(c.phone) === normP)) {
+          existingCliRow = { rowId: r.id, obj: c };
+          break;
+        }
+      }
+    } catch (e) {}
 
-    await db.batch([
+    const cliId = existingCliRow ? existingCliRow.rowId : ("cli-shop-" + now.toString(36));
+    const clientObj = existingCliRow
+      ? Object.assign({}, existingCliRow.obj, {
+          phone: phone || existingCliRow.obj.phone || "",
+          email: email || existingCliRow.obj.email || "",
+          address: zone || existingCliRow.obj.address || "",
+          rfc: rfc || existingCliRow.obj.rfc || "XAXX010101000",
+          lastDate: today,
+          lastFolio: folioCode,
+          _u: Math.max(Number(existingCliRow.obj._u) || 0, now)
+        })
+      : {
+          id: cliId,
+          name: upperName,
+          type: isMoral ? "moral" : "fisica",
+          rfc: rfc || "XAXX010101000",
+          contact: name,
+          phone,
+          email,
+          address: zone,
+          cpFiscal: "",
+          regimen: isMoral ? "601" : "626",
+          usoCfdi: "G03",
+          lastDate: today,
+          lastFolio: folioCode,
+          totalQuoted: totalAmount,
+          totalWon: 0,
+          quotesCount: 1,
+          source: "Sitio web",
+          notes: `Pedido Tienda ${folioCode}` + (notes ? ` · ${notes}` : ""),
+          _u: now
+        };
+
+    const dbOps = [
       db.prepare(
         "INSERT INTO gaso_projects (id, folio_num, client_name, status, total, paid, balance, data, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, 0, ?6, ?7, CURRENT_TIMESTAMP)"
-      ).bind(prjId, nextNum, upperName, "Cotizado", totalAmount, totalAmount, JSON.stringify(projectObj)),
-      db.prepare(
-        "INSERT INTO gaso_clients (id, name, data, updated_at) VALUES (?1, ?2, ?3, CURRENT_TIMESTAMP)"
-      ).bind(cliId, upperName, JSON.stringify(clientObj)),
+      ).bind(prjId, nextNum, upperName, projectObj.status, totalAmount, totalAmount, JSON.stringify(projectObj)),
+      existingCliRow
+        ? db.prepare("UPDATE gaso_clients SET data = ?1, updated_at = CURRENT_TIMESTAMP WHERE id = ?2").bind(JSON.stringify(clientObj), cliId)
+        : db.prepare("INSERT INTO gaso_clients (id, name, data, updated_at) VALUES (?1, ?2, ?3, CURRENT_TIMESTAMP)").bind(cliId, upperName, JSON.stringify(clientObj)),
       db.prepare(
         "INSERT INTO gaso_portal_links (token, client_key, client_name, pin_hash, active, expires_at) VALUES (?1, ?2, ?3, ?4, 1, 0)"
       ).bind(portalToken, clientKey, upperName, pinHash)
-    ]);
+    ];
+    await db.batch(dbOps);
 
     return resp(200, {
       ok: true,
@@ -471,8 +515,9 @@ export async function onRequestPost(context) {
       ivaAmount,
       resicoAmount,
       totalAmount,
-      portalUrl: `/cuenta?t=${portalToken}`,
+      portalUrl: clientSess ? "/cuenta" : `/cuenta?t=${portalToken}`,
       portalPin,
+      authenticatedAccount: !!clientSess,
       mercadopagoUrl: mpCheckoutUrl,
       itemCount: resolvedItems.length
     });
