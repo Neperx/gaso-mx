@@ -5552,9 +5552,14 @@ CLABE: 722969010514249300</textarea>
             <div class="prj-card" id="prj-det-payments-card">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
                 <h3 style="margin:0; font-size:0.98rem; color:#023e8a;">2. CONTROL FINANCIERO E HISTORIAL DE ABONOS</h3>
-                <button type="button" class="btn btn-primary btn-sm" onclick="addProjectPayment()" style="background:#16a34a; border-color:#16a34a; font-weight:700;">
-                  + Registrar Abono
-                </button>
+                <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                  <button type="button" id="btn-prj-settle-discount" class="btn btn-outline btn-sm hide-for-tecnico" onclick="openSettleDiscountModal()" style="display:none; color:#0284c7; border-color:#7dd3fc; background:#f0f9ff; font-weight:800;" title="Aceptar pago menor para liquidar cuenta aplicando una rebaja / bonificación">
+                    🤝 Liquidar c/ Rebaja
+                  </button>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="addProjectPayment()" style="background:#16a34a; border-color:#16a34a; font-weight:700;">
+                    + Registrar Abono
+                  </button>
+                </div>
               </div>
               <div class="prj-table-wrap" style="margin-bottom:0.85rem;">
                 <table class="crm-table" style="width:100%; font-size:0.79rem;">
@@ -7051,6 +7056,50 @@ CLABE: 722969010514249300</textarea>
         <div class="modal-footer" style="padding:0.8rem 1.1rem; display:flex; justify-content:flex-end; gap:0.5rem; background:#f8fafc;">
           <button type="button" class="btn btn-outline" onclick="closeModal('modal-treasury-config')">Cancelar</button>
           <button type="submit" class="btn btn-primary" style="background:#047857; border-color:#047857; font-weight:800;">💾 Guardar Configuración</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: LIQUIDAR CUENTA CON REBAJA / BONIFICACIÓN -->
+  <div class="modal-backdrop no-print" id="modal-settle-discount">
+    <div class="modal-box" style="max-width:480px; background:#ffffff; border-radius:14px; overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#0369a1,#0284c7); color:#ffffff;">
+        <div>
+          <h3 style="color:#ffffff; margin:0; font-size:1.05rem;">🤝 Liquidar Cuenta con Rebaja / Acuerdo</h3>
+          <div id="settle-modal-sub" style="font-size:0.74rem; color:#e0f2fe;">Cierra el saldo en $0.00 sin descuadrar tu Efectivo ni Banco</div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('modal-settle-discount')" style="color:#ffffff;">✕</button>
+      </div>
+      <form onsubmit="applySettleDiscountModal(event)" style="margin:0;">
+        <div class="modal-body" style="padding:1.1rem; display:flex; flex-direction:column; gap:0.75rem;">
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; padding:0.65rem 0.85rem; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.8rem; color:#475569; font-weight:700;">Saldo pendiente actual:</span>
+            <strong id="settle-cur-balance" style="font-size:1.05rem; color:#b45309;">$0.00</strong>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+            <div>
+              <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Monto real que te paga ($):</label>
+              <input type="number" id="settle-pay-amount" class="form-input" min="0" step="0.01" oninput="updateSettleDiscountPreview()" style="width:100%; font-weight:900; color:#15803d;" required>
+            </div>
+            <div>
+              <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">¿Dónde entró el dinero?</label>
+              <select id="settle-pay-wallet" class="form-select" style="width:100%; font-weight:700;">
+                <option value="efectivo">💵 Efectivo</option>
+                <option value="banco">🏦 Transferencia / Banco</option>
+                <option value="mp">💳 Mercado Pago</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Concepto / Motivo de la rebaja:</label>
+            <input type="text" id="settle-discount-reason" class="form-input no-uppercase" value="Descuento / Bonificación acordada por liquidación" style="width:100%;" required>
+          </div>
+          <div id="settle-preview-box" style="background:#ecfdf5; border:1px solid #86efac; border-radius:9px; padding:0.65rem 0.85rem; font-size:0.79rem; color:#065f46;"></div>
+        </div>
+        <div class="modal-footer" style="padding:0.8rem 1.1rem; display:flex; justify-content:flex-end; gap:0.5rem; background:#f8fafc;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modal-settle-discount')">Cancelar</button>
+          <button type="submit" class="btn btn-primary" style="background:#0284c7; border-color:#0284c7; font-weight:800;">✅ Aplicar Pago y Liquidar ($0.00)</button>
         </div>
       </form>
     </div>
@@ -19098,7 +19147,9 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       const iva = p.useIva ? round2(sub * 0.16) : 0;
       const resico = (p.useIva && p.useResico) ? round2(sub * 0.0125) : 0;
       const prevBal = round2(parseFloat(p.prevBalanceAmount) || 0);
-      const total = round2(sub + iva - resico + prevBal);
+      const grossTotal = round2(sub + iva - resico + prevBal);
+      const disc = Math.max(0, round2(parseFloat(p.discountAmount) || 0));
+      const total = round2(Math.max(0, grossTotal - disc));
       let paid = 0;
       p.payments.forEach(pay => { paid += parseFloat(pay.amount) || 0; });
       paid = round2(paid);
@@ -19110,10 +19161,12 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       p.ivaAmount = iva;
       p.resicoAmount = resico;
       p.prevBalanceAmount = prevBal;
+      p.discountAmount = disc;
+      p.grossTotalBeforeDiscount = grossTotal;
       p.totalAmount = total;
       p.paidAmount = paid;
       p.expensesTotal = expTotal;
-      p.netRevenue = round2(sub + prevBal - resico);
+      p.netRevenue = round2(Math.max(0, sub + prevBal - resico - disc));
       p.netProfit = round2(p.netRevenue - expTotal);
       p.cashFlow = round2(paid - expTotal);
       if (p.status === 'Corte Cerrado') {
@@ -19173,14 +19226,14 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
             { title: 'Retiro e Instalación de Pantalla de 50"', desc: 'Desmontaje de pantalla de 50 pulgadas de ubicación previa, adecuación de herrajes/soporte, fijación en nuevo muro, nivelación y conexiones de video/alimentación.', qty: 1, unit: 'Serv.', unitPrice: 600 },
             { title: 'Reparación de Scooter Eléctrico (Mano de Obra)', desc: 'Sustitución de centro de carga, cambio de chapa de encendido y diagnóstico/reseteo de código de error E09.', qty: 1, unit: 'Serv.', unitPrice: 850 },
             { title: 'Rehabilitación de Repetidor RF (Hytera RD626)', desc: 'Diagnóstico tras descarga eléctrica, liberación de bloqueo/traba del equipo, restablecimiento de fuente de alimentación en modo protección y pruebas de operación.', qty: 1, unit: 'Serv.', unitPrice: 1200 },
-            { title: 'Mantenimiento a CPU / Caja de Comando', desc: 'Limpieza interna profunda, desempolvado de ventiladores/disipadores y reemplazo de pasta térmica.', qty: 1, unit: 'Serv.', unitPrice: 450 },
+            { title: 'Mantenimiento a CPU / Caja de Comando', desc: 'Limpieza interna profunda, desempolvado de ventiladores/disipadores y reemplazo de pasta térmica.', qty: 1, unit: 'Serv.', unitPrice: 650 },
             { title: 'Instalación de Lámpara con Sensor 360° y Tubería Conduit PVC (~4 m)', desc: 'Tendido y fijación de tubería conduit PVC de aprox. 4 metros, cableado, montaje de lámpara con sensor de movimiento 360° y calibración de detección/tiempo.', qty: 1, unit: 'Serv.', unitPrice: 650 }
           ],
           payments: [
             { date: '2026-10-05', concept: 'Primer anticipo recibido', amount: 2500 },
             { date: '2026-10-10', concept: 'Segundo abono recibido', amount: 2000 },
             { date: '2026-10-20', concept: 'Tercer abono recibido', amount: 3000 },
-            { date: '2026-11-27', concept: 'Abono aplicado', amount: 3000 }
+            { date: '2026-11-14', concept: 'Cuarto Abono', amount: 3000 }
           ],
           _u: now
         },
@@ -20045,10 +20098,101 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       persistProjects();
     }
 
+    function openSettleDiscountModal() {
+      const p = getActiveProject();
+      if (!p) return;
+      recomputeProjectTotals(p);
+      if ((p.balanceAmount || 0) <= 0.01) {
+        showToast('Esta cuenta ya está en $0.00.');
+        return;
+      }
+      document.getElementById('settle-modal-sub').textContent = `${getProjectDisplayFolio(p)} · ${p.clientName || 'Cliente'}`;
+      document.getElementById('settle-cur-balance').textContent = `${fmtMXN(p.balanceAmount)} MXN`;
+      document.getElementById('settle-pay-amount').value = Number(p.balanceAmount || 0).toFixed(2);
+      document.getElementById('settle-pay-wallet').value = 'efectivo';
+      document.getElementById('settle-discount-reason').value = p.discountReason || 'Descuento / Bonificación acordada por liquidación';
+      updateSettleDiscountPreview();
+      openModal('modal-settle-discount');
+    }
+
+    function updateSettleDiscountPreview() {
+      const p = getActiveProject();
+      const box = document.getElementById('settle-preview-box');
+      if (!p || !box) return;
+      recomputeProjectTotals(p);
+      const curBal = Number(p.balanceAmount || 0);
+      const payAmt = round2(parseFloat(document.getElementById('settle-pay-amount')?.value) || 0);
+      const rebaja = round2(Math.max(0, curBal - payAmt));
+      const walletLbl = { efectivo: '💵 Caja Efectivo', banco: '🏦 Transferencia / Banco', mp: '💳 Mercado Pago' }[document.getElementById('settle-pay-wallet')?.value || 'efectivo'];
+      if (payAmt > curBal + 0.01) {
+        box.style.background = '#fef2f2'; box.style.borderColor = '#fca5a5'; box.style.color = '#991b1b';
+        box.innerHTML = `⚠️ El monto ingresado supera el saldo actual (${fmtMXN(curBal)}). Si no hay rebaja, usa "+ Registrar Abono".`;
+        return;
+      }
+      box.style.background = '#ecfdf5'; box.style.borderColor = '#86efac'; box.style.color = '#065f46';
+      box.innerHTML = `
+        <div>• Entrarán reales a <b>${walletLbl}</b>: <b>${fmtMXN(payAmt)} MXN</b></div>
+        <div>• Rebaja / bonificación aplicada a la nota: <b>-${fmtMXN(rebaja)} MXN</b></div>
+        <div>• Saldo final en PDF, Portal y D1: <b>$0.00 MXN (✅ Liquidado)</b></div>`;
+    }
+
+    function applySettleDiscountModal(e) {
+      if (e) e.preventDefault();
+      const p = getActiveProject();
+      if (!p) return;
+      recomputeProjectTotals(p);
+      const curBal = Number(p.balanceAmount || 0);
+      const payAmt = round2(parseFloat(document.getElementById('settle-pay-amount')?.value) || 0);
+      const wallet = document.getElementById('settle-pay-wallet')?.value || 'efectivo';
+      const reason = (document.getElementById('settle-discount-reason')?.value || '').trim() || 'Descuento por liquidación';
+      if (payAmt < 0 || payAmt > curBal + 0.01) {
+        showToast('Verifica que el monto a liquidar sea menor o igual al saldo pendiente.');
+        return;
+      }
+      const rebaja = round2(Math.max(0, curBal - payAmt));
+      const today = new Date().toISOString().slice(0, 10);
+      if (payAmt > 0) {
+        p.payments.push({
+          date: today,
+          concept: rebaja > 0 ? 'Liquidación final (con rebaja acordada)' : 'Liquidación final',
+          wallet,
+          amount: payAmt
+        });
+      }
+      if (rebaja > 0) {
+        p.discountAmount = round2((Number(p.discountAmount) || 0) + rebaja);
+        p.discountReason = reason;
+      }
+      p.status = 'Liquidado';
+      p._u = Date.now();
+      recomputeProjectTotals(p);
+      const stEl = document.getElementById('prj-det-status');
+      if (stEl) stEl.value = 'Liquidado';
+      renderProjectPayments();
+      renderProjectFinancialSummary();
+      persistProjects(`🤝 Cuenta liquidada con ${fmtMXN(payAmt)} (${rebaja > 0 ? 'rebaja ' + fmtMXN(rebaja) : 'sin rebaja'}).`);
+      try { if (typeof cloudSync === 'function') cloudSync(); } catch (err) {}
+      closeModal('modal-settle-discount');
+    }
+
+    function clearProjectDiscount() {
+      const p = getActiveProject();
+      if (!p || !(p.discountAmount > 0)) return;
+      if (!confirm(`¿Quitar el descuento aplicado de ${fmtMXN(p.discountAmount)} MXN?`)) return;
+      p.discountAmount = 0;
+      delete p.discountReason;
+      p._u = Date.now();
+      recomputeProjectTotals(p);
+      renderProjectFinancialSummary();
+      persistProjects('Descuento retirado.');
+    }
+
     function renderProjectFinancialSummary() {
       const p = getActiveProject();
       if (!p) return;
       recomputeProjectTotals(p);
+      const settleBtn = document.getElementById('btn-prj-settle-discount');
+      if (settleBtn) settleBtn.style.display = (p.status !== 'Corte Cerrado' && p.balanceAmount > 0.01) ? 'inline-flex' : 'none';
       const box = document.getElementById('prj-det-totals-box');
       if (box) {
         const isCut = p.status === 'Corte Cerrado';
@@ -20062,8 +20206,9 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           </div>
           ${p.useIva ? `<div style="display:flex; justify-content:space-between; margin-bottom:0.3rem; color:#0369a1;"><span>(+) IVA (16%):</span><strong>${fmtMXN(p.ivaAmount)} MXN</strong></div>` : ''}
           ${(p.useIva && p.useResico) ? `<div style="display:flex; justify-content:space-between; margin-bottom:0.3rem; color:#b45309;"><span>(-) Retención ISR RESICO (1.25%):</span><strong>-${fmtMXN(p.resicoAmount)} MXN</strong></div>` : ''}
+          ${(p.discountAmount > 0) ? `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.3rem; color:#0284c7; background:#f0f9ff; padding:0.25rem 0.5rem; border-radius:6px;"><span style="font-weight:700;">🤝 ${escPrj(p.discountReason || 'Descuento por liquidación')}: <button type="button" onclick="clearProjectDiscount()" style="border:none; background:none; color:#dc2626; cursor:pointer; font-size:0.7rem; font-weight:800; padding:0 4px;" title="Quitar descuento">✕ Quitar</button></span><strong>-${fmtMXN(p.discountAmount)} MXN</strong></div>` : ''}
           <div style="display:flex; justify-content:space-between; margin-bottom:0.35rem; padding-top:0.3rem; border-top:1px dashed #cbd5e1;">
-            <span style="font-weight:800; color:#0f172a;">TOTAL ACUMULADO:</span>
+            <span style="font-weight:800; color:#0f172a;">TOTAL ACUMULADO${p.discountAmount > 0 ? ' (NETO PACTADO)' : ''}:</span>
             <strong style="color:#023e8a;">${fmtMXN(p.totalAmount)} MXN</strong>
           </div>
           <div style="display:flex; justify-content:space-between; margin-bottom:0.45rem; color:#15803d;">
@@ -21164,7 +21309,10 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         lines.push(`• (+) IVA 16%: ${fmtMXN(p.ivaAmount)} MXN`);
         if (p.useResico) lines.push(`• (-) Ret. ISR RESICO: -${fmtMXN(p.resicoAmount)} MXN`);
       }
-      lines.push(`• Total general de cuenta: ${fmtMXN(p.totalAmount)} MXN`);
+      if (p.discountAmount > 0) {
+        lines.push(`• 🤝 ${p.discountReason || 'Descuento por liquidación'}: -${fmtMXN(p.discountAmount)} MXN`);
+      }
+      lines.push(`• Total general de cuenta${p.discountAmount > 0 ? ' (neto pactado)' : ''}: ${fmtMXN(p.totalAmount)} MXN`);
       p.payments.forEach(pay => {
         lines.push(`• ( - ) ${pay.concept || 'Abono'} (${fmtShortDateEs(pay.date)}): -${fmtMXN(pay.amount)} MXN`);
       });
@@ -21545,6 +21693,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       const p = projectId ? (projectsHistory || []).find(x => x.id === projectId) : getActiveProject();
       if (!p) return;
       recomputeProjectTotals(p);
+      try { persistProjects(); if (typeof cloudSync === 'function') cloudSync(); } catch (e) {}
 
       const btn = document.getElementById('btn-prj-export-pdf');
       const oldBtn = btn ? btn.textContent : '';
@@ -21751,7 +21900,10 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           finRows.push({ d: `Corte Anterior (N.º ${p.prevFolioRef || '-'})`, c: 'Saldo traspasado de nota anterior', a: `${fmtMXN(p.prevBalanceAmount)} MXN`, col: '#92400e' });
         }
         finRows.push({ d: `Partidas 1 a ${p.items.length}`, c: p.useIva ? `Servicios (${fmtMXN(p.subtotalAmount)}) + IVA${p.useResico ? ' - RESICO' : ''}` : 'Servicios de esta nota', a: `${fmtMXN(p.subtotalAmount + (p.ivaAmount || 0) - (p.resicoAmount || 0))} MXN`, col: '#0f172a' });
-        finRows.push({ d: 'Total Acumulado', c: 'Saldo anterior + servicios actuales', a: `${fmtMXN(p.totalAmount)} MXN`, col: '#023e8a' });
+        if (p.discountAmount > 0) {
+          finRows.push({ d: 'Acuerdo / Bonificación', c: String(p.discountReason || 'Descuento por liquidación').slice(0, 48), a: `-${fmtMXN(p.discountAmount)} MXN`, col: '#0284c7' });
+        }
+        finRows.push({ d: p.discountAmount > 0 ? 'Total Neto Pactado' : 'Total Acumulado', c: 'Saldo final acordado en esta cuenta', a: `${fmtMXN(p.totalAmount)} MXN`, col: '#023e8a' });
         p.payments.forEach(pay => {
           finRows.push({ d: fmtLongDateEs(pay.date) || pay.date || '-', c: pay.concept || 'Abono', a: `-${fmtMXN(pay.amount)} MXN`, col: '#15803d' });
         });

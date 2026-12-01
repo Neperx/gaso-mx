@@ -56,6 +56,8 @@ function sanitizeProjectForClient(p) {
     subtotalAmount: Number(p.subtotalAmount) || 0,
     ivaAmount: Number(p.ivaAmount) || 0,
     resicoAmount: Number(p.resicoAmount) || 0,
+    discountAmount: Number(p.discountAmount) || 0,
+    discountReason: String(p.discountReason || ""),
     totalAmount: Number(p.totalAmount) || 0,
     paidAmount: Number(p.paidAmount) || 0,
     balanceAmount: Number(p.balanceAmount) || 0,

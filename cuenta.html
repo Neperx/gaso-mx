@@ -321,6 +321,7 @@
             <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:0.2rem;"><span>Servicios en esta nota:</span><strong>${mxn(p.subtotalAmount)} MXN</strong></div>
             ${p.useIva ? `<div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:0.2rem;"><span>(+) IVA 16%:</span><strong>${mxn(p.ivaAmount)} MXN</strong></div>` : ""}
             ${(p.useIva && p.useResico) ? `<div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:0.2rem;"><span>(-) Ret. ISR RESICO:</span><strong>-${mxn(p.resicoAmount)} MXN</strong></div>` : ""}
+            ${(Number(p.discountAmount) > 0) ? `<div style="display:flex; justify-content:space-between; font-size:0.84rem; color:#0284c7; margin-bottom:0.2rem;"><span>🤝 ${esc(p.discountReason || "Descuento / Bonificación por liquidación")}:</span><strong>-${mxn(p.discountAmount)} MXN</strong></div>` : ""}
             <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:0.2rem; padding-top:0.25rem; border-top:1px dashed #93c5fd;"><span>Total Acumulado:</span><strong>${mxn(p.totalAmount)} MXN</strong></div>
             <div style="display:flex; justify-content:space-between; font-size:0.86rem; color:#15803d; margin-bottom:0.35rem;"><span>(-) Total Acreditado:</span><strong>-${mxn(p.paidAmount)} MXN</strong></div>
             <div style="display:flex; justify-content:space-between; font-size:1.08rem; font-weight:900; color:#023e8a; border-top:1.5px solid #38bdf8; padding-top:0.4rem;">
