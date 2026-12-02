@@ -197,8 +197,7 @@
       </div>
       <div class="portal-tabs" style="justify-content:center; margin-bottom:0.9rem;">
         <button type="button" class="portal-tab-btn active" id="auth-tab-login" onclick="switchClientAuthTab('login')">🔑 Iniciar Sesión</button>
-        <button type="button" class="portal-tab-btn" id="auth-tab-register" onclick="switchClientAuthTab('register')">✨ Registrarme</button>
-        <button type="button" class="portal-tab-btn" id="auth-tab-token" onclick="switchClientAuthTab('token')">🔗 Link Único</button>
+        <button type="button" class="portal-tab-btn" id="auth-tab-register" onclick="switchClientAuthTab('register')">✨ Registrarme Directo</button>
       </div>
       <form id="client-login-form" onsubmit="submitClientLogin(event)" style="display:flex; flex-direction:column; gap:0.65rem;">
         <div>
@@ -212,7 +211,7 @@
         <div id="ca-login-err" style="display:none; color:#b91c1c; font-size:0.79rem; font-weight:700;"></div>
         <button type="submit" id="ca-login-btn" class="btn btn-primary" style="width:100%;">🔓 Entrar a Mi Cuenta</button>
         <div class="muted" style="text-align:center; font-size:0.75rem;">
-          ¿Ya eres cliente y no tienes tu NIP? <a href="https://wa.me/522223763195?text=Hola%20GASO%2C%20quiero%20activar%20mi%20acceso%20de%20Mi%20Cuenta%20GASO" target="_blank" rel="noopener" style="color:#15803d; font-weight:800;">Solicítalo por WhatsApp</a>
+          ¿Primera vez? <a href="#" onclick="event.preventDefault(); switchClientAuthTab('register');" style="color:#0284c7; font-weight:800;">Regístrate directo aquí en 10 seg.</a> · <a href="https://wa.me/522223763195?text=Hola%20GASO%2C%20quiero%20recuperar%20mi%20NIP%20de%20Mi%20Cuenta%20GASO" target="_blank" rel="noopener" style="color:#15803d; font-weight:800;">Recuperar NIP</a>
         </div>
       </form>
       <form id="client-register-form" onsubmit="submitClientRegister(event)" style="display:none; flex-direction:column; gap:0.6rem;">
@@ -243,11 +242,6 @@
         <div id="ca-reg-err" style="display:none; color:#b91c1c; font-size:0.79rem; font-weight:700;"></div>
         <button type="submit" id="ca-reg-btn" class="btn btn-green" style="width:100%;">✨ Crear Mi Cuenta y Entrar</button>
       </form>
-      <div id="client-token-form" style="display:none; flex-direction:column; gap:0.6rem;">
-        <label style="font-size:0.78rem; font-weight:700;">Pega tu enlace o código temporal de GASO:</label>
-        <input type="text" id="ca-token-input" class="portal-inp" placeholder="https://gaso-mx.pages.dev/cuenta?t=...">
-        <button type="button" class="btn btn-primary" style="width:100%;" onclick="openPortalWithTokenInput()">🔗 Abrir Enlace</button>
-      </div>
     </div>
 
     <div id="portal-content" style="display:none;">
@@ -932,7 +926,7 @@
     }
 
     function switchClientAuthTab(tab) {
-      ["login", "register", "token"].forEach(k => {
+      ["login", "register"].forEach(k => {
         document.getElementById("auth-tab-" + k)?.classList.toggle("active", k === tab);
         const f = document.getElementById("client-" + k + "-form");
         if (f) f.style.display = k === tab ? "flex" : "none";

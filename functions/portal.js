@@ -1,5 +1,5 @@
 import { resp, clientIp } from "../lib/session.js";
-import { ensureClientAccountTables, getClientSession, sanitizeClientRow } from "../lib/client-accounts.js";
+import { ensureClientAccountTables, getClientSession, sanitizeClientRow, normClientKey as normalizeClientKey } from "../lib/client-accounts.js";
 
 const pinAttempts = new Map();
 const MAX_PIN_FAILS = 5;
@@ -15,10 +15,6 @@ async function constantTimeEqHex(a, b) {
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
-}
-
-function normalizeClientKey(name) {
-  return String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
 }
 
 function sanitizeProjectForClient(p) {

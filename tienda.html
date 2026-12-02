@@ -1196,14 +1196,16 @@
       const body = document.getElementById("orders-body");
       document.getElementById("orders-backdrop")?.classList.add("open");
       if (!body) return;
-      body.innerHTML = `
-        <div style="margin-bottom:1rem;">
-          <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:0.35rem;">¿Tienes un enlace o código de Portal de Cliente?</label>
-          <div style="display:flex; gap:0.45rem;">
-            <input type="text" id="orders-portal-inp" class="shop-input" style="flex:1;" placeholder="Pega tu link /cuenta?t=... o código">
-            <button type="button" class="btn btn-primary btn-sm" onclick="goOrderPortalByInput()">Abrir</button>
-          </div>
-        </div>
+      const acctHtml = _shopClientUser
+        ? `<div style="background:#ecfdf5; border:1px solid #86efac; border-radius:10px; padding:0.75rem; margin-bottom:0.9rem; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <div><strong style="color:#065f46; font-size:0.86rem;">👤 ${esc(_shopClientUser.name)}</strong><div style="font-size:0.75rem; color:#047857;">Accede directo a tus obras, cotizaciones y pedidos sin links.</div></div>
+            <a href="/cuenta" class="btn btn-green btn-sm">📂 Abrir Mi Cuenta</a>
+          </div>`
+        : `<div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; padding:0.75rem; margin-bottom:0.9rem; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <div><strong style="color:#023e8a; font-size:0.86rem;">🔑 Consulta tus pedidos directo con tu NIP</strong><div style="font-size:0.75rem; color:#1e40af;">Sin esperar enlaces: entra o regístrate con tu teléfono y NIP.</div></div>
+            <div style="display:flex; gap:0.4rem;"><button type="button" class="btn btn-primary btn-sm" onclick="closeOrdersModal(); handleShopAccountClick();">Entrar / Registrarme</button><a href="/cuenta" class="btn btn-sm">Ir a /cuenta</a></div>
+          </div>`;
+      body.innerHTML = acctHtml + `
         <div style="font-weight:800; font-size:0.84rem; color:#023e8a; margin-bottom:0.45rem;">Pedidos recientes en este dispositivo (${_savedOrders.length})</div>
         ${_savedOrders.length ? _savedOrders.map(o => `
           <div style="border:1px solid #cbd5e1; border-radius:10px; padding:0.7rem 0.85rem; background:#f8fafc; margin-bottom:0.5rem;">
@@ -1211,26 +1213,13 @@
               <strong style="color:#023e8a;">${esc(o.folioCode)} · ${mxn(o.totalAmount)} MXN</strong>
               <span style="font-size:0.74rem; color:#64748b;">${esc(o.date || "")}</span>
             </div>
-            <div style="font-size:0.78rem; color:#334155; margin:0.25rem 0;">NIP Portal: <code style="font-weight:900; background:#fff; padding:1px 6px; border-radius:4px;">${esc(o.portalPin)}</code></div>
-            <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:0.35rem;">
-              <a href="${esc(o.portalUrl)}" class="btn btn-primary btn-sm">📂 Abrir Portal</a>
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:0.4rem;">
+              <a href="/cuenta" class="btn btn-primary btn-sm">📂 Ver en Mi Cuenta</a>
               ${o.mercadopagoUrl ? `<a href="${esc(o.mercadopagoUrl)}" target="_blank" rel="noopener" class="btn btn-green btn-sm">💳 Mercado Pago</a>` : ""}
             </div>
           </div>`).join("") : `<div style="font-size:0.8rem; color:#64748b;">Aún no has generado pedidos desde este navegador.</div>`}`;
     }
     function closeOrdersModal() { document.getElementById("orders-backdrop")?.classList.remove("open"); }
-    function goOrderPortalByInput() {
-      const raw = (document.getElementById("orders-portal-inp")?.value || "").trim();
-      if (!raw) return;
-      let tok = raw;
-      try {
-        if (/^https?:\/\//i.test(raw) || raw.includes("t=")) {
-          tok = new URL(raw.startsWith("http") ? raw : "https://gaso-mx.pages.dev/" + raw.replace(/^\/+/, "")).searchParams.get("t") || "";
-        }
-      } catch (e) {}
-      if (!tok || tok.length < 16) { alert("Enlace o código inválido."); return; }
-      window.location.href = "/cuenta?t=" + encodeURIComponent(tok);
-    }
 
     async function openProductDetail(id) {
       const baseItem = _shopItemsById[id] || _compareMap[id];
@@ -1512,6 +1501,11 @@
           <input type="tel" id="chk-phone" class="shop-input" value="${esc(pf.phone || "")}" placeholder="WhatsApp / Teléfono (10 dígitos) *" maxlength="14">
           <input type="email" id="chk-email" class="shop-input" value="${esc(pf.email || "")}" placeholder="Correo electrónico (opcional)">
           <input type="text" id="chk-zone" class="shop-input" value="${esc(pf.zone || "")}" placeholder="Municipio / Colonia entrega (ej. Puebla)">
+          ${!_shopClientUser ? `
+          <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:0.45rem 0.6rem;">
+            <label style="font-size:0.74rem; font-weight:800; color:#023e8a; display:block; margin-bottom:0.2rem;">🔐 Crea tu NIP de 4 a 6 dígitos (opcional, para entrar directo a Mi Cuenta sin links):</label>
+            <input type="password" id="chk-pin" class="shop-input" maxlength="6" inputmode="numeric" placeholder="Ej. 1234 (acceso directo en /cuenta)" style="width:100%;">
+          </div>` : ""}
           <label style="font-size:0.75rem; font-weight:800; color:#334155;">Modalidad de entrega o servicio:
             <select id="chk-delivery" class="shop-select" style="width:100%; margin-top:2px;" onchange="document.getElementById('chk-install').checked = (this.value === 'install');">
               <option value="pickup">📍 Entrega / Recoger en Puebla y Zona Metro</option>
@@ -1663,6 +1657,7 @@
       const phone = (document.getElementById("chk-phone")?.value || "").replace(/\D/g, "");
       const email = (document.getElementById("chk-email")?.value || "").trim();
       const zone = (document.getElementById("chk-zone")?.value || "").trim();
+      const pin = (document.getElementById("chk-pin")?.value || "").replace(/\D/g, "").slice(0, 6);
       const wantsInstall = !!document.getElementById("chk-install")?.checked || document.getElementById("chk-delivery")?.value === "install";
       const deliveryMode = document.getElementById("chk-delivery")?.value || "pickup";
       const wantsInvoice = !!document.getElementById("chk-iva")?.checked;
@@ -1686,18 +1681,20 @@
             botField: document.getElementById("chk-hp")?.value || "",
             promoCode: _appliedPromo.code || "",
             chargeToAccount: !!document.getElementById("chk-charge-account")?.checked,
-            customer: { name, phone, email, zone, wantsInvoice, rfc, wantsInstall, deliveryMode, notes },
+            customer: { name, phone, email, zone, pin, wantsInvoice, rfc, wantsInstall, deliveryMode, notes },
             items: _cart.map(c => ({ id: c.id, qty: c.qty }))
           })
         });
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.message || "Error al procesar pedido.");
 
+        if (data.authenticatedAccount) {
+          refreshShopClientSession().catch(() => {});
+        }
         _savedOrders = [{
           folioCode: data.folioCode,
           totalAmount: data.totalAmount,
-          portalUrl: data.portalUrl,
-          portalPin: data.portalPin,
+          portalUrl: "/cuenta",
           mercadopagoUrl: data.mercadopagoUrl || "",
           date: new Date().toISOString().slice(0, 10)
         }, ..._savedOrders].slice(0, 10);
@@ -1716,9 +1713,9 @@
             <h3 style="margin:0.35rem 0; color:#0f172a;">¡Pedido ${esc(data.folioCode)} Registrado!</h3>
             <p style="font-size:0.84rem; color:#475569;">Total calculado: <strong>${mxn(data.totalAmount)} MXN</strong></p>
             <div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; padding:0.85rem; text-align:left; font-size:0.82rem; margin:0.85rem 0;">
-              <div style="font-weight:800; color:#023e8a;">🔑 Tu Portal de Seguimiento ya está listo:</div>
-              <div style="margin-top:0.3rem;">Guarda este NIP de acceso: <code style="font-weight:900; font-size:1rem; background:#fff; padding:2px 8px; border-radius:4px;">${esc(data.portalPin)}</code></div>
-              <a href="${esc(data.portalUrl)}" class="btn btn-primary" style="width:100%; margin-top:0.6rem;">📂 Ver Mi Pedido / Estado de Cuenta</a>
+              <div style="font-weight:800; color:#023e8a;">${data.authenticatedAccount ? "👤 Tu Cuenta GASO ya quedó conectada:" : "🔑 Consulta directa en Mi Cuenta GASO:"}</div>
+              <div style="margin-top:0.3rem; color:#334155;">${data.accountCreated ? "Creamos tu cuenta directa con tu teléfono y el NIP que elegiste (sin links)." : (data.authenticatedAccount ? "Tu pedido ya aparece en tu sesión activa de Mi Cuenta GASO." : "Entra o regístrate directo en /cuenta con tu WhatsApp y elige tu NIP para ver tus pedidos y facturación.")}</div>
+              <a href="/cuenta" class="btn btn-primary" style="width:100%; margin-top:0.6rem;">📂 Ir a Mi Cuenta GASO</a>
             </div>
             ${data.mercadopagoUrl ? `<a href="${esc(data.mercadopagoUrl)}" target="_blank" rel="noopener" class="btn btn-green" style="width:100%; margin-bottom:0.55rem;">💳 Pagar Ahora con Mercado Pago</a>` : ""}
             <a href="https://wa.me/522223763195?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener" class="btn" style="width:100%; border-color:#16a34a; color:#15803d;">📲 Confirmar por WhatsApp</a>

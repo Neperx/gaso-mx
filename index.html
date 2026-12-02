@@ -3779,8 +3779,8 @@
           <button type="button" class="exec-nav-mobile-btn" onclick="togglePublicMobileMenu()" aria-label="Abrir menú">
             ☰ Menú
           </button>
-          <button type="button" class="btn-exec-secondary exec-nav-mobile-hide" style="padding:0.44rem 0.72rem; font-size:0.78rem; background:#ffffff; border-color:#cbd5e1;" onclick="openPublicPortalAccessModal()" title="Consulta tu estado de cuenta y avance de obra con tu enlace o código">
-            🔑 Clientes
+          <button type="button" class="btn-exec-secondary exec-nav-mobile-hide" style="padding:0.44rem 0.72rem; font-size:0.78rem; background:#ffffff; border-color:#cbd5e1;" onclick="openPublicPortalAccessModal()" title="Inicia sesión o regístrate directo en Mi Cuenta GASO">
+            🔑 Mi Cuenta
           </button>
           <button type="button" class="btn-exec-cotizador exec-nav-mobile-hide" style="background:#0284c7; border-color:#0284c7;" onclick="openCotizadorLogin()" title="Acceso exclusivo para personal de GASO INGENIERÍA">
             🔒 Cotizador
@@ -3800,7 +3800,7 @@
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-top:0.65rem;">
           <button type="button" class="btn-exec-secondary" style="justify-content:center; padding:0.52rem; font-size:0.8rem;" onclick="togglePublicMobileMenu(false); openPublicPortalAccessModal()">
-            🔑 Portal Clientes
+            🔑 Mi Cuenta
           </button>
           <button type="button" class="btn-exec-cotizador" style="justify-content:center; background:#0284c7; border-color:#0284c7; padding:0.52rem; font-size:0.8rem;" onclick="togglePublicMobileMenu(false); openCotizadorLogin()">
             🔒 Cotizador
@@ -4450,14 +4450,13 @@
         <div style="padding:1rem 1.1rem;">
           <div style="display:flex; gap:0.35rem; margin-bottom:0.8rem; flex-wrap:wrap;">
             <button type="button" id="pub-pa-tab-login" class="btn btn-primary btn-sm" style="flex:1;" onclick="switchPubPortalTab('login')">🔐 Iniciar Sesión</button>
-            <button type="button" id="pub-pa-tab-reg" class="btn btn-outline btn-sm" style="flex:1;" onclick="switchPubPortalTab('reg')">✨ Registrarme</button>
-            <button type="button" id="pub-pa-tab-link" class="btn btn-outline btn-sm" style="flex:1;" onclick="switchPubPortalTab('link')">🔗 Link Único</button>
+            <button type="button" id="pub-pa-tab-reg" class="btn btn-outline btn-sm" style="flex:1;" onclick="switchPubPortalTab('reg')">✨ Registrarme Directo</button>
           </div>
           <form id="pub-pa-login-form" onsubmit="submitPublicClientLogin(event)" style="display:flex; flex-direction:column; gap:0.55rem;">
             <input type="text" id="pub-ca-login-id" class="form-input no-uppercase" placeholder="Teléfono (10 dígitos) o Correo *" style="width:100%; font-size:0.82rem; padding:0.5rem 0.65rem;" required>
             <input type="password" id="pub-ca-login-pin" class="form-input" maxlength="6" inputmode="numeric" placeholder="Tu NIP (4 a 6 dígitos) *" style="width:100%; font-size:0.82rem; padding:0.5rem 0.65rem;" required>
             <div id="pub-ca-login-err" style="display:none; font-size:0.75rem; color:#b91c1c; font-weight:700;"></div>
-            <button type="submit" id="pub-ca-login-btn" class="btn btn-primary" style="width:100%; justify-content:center; background:#023e8a; border-color:#023e8a; font-weight:800; padding:0.58rem;">🔓 Entrar a Mi Portal</button>
+            <button type="submit" id="pub-ca-login-btn" class="btn btn-primary" style="width:100%; justify-content:center; background:#023e8a; border-color:#023e8a; font-weight:800; padding:0.58rem;">🔓 Entrar a Mi Cuenta</button>
           </form>
           <form id="pub-pa-reg-form" onsubmit="submitPublicClientRegister(event)" style="display:none; flex-direction:column; gap:0.5rem;">
             <input type="text" id="pub-ca-reg-name" class="form-input no-uppercase" placeholder="Nombre completo o Razón Social *" style="width:100%; font-size:0.81rem;" required>
@@ -4470,12 +4469,6 @@
             <div id="pub-ca-reg-err" style="display:none; font-size:0.75rem; color:#b91c1c; font-weight:700;"></div>
             <button type="submit" id="pub-ca-reg-btn" class="btn btn-success" style="width:100%; justify-content:center; font-weight:800; padding:0.55rem;">✨ Crear Cuenta y Entrar</button>
           </form>
-          <div id="pub-pa-link-form" style="display:none;">
-            <label style="font-size:0.78rem; font-weight:700; color:#1e293b; display:block; margin-bottom:0.35rem;">Pega tu enlace de cuenta o código de acceso:</label>
-            <input type="text" id="pub-portal-token-input" class="form-input no-uppercase" placeholder="Ej. https://gaso-mx.pages.dev/cuenta?t=... o código" style="width:100%; font-size:0.82rem; padding:0.5rem 0.65rem; margin-bottom:0.65rem;" onkeydown="if(event.key==='Enter'){event.preventDefault(); goToPublicPortalByInput();}">
-            <div id="pub-portal-err" style="display:none; font-size:0.75rem; color:#b91c1c; font-weight:700; margin-bottom:0.5rem;"></div>
-            <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; background:#023e8a; border-color:#023e8a; font-weight:800; padding:0.58rem;" onclick="goToPublicPortalByInput()">🔗 Abrir Con Enlace</button>
-          </div>
           <div id="pub-portal-recent-orders" style="display:none; margin-top:0.8rem; padding-top:0.7rem; border-top:1px dashed #cbd5e1;"></div>
           <div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px dashed #cbd5e1; text-align:center; font-size:0.76rem; color:#475569;">
             ¿Extraviaste tu NIP o necesitas activación?
@@ -5427,7 +5420,7 @@ CLABE: 722969010514249300</textarea>
                   <button type="button" class="hide-for-tecnico" id="btn-prj-export-pdf" onclick="closeAllGasoDropdowns(); exportProjectPDF()" style="color:#023e8a;">📥 Descargar Estado de Cuenta (PDF)</button>
                   <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); openProjectWhatsApp(null, true)" style="color:#16a34a;">📲 Enviar por WhatsApp</button>
                   <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); openProjectMercadoPago()" style="color:#0284c7;">💳 Link Mercado Pago</button>
-                  <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); openProjectPortalModal()" style="color:#6d28d9;">🔗 Portal Único del Cliente (Link/NIP)</button>
+                  <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); openCRMAccessModalForActiveProject()" style="color:#4f46e5;">🔑 Acceso Directo Cliente (Mi Cuenta)</button>
                   <div class="gaso-dd-sep"></div>
                   <button type="button" id="btn-prj-workorder-pdf" onclick="closeAllGasoDropdowns(); exportProjectWorkOrderPDF()" style="color:#15803d;">🛠️ Orden de Trabajo (PDF sin precios)</button>
                 </div>
@@ -5767,8 +5760,10 @@ CLABE: 722969010514249300</textarea>
             <p style="font-size:0.84rem; color:var(--gray-500); margin:0.2rem 0 0;">Separa <strong>Efectivo</strong> vs <strong>Transferencias/Banco</strong>, registra tus gastos diarios (comida, gustitos, sueldo) y controla cortes/pagos de tus tarjetas y créditos.</p>
           </div>
           <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openTreasuryAuditModal()" style="font-weight:700; color:#0f766e; border-color:#5eead4; background:#f0fdfa;">🔍 Arqueo Real</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="openTreasuryConfigModal()" style="font-weight:700; color:#023e8a; border-color:#93c5fd;">⚙️ Saldos y Reglas %</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="openObligationModal()" style="font-weight:700; color:#b45309; border-color:#fcd34d; background:#fffbeb;">+ 💳 Tarjeta / Crédito</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="exportTreasuryCSV()" style="font-weight:700; color:#334155;">📥 CSV</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="cloudSync().then(()=>{ renderTreasuryView(); showToast('☁️ Tesorería sincronizada.'); })">☁️ Sincronizar</button>
           </div>
         </div>
@@ -5778,6 +5773,9 @@ CLABE: 722969010514249300</textarea>
 
         <!-- 2. GUÍA "TE LLEVO DE LA MANO": CUÁNTO GUARDAR, AHORRAR Y PAGARTE -->
         <div class="prj-card" id="treasury-guide-card" style="border:1.5px solid #16a34a; background:linear-gradient(180deg,#f0fdf4 0%,#ffffff 110px);"></div>
+
+        <!-- 2B. ANALÍTICA VISUAL DE FLUJO Y SALUD FINANCIERA -->
+        <div class="prj-card" id="treasury-analytics-box" style="border:1px solid #cbd5e1; background:#ffffff;"></div>
 
         <!-- 3. CALENDARIO DE CORTES Y PAGOS: TARJETAS, QUINCENAS Y GASTOS CORRIENTES -->
         <div class="prj-card" id="treasury-obligations-card" style="border:1.5px solid #f59e0b; background:linear-gradient(180deg,#fffbeb 0%,#ffffff 85px);">
@@ -5805,47 +5803,59 @@ CLABE: 722969010514249300</textarea>
               <h3 style="margin:0; font-size:1rem; color:#023e8a;">📒 Flujo de Dinero Diario y Semanal (Ingresos vs Salidas)</h3>
               <div style="font-size:0.74rem; color:#64748b;">Combina automático tus cobros de proyectos, compras pagadas CxP y tus gastos diarios (comida, gustitos, sueldo, tarjetas).</div>
             </div>
-            <div class="prj-pill-bar" id="treasury-period-pills">
-              <button type="button" class="prj-pill" data-tr-period="today" onclick="setTreasuryPeriod('today')">Hoy</button>
-              <button type="button" class="prj-pill active" data-tr-period="week" onclick="setTreasuryPeriod('week')">Esta Semana</button>
-              <button type="button" class="prj-pill" data-tr-period="quincena" onclick="setTreasuryPeriod('quincena')">Quincena</button>
-              <button type="button" class="prj-pill" data-tr-period="month" onclick="setTreasuryPeriod('month')">Este Mes</button>
-              <button type="button" class="prj-pill" data-tr-period="all" onclick="setTreasuryPeriod('all')">Todo</button>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+              <select id="tr-wallet-filter" class="form-select" onchange="renderTreasuryView()" style="font-size:0.74rem; font-weight:700; padding:0.25rem 0.5rem;">
+                <option value="all">Todas las bolsas</option>
+                <option value="efectivo">💵 Solo Efectivo</option>
+                <option value="banco">🏦 Solo Banco / MP</option>
+                <option value="tarjeta">💳 Solo Tarjeta</option>
+              </select>
+              <div class="prj-pill-bar" id="treasury-period-pills">
+                <button type="button" class="prj-pill" data-tr-period="today" onclick="setTreasuryPeriod('today')">Hoy</button>
+                <button type="button" class="prj-pill active" data-tr-period="week" onclick="setTreasuryPeriod('week')">Esta Semana</button>
+                <button type="button" class="prj-pill" data-tr-period="quincena" onclick="setTreasuryPeriod('quincena')">Quincena</button>
+                <button type="button" class="prj-pill" data-tr-period="month" onclick="setTreasuryPeriod('month')">Este Mes</button>
+                <button type="button" class="prj-pill" data-tr-period="all" onclick="setTreasuryPeriod('all')">Todo</button>
+              </div>
             </div>
           </div>
 
           <!-- Atajo Dictado / Lenguaje Natural -->
           <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center; background:#f8fafc; border:1px dashed #93c5fd; border-radius:10px; padding:0.55rem 0.75rem; margin-bottom:0.75rem;">
             <span style="font-size:0.76rem; font-weight:800; color:#1d4ed8;">⚡ Registro exprés:</span>
-            <input type="text" id="tr-smart-input" class="form-input no-uppercase" placeholder='Ej: "comi 180 tacos efectivo" · "gusto 320 cafe transferencia" · "pague 650 didi transferencia" · "corte extra 1200 efectivo"' style="flex:1; min-width:260px; font-size:0.81rem; background:#ffffff;" onkeydown="if(event.key==='Enter'){event.preventDefault(); applySmartTreasuryInput();}">
+            <input type="text" id="tr-smart-input" class="form-input no-uppercase" placeholder='Ej: "comi 180 tacos efectivo" · "deposite 2000 a banco" · "pague 650 didi transferencia"' style="flex:1; min-width:260px; font-size:0.81rem; background:#ffffff;" onkeydown="if(event.key==='Enter'){event.preventDefault(); applySmartTreasuryInput();}">
             <button type="button" class="btn btn-primary btn-sm" onclick="applySmartTreasuryInput()" style="background:#1d4ed8; border-color:#1d4ed8; font-weight:800;">⚡ Registrar Rápido</button>
           </div>
 
           <!-- Formulario Estructurado 1 línea -->
-          <form onsubmit="submitTreasuryMovement(event)" style="display:grid; grid-template-columns:122px 150px 132px 140px 1fr 112px auto; gap:0.45rem; align-items:end; margin-bottom:0.9rem;">
+          <form onsubmit="submitTreasuryMovement(event)" style="display:grid; grid-template-columns:122px 175px 145px 132px 1fr 110px auto; gap:0.45rem; align-items:end; margin-bottom:0.9rem;">
             <div>
               <label style="font-size:0.69rem; font-weight:700; color:#475569; display:block;">Fecha</label>
               <input type="date" id="tr-mov-date" class="form-input" style="width:100%; font-size:0.77rem;" required>
             </div>
             <div>
               <label style="font-size:0.69rem; font-weight:700; color:#475569; display:block;">Tipo / Destino</label>
-              <select id="tr-mov-type" class="form-select" style="width:100%; font-size:0.77rem; font-weight:700;">
+              <select id="tr-mov-type" class="form-select" onchange="toggleTreasuryFormExtras()" style="width:100%; font-size:0.77rem; font-weight:700;">
                 <option value="hormiga">🍔 Comida / Gustito</option>
                 <option value="corriente">🏠 Gasto Corriente</option>
                 <option value="sueldo">👤 Mi Sueldo / Retiro</option>
                 <option value="tarjeta">💳 Abono Tarjeta / Crédito</option>
                 <option value="ahorro">🛡️ Pasar a Ahorro</option>
+                <option value="retiro_ahorro">🛟 Retiro de Ahorro</option>
+                <option value="traspaso_banco">🔄 Depósito: Efectivo → Banco</option>
+                <option value="traspaso_efectivo">🏧 Retiro: Banco → Efectivo</option>
                 <option value="negocio_gasto">🔧 Gasto Operativo Negocio</option>
                 <option value="ingreso">➕ Ingreso Directo / Extra</option>
               </select>
             </div>
             <div>
               <label style="font-size:0.69rem; font-weight:700; color:#475569; display:block;">Bolsa / Método</label>
-              <select id="tr-mov-wallet" class="form-select" style="width:100%; font-size:0.77rem; font-weight:700;">
+              <select id="tr-mov-wallet" class="form-select" onchange="toggleTreasuryFormExtras()" style="width:100%; font-size:0.77rem; font-weight:700;">
                 <option value="efectivo">💵 Efectivo</option>
                 <option value="banco">🏦 Transferencia / Banco</option>
                 <option value="tarjeta">💳 Con Tarjeta Crédito</option>
               </select>
+              <select id="tr-mov-card-id" class="form-select" style="display:none; width:100%; font-size:0.73rem; margin-top:0.25rem; font-weight:700; border-color:#f59e0b; background:#fffbeb;"></select>
             </div>
             <div>
               <label style="font-size:0.69rem; font-weight:700; color:#475569; display:block;">Categoría</label>
@@ -7080,6 +7090,44 @@ CLABE: 722969010514249300</textarea>
         <div class="modal-footer" style="padding:0.8rem 1.1rem; display:flex; justify-content:flex-end; gap:0.5rem; background:#f8fafc;">
           <button type="button" class="btn btn-outline" onclick="closeModal('modal-treasury-config')">Cancelar</button>
           <button type="submit" class="btn btn-primary" style="background:#047857; border-color:#047857; font-weight:800;">💾 Guardar Configuración</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ARQUEO / CUADRE REAL DE CAJA Y BANCO -->
+  <div class="modal-backdrop no-print" id="modal-treasury-audit">
+    <div class="modal-box" style="max-width:480px; background:#ffffff; border-radius:14px; overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#0f766e,#0d9488); color:#ffffff;">
+        <div>
+          <h3 style="color:#ffffff; margin:0; font-size:1.05rem;">🔍 Arqueo Real (Efectivo y Banco)</h3>
+          <div style="font-size:0.74rem; color:#ccfbf1;">Compara lo que marca el sistema contra lo que realmente tienes hoy</div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('modal-treasury-audit')" style="color:#ffffff;">✕</button>
+      </div>
+      <form onsubmit="saveTreasuryAuditModal(event)" style="margin:0;">
+        <div class="modal-body" style="padding:1.1rem; display:flex; flex-direction:column; gap:0.8rem;">
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; padding:0.7rem;">
+            <div style="display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:0.35rem;">
+              <span>💵 Según sistema (Efectivo):</span><strong id="tr-aud-sys-cash">$0.00</strong>
+            </div>
+            <label style="font-size:0.74rem; font-weight:700; color:#334155;">Efectivo real que contaste en cartera/caja:</label>
+            <input type="number" id="tr-aud-real-cash" class="form-input" step="0.01" oninput="updateTreasuryAuditDiff()" style="width:100%; font-weight:900; margin-top:0.2rem;">
+            <div id="tr-aud-diff-cash" style="font-size:0.74rem; font-weight:800; margin-top:0.25rem;"></div>
+          </div>
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; padding:0.7rem;">
+            <div style="display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:0.35rem;">
+              <span>🏦 Según sistema (Banco/MP):</span><strong id="tr-aud-sys-bank">$0.00</strong>
+            </div>
+            <label style="font-size:0.74rem; font-weight:700; color:#334155;">Saldo real en tus apps bancarias / Mercado Pago:</label>
+            <input type="number" id="tr-aud-real-bank" class="form-input" step="0.01" oninput="updateTreasuryAuditDiff()" style="width:100%; font-weight:900; margin-top:0.2rem;">
+            <div id="tr-aud-diff-bank" style="font-size:0.74rem; font-weight:800; margin-top:0.25rem;"></div>
+          </div>
+          <div style="font-size:0.74rem; color:#475569;">Si hay diferencia (ej. un gasto hormiga sin anotar o comisión bancaria), al guardar se crea un movimiento de ajuste exacto para cuadrar hoy.</div>
+        </div>
+        <div class="modal-footer" style="padding:0.8rem 1.1rem; display:flex; justify-content:flex-end; gap:0.5rem; background:#f8fafc;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modal-treasury-audit')">Cancelar</button>
+          <button type="submit" class="btn btn-primary" style="background:#0f766e; border-color:#0f766e; font-weight:800;">✅ Cuadrar Saldos</button>
         </div>
       </form>
     </div>
@@ -10251,7 +10299,8 @@ function updateDashboardKPIs() { renderDashboard(); }
 
     function renderDashboard() {
       const root = document.getElementById('dash-root'); if (!root) return;
-      const today = new Date().toISOString().slice(0, 10), m = dashMetrics(quotesHistory, today), E = escapeHtml;
+      const _now = new Date();
+      const today = `${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-${String(_now.getDate()).padStart(2, '0')}`, m = dashMetrics(quotesHistory, today), E = escapeHtml;
       const kpi = (t, v, sub, color) => '<div class="dash-kpi"><div class="t">' + t + '</div><div class="v"' + (color ? ' style="color:' + color + ';"' : '') + '>' + v + '</div><div class="s">' + sub + '</div></div>';
       const maxM = Math.max(1, ...m.monthly.map(x => Math.max(x.quoted, x.won)));
       const maxS = Math.max(1, ...m.stages.map(x => x.amt));
@@ -10281,6 +10330,9 @@ function updateDashboardKPIs() { renderDashboard(); }
       const netCashFlow = round2(prjCobrado - cxp.paidAmount);
       const netResult = round2(prjSub - cxp.totalAmount);
       const trLed = typeof computeTreasuryLedger === 'function' ? computeTreasuryLedger() : { cashBal: 0, bankBal: 0, savingsBal: 0 };
+      const trUpcomingDues = (typeof financeRecords !== 'undefined' && Array.isArray(financeRecords))
+        ? financeRecords.filter(r => r && r.kind === 'obl' && typeof computeObligationMeta === 'function' && computeObligationMeta(r).diffDays <= 5).length
+        : 0;
       const flowAuditFindings = typeof computeTraceabilityFindings === 'function' ? computeTraceabilityFindings() : [];
 
       const flowchartHtml =
@@ -10344,7 +10396,7 @@ function updateDashboardKPIs() { renderDashboard(); }
             '<div class="flow-node" style="border-color:#0284c7; background:linear-gradient(180deg,#f0f9ff 0%,#ffffff 55px);">' +
               '<div class="flow-node-title" style="color:#0369a1;"><span>4. Tesorería &amp; Neto</span><span>Real</span></div>' +
               '<div class="flow-node-val" style="color:' + (netResult >= 0 ? '#15803d' : '#dc2626') + ';">' + dashFmt(netResult) + '</div>' +
-              '<div class="flow-node-sub">💵 Efec: <b>' + dashFmt(trLed.cashBal) + '</b> · 🏦 Banco: <b>' + dashFmt(trLed.bankBal) + '</b><br>🛡️ Ahorro: <b>' + dashFmt(trLed.savingsBal) + '</b></div>' +
+              '<div class="flow-node-sub">💵 Efec: <b>' + dashFmt(trLed.cashBal) + '</b> · 🏦 Banco: <b>' + dashFmt(trLed.bankBal) + '</b><br>🛡️ Ahorro: <b>' + dashFmt(trLed.savingsBal) + '</b>' + (trUpcomingDues ? ' · <span style="color:#b45309;font-weight:800;">🔔 ' + trUpcomingDues + ' pago(s) próx.</span>' : '') + '</div>' +
               '<div class="flow-node-actions">' +
                 '<button type="button" class="btn btn-outline btn-sm" onclick="switchTab(\'treasury\')" style="font-size:0.7rem; padding:0.2rem 0.45rem; color:#065f46; border-color:#86efac; font-weight:800;">💵 Flujo y Tarjetas</button>' +
                 '<button type="button" class="btn btn-primary btn-sm" onclick="runDashboardAIBrief()" style="font-size:0.7rem; padding:0.2rem 0.45rem; background:#4f46e5; border-color:#4f46e5;">✨ IA</button>' +
@@ -19117,16 +19169,14 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
     }
     function openPublicPortalAccessModal() {
       const m = document.getElementById('modal-public-portal-access');
-      const err = document.getElementById('pub-portal-err');
       const rec = document.getElementById('pub-portal-recent-orders');
-      if (err) err.style.display = 'none';
       if (rec) {
         let orders = [];
         try { orders = JSON.parse(localStorage.getItem('gaso_public_shop_orders_v1') || '[]') || []; } catch (e) {}
         if (orders.length) {
           rec.style.display = 'block';
           rec.innerHTML = `<div style="font-size:0.74rem; font-weight:800; color:#023e8a; margin-bottom:0.35rem;">📦 Pedidos recientes en este dispositivo:</div>` +
-            orders.slice(0, 3).map(o => `<div style="display:flex; justify-content:space-between; align-items:center; font-size:0.76rem; background:#f8fafc; border:1px solid #cbd5e1; border-radius:7px; padding:0.4rem 0.55rem; margin-bottom:0.3rem;"><span><strong>${escapeHtml(o.folioCode)}</strong> · NIP: <code>${escapeHtml(o.portalPin || '-')}</code></span><a href="${escapeHtml(o.portalUrl)}" style="color:#0284c7; font-weight:800; text-decoration:none;">Abrir →</a></div>`).join('');
+            orders.slice(0, 3).map(o => `<div style="display:flex; justify-content:space-between; align-items:center; font-size:0.76rem; background:#f8fafc; border:1px solid #cbd5e1; border-radius:7px; padding:0.4rem 0.55rem; margin-bottom:0.3rem;"><span><strong>${escapeHtml(o.folioCode)}</strong></span><a href="/cuenta" style="color:#0284c7; font-weight:800; text-decoration:none;">Ver en Mi Cuenta →</a></div>`).join('');
         } else {
           rec.style.display = 'none';
         }
@@ -19141,7 +19191,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       if (m) m.style.display = 'none';
     }
     function switchPubPortalTab(tab) {
-      const map = { login: 'pub-pa-login-form', reg: 'pub-pa-reg-form', link: 'pub-pa-link-form' };
+      const map = { login: 'pub-pa-login-form', reg: 'pub-pa-reg-form' };
       Object.keys(map).forEach(k => {
         const b = document.getElementById('pub-pa-tab-' + k);
         if (b) {
@@ -19149,7 +19199,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           b.classList.toggle('btn-outline', k !== tab);
         }
         const f = document.getElementById(map[k]);
-        if (f) f.style.display = k === tab ? (k === 'link' ? 'block' : 'flex') : 'none';
+        if (f) f.style.display = k === tab ? 'flex' : 'none';
       });
     }
     async function submitPublicClientLogin(e) {
@@ -20859,32 +20909,49 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       renderTreasuryView();
     }
 
+    function localIsoDate(d = new Date()) {
+      const dt = d instanceof Date ? d : new Date(d);
+      if (isNaN(dt.getTime())) return localIsoDate(new Date());
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
     function getTreasuryDateRange(period) {
       const now = new Date();
-      const iso = d => {
-        const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), da = String(d.getDate()).padStart(2, '0');
-        return `${y}-${m}-${da}`;
-      };
-      const todayStr = iso(now);
+      const todayStr = localIsoDate(now);
       if (period === 'today') return { start: todayStr, end: todayStr, label: 'Hoy' };
       if (period === 'week') {
         const day = now.getDay();
         const diffToMon = (day === 0 ? -6 : 1 - day);
         const mon = new Date(now); mon.setDate(now.getDate() + diffToMon);
         const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
-        return { start: iso(mon), end: iso(sun), label: 'Esta Semana' };
+        return { start: localIsoDate(mon), end: localIsoDate(sun), label: 'Esta Semana' };
       }
       if (period === 'quincena') {
         const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
         const s = d <= 15 ? new Date(y, m, 1) : new Date(y, m, 16);
         const e = d <= 15 ? new Date(y, m, 15) : new Date(y, m + 1, 0);
-        return { start: iso(s), end: iso(e), label: d <= 15 ? '1ra Quincena' : '2da Quincena' };
+        return { start: localIsoDate(s), end: localIsoDate(e), label: d <= 15 ? '1ra Quincena' : '2da Quincena' };
       }
       if (period === 'month') {
         const y = now.getFullYear(), m = now.getMonth();
-        return { start: iso(new Date(y, m, 1)), end: iso(new Date(y, m + 1, 0)), label: 'Este Mes' };
+        return { start: localIsoDate(new Date(y, m, 1)), end: localIsoDate(new Date(y, m + 1, 0)), label: 'Este Mes' };
       }
       return { start: '0000-00-00', end: '9999-12-31', label: 'Histórico Total' };
+    }
+
+    function toggleTreasuryFormExtras() {
+      const type = document.getElementById('tr-mov-type')?.value || '';
+      const wSel = document.getElementById('tr-mov-wallet');
+      const cardSel = document.getElementById('tr-mov-card-id');
+      if (type === 'traspaso_banco' && wSel) wSel.value = 'efectivo';
+      else if (type === 'traspaso_efectivo' && wSel) wSel.value = 'banco';
+      if (!cardSel || !wSel) return;
+      const showCard = wSel.value === 'tarjeta' && type !== 'traspaso_banco' && type !== 'traspaso_efectivo' && type !== 'ingreso';
+      if (!showCard) { cardSel.style.display = 'none'; return; }
+      const cards = (financeRecords || []).filter(r => r && r.kind === 'obl');
+      cardSel.innerHTML = `<option value="">💳 Seleccionar tarjeta (opcional)...</option>` +
+        cards.map(c => `<option value="${escPrj(c.id)}">${escPrj(c.name)}</option>`).join('');
+      cardSel.style.display = 'block';
     }
 
     function computeTreasuryLedger() {
@@ -20898,7 +20965,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       (projectsHistory || []).forEach(p => {
         if (!p || p.status === 'Cancelado') return;
         const folio = typeof getProjectDisplayFolio === 'function' ? getProjectDisplayFolio(p) : ('N.º ' + (p.folioNum || ''));
-        (Array.isArray(p.payments) ? p.payments : []).forEach((pay, idx) => {
+        (Array.isArray(p.payments) ? p.payments : []).forEach((pay) => {
           const amt = parseFloat(pay.amount) || 0;
           if (amt <= 0) return;
           const w = inferPaymentWallet(pay);
@@ -20944,13 +21011,16 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         });
       }
 
-      // 3. Movimientos diarios / personales / tarjetas / ahorro (financeRecords kind === 'mov')
+      // 3. Movimientos diarios, traspasos internos, tarjetas y ahorro (financeRecords kind === 'mov')
       const movLabels = {
         hormiga: '🍔 Comida / Gustito',
         corriente: '🏠 Gasto Corriente',
         sueldo: '👤 Mi Sueldo / Retiro',
         tarjeta: '💳 Pago Tarjeta / Crédito',
         ahorro: '🛡️ Depósito Ahorro',
+        retiro_ahorro: '🛟 Retiro de Ahorro',
+        traspaso_banco: '🔄 Depósito Efec → Banco',
+        traspaso_efectivo: '🏧 Retiro Banco → Efec',
         negocio_gasto: '🔧 Gasto Negocio',
         ingreso: '➕ Ingreso Extra'
       };
@@ -20958,27 +21028,57 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         const amt = parseFloat(mov.amount) || 0;
         if (amt <= 0) return;
         const w = mov.wallet || 'efectivo';
-        const isInc = mov.type === 'ingreso';
-        if (isInc) {
+        const tp = mov.type || 'hormiga';
+        let sign = -1;
+        let isTransfer = false;
+        let wLabel = w === 'efectivo' ? '💵 Efectivo' : (w === 'tarjeta' ? '💳 Tarjeta' : '🏦 Banco');
+
+        if (tp === 'traspaso_banco') {
+          cashBal -= amt;
+          bankBal += amt;
+          sign = 0;
+          isTransfer = true;
+          wLabel = '💵 → 🏦 Traspaso';
+        } else if (tp === 'traspaso_efectivo') {
+          bankBal -= amt;
+          cashBal += amt;
+          sign = 0;
+          isTransfer = true;
+          wLabel = '🏦 → 💵 Traspaso';
+        } else if (tp === 'retiro_ahorro') {
+          savingsBal -= amt;
+          if (w === 'efectivo') cashBal += amt;
+          else bankBal += amt;
+          sign = 0;
+          isTransfer = true;
+          wLabel = w === 'efectivo' ? '🛡️ → 💵 Ahorro' : '🛡️ → 🏦 Ahorro';
+        } else if (tp === 'ingreso') {
           if (w === 'efectivo') cashBal += amt;
           else if (w === 'banco') bankBal += amt;
+          sign = 1;
         } else {
           if (w === 'efectivo') cashBal -= amt;
           else if (w === 'banco') bankBal -= amt;
-          if (mov.type === 'ahorro') savingsBal += amt;
+          if (tp === 'ahorro') {
+            savingsBal += amt;
+            isTransfer = true;
+          }
+          sign = -1;
         }
+
         timeline.push({
           source: 'mov',
           id: mov.id,
           date: mov.date || '',
-          type: mov.type || 'hormiga',
-          typeLabel: movLabels[mov.type] || 'Movimiento',
+          type: tp,
+          typeLabel: movLabels[tp] || 'Movimiento',
           wallet: w,
-          walletLabel: w === 'efectivo' ? '💵 Efectivo' : (w === 'tarjeta' ? '💳 Tarjeta' : '🏦 Banco'),
+          walletLabel: wLabel,
           category: mov.category || 'General',
           concept: mov.concept || '',
           amount: amt,
-          sign: isInc ? 1 : -1
+          sign,
+          isTransfer
         });
       });
 
@@ -20994,31 +21094,30 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
     }
 
     function computeNextDueDate(obl) {
-      const baseStr = obl.nextDueDate || new Date().toISOString().slice(0, 10);
+      const baseStr = obl.nextDueDate || localIsoDate();
       const base = new Date(baseStr + 'T12:00:00');
-      if (isNaN(base.getTime())) return new Date().toISOString().slice(0, 10);
-      const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      if (obl.freq === 'semanal') { base.setDate(base.getDate() + 7); return iso(base); }
-      if (obl.freq === 'catorcenal') { base.setDate(base.getDate() + 14); return iso(base); }
+      if (isNaN(base.getTime())) return localIsoDate();
+      if (obl.freq === 'semanal') { base.setDate(base.getDate() + 7); return localIsoDate(base); }
+      if (obl.freq === 'catorcenal') { base.setDate(base.getDate() + 14); return localIsoDate(base); }
       if (obl.freq === 'quincenal') {
         const y = base.getFullYear(), m = base.getMonth(), d = base.getDate();
-        if (d < 15) return iso(new Date(y, m, 15));
+        if (d < 15) return localIsoDate(new Date(y, m, 15));
         const lastDay = new Date(y, m + 1, 0).getDate();
-        if (d < lastDay) return iso(new Date(y, m, lastDay));
-        return iso(new Date(y, m + 1, 15));
+        if (d < lastDay) return localIsoDate(new Date(y, m, lastDay));
+        return localIsoDate(new Date(y, m + 1, 15));
       }
       // mensual / tarjeta_mensual
       const targetDay = parseInt(obl.payDay, 10) || base.getDate();
       const nextMonth = new Date(base.getFullYear(), base.getMonth() + 1, 1, 12);
       const maxD = new Date(nextMonth.getFullYear(), nextMonth.getMonth() + 1, 0).getDate();
       nextMonth.setDate(Math.min(targetDay, maxD));
-      return iso(nextMonth);
+      return localIsoDate(nextMonth);
     }
 
     function computeObligationMeta(obl) {
       const today = new Date();
       today.setHours(12, 0, 0, 0);
-      const due = new Date((obl.nextDueDate || new Date().toISOString().slice(0, 10)) + 'T12:00:00');
+      const due = new Date((obl.nextDueDate || localIsoDate()) + 'T12:00:00');
       const diffDays = Math.round((due.getTime() - today.getTime()) / 86400000);
       let urgency = 'ok';
       let badge = `En ${diffDays} días`;
@@ -21039,15 +21138,109 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       return { diffDays, urgency, badge, cutoffMsg };
     }
 
+    function renderTreasuryAnalytics(ctx) {
+      const box = document.getElementById('treasury-analytics-box');
+      if (!box) return;
+      const items = ctx.periodItems || [];
+      const totalOut = round2(ctx.perBizOut + ctx.perTarjeta + ctx.perCorriente + ctx.perHormiga + ctx.perSueldo);
+      const baseDen = Math.max(1, ctx.perIn > 0 ? ctx.perIn : totalOut);
+
+      const buckets = [
+        { lbl: 'Operación GASO / CxP', val: ctx.perBizOut, color: '#7e22ce' },
+        { lbl: 'Tarjetas y Créditos', val: ctx.perTarjeta, color: '#d97706' },
+        { lbl: 'Gastos Corrientes', val: ctx.perCorriente, color: '#0284c7' },
+        { lbl: 'Comida / Gustitos (Hormiga)', val: ctx.perHormiga, color: '#dc2626' },
+        { lbl: 'Tu Sueldo / Retiros', val: ctx.perSueldo, color: '#0f766e' },
+        { lbl: 'Apartado a Ahorro', val: ctx.perAhorro, color: '#16a34a' }
+      ];
+
+      // Flujo últimos 7 días (Ingresos vs Salidas reales, sin traspasos internos)
+      const days = [];
+      const now = new Date();
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const iso = localIsoDate(d);
+        const lbl = d.toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric' });
+        days.push({ iso, lbl, inc: 0, out: 0 });
+      }
+      const dayMap = {};
+      days.forEach(d => { dayMap[d.iso] = d; });
+      (ctx.led.timeline || []).forEach(t => {
+        if (!t || t.isTransfer || t.sign === 0) return;
+        const slot = dayMap[t.date];
+        if (!slot) return;
+        if (t.sign > 0) slot.inc += t.amount;
+        else slot.out += t.amount;
+      });
+      const maxDay = Math.max(100, ...days.map(d => Math.max(d.inc, d.out)));
+
+      const hormigaPct = ctx.perIn > 0 ? Math.round((ctx.perHormiga / ctx.perIn) * 100) : 0;
+      const savePct = ctx.perIn > 0 ? Math.round((ctx.perAhorro / ctx.perIn) * 100) : 0;
+      const semaforo = ctx.perIn <= 0
+        ? { bg: '#f8fafc', bd: '#cbd5e1', col: '#475569', msg: 'Registra cobros o movimientos para medir tu pulso semanal.' }
+        : (hormigaPct > 18
+            ? { bg: '#fef2f2', bd: '#fca5a5', col: '#991b1b', msg: `🚨 Alerta hormiga: Comida/gustitos absorbe ${hormigaPct}% de tus ingresos (${fmtMXN(ctx.perHormiga)}). Meta saludable: < 15%.` }
+            : (savePct >= 10
+                ? { bg: '#ecfdf5', bd: '#86efac', col: '#065f46', msg: `🟢 Excelente disciplina: Hormiga en ${hormigaPct}% y ahorro efectivo del ${savePct}% en el periodo.` }
+                : { bg: '#fffbeb', bd: '#fcd34d', col: '#92400e', msg: `🟡 Margen sano (hormiga ${hormigaPct}%), pero tu ahorro apartado va en ${savePct}%. Usa el botón "Apartar Ahorro Sugerido" arriba.` }));
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+          <div>
+            <h3 style="margin:0; font-size:0.98rem; color:#0f172a;">📈 Radiografía Financiera (${escPrj(ctx.range.label)}) y Últimos 7 Días</h3>
+            <div style="font-size:0.73rem; color:#64748b;">Control visual sin traspasos internos duplicados · Cargado con tarjeta de crédito en periodo: <b>${fmtMXN(ctx.perCardCharge)}</b></div>
+          </div>
+          <div style="background:${semaforo.bg}; border:1px solid ${semaforo.bd}; color:${semaforo.col}; border-radius:8px; padding:0.35rem 0.65rem; font-size:0.74rem; font-weight:800;">
+            ${semaforo.msg}
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:1rem;">
+          <div>
+            <div style="font-size:0.76rem; font-weight:800; color:#334155; margin-bottom:0.45rem;">📊 Ingresos (verde) vs Salidas (rojo) — 7 días</div>
+            <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:0.35rem; align-items:end; height:128px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:0.6rem 0.45rem 0.4rem;">
+              ${days.map(d => {
+                const hIn = Math.max(d.inc > 0 ? 6 : 2, Math.round((d.inc / maxDay) * 84));
+                const hOut = Math.max(d.out > 0 ? 6 : 2, Math.round((d.out / maxDay) * 84));
+                return `<div style="display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;" title="${escPrj(d.lbl)}: +${fmtMXN(d.inc)} / -${fmtMXN(d.out)}">
+                  <div style="display:flex; gap:2px; align-items:flex-end; height:88px;">
+                    <div style="width:10px; height:${hIn}px; background:#16a34a; border-radius:3px 3px 0 0;"></div>
+                    <div style="width:10px; height:${hOut}px; background:#ef4444; border-radius:3px 3px 0 0;"></div>
+                  </div>
+                  <div style="font-size:0.62rem; color:#475569; font-weight:700; margin-top:4px; text-align:center; white-space:nowrap;">${escPrj(d.lbl)}</div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+          <div>
+            <div style="font-size:0.76rem; font-weight:800; color:#334155; margin-bottom:0.45rem;">🧭 En qué se repartió tu flujo (${items.length} mov.)</div>
+            <div style="display:flex; flex-direction:column; gap:0.38rem;">
+              ${buckets.map(b => {
+                const pct = Math.min(100, Math.round((b.val / baseDen) * 100));
+                return `<div>
+                  <div style="display:flex; justify-content:space-between; font-size:0.73rem; font-weight:700; color:#334155;">
+                    <span>${b.lbl}</span><span>${fmtMXN(b.val)} (${pct}%)</span>
+                  </div>
+                  <div style="height:7px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-top:2px;">
+                    <div style="height:100%; width:${pct}%; background:${b.color}; border-radius:999px;"></div>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
     function renderTreasuryView() {
       const wGrid = document.getElementById('treasury-wallets-grid');
       if (!wGrid) return;
       const dateEl = document.getElementById('tr-mov-date');
-      if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
+      if (dateEl && !dateEl.value) dateEl.value = localIsoDate();
+      toggleTreasuryFormExtras();
 
       const led = computeTreasuryLedger();
       const obligations = (financeRecords || []).filter(r => r && r.kind === 'obl');
-      let totalDebt = 0, due15Days = 0, dueCorriente15 = 0;
+      let totalDebt = 0, due15Days = 0;
       const urgentAlerts = [];
       obligations.forEach(o => {
         const inst = parseFloat(o.installment) || 0;
@@ -21057,7 +21250,6 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         const meta = computeObligationMeta(o);
         if (meta.diffDays <= 15) {
           due15Days += inst;
-          if (o.freq === 'mensual' && !/tarjeta|coppel|didi|nova|kueski|credito|crédito/i.test(o.name || '')) dueCorriente15 += inst;
           urgentAlerts.push({ o, meta });
         } else if (meta.cutoffMsg && (meta.cutoffMsg.includes('CORTE') || meta.cutoffMsg.includes('Corte en'))) {
           urgentAlerts.push({ o, meta });
@@ -21088,22 +21280,27 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           <div class="prj-kpi-sub">Apartado fuera de gasto diario · Deuda créd.: ${fmtMXN(totalDebt)}</div>
         </div>`;
 
-      // Periodo filtrado
       const range = getTreasuryDateRange(currentTreasuryPeriod);
-      const periodItems = led.timeline.filter(t => t.date >= range.start && t.date <= range.end);
-      let perIn = 0, perBizOut = 0, perHormiga = 0, perCorriente = 0, perTarjeta = 0, perSueldo = 0, perAhorro = 0;
+      const walletFilter = document.getElementById('tr-wallet-filter')?.value || 'all';
+      const periodItems = led.timeline.filter(t => t.date >= range.start && t.date <= range.end && (walletFilter === 'all' || t.wallet === walletFilter));
+      let perIn = 0, perBizOut = 0, perHormiga = 0, perCorriente = 0, perTarjeta = 0, perSueldo = 0, perAhorro = 0, perCardCharge = 0;
       periodItems.forEach(t => {
+        if (t.isTransfer || t.sign === 0) {
+          if (t.type === 'ahorro') perAhorro += t.amount;
+          return;
+        }
+        if (t.wallet === 'tarjeta' && t.sign < 0) perCardCharge += t.amount;
         if (t.sign > 0) perIn += t.amount;
         else if (t.type === 'hormiga') perHormiga += t.amount;
         else if (t.type === 'corriente') perCorriente += t.amount;
         else if (t.type === 'tarjeta') perTarjeta += t.amount;
         else if (t.type === 'sueldo') perSueldo += t.amount;
-        else if (t.type === 'ahorro') perAhorro += t.amount;
         else perBizOut += t.amount;
       });
 
-      // Render Guía "Te llevo de la mano"
-      renderTreasuryGuide({ led, range, perIn, perBizOut, perHormiga, perCorriente, perTarjeta, perSueldo, due15Days, cxpPending });
+      const guideCtx = { cfg: led.cfg, led, range, periodItems, perIn, perBizOut, perHormiga, perCorriente, perTarjeta, perSueldo, perAhorro, perCardCharge, due15Days, cxpPending };
+      renderTreasuryGuide(guideCtx);
+      renderTreasuryAnalytics(guideCtx);
 
       // Render Alertas & Lista de Obligaciones (Tarjetas / Quincenas)
       const alertsEl = document.getElementById('treasury-obligations-alerts');
@@ -21167,18 +21364,133 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         if (!periodItems.length) {
           tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:1.5rem; color:#64748b;">Sin movimientos en <strong>${escPrj(range.label)}</strong>. Usa "+ Anotar" o registra abonos en Proyectos.</td></tr>`;
         } else {
-          tbody.innerHTML = periodItems.map(t => `
+          tbody.innerHTML = periodItems.map(t => {
+            const amtColor = t.isTransfer ? '#475569' : (t.sign > 0 ? '#15803d' : '#b91c1c');
+            const amtPrefix = t.sign === 0 ? '⇄ ' : (t.sign > 0 ? '+' : '-');
+            return `
             <tr>
               <td style="white-space:nowrap;">${escPrj(t.date || '-')}</td>
               <td><span style="font-weight:700;">${escPrj(t.typeLabel)}</span></td>
               <td>${escPrj(t.walletLabel)}</td>
               <td style="font-size:0.74rem; color:#475569;">${escPrj(t.category)}</td>
               <td>${escPrj(t.concept)}</td>
-              <td style="text-align:right; font-weight:900; color:${t.sign > 0 ? '#15803d' : '#b91c1c'};">${t.sign > 0 ? '+' : '-'}${fmtMXN(t.amount)}</td>
+              <td style="text-align:right; font-weight:900; color:${amtColor};">${amtPrefix}${fmtMXN(t.amount)}</td>
               <td style="text-align:center;">${t.source === 'mov' ? `<button type="button" class="btn btn-outline btn-sm" onclick="deleteTreasuryMovement('${escPrj(t.id)}')" style="padding:0.15rem 0.38rem; color:#dc2626; font-size:0.7rem;" title="Eliminar movimiento">✕</button>` : (t.projectId ? `<button type="button" class="btn btn-outline btn-sm" onclick="switchTab('projects'); openProjectDetail('${escPrj(t.projectId)}')" style="padding:0.15rem 0.38rem; font-size:0.7rem;" title="Ver en Proyecto">📂</button>` : '—')}</td>
-            </tr>`).join('');
+            </tr>`;
+          }).join('');
         }
       }
+    }
+
+    function applySuggestedSavingsNow(amount) {
+      const amt = round2(parseFloat(amount) || 0);
+      if (!(amt > 0)) return;
+      const led = computeTreasuryLedger();
+      const wallet = led.bankBal >= amt ? 'banco' : 'efectivo';
+      if (!confirm(`¿Apartar ${fmtMXN(amt)} al Fondo de Ahorro Blindado descontando de ${wallet === 'banco' ? 'Banco / MP' : 'Caja Efectivo'}?`)) return;
+      financeRecords.unshift({
+        id: 'mov-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        kind: 'mov',
+        date: localIsoDate(),
+        type: 'ahorro',
+        wallet,
+        category: 'Ahorro Sugerido',
+        concept: 'Apartado automático según regla de salud financiera',
+        amount: amt,
+        _u: Date.now()
+      });
+      persistFinanceRecords();
+      renderTreasuryView();
+      showToast(`🛡️ ${fmtMXN(amt)} apartados en tu Fondo de Ahorro.`);
+    }
+
+    function openTreasuryAuditModal() {
+      const led = computeTreasuryLedger();
+      document.getElementById('tr-aud-sys-cash').textContent = fmtMXN(led.cashBal);
+      document.getElementById('tr-aud-sys-bank').textContent = fmtMXN(led.bankBal);
+      document.getElementById('tr-aud-real-cash').value = led.cashBal;
+      document.getElementById('tr-aud-real-bank').value = led.bankBal;
+      updateTreasuryAuditDiff();
+      openModal('modal-treasury-audit');
+    }
+
+    function updateTreasuryAuditDiff() {
+      const led = computeTreasuryLedger();
+      const rc = parseFloat(document.getElementById('tr-aud-real-cash')?.value);
+      const rb = parseFloat(document.getElementById('tr-aud-real-bank')?.value);
+      const dC = isNaN(rc) ? 0 : round2(rc - led.cashBal);
+      const dB = isNaN(rb) ? 0 : round2(rb - led.bankBal);
+      const elC = document.getElementById('tr-aud-diff-cash');
+      const elB = document.getElementById('tr-aud-diff-bank');
+      if (elC) {
+        elC.textContent = dC === 0 ? '✅ Cuadra exacto' : (dC > 0 ? `Sobrante: +${fmtMXN(dC)}` : `Faltante / gasto sin anotar: ${fmtMXN(dC)}`);
+        elC.style.color = dC === 0 ? '#15803d' : (dC > 0 ? '#0284c7' : '#dc2626');
+      }
+      if (elB) {
+        elB.textContent = dB === 0 ? '✅ Cuadra exacto' : (dB > 0 ? `Sobrante: +${fmtMXN(dB)}` : `Faltante / comisión sin anotar: ${fmtMXN(dB)}`);
+        elB.style.color = dB === 0 ? '#15803d' : (dB > 0 ? '#0284c7' : '#dc2626');
+      }
+    }
+
+    function saveTreasuryAuditModal(e) {
+      if (e) e.preventDefault();
+      const led = computeTreasuryLedger();
+      const rc = parseFloat(document.getElementById('tr-aud-real-cash')?.value);
+      const rb = parseFloat(document.getElementById('tr-aud-real-bank')?.value);
+      const dC = isNaN(rc) ? 0 : round2(rc - led.cashBal);
+      const dB = isNaN(rb) ? 0 : round2(rb - led.bankBal);
+      const today = localIsoDate();
+      let added = 0;
+      [
+        { diff: dC, wallet: 'efectivo', label: 'Efectivo' },
+        { diff: dB, wallet: 'banco', label: 'Banco/MP' }
+      ].forEach(item => {
+        if (Math.abs(item.diff) >= 0.01) {
+          financeRecords.unshift({
+            id: 'mov-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            kind: 'mov',
+            date: today,
+            type: item.diff > 0 ? 'ingreso' : 'hormiga',
+            wallet: item.wallet,
+            category: 'Arqueo de Caja',
+            concept: `Ajuste por arqueo real (${item.label})`,
+            amount: Math.abs(item.diff),
+            _u: Date.now()
+          });
+          added++;
+        }
+      });
+      closeModal('modal-treasury-audit');
+      if (added > 0) {
+        persistFinanceRecords();
+        renderTreasuryView();
+        showToast(`🔍 Arqueo aplicado (${added} ajuste(s) guardado(s)).`);
+      } else {
+        showToast('✅ Tus saldos ya cuadran al centavo.');
+      }
+    }
+
+    function exportTreasuryCSV() {
+      const led = computeTreasuryLedger();
+      const range = getTreasuryDateRange(currentTreasuryPeriod);
+      const rows = led.timeline.filter(t => t.date >= range.start && t.date <= range.end);
+      if (!rows.length) { showToast('Sin movimientos en este periodo para exportar.'); return; }
+      const escCsv = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const lines = [['Fecha', 'Origen/Tipo', 'Bolsa', 'Categoria', 'Concepto', 'Efecto', 'Monto'].map(escCsv).join(',')];
+      rows.forEach(t => {
+        const eff = t.sign === 0 ? 'Traspaso' : (t.sign > 0 ? 'Ingreso' : 'Salida');
+        lines.push([t.date, t.typeLabel, t.walletLabel, t.category, t.concept, eff, Number(t.amount).toFixed(2)].map(escCsv).join(','));
+      });
+      const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Tesoreria_GASO_${currentTreasuryPeriod}_${localIsoDate()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast('📥 Corte de Tesorería exportado a CSV.');
     }
 
     function renderTreasuryGuide(ctx) {
@@ -21223,6 +21535,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           <div style="display:flex; gap:0.35rem; align-items:center; flex-wrap:wrap;">
             <button type="button" class="btn btn-sm ${!treasuryGuideSimMode ? 'btn-primary' : 'btn-outline'}" onclick="treasuryGuideSimMode=false; renderTreasuryView();" style="font-size:0.74rem;">📊 Mis Cobros Reales (${fmtMXN(realGross)})</button>
             <button type="button" class="btn btn-sm ${treasuryGuideSimMode ? 'btn-primary' : 'btn-outline'}" onclick="treasuryGuideSimMode=true; renderTreasuryView();" style="font-size:0.74rem; background:${treasuryGuideSimMode ? '#047857' : ''}; border-color:#047857;">🧮 Simular Cobro (ej. $10,000)</button>
+            ${amtSave > 0 ? `<button type="button" class="btn btn-sm btn-primary" onclick="applySuggestedSavingsNow(${amtSave})" style="font-size:0.74rem; background:#7e22ce; border-color:#7e22ce; font-weight:800;">🛡️ Apartar Ahorro (${fmtMXN(amtSave)})</button>` : ''}
           </div>
         </div>
         ${treasuryGuideSimMode ? `
@@ -21274,9 +21587,12 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         return;
       }
       const lower = raw.toLowerCase();
-      const wallet = /\b(transf|transferencia|banco|tarjeta|mp|mercado|spei)\b/.test(lower) ? 'banco' : 'efectivo';
+      let wallet = /\b(transf|transferencia|banco|mp|mercado|spei)\b/.test(lower) ? 'banco' : 'efectivo';
       let type = 'hormiga', cat = 'Comida / Gustito';
-      if (/\b(cobre|cobr[eé]|ingreso|entrada|deposito|depósito|me pagaron|transfiri[oó])\b/.test(lower)) { type = 'ingreso'; cat = 'Ingreso Extra'; }
+      if (/\b(deposit|deposite|deposité|efectivo a banco|meti al banco|metí al banco)\b/.test(lower)) { type = 'traspaso_banco'; cat = 'Traspaso a Banco'; wallet = 'efectivo'; }
+      else if (/\b(saque|saqué|cajero|banco a efectivo|retire del banco|retiré del banco)\b/.test(lower)) { type = 'traspaso_efectivo'; cat = 'Retiro Efectivo'; wallet = 'banco'; }
+      else if (/\b(retir|saqu)[eé]?\s+.*ahorro\b|\bde ahorro\b/.test(lower)) { type = 'retiro_ahorro'; cat = 'Uso de Ahorro'; }
+      else if (/\b(cobre|cobr[eé]|ingreso|entrada|me pagaron|transfiri[oó])\b/.test(lower)) { type = 'ingreso'; cat = 'Ingreso Extra'; }
       else if (/\b(ahorro|guard[eé]|apart[eé])\b/.test(lower)) { type = 'ahorro'; cat = 'Ahorro'; }
       else if (/\b(didi|coppel|nova|kueski|tarjeta|credito|crédito)\b/.test(lower)) { type = 'tarjeta'; cat = 'Pago Crédito'; }
       else if (/\b(luz|agua|renta|internet|cel|telefono|teléfono|recibo|gas)\b/.test(lower)) { type = 'corriente'; cat = 'Gasto Corriente'; }
@@ -21286,34 +21602,46 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       financeRecords.unshift({
         id: 'mov-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         kind: 'mov',
-        date: new Date().toISOString().slice(0, 10),
+        date: localIsoDate(),
         type, wallet, category: cat, concept: raw, amount: round2(amount), _u: Date.now()
       });
       document.getElementById('tr-smart-input').value = '';
       persistFinanceRecords();
       renderTreasuryView();
-      showToast(`⚡ Registrado ${fmtMXN(amount)} en ${cat} (${wallet === 'efectivo' ? 'Efectivo' : 'Banco'}).`);
+      showToast(`⚡ Registrado ${fmtMXN(amount)} en ${cat}.`);
     }
 
     function submitTreasuryMovement(e) {
       if (e) e.preventDefault();
+      const type = document.getElementById('tr-mov-type').value || 'hormiga';
+      const wallet = type === 'traspaso_banco' ? 'efectivo' : (type === 'traspaso_efectivo' ? 'banco' : (document.getElementById('tr-mov-wallet').value || 'efectivo'));
+      const amount = round2(parseFloat(document.getElementById('tr-mov-amount').value) || 0);
+      const cardId = wallet === 'tarjeta' ? (document.getElementById('tr-mov-card-id')?.value || '') : '';
       const rec = {
         id: 'mov-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         kind: 'mov',
-        date: document.getElementById('tr-mov-date').value || new Date().toISOString().slice(0, 10),
-        type: document.getElementById('tr-mov-type').value || 'hormiga',
-        wallet: document.getElementById('tr-mov-wallet').value || 'efectivo',
+        date: document.getElementById('tr-mov-date').value || localIsoDate(),
+        type,
+        wallet,
+        cardId: cardId || undefined,
         category: (document.getElementById('tr-mov-cat').value || '').trim() || 'General',
         concept: (document.getElementById('tr-mov-concept').value || '').trim(),
-        amount: round2(parseFloat(document.getElementById('tr-mov-amount').value) || 0),
+        amount,
         _u: Date.now()
       };
+      if (cardId && amount > 0) {
+        const card = financeRecords.find(r => r && r.kind === 'obl' && r.id === cardId);
+        if (card) {
+          card.balance = round2((parseFloat(card.balance) || 0) + amount);
+          card._u = Date.now();
+        }
+      }
       financeRecords.unshift(rec);
       document.getElementById('tr-mov-concept').value = '';
       document.getElementById('tr-mov-amount').value = '';
       persistFinanceRecords();
       renderTreasuryView();
-      showToast('✅ Movimiento registrado.');
+      showToast(cardId ? '✅ Compra con tarjeta registrada y sumada a deuda.' : '✅ Movimiento registrado.');
     }
 
     function deleteTreasuryMovement(id) {
@@ -21347,9 +21675,9 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         const y = today.getFullYear(), m = today.getMonth(), d = today.getDate();
         if (t.freq === 'quincenal') {
           const target = d <= 15 ? new Date(y, m, 15) : new Date(y, m + 1, 0);
-          return `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}-${String(target.getDate()).padStart(2, '0')}`;
+          return localIsoDate(target);
         }
-        return today.toISOString().slice(0, 10);
+        return localIsoDate(today);
       })();
 
       document.getElementById('obl-modal-id').value = existing ? existing.id : '';
@@ -21380,7 +21708,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         wallet: document.getElementById('obl-modal-wallet').value || 'banco',
         cutoffDay: parseInt(document.getElementById('obl-modal-cutoff-day').value, 10) || null,
         payDay: parseInt(document.getElementById('obl-modal-pay-day').value, 10) || null,
-        nextDueDate: document.getElementById('obl-modal-next-due').value || new Date().toISOString().slice(0, 10),
+        nextDueDate: document.getElementById('obl-modal-next-due').value || localIsoDate(),
         notes: (document.getElementById('obl-modal-notes').value || '').trim(),
         _u: Date.now()
       };
@@ -21399,7 +21727,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       const amt = parseFloat(o.installment) || 0;
       if (!confirm(`¿Registrar pago de ${fmtMXN(amt)} a "${o.name}" desde ${o.wallet === 'efectivo' ? 'Caja Efectivo' : 'Banco / Transferencia'} y recorrer a su siguiente fecha de corte/pago?`)) return;
       const isCorriente = o.freq === 'mensual' && !/tarjeta|coppel|didi|nova|kueski|credito|crédito/i.test(o.name || '');
-      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayStr = localIsoDate();
       financeRecords.unshift({
         id: 'mov-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         kind: 'mov',
@@ -23869,6 +24197,29 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
     }
 
     /* ---- Gestión de Acceso Permanente de Clientes desde CRM (Mi Cuenta + Tienda VIP) ---- */
+    async function openCRMAccessModalForActiveProject() {
+      const p = getActiveProject();
+      if (!p || !p.clientName) { showToast('Este proyecto no tiene cliente asignado.'); return; }
+      const wantName = String(p.clientName || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+      let idx = crmClients.findIndex(c => c && String(c.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase() === wantName);
+      if (idx < 0) {
+        crmClients.push({
+          id: 'cli-' + Date.now().toString(36),
+          name: String(p.clientName || '').toUpperCase(),
+          type: 'fisica',
+          rfc: 'XAXX010101000',
+          contact: p.clientName,
+          phone: p.clientPhone || '',
+          email: '',
+          address: '',
+          _u: Date.now()
+        });
+        idx = crmClients.length - 1;
+        try { safeStorage.setItem('gaso_crm_clients', JSON.stringify(crmClients)); } catch (e) {}
+      }
+      return openCRMAccessModal(idx);
+    }
+
     async function openCRMAccessModal(idx) {
       const cli = crmClients[idx];
       if (!cli) return;

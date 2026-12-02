@@ -127,9 +127,9 @@ export async function onRequestPost(context) {
 
       let canonicalName = name.toUpperCase();
       let matchedCrm = null;
+      const wantKey = normClientKey(name);
       try {
         const { results } = await db.prepare("SELECT id, name, data FROM gaso_clients").all();
-        const wantKey = normClientKey(name);
         for (const r of (results || [])) {
           let c = null;
           try { c = JSON.parse(r.data); } catch (e) {}
@@ -141,6 +141,23 @@ export async function onRequestPost(context) {
           }
         }
       } catch (e) {}
+
+      // Si no estaba en gaso_clients (o faltaba el teléfono), buscar coincidencia en obras/cuentas previas (gaso_projects)
+      if (!matchedCrm) {
+        try {
+          const { results: pRows } = await db.prepare("SELECT client_name, data FROM gaso_projects ORDER BY folio_num DESC").all();
+          for (const pr of (pRows || [])) {
+            let p = null;
+            try { p = JSON.parse(pr.data); } catch (e) {}
+            const pName = String((p && p.clientName) || pr.client_name || "").trim();
+            const pPhone = normPhone((p && p.clientPhone) || "");
+            if ((phone && pPhone === phone) || (wantKey && normClientKey(pName) === wantKey)) {
+              if (pName) canonicalName = pName.toUpperCase();
+              break;
+            }
+          }
+        } catch (e) {}
+      }
 
       const clientKey = normClientKey(canonicalName);
       const accId = "ca-" + Date.now().toString(36) + "-" + randomHex(3);

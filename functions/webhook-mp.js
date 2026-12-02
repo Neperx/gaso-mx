@@ -52,7 +52,8 @@ function recomputeProjectServer(p) {
   const iva = p.useIva ? round2(sub * 0.16) : 0;
   const resico = p.useIva && p.useResico ? round2(sub * 0.0125) : 0;
   const prevBal = round2(parseFloat(p.prevBalanceAmount) || 0);
-  const total = round2(sub + iva - resico + prevBal);
+  const disc = round2(parseFloat(p.discountAmount) || 0);
+  const total = round2(Math.max(0, sub + iva - resico + prevBal - disc));
   let paid = 0;
   p.payments.forEach((pay) => { paid += parseFloat(pay.amount) || 0; });
   paid = round2(paid);
@@ -182,6 +183,7 @@ export async function onRequestPost(context) {
                   id: "mp-" + paymentId,
                   mpPaymentId: paymentId,
                   date: payDate,
+                  method: "Mercado Pago",
                   concept: `Pago en línea Mercado Pago${payMethod} #${paymentId}`,
                   amount: txAmount
                 });

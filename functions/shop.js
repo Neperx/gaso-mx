@@ -1,6 +1,17 @@
 import { resp, clientIp } from "../lib/session.js";
 import { loadPublicCatalog, publicDto, normSearch, normalizeTechTypos, round2 } from "../lib/shop-catalog.js";
-import { getClientSession, normClientKey, normPhone } from "../lib/client-accounts.js";
+import {
+  CLIENT_TTL_SEC,
+  ensureClientAccountTables,
+  getClientSession,
+  hashClientPin,
+  normClientKey,
+  normEmail,
+  normPhone,
+  randomHex,
+  signClientSessionToken,
+  buildClientCookie
+} from "../lib/client-accounts.js";
 import settings from "../lib/settings.js";
 
 const orderRateMap = new Map();
@@ -232,8 +243,9 @@ export async function onRequestPost(context) {
 
     const cust = body.customer && typeof body.customer === "object" ? body.customer : {};
     const name = String(cust.name || "").trim().slice(0, 140);
-    const phone = String(cust.phone || "").replace(/\D/g, "").slice(0, 14);
-    const email = String(cust.email || "").trim().slice(0, 140);
+    const phone = normPhone(cust.phone || "").slice(0, 14);
+    const email = normEmail(cust.email || "").slice(0, 140);
+    const pinReq = String(cust.pin || "").replace(/\D/g, "").slice(0, 6);
     const zone = String(cust.zone || "").trim().slice(0, 180);
     const wantsInvoice = !!cust.wantsInvoice;
     const wantsInstall = !!cust.wantsInstall;
@@ -506,8 +518,47 @@ export async function onRequestPost(context) {
         "INSERT INTO gaso_portal_links (token, client_key, client_name, pin_hash, active, expires_at) VALUES (?1, ?2, ?3, ?4, 1, 0)"
       ).bind(portalToken, clientKey, upperName, pinHash)
     ];
+
+    let createdClientAcc = null;
+    let extraHeaders = undefined;
+    if (!clientSess && pinReq.length >= 4) {
+      try {
+        await ensureClientAccountTables(db);
+        const dupAcc = await db.prepare("SELECT id FROM gaso_client_accounts WHERE phone = ?1 AND active = 1").bind(phone).first();
+        if (!dupAcc) {
+          const accId = "ca-" + now.toString(36) + "-" + randomHex(3);
+          const accPinHash = await hashClientPin(pinReq);
+          const profObj = {
+            contact: name,
+            phone,
+            email,
+            address: zone,
+            rfc: rfc || "",
+            type: isMoral ? "moral" : "fisica",
+            regimen: isMoral ? "601" : "626",
+            usoCfdi: "G03",
+            cpFiscal: ""
+          };
+          dbOps.push(
+            db.prepare(
+              `INSERT INTO gaso_client_accounts (id, client_key, client_name, phone, email, pin_hash, active, allow_account_charge, profile_json, updated_at)
+               VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1, 0, ?7, CURRENT_TIMESTAMP)`
+            ).bind(accId, clientKey, upperName, phone, email, accPinHash, JSON.stringify(profObj))
+          );
+          createdClientAcc = { id: accId, client_key: clientKey, client_name: upperName };
+        }
+      } catch (eAcc) {}
+    }
+
     await db.batch(dbOps);
 
+    if (createdClientAcc) {
+      const isHttps = new URL(context.request.url).protocol === "https:";
+      const tok = await signClientSessionToken(createdClientAcc, context.env.SESSION_SECRET || "");
+      extraHeaders = { "Set-Cookie": buildClientCookie(tok, CLIENT_TTL_SEC, isHttps) };
+    }
+
+    const hasDirectAccount = !!(clientSess || createdClientAcc);
     return resp(200, {
       ok: true,
       folioCode,
@@ -515,12 +566,13 @@ export async function onRequestPost(context) {
       ivaAmount,
       resicoAmount,
       totalAmount,
-      portalUrl: clientSess ? "/cuenta" : `/cuenta?t=${portalToken}`,
-      portalPin,
-      authenticatedAccount: !!clientSess,
+      portalUrl: "/cuenta",
+      portalPin: pinReq.length >= 4 ? pinReq : portalPin,
+      authenticatedAccount: hasDirectAccount,
+      accountCreated: !!createdClientAcc,
       mercadopagoUrl: mpCheckoutUrl,
       itemCount: resolvedItems.length
-    });
+    }, extraHeaders);
   } catch (e) {
     return resp(500, { ok: false, message: "No se pudo procesar el pedido. Contáctanos por WhatsApp." });
   }
