@@ -21163,6 +21163,101 @@ function techAnalysisPdfTextToDictamen(text) {
     return [t];
   };
 
+  // --- tablas del visor de PDF donde varias celdas caen en la misma línea ---
+  const PLAN_VERBS = /\b(Adquirir|Aplicar|Remitir|Elevar|Actualizar|Confirmar|Migrar|Sustituir|Verificar|Recapturar|Instalar|Configurar|Programar|Cotizar|Asignar|Documentar|Contratar|Reemplazar|Cambiar|Revisar|Definir|Ejecutar|Realizar|Validar|Habilitar|Renovar|Solicitar|Entregar|Respaldar|Licenciar|Ampliar)\b/i;
+  const EQUIPO_TOKEN = /\b(Facturaci[oó]n|Compras|Contabilidad|Ingenier[ií]a|Recursos Humanos|Todos|Direcci[oó]n|Almac[eé]n|Matriz|Sucursal|Servidor)\b/i;
+  const PARTS_PREFIX = /^(Licencia\s+[^.]*?\bPro|RAM\s+\S+\s+\d+\s*GB\s+\S+|SSD\s+[^.]*?NVMe|Equipo de escritorio nuevo)\b/i;
+
+  const splitPlanRow = (pieces) => {
+    const first = pieces[0] || '';
+    const mN = first.match(/^(\d+)\.\s*(.*)$/);
+    const body = ((mN ? mN[2] : first) + (pieces.length > 1 ? ' ' + pieces.slice(1).join(' ') : '')).replace(/\s+/g, ' ').trim();
+    const row = ['', '', ''];
+    const vIdx = body.search(PLAN_VERBS);
+    const head = vIdx > 0 ? body.slice(0, vIdx).trim() : body;
+    row[2] = vIdx > 0 ? body.slice(vIdx).trim() : '';
+    const e = head.match(EQUIPO_TOKEN);
+    if (e && e.index > 0) {
+      row[0] = ((mN ? mN[1] + '. ' : '') + head.slice(0, e.index).trim()).trim();
+      row[1] = head.slice(e.index).trim();
+    } else {
+      row[0] = ((mN ? mN[1] + '. ' : '') + head).trim();
+      row[1] = '';
+    }
+    return row;
+  };
+
+  const rowFromFragmentsConc = (pieces) => {
+    const row = new Array(7).fill('');
+    let col = 1;
+    const hasOpen = () => {
+      const v = String(row[col] || '');
+      return (v.match(/\(/g) || []).length > (v.match(/\)/g) || []).length;
+    };
+    const put = (t) => { row[col] = (row[col] ? row[col] + ' ' : '') + t; };
+    const SIGS = [
+      [3, /^(\d+\s*×\s*\d+(?:[.,]\d+)?\s*GB|.*\bDDR\d)/i],
+      [4, /^(No requiere|Incluida|\d+\s*licencia)/i],
+      [5, /^(OK|SSD|No visible|Verificar|Confirmar|Pendiente)\b/i],
+      [6, /^(—+|1 equipo nuevo|Pendiente)/i]
+    ];
+    pieces.forEach((raw) => {
+      let t = String(raw).trim();
+      if (!t) return;
+      const mRam = t.match(/^(\d+(?:[.,]\d+)?\s*GB(?:\s*→\s*\d+(?:[.,]\d+)?\s*GB)?)\s+(.+)$/i);
+      if (mRam && !row[2]) { row[2] = mRam[1]; col = 3; t = mRam[2]; }
+      const mDash = t.match(/^(—+|—|-)\s+(.+)$/);
+      if (mDash) {
+        let cc = 3;
+        while (cc < 7 && row[cc]) cc++;
+        if (cc < 7) { row[cc] = mDash[1]; col = Math.min(cc + 1, 6); t = mDash[2]; }
+      }
+      if (/^\(/.test(t) || hasOpen()) { put(t); return; }
+      if (/^\d+(?:[.,]\d+)?\s*GB(?:\s*→\s*\d+(?:[.,]\d+)?\s*GB)?$/i.test(t) && !row[2]) { col = 2; put(t); return; }
+      for (let k = 0; k < SIGS.length; k++) {
+        if (SIGS[k][1].test(t) && !row[SIGS[k][0]]) { col = SIGS[k][0]; put(t); return; }
+      }
+      put(t);
+    });
+    return row;
+  };
+
+  const rowFromFragmentsParts = (pieces) => {
+    const row = ['', '', '', ''];
+    let col = 1;
+    let first = true;
+    const hasOpen = () => {
+      const v = String(row[col] || '');
+      return (v.match(/\(/g) || []).length > (v.match(/\)/g) || []).length;
+    };
+    const put = (t) => { row[col] = (row[col] ? row[col] + ' ' : '') + t; };
+    pieces.forEach((raw) => {
+      let t = String(raw).trim();
+      if (!t) return;
+      if (first) {
+        first = false;
+        const mP = t.match(PARTS_PREFIX);
+        if (mP) {
+          row[0] = mP[1].trim();
+          t = t.slice(mP[0].length).trim();
+          col = 1;
+          if (!t) return;
+        } else {
+          row[0] = t;
+          col = 1;
+          return;
+        }
+      }
+      const mq = t.match(/^(\d+(?:\s*[–-]\s*\d+)?)\s+(.+)$/);
+      if (mq && /#\d/.test(mq[2]) && !row[2]) { row[2] = mq[1]; col = 3; t = mq[2]; }
+      if (/^\(/.test(t) || hasOpen()) { put(t); return; }
+      if (/^\d+\s*(?:[–-]\s*\d+)?$|^\d+\s*ó\s*\d+$/i.test(t) && !row[2]) { col = 2; put(t); return; }
+      if (/#\d/.test(t)) { col = 3; put(t); return; }
+      put(t);
+    });
+    return row;
+  };
+
   const rowFromFragments = (frags) => {
     const row = ['', '', '', '', '', '', ''];
     let col = 1;
@@ -21250,7 +21345,7 @@ function techAnalysisPdfTextToDictamen(text) {
   while (i < lines.length && !lines[i].trim()) i++;
   if (i < lines.length) {
     const t = lines[i].trim();
-    if (!isSectionH2(t) && !isSectionH3(t) && !/^alcance\s*:/i.test(t) && !headerKind(t) && t.length < 220 && !/^\d{1,3}(\s+\d{1,3})+$/.test(t)) {
+    if (!isSectionH2(t) && !isSectionH3(t) && !/^alcance\s*:/i.test(t) && !headerKind(t) && t.length < 220 && !/^\d{1,3}$/.test(t) && !/^\d{1,3}(\s+\d{1,3})+$/.test(t)) {
       out.push('<div style="font-family:Segoe UI,Arial,Helvetica,sans-serif;font-size:10px;color:#5f6773;margin:7px 0 12px">' + E(t) + '</div>');
       i++;
     }
@@ -21284,7 +21379,7 @@ function techAnalysisPdfTextToDictamen(text) {
       while (i < lines.length) {
         const n = lines[i].trim();
         if (!n || isSectionH2(n) || isSectionH3(n) || headerKind(n)) break;
-        if (/^\d{1,3}(?:\s+\d{1,3}){1,5}$/.test(n)) break;
+        if (/^\d{1,3}$/.test(n) || /^\d{1,3}(?:\s+\d{1,3}){1,5}$/.test(n)) break;
         if (/^[A-ZÁÉÍÓÚÑ0-9 ,.()\/%+-]{6,}$/.test(n) && body.length > 40) break;
         body += ' ' + n; i++;
       }
@@ -21372,7 +21467,7 @@ function techAnalysisPdfTextToDictamen(text) {
         totN++;
         if (s2.length <= 45) shortN++;
       }
-      const fragmented = kind === 'matrix' && totN > 6 && (shortN / totN) > 0.7;
+      const fragmented = kind === 'matrix' ? (totN > 6 && (shortN / totN) > 0.7) : (totN > 3);
       if (fragmented) {
         let frags = null;
         const flushRowF = () => {
@@ -21380,19 +21475,27 @@ function techAnalysisPdfTextToDictamen(text) {
           const head = frags.shift() || '';
           const mN = head.match(/^(\d{1,3})\s+(.*)$/);
           const pieces = mN ? [mN[2]].concat(frags) : [head].concat(frags);
-          const rowF = rowFromFragments(pieces);
-          if (mN) rowF[0] = mN[1];
+          const rowF = kind === 'matrix' ? rowFromFragments(pieces)
+            : (kind === 'conc' ? rowFromFragmentsConc(pieces)
+              : (kind === 'plan' ? splitPlanRow(pieces) : rowFromFragmentsParts(pieces)));
+          if (mN && kind !== 'plan') rowF[0] = mN[1];
           rows.push(rowF);
           frags = null;
         };
         while (i < lines.length) {
           const n2 = (lines[i] || '').trim();
           if (!n2) { i++; continue; }
-          if (isSectionH2(n2) || isSectionH3(n2)) break;
           if (headerKind(n2)) { i++; continue; }
-          if (/^(nota|fuente)\b/i.test(n2) || n2.length > 140) break;
+          if (!frags && /^(objetivo|memoria a adquirir|licencia so|almacenamiento|equipo nuevo|ram actual|cant\.|equipos que|equipo \/ id|especificaci)/i.test(n2)) { i++; continue; }
           const mNewRow = n2.match(/^(\d{1,3})\s+\S/);
-          if (mNewRow && parseInt(mNewRow[1], 10) === rows.length + (frags ? 2 : 1)) { flushRowF(); frags = [n2]; i++; continue; }
+          const isCapsSection = /^\d+\.\s+[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s,.:()\-]+$/.test(n2);
+          const isNewF = kind === 'plan'
+            ? (/^\d+\.\s+\S/.test(n2) && !isCapsSection)
+            : (kind === 'parts' ? (PARTS_PREFIX.test(n2) && (!frags || frags.length > 1))
+              : (!!mNewRow && parseInt(mNewRow[1], 10) === rows.length + (frags ? 2 : 1)));
+          if (isNewF) { flushRowF(); frags = [n2]; i++; continue; }
+          if (isSectionH2(n2) || isSectionH3(n2)) break;
+          if (/^(nota|fuente)\b/i.test(n2) || n2.length > 160) break;
           if (frags) { frags.push(n2); i++; continue; }
           break;
         }
