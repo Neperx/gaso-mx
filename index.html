@@ -5233,7 +5233,7 @@
             <button type="button" role="menuitem" onclick="closeActionsMenu(); openDocTracerModal()">🗂️ Abrir Historial / Documentos</button>
             <button type="button" role="menuitem" onclick="closeActionsMenu(); startNewQuote()">➕ Nueva cotización</button>
             <button type="button" role="menuitem" onclick="closeActionsMenu(); saveCurrentQuote()">💾 Guardar</button>
-            <button type="button" role="menuitem" id="btn-export-pdf-txt" onclick="closeActionsMenu(); exportQuotePDFPrint()" title="PDF con texto seleccionable (Guardar como PDF)">🖨 Descargar PDF (texto)</button>
+            <button type="button" role="menuitem" id="btn-export-pdf-txt" onclick="closeActionsMenu(); exportQuotePDFText()" title="PDF con texto seleccionable (se descarga directo)">🖨 Descargar PDF (texto)</button>
             <button type="button" role="menuitem" id="btn-export-pdf" onclick="closeActionsMenu(); exportDirectPDF()">📥 Descargar PDF</button>
             <button type="button" role="menuitem" id="btn-export-annex" onclick="closeActionsMenu(); exportAnnexPDF()">📄 PDF Anexo técnico</button>
             <button type="button" role="menuitem" id="btn-tech-analysis" onclick="closeActionsMenu(); openTechAnalysisPage()">📋 Análisis técnico</button>
@@ -25100,6 +25100,250 @@ function techAnalysisPdfTextToDictamen(text) {
       } catch (err) {
         console.error('quote pdf print', err);
         showToast('Error al exportar: ' + (err && err.message ? err.message : err));
+      } finally {
+        setTimeout(function () { if (btn) { btn.disabled = false; btn.textContent = prev; } }, 1500);
+      }
+    }
+
+    /** Lee los datos de la cotización que están en pantalla (para el PDF de texto). */
+    function quoteDataFromDom() {
+      const val = function (id) {
+        const el = document.getElementById(id);
+        if (!el) return '';
+        const v = (el.value != null && el.value !== '') ? el.value : (el.textContent || '');
+        return String(v).trim();
+      };
+      const visible = function (id) {
+        const el = document.getElementById(id);
+        if (!el) return false;
+        if (el.style && el.style.display === 'none') return false;
+        return true;
+      };
+      const items = [];
+      Array.from(document.querySelectorAll('#items-body tr')).forEach(function (tr) {
+        const conceptEl = tr.querySelector('.row-concept');
+        const concept = String(((tr.querySelector('.print-mirror-title') || {}).textContent || (conceptEl && conceptEl.value) || '')).trim();
+        const desc = String(((tr.querySelector('.print-mirror-desc') || {}).textContent || '')).trim();
+        if (!concept && !desc) return;
+        const qtyEl = tr.querySelector('.row-qty');
+        const unitSel = tr.querySelector('.row-unit');
+        const unitTxt = unitSel && unitSel.options && unitSel.selectedIndex >= 0 ? String(unitSel.options[unitSel.selectedIndex].textContent || '') : '';
+        const priceTxt = String(((tr.querySelector('.print-mirror-price') || {}).textContent || '')).trim();
+        const totalTxt = String(((tr.querySelector('.row-total') || {}).textContent || '')).trim();
+        items.push({
+          qty: String((qtyEl && qtyEl.value) || '1').trim(),
+          unit: unitTxt.split(' - ')[0].trim(),
+          concept: concept,
+          desc: desc,
+          price: priceTxt,
+          total: totalTxt
+        });
+      });
+      return {
+        folio: val('quote-number'),
+        date: val('quote-date'),
+        expiry: val('quote-expiry-date'),
+        client: {
+          name: val('client-name'),
+          rfc: val('client-rfc'),
+          address: val('client-address'),
+          contact: val('client-contact'),
+          phone: val('client-phone'),
+          email: val('client-email')
+        },
+        items: items,
+        totals: {
+          subtotal: val('subtotal-val'),
+          discount: visible('row-discount') ? val('discount-val') : '',
+          taxLabel: val('tax-label') || 'IVA',
+          tax: val('tax-val'),
+          retIsr: visible('row-ret-isr-resico') ? val('ret-isr-resico-val') : '',
+          retIva: visible('row-ret-iva') ? val('ret-iva-val') : '',
+          advance: visible('row-nv-advance') ? val('val-nv-advance') : '',
+          balance: visible('row-nv-balance') ? val('val-nv-balance') : '',
+          total: val('grand-total-val')
+        },
+        notes: val('quote-notes') || val('print-terms-mirror')
+      };
+    }
+
+    /** Maqueta la cotización en PDF de texto (GasoPDF). */
+    function quoteRenderPDF(data, meta) {
+      const M = 40;
+      const pdf = new GasoPDF({ width: 612, height: 792, margin: M });
+      const CW = pdf.W - M * 2;
+      const BOTTOM = 70;
+      let y = pdf.H - M;
+      let pageNo = 1;
+      const footer = function () {
+        pdf.line(M, 34, pdf.W - M, 34, { color: '#e2e8f0', lineWidth: 0.8 });
+        pdf.text('GASO INGENIERÍA · Cotización ' + (data.folio || '') + ' · p. ' + pageNo, M, 23, { size: 7.5, color: '#94a3b8' });
+      };
+      const newPage = function () { footer(); pdf.newPage(); pageNo += 1; y = pdf.H - M; };
+      const ensure = function (h) { if (y - h < BOTTOM) newPage(); };
+
+      if (meta.logoJpeg) { try { pdf.image(meta.logoJpeg, M, y - 34, 92, 34); } catch (e) {} }
+      pdf.text(meta.company || 'GASO INGENIERÍA', M + 102, y - 13, { size: 16, bold: true, color: '#023e8a' });
+      if (meta.tagline) pdf.text(meta.tagline, M + 102, y - 26, { size: 7.4, color: '#64748b' });
+      if (meta.contact) pdf.text(meta.contact, M + 102, y - 38, { size: 7.2, color: '#94a3b8' });
+
+      const rightX = pdf.W - M;
+      pdf.text('COTIZACIÓN', rightX - pdf.widthOf('COTIZACIÓN', 13, true), y - 13, { size: 13, bold: true, color: '#0f172a' });
+      const l1 = 'Folio: ' + (data.folio || '');
+      pdf.text(l1, rightX - pdf.widthOf(l1, 9, true), y - 28, { size: 9, bold: true, color: '#b3261e' });
+      if (data.date) {
+        const d = String(data.date).split('-').reverse().join('/');
+        const l2 = 'Fecha: ' + d;
+        pdf.text(l2, rightX - pdf.widthOf(l2, 8, false), y - 40, { size: 8, color: '#475569' });
+      }
+      if (data.expiry) {
+        const ex = /^\d{4}-\d{2}-\d{2}$/.test(String(data.expiry)) ? String(data.expiry).split('-').reverse().join('/') : String(data.expiry);
+        const l3 = 'Vigencia: ' + ex;
+        pdf.text(l3, rightX - pdf.widthOf(l3, 8, false), y - 51, { size: 8, color: '#475569' });
+      }
+      y -= 62;
+      pdf.line(M, y, pdf.W - M, y, { color: '#1f2d4a', lineWidth: 1.2 });
+      y -= 14;
+
+      const c = data.client || {};
+      pdf.text('CLIENTE', M, y, { size: 7.5, bold: true, color: '#64748b' });
+      y -= 13;
+      if (c.name) { pdf.text(c.name, M, y, { size: 10.5, bold: true, color: '#0f172a' }); y -= 12; }
+      const bits = [];
+      if (c.rfc) bits.push('RFC: ' + c.rfc);
+      if (c.contact) bits.push('Atención: ' + c.contact);
+      if (bits.length) { pdf.text(bits.join('   ·   '), M, y, { size: 8, color: '#334155' }); y -= 11; }
+      if (c.address) { y = pdf.paragraph(c.address, M, y, CW, { size: 8, color: '#334155', lineHeight: 10 }).y - 3; }
+      const cb = [c.phone, c.email].filter(Boolean).join('   ·   ');
+      if (cb) { pdf.text(cb, M, y, { size: 8, color: '#475569' }); y -= 11; }
+      y -= 8;
+
+      const cols = [
+        { w: 18, label: '#', align: 'center' },
+        { w: 34, label: 'Cant.', align: 'center' },
+        { w: 34, label: 'Unidad', align: 'center' },
+        { w: CW - 18 - 34 - 34 - 64 - 64, label: 'Descripción', align: 'left' },
+        { w: 64, label: 'P. Unitario', align: 'right' },
+        { w: 64, label: 'Importe', align: 'right' }
+      ];
+      const drawHead = function () {
+        const h = 18;
+        let x = M;
+        pdf.rect(M, y - h, CW, h, { fill: '#1f2d4a' });
+        cols.forEach(function (col) {
+          const tx = col.align === 'right' ? x + col.w - 4 - pdf.widthOf(col.label, 7.5, true)
+            : (col.align === 'center' ? x + col.w / 2 - pdf.widthOf(col.label, 7.5, true) / 2 : x + 4);
+          pdf.text(col.label, tx, y - 12, { size: 7.5, bold: true, color: '#ffffff' });
+          x += col.w;
+        });
+        y -= h;
+      };
+      drawHead();
+
+      data.items.forEach(function (it, idx) {
+        const fs = 8, fsSub = 6.8, pad = 4;
+        const descW = cols[3].w - pad * 2;
+        const hConcept = pdf.paragraphsHeight(it.concept || '', descW, { size: fs, bold: true });
+        const hDesc = it.desc ? pdf.paragraphsHeight(it.desc, descW, { size: fsSub }) : 0;
+        const rowH = Math.max(15, hConcept + hDesc + pad * 2);
+        if (y - rowH < BOTTOM) { newPage(); drawHead(); }
+        pdf.rect(M, y - rowH, CW, rowH, idx % 2 ? { fill: '#f8fafc' } : {});
+        pdf.rect(M, y - rowH, CW, rowH, { stroke: '#d6dde6', lineWidth: 0.5 });
+        let sx = M;
+        cols.forEach(function (col) { sx += col.w; if (sx < M + CW - 1) pdf.line(sx, y, sx, y - rowH, { color: '#e2e8f0', lineWidth: 0.5 }); });
+
+        const n = String(idx + 1);
+        let x = M;
+        pdf.text(n, x + cols[0].w / 2 - pdf.widthOf(n, fs, false) / 2, y - pad - fs, { size: fs, color: '#475569' });
+        x += cols[0].w;
+        pdf.text(it.qty || '', x + cols[1].w / 2 - pdf.widthOf(it.qty || '', fs, true) / 2, y - pad - fs, { size: fs, bold: true, color: '#0f172a' });
+        x += cols[1].w;
+        pdf.text(it.unit || '', x + cols[2].w / 2 - pdf.widthOf(it.unit || '', 7, false) / 2, y - pad - 7, { size: 7, color: '#475569' });
+        x += cols[2].w;
+        let ty = y - pad - fs;
+        pdf.paragraph(it.concept || '', x + pad, ty, descW, { size: fs, bold: true, color: '#0f172a', lineHeight: fs * 1.2 });
+        if (it.desc) pdf.paragraph(it.desc, x + pad, ty - hConcept - 1, descW, { size: fsSub, color: '#64748b', lineHeight: fsSub * 1.25 });
+        x += cols[3].w;
+        const priceTxt = it.price || '';
+        pdf.text(priceTxt, x + cols[4].w - 4 - pdf.widthOf(priceTxt, fs, false), y - pad - fs, { size: fs, color: '#334155' });
+        x += cols[4].w;
+        const totalTxt = it.total || '';
+        pdf.text(totalTxt, x + cols[5].w - 4 - pdf.widthOf(totalTxt, fs, true), y - pad - fs, { size: fs, bold: true, color: '#0f172a' });
+        y -= rowH;
+      });
+
+      y -= 10;
+      const rowsT = [];
+      const isZero = function (v) { return /^-?\$?\s*0([.,]00)?$/.test(String(v || '').replace(/\s/g, '')); };
+      if (data.totals.subtotal) rowsT.push(['Subtotal:', data.totals.subtotal, false]);
+      if (data.totals.discount && !isZero(data.totals.discount)) rowsT.push(['Descuento:', data.totals.discount, false]);
+      if (data.totals.tax) rowsT.push([String(data.totals.taxLabel || 'IVA').replace(/:\s*$/, '') + ':', data.totals.tax, false]);
+      if (data.totals.retIsr && !isZero(data.totals.retIsr)) rowsT.push(['(-) Ret. ISR RESICO:', data.totals.retIsr, false]);
+      if (data.totals.retIva && !isZero(data.totals.retIva)) rowsT.push(['(-) Ret. IVA:', data.totals.retIva, false]);
+      if (data.totals.advance && !isZero(data.totals.advance)) rowsT.push(['(-) Anticipo:', data.totals.advance, false]);
+      if (data.totals.total) rowsT.push(['TOTAL NETO:', data.totals.total, true]);
+      if (data.totals.balance) rowsT.push(['SALDO PENDIENTE:', data.totals.balance, true]);
+
+      const boxW = 250;
+      const boxX = pdf.W - M - boxW;
+      const boxH = rowsT.length * 15 + 12;
+      ensure(boxH + 10);
+      pdf.rect(boxX, y - boxH, boxW, boxH, { stroke: '#cbd5e1', lineWidth: 0.6 });
+      let ty2 = y - 14;
+      rowsT.forEach(function (r) {
+        const isTotal = r[2];
+        const sz = isTotal ? 9.5 : 8.5;
+        pdf.text(r[0], boxX + 8, ty2, { size: sz, bold: isTotal, color: isTotal ? '#0f172a' : '#475569' });
+        pdf.text(r[1], boxX + boxW - 8 - pdf.widthOf(r[1], sz, true), ty2, { size: sz, bold: true, color: isTotal ? '#0f172a' : '#334155' });
+        ty2 -= 15;
+      });
+      y -= boxH + 14;
+
+      const notes = String(data.notes || '').replace(/\s+/g, ' ').trim();
+      if (notes) {
+        const h = pdf.paragraphsHeight(notes, CW, { size: 7.4 });
+        ensure(h + 14);
+        pdf.text('NOTAS Y CONDICIONES', M, y, { size: 7.2, bold: true, color: '#64748b' });
+        y -= 11;
+        y = pdf.paragraph(notes, M, y, CW, { size: 7.4, color: '#475569', lineHeight: 9.5 }).y - 6;
+      }
+      return pdf;
+    }
+
+    /** Descarga la cotización en PDF con TEXTO (generador propio, sin impresora). */
+    function exportQuotePDFText() {
+      const btn = document.getElementById('btn-export-pdf-txt');
+      const prev = btn ? btn.textContent : '🖨 Descargar PDF (texto)';
+      try {
+        const data = quoteDataFromDom();
+        if (!data.items.length) { showToast('Agrega al menos una partida antes de exportar.'); return; }
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Generando…'; }
+        const meta = {
+          company: ((document.getElementById('company-name') || {}).value || 'GASO INGENIERÍA'),
+          tagline: ((document.getElementById('company-tagline') || {}).value || ''),
+          contact: [
+            ((document.getElementById('company-phone') || {}).value || ''),
+            ((document.getElementById('company-email') || {}).value || '')
+          ].filter(Boolean).join(' · '),
+          logoJpeg: techAnalysisLogoJpeg(320)
+        };
+        const pdf = quoteRenderPDF(data, meta);
+        const bytes = pdf.build();
+        const filename = ('Cotizacion_' + (data.folio || 'COT') + '_' + (data.client.name || 'CLIENTE'))
+          .replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, '_').slice(0, 90) + '.pdf';
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 8000);
+        showToast('✅ PDF de texto generado · ' + filename, 'success');
+      } catch (err) {
+        console.error('quote pdf text', err);
+        showToast('Error al generar el PDF: ' + (err && err.message ? err.message : err));
       } finally {
         setTimeout(function () { if (btn) { btn.disabled = false; btn.textContent = prev; } }, 1500);
       }
