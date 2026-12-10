@@ -5233,6 +5233,7 @@
             <button type="button" role="menuitem" onclick="closeActionsMenu(); openDocTracerModal()">🗂️ Abrir Historial / Documentos</button>
             <button type="button" role="menuitem" onclick="closeActionsMenu(); startNewQuote()">➕ Nueva cotización</button>
             <button type="button" role="menuitem" onclick="closeActionsMenu(); saveCurrentQuote()">💾 Guardar</button>
+            <button type="button" role="menuitem" id="btn-export-pdf-txt" onclick="closeActionsMenu(); exportQuotePDFPrint()" title="PDF con texto seleccionable (Guardar como PDF)">🖨 Descargar PDF (texto)</button>
             <button type="button" role="menuitem" id="btn-export-pdf" onclick="closeActionsMenu(); exportDirectPDF()">📥 Descargar PDF</button>
             <button type="button" role="menuitem" id="btn-export-annex" onclick="closeActionsMenu(); exportAnnexPDF()">📄 PDF Anexo técnico</button>
             <button type="button" role="menuitem" id="btn-tech-analysis" onclick="closeActionsMenu(); openTechAnalysisPage()">📋 Análisis técnico</button>
@@ -24467,31 +24468,60 @@ function techAnalysisPdfTextToDictamen(text) {
         '<style>' + appCss + '\n' + pageCss + '</style></head><body>' + pagesHTML + '</body></html>';
     }
 
-    /** Abre el diálogo de impresión en un iframe oculto (no lo bloquea el anti-popups). */
-    function techAnalysisOpenPrintDialog(docHtml, title) {
+    /**
+     * Imprime un documento HTML en CUALQUIER navegador (Chrome/Edge/Firefox/Safari/móvil).
+     * Escritorio: iframe oculto. Safari y móviles: ventana nueva con auto-print y botón visible.
+     */
+    function gasoPrintHTML(docHtml, title) {
+      const ua = navigator.userAgent || '';
+      const isSafari = /safari/i.test(ua) && !/chrome|chromium|crios|edg|fxios|android/i.test(ua);
+      const isMobile = /android|iphone|ipad|ipod|mobile/i.test(ua);
+      const viaWindow = function () {
+        let w = null;
+        try { w = window.open('', '_blank'); } catch (e) { w = null; }
+        if (!w) { showToast('Permite las ventanas emergentes para exportar el PDF.'); return false; }
+        try {
+          w.document.open();
+          w.document.write(docHtml);
+          w.document.close();
+        } catch (e) { return false; }
+        setTimeout(function () {
+          try { w.focus(); w.print(); } catch (e) {}
+        }, 600);
+        return true;
+      };
+      if (isSafari || isMobile) return viaWindow();
       const ifr = document.createElement('iframe');
       ifr.setAttribute('aria-hidden', 'true');
       ifr.setAttribute('title', String(title || 'Imprimir'));
       ifr.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none;';
       document.body.appendChild(ifr);
       const idoc = ifr.contentDocument || (ifr.contentWindow && ifr.contentWindow.document);
-      if (!idoc) { try { ifr.remove(); } catch (e) {} showToast('No se pudo preparar la impresión.'); return; }
-      idoc.open();
-      idoc.write(docHtml);
-      idoc.close();
+      if (!idoc) { try { ifr.remove(); } catch (e) {} return viaWindow(); }
+      try {
+        idoc.open();
+        idoc.write(docHtml);
+        idoc.close();
+      } catch (e) {
+        try { ifr.remove(); } catch (e2) {}
+        return viaWindow();
+      }
       const doPrint = function () {
         try {
           ifr.contentWindow.focus();
           ifr.contentWindow.print();
         } catch (e) {
-          const w = window.open('', '_blank');
-          if (!w) { showToast('Permite las ventanas emergentes para exportar el PDF.'); return; }
-          w.document.open(); w.document.write(docHtml); w.document.close();
-          setTimeout(function () { try { w.focus(); w.print(); } catch (e2) {} }, 500);
+          viaWindow();
         }
       };
       setTimeout(doPrint, 600);
       setTimeout(function () { try { ifr.remove(); } catch (e) {} }, 120000);
+      return true;
+    }
+
+    /** Abre el diálogo de impresión en un iframe oculto (no lo bloquea el anti-popups). */
+    function techAnalysisOpenPrintDialog(docHtml, title) {
+      return gasoPrintHTML(docHtml, title);
     }
 
     async function exportTechAnalysisPDFImage() {
@@ -24519,6 +24549,73 @@ function techAnalysisPdfTextToDictamen(text) {
         showToast('Error al generar análisis técnico: ' + (err && err.message ? err.message : err));
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = '📥 Exportar PDF'; }
+      }
+    }
+
+    /** Cotización en PDF con TEXTO SELECCIONABLE (impresión nativa, cualquier navegador). */
+    function exportQuotePDFPrint() {
+      const btn = document.getElementById('btn-export-pdf-txt');
+      const prev = btn ? btn.textContent : '🖨 Descargar PDF (texto)';
+      try {
+        const paper = document.querySelector('.quote-paper');
+        if (!paper) { showToast('No hay cotización en pantalla.'); return; }
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Preparando…'; }
+        const clone = paper.cloneNode(true);
+        // Los campos editables pasan a texto (así imprimen igual en todos los navegadores)
+        Array.from(clone.querySelectorAll('input, textarea, select')).forEach(function (el) {
+          const tag = (el.tagName || '').toUpperCase();
+          let val = '';
+          if (tag === 'SELECT') { const o = el.options && el.options[el.selectedIndex]; val = o ? (o.textContent || '') : ''; }
+          else if (el.type === 'checkbox' || el.type === 'radio') { val = el.checked ? '☑' : ''; }
+          else if (el.type === 'hidden') { val = ''; }
+          else val = el.value || '';
+          const span = document.createElement('span');
+          span.textContent = String(val).trim();
+          span.style.cssText = 'display:inline-block;min-width:12px;';
+          if (el.parentNode) el.parentNode.replaceChild(span, el);
+        });
+        Array.from(clone.querySelectorAll('.no-print, .screen-only-field, .internal-control-th, .internal-control-td, button')).forEach(function (el) {
+          try { el.remove(); } catch (e) {}
+        });
+        // Copiar los canvas (QR) al clon: cloneNode no copia los píxeles
+        const host = document.createElement('div');
+        host.style.cssText = 'position:fixed;left:-99999px;top:0;width:900px;background:#fff;';
+        host.appendChild(clone);
+        document.body.appendChild(host);
+        const srcCv = paper.querySelectorAll('canvas');
+        const dstCv = clone.querySelectorAll('canvas');
+        Array.from(dstCv).forEach(function (cv, i) {
+          const src = srcCv[i];
+          if (!src) return;
+          try {
+            cv.width = src.width; cv.height = src.height;
+            cv.getContext('2d').drawImage(src, 0, 0);
+          } catch (e) {}
+        });
+        const cloneHtml = clone.outerHTML;
+        try { host.remove(); } catch (e) {}
+        const appCss = Array.from(document.querySelectorAll('style')).map(function (s) { return s.textContent || ''; }).join('\n');
+        const printCss =
+          '@page{size:Letter;margin:10mm;}' +
+          'html,body{margin:0!important;padding:0!important;background:#fff!important;}' +
+          'body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}' +
+          '.quote-paper{box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;}' +
+          '.quote-paper .items-table{width:100%!important;min-width:0!important;}' +
+          '.items-table-scroll-wrap{overflow:visible!important;}' +
+          'tr,td,th,.doc-header,.qr-stamp-section,.client-acceptance-box{break-inside:avoid;page-break-inside:avoid;}' +
+          'thead{display:table-header-group;}';
+        const folio = (document.getElementById('quote-number') || {}).value || '';
+        const docHtml = '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">' +
+          '<title>' + escapeHtml('Cotización ' + folio) + '</title>' +
+          '<style>' + appCss + '\n' + printCss + '</style></head><body>' + cloneHtml + '</body></html>';
+        if (gasoPrintHTML(docHtml, 'Cotización ' + folio)) {
+          showToast('Elige «Guardar como PDF» · el PDF sale con texto seleccionable', 'success');
+        }
+      } catch (err) {
+        console.error('quote pdf print', err);
+        showToast('Error al exportar: ' + (err && err.message ? err.message : err));
+      } finally {
+        setTimeout(function () { if (btn) { btn.disabled = false; btn.textContent = prev; } }, 1500);
       }
     }
 
