@@ -3305,11 +3305,19 @@
       visibility: hidden !important;
       pointer-events: none !important;
     }
-    /* Sin FS: editor debajo del menú, igual a ancho completo */
+    /* Sin FS: editor debajo del menú, igual a ancho completo.
+       --ta-top-offset lo calcula techAnalysisSyncTopOffset() con el alto REAL del menú
+       (antes estaba fijo en 56px y el menú tapaba la barra del editor). */
     body.ta-editing:not(.ta-fs) #pane-tech-analysis.active {
-      top: 56px !important;
-      height: calc(100dvh - 56px) !important;
-      max-height: calc(100dvh - 56px) !important;
+      top: var(--ta-top-offset, 56px) !important;
+      height: calc(100dvh - var(--ta-top-offset, 56px)) !important;
+      max-height: calc(100dvh - var(--ta-top-offset, 56px)) !important;
+    }
+    /* Sin FS el menú siempre por encima del editor (nunca detrás) */
+    body.ta-editing:not(.ta-fs) .top-bar {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 10050 !important;
     }
     body.ta-editing .app-container {
       max-width: none !important;
@@ -22479,6 +22487,40 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       }
     }
 
+    /**
+     * Mide el alto real del menú superior y lo publica en --ta-top-offset.
+     * Así, al salir de pantalla completa, el editor queda JUSTO debajo del menú
+     * (antes se usaba un 56px fijo y el menú tapaba la primera fila de la barra).
+     */
+    function techAnalysisSyncTopOffset() {
+      const bar = document.querySelector('.top-bar');
+      const isFs = document.body.classList.contains('ta-fs');
+      let h = 0;
+      if (bar && !isFs) {
+        const r = bar.getBoundingClientRect();
+        h = Math.round((r && r.height) || bar.offsetHeight || 0);
+        // Elemento oculto (menú no visible) → sin desplazamiento
+        if (!h || (r && (r.width === 0 || r.top < -1000))) h = 0;
+      }
+      document.documentElement.style.setProperty('--ta-top-offset', (h || (isFs ? 0 : 56)) + 'px');
+      return h;
+    }
+
+    function techAnalysisBindTopOffset() {
+      if (window._taTopOffsetBound) return;
+      window._taTopOffsetBound = true;
+      window.addEventListener('resize', function () {
+        if (!document.body.classList.contains('ta-editing')) return;
+        techAnalysisSyncTopOffset();
+      });
+      window.addEventListener('orientationchange', function () {
+        setTimeout(function () {
+          if (!document.body.classList.contains('ta-editing')) return;
+          techAnalysisSyncTopOffset();
+        }, 250);
+      });
+    }
+
     function techAnalysisSyncFullscreenBtn() {
       const btn = document.getElementById('btn-tech-analysis-fs');
       if (!btn) return;
@@ -22490,9 +22532,12 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
     function techAnalysisToggleFullscreen() {
       document.body.classList.toggle('ta-fs');
       techAnalysisSyncFullscreenBtn();
+      // Recalcular el alto del menú: al salir de FS debe quedar visible y el editor debajo
+      techAnalysisSyncTopOffset();
       setTimeout(function () {
         techAnalysisApplyPageSizeVars();
         techAnalysisUpdatePageGuides();
+        techAnalysisSyncTopOffset();
       }, 40);
     }
 
@@ -22500,6 +22545,8 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       const openFolio = ((document.getElementById('quote-number') || {}).value || currentLoadedQuoteNumber || '').trim();
       if (!techAnalysisLinkedFolio) techAnalysisLinkedFolio = openFolio || '';
       techAnalysisMountPane();
+      techAnalysisBindTopOffset();
+      techAnalysisSyncTopOffset();
       // Por defecto pantalla completa para que no se corten las barras
       document.body.classList.add('ta-fs');
       switchTab('tech-analysis');
