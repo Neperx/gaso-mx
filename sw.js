@@ -1,8 +1,6 @@
 // Service Worker para GASO MX - PWA & Android TWA con soporte Offline robusto
-const CACHE_NAME = 'gaso-pwa-v49';
+const CACHE_NAME = 'gaso-pwa-v75';
 const STATIC_RESOURCES = [
-  '/',
-  '/index.html',
   '/manifest.json',
   '/logo.png',
   '/portada.jpg',
@@ -32,16 +30,14 @@ self.addEventListener('activate', (event) => {
       return Promise.all(
         keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
       );
-    })
+    }).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
 
-  // No interceptar peticiones no-GET ni endpoints dinámicos de backend
   if (
     req.method !== 'GET' ||
     url.pathname.startsWith('/auth') ||
@@ -62,25 +58,31 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Para navegación a páginas HTML: estrategia Network-first sin caché HTTP intermedia
-  if (req.mode === 'navigate') {
+  const path = url.pathname;
+  // NUNCA cache-first para HTML/SW: era la causa de “sigue igual” tras deploy
+  const isHtml = req.mode === 'navigate' || path === '/' || path === '/index.html' || path.endsWith('.html');
+  const isSw = path === '/sw.js';
+  if (isHtml || isSw) {
     event.respondWith(
       fetch(req, { cache: 'no-store' })
         .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
+          if (isHtml && networkResponse && networkResponse.status === 200) {
             const clone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(req, clone);
+              if (path === '/' || path === '/index.html') {
+                cache.put('/', clone.clone());
+                cache.put('/index.html', clone.clone());
+              }
+            });
           }
           return networkResponse;
         })
-        .catch(() => {
-          return caches.match(req).then(cached => cached || caches.match('/') || caches.match('/index.html'));
-        })
+        .catch(() => caches.match(req).then(cached => cached || caches.match('/index.html') || caches.match('/')))
     );
     return;
   }
 
-  // Para recursos estáticos (imágenes, fuentes, css, js): Cache-first con actualización en segundo plano
   event.respondWith(
     caches.match(req).then((cachedResponse) => {
       const fetchPromise = fetch(req)
@@ -92,7 +94,6 @@ self.addEventListener('fetch', (event) => {
           return networkResponse;
         })
         .catch(() => cachedResponse);
-
       return cachedResponse || fetchPromise;
     })
   );

@@ -3,3 +3,17 @@ node_modules/
 .wrangler/
 .env
 netlify/private/
+
+# Artefactos de depuración: NO se versionan ni se publican en Cloudflare Pages
+# (wrangler pages deploy excluye lo que está en este archivo)
+_review.pdf
+_idx.html
+_q.json
+_c.json
+_allq.json
+pdf.js
+_inspect_pdf.js
+deploy.log
+scripts/fix-crm-client-stats.mjs
+scripts/import-syscom-json.mjs
+scripts/probe-tecno-catalog.mjs
