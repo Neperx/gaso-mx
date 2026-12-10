@@ -25149,6 +25149,158 @@ function techAnalysisPdfTextToDictamen(text) {
       }
     }
 
+    /* =====================================================================
+       HTML → PDF vectorial por MEDICIÓN: recorre el DOM, toma posiciones y
+       estilos reales y los dibuja como rectángulos/texto (texto seleccionable).
+       ===================================================================== */
+    function gpdfColor(c) {
+      const s = String(c || '').trim();
+      if (!s || s === 'transparent' || s === 'rgba(0, 0, 0, 0)') return null;
+      if (s[0] === '#') return s.length === 4 ? '#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3] : s.slice(0, 7);
+      const m = s.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?/i);
+      if (!m) return null;
+      if (m[4] != null && parseFloat(m[4]) === 0) return null;
+      const h = function (n) { return ('0' + Number(n).toString(16)).slice(-2); };
+      return '#' + h(m[1]) + h(m[2]) + h(m[3]);
+    }
+
+    function gpdfIsHidden(el) {
+      if (!el || !el.getBoundingClientRect) return true;
+      const cs = getComputedStyle(el);
+      if (!cs) return true;
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') === 0) return true;
+      const r = el.getBoundingClientRect();
+      return r.width < 0.5 || r.height < 0.5;
+    }
+
+    /** Dibuja un elemento HTML (y sus hijos) en el PDF, en coordenadas del propio elemento. */
+    function gasoPDFDrawElement(root, pdf, opt) {
+      opt = opt || {};
+      const pageH = opt.pageHeight || pdf.H;
+      const rootRect = root.getBoundingClientRect();
+      const s = opt.scale || (pdf.W / rootRect.width);
+      const totalH = rootRect.height * s;
+      const pages = Math.max(1, Math.ceil((totalH - 1) / pageH));
+      const originX = rootRect.left;
+      const originTop = rootRect.top;
+      const pageOf = function (yPtFromTop) { return Math.min(pages - 1, Math.max(0, Math.floor(yPtFromTop / pageH))); };
+      const yPdf = function (rectBottomPx, pageIdx) { return pageH - ((rectBottomPx - originTop) * s - pageIdx * pageH); };
+      const xPdf = function (rectLeftPx) { return (rectLeftPx - originX) * s; };
+
+      pdf.pages = [];
+      pdf.images = [];
+      pdf.cur = null;
+      for (let p = 0; p < pages; p++) pdf.newPage();
+      const opsOf = pdf.pages.map(function () { return []; });
+
+      const drawTextNode = function (node) {
+        const parent = node.parentElement;
+        if (!parent) return;
+        const cs = getComputedStyle(parent);
+        const fs = parseFloat(cs.fontSize) * s;
+        if (!fs || fs < 2) return;
+        const color = gpdfColor(cs.color) || '#0f172a';
+        const bold = (parseInt(cs.fontWeight, 10) || 400) >= 600;
+        const italic = /italic|oblique/i.test(cs.fontStyle);
+        const upper = /uppercase/i.test(cs.textTransform || '');
+        const text = String(node.textContent || '');
+        if (!text.trim()) return;
+        const re = /\S+/g;
+        let m;
+        while ((m = re.exec(text))) {
+          const tk = { w: m[0], start: m.index, end: m.index + m[0].length };
+          const range = document.createRange();
+          try {
+            range.setStart(node, tk.start);
+            range.setEnd(node, tk.end);
+          } catch (e) { continue; }
+          const rects = range.getClientRects();
+          for (let i = 0; i < rects.length; i++) {
+            const r = rects[i];
+            if (!r || r.width < 0.4) continue;
+            const pg = pageOf((r.bottom - originTop) * s);
+            const yy = yPdf(r.bottom, pg) + fs * 0.22;
+            opsOf[pg].push([
+              'BT',
+              '/' + pdf.fontRes(bold, italic) + ' ' + fs.toFixed(2) + ' Tf',
+              pdf.colorHexToRgb(color).map(function (v) { return v.toFixed(3); }).join(' ') + ' rg',
+              '1 0 0 1 ' + xPdf(r.left).toFixed(2) + ' ' + yy.toFixed(2) + ' Tm',
+              '(' + gpdfEscape(gpdfWinAnsiBytes(upper ? tk.w.toUpperCase() : tk.w)) + ') Tj',
+              'ET'
+            ].join('\n'));
+          }
+        }
+      };
+
+      const drawBox = function (el) {
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        const pg = pageOf((r.top - originTop) * s);
+        const bg = gpdfColor(cs.backgroundColor);
+        const bw = parseFloat(cs.borderTopWidth) || 0;
+        const bcol = gpdfColor(cs.borderTopColor);
+        if (!bg && !(bw > 0 && bcol)) return;
+        const yTop = yPdf(r.bottom, pg);
+        const x = xPdf(r.left);
+        const w = r.width * s;
+        const h = r.height * s;
+        const radius = (parseFloat(cs.borderTopLeftRadius) || 0) * s;
+        if (bg) opsOf[pg].push({ kind: 'box', x: x, y: yTop - h, w: w, h: h, r: radius, fill: bg });
+        if (bw > 0 && bcol) opsOf[pg].push({ kind: 'box', x: x, y: yTop - h, w: w, h: h, r: radius, stroke: bcol, lineWidth: Math.max(0.3, bw * s * 0.75) });
+      };
+
+      const drawImg = function (el) {
+        const r = el.getBoundingClientRect();
+        const pg = pageOf((r.top - originTop) * s);
+        if (pg < 0 || pg >= pages) return;
+        let url = null;
+        try {
+          if (el.tagName === 'CANVAS') url = el.toDataURL('image/jpeg', 0.92);
+          else {
+            const cv = document.createElement('canvas');
+            cv.width = el.naturalWidth || el.width || 100;
+            cv.height = el.naturalHeight || el.height || 100;
+            const cx = cv.getContext('2d');
+            cx.fillStyle = '#ffffff';
+            cx.fillRect(0, 0, cv.width, cv.height);
+            cx.drawImage(el, 0, 0, cv.width, cv.height);
+            url = cv.toDataURL('image/jpeg', 0.92);
+          }
+        } catch (e) { url = null; }
+        if (!url) return;
+        opsOf[pg].push({ kind: 'img', url: url, x: xPdf(r.left), y: yPdf(r.bottom, pg), w: r.width * s, h: r.height * s });
+      };
+
+      const walk = function (el) {
+        if (!el || gpdfIsHidden(el)) return;
+        const tag = (el.tagName || '').toUpperCase();
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT') return;
+        if (tag === 'IMG' || tag === 'CANVAS') { drawBox(el); drawImg(el); return; }
+        drawBox(el);
+        for (let n = el.firstChild; n; n = n.nextSibling) {
+          if (n.nodeType === 3) drawTextNode(n);
+          else if (n.nodeType === 1) walk(n);
+        }
+      };
+      walk(root);
+
+      pdf.pages.forEach(function (pg, idx) {
+        const list = opsOf[idx];
+        const boxes = list.filter(function (o) { return o && o.kind === 'box'; });
+        const imgs = list.filter(function (o) { return o && o.kind === 'img'; });
+        const texts = list.filter(function (o) { return typeof o === 'string'; });
+        pdf.cur = pg;
+        boxes.forEach(function (b) {
+          if (b.r > 0.3) pdf.roundRect(b.x, b.y, b.w, b.h, b.r, b);
+          else pdf.rect(b.x, b.y, b.w, b.h, b);
+        });
+        imgs.forEach(function (im) { try { pdf.image(im.url, im.x, im.y, im.w, im.h); } catch (e) {} });
+        texts.forEach(function (t) { pg.ops.push(t); });
+      });
+
+      return { pages: pages, scale: s };
+    }
+
     /** Lee los datos de la cotización que están en pantalla (para el PDF de texto). */
     function quoteDataFromDom() {
       const val = function (id) {
@@ -25370,24 +25522,76 @@ function techAnalysisPdfTextToDictamen(text) {
       return pdf;
     }
 
-    /** Descarga la cotización en PDF con TEXTO (generador propio, sin impresora). */
+    /** Descarga la cotización en PDF con TEXTO, replicando el diseño de pantalla (medición). */
     function exportQuotePDFText() {
       const btn = document.getElementById('btn-export-pdf-txt');
       const prev = btn ? btn.textContent : '🖨 Descargar PDF (texto)';
+      let host = null;
       try {
-        const data = quoteDataFromDom();
-        if (!data.items.length) { showToast('Agrega al menos una partida antes de exportar.'); return; }
+        const paper = document.querySelector('.quote-paper');
+        if (!paper) { showToast('No hay cotización en pantalla.'); return; }
         if (btn) { btn.disabled = true; btn.textContent = '⏳ Generando…'; }
-        const meta = {
-          company: ((document.getElementById('company-name') || {}).value || 'GASO INGENIERÍA'),
-          tagline: ((document.getElementById('company-tagline') || {}).value || ''),
-          contact: [
-            ((document.getElementById('company-phone') || {}).value || ''),
-            ((document.getElementById('company-email') || {}).value || '')
-          ].filter(Boolean).join(' · '),
-          logoJpeg: techAnalysisLogoJpeg(320)
-        };
-        const pdf = quoteRenderPDF(data, meta);
+
+        host = document.createElement('div');
+        host.style.cssText = 'position:fixed;left:-10000px;top:0;width:816px;background:#ffffff;';
+        const clone = paper.cloneNode(true);
+        clone.style.boxShadow = 'none';
+        clone.style.border = '0';
+        clone.style.borderRadius = '0';
+        clone.style.width = '816px';
+        clone.style.margin = '0';
+        clone.style.padding = '26px 30px';
+
+        Array.from(clone.querySelectorAll('input, textarea, select')).forEach(function (el) {
+          const tag = (el.tagName || '').toUpperCase();
+          let val = '';
+          if (tag === 'SELECT') { const o = el.options && el.options[el.selectedIndex]; val = o ? (o.textContent || '') : ''; }
+          else if (el.type === 'checkbox' || el.type === 'radio') { val = el.checked ? '☑' : ''; }
+          else if (el.type === 'hidden') { val = ''; }
+          else val = el.value || '';
+          const span = document.createElement('span');
+          span.textContent = String(val).trim();
+          if (el.parentNode) el.parentNode.replaceChild(span, el);
+        });
+        Array.from(clone.querySelectorAll('.no-print, .screen-only-field, .internal-control-th, .internal-control-td, button')).forEach(function (el) {
+          try { el.remove(); } catch (e) {}
+        });
+        host.appendChild(clone);
+        document.body.appendChild(host);
+
+        const srcCv = paper.querySelectorAll('canvas');
+        const dstCv = clone.querySelectorAll('canvas');
+        Array.from(dstCv).forEach(function (cv, i) {
+          const src = srcCv[i];
+          if (!src) return;
+          try {
+            cv.width = src.width; cv.height = src.height;
+            cv.getContext('2d').drawImage(src, 0, 0);
+          } catch (e) {}
+        });
+
+        let pdf = new GasoPDF({ width: 612, height: 792, margin: 0 });
+        let info = null;
+        try { info = gasoPDFDrawElement(clone, pdf, { pageHeight: 792 }); } catch (e) { info = null; }
+        try { host.remove(); host = null; } catch (e) {}
+        // Respaldo: si la medición no produjo hojas útiles, usar la maqueta estilizada
+        const opsCount = (pdf.pages || []).reduce(function (a, p) { return a + (p.ops ? p.ops.length : 0); }, 0);
+        if (!info || !isFinite(info.pages) || !info.pages || opsCount < 5) {
+          console.warn('medición vacía, usando maqueta', info, opsCount);
+          const d0 = quoteDataFromDom();
+          const meta0 = {
+            company: ((document.getElementById('company-name') || {}).value || 'GASO INGENIERÍA'),
+            tagline: ((document.getElementById('company-tagline') || {}).value || ''),
+            contact: [
+              ((document.getElementById('company-phone') || {}).value || ''),
+              ((document.getElementById('company-email') || {}).value || '')
+            ].filter(Boolean).join(' · '),
+            logoJpeg: techAnalysisLogoJpeg(320)
+          };
+          pdf = quoteRenderPDF(d0, meta0);
+        }
+
+        const data = quoteDataFromDom();
         const bytes = pdf.build();
         const filename = ('Cotizacion_' + (data.folio || 'COT') + '_' + (data.client.name || 'CLIENTE'))
           .replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, '_').slice(0, 90) + '.pdf';
@@ -25405,6 +25609,7 @@ function techAnalysisPdfTextToDictamen(text) {
         console.error('quote pdf text', err);
         showToast('Error al generar el PDF: ' + (err && err.message ? err.message : err));
       } finally {
+        try { if (host) host.remove(); } catch (e) {}
         setTimeout(function () { if (btn) { btn.disabled = false; btn.textContent = prev; } }, 1500);
       }
     }
