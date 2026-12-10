@@ -7404,7 +7404,7 @@ CLABE: 722969010514249300</textarea>
               <button type="button" class="btn btn-outline btn-sm" onclick="techAnalysisNewDocument()" title="Empezar documento en blanco">➕ Nuevo</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="techAnalysisDiscardChanges()" title="Borrar el contenido del análisis (sin salir)" style="color:#b91c1c; border-color:#fca5a5;">🗑 Descartar</button>
               <button type="button" class="btn btn-outline" id="btn-tech-analysis-copy" onclick="techAnalysisCopyWithLetterhead()" title="Copia el dictamen completo con membrete y formato para pegarlo en Word, correo o WhatsApp">📋 Copiar con membrete</button>
-              <button type="button" class="btn btn-outline" id="btn-tech-analysis-pdf" onclick="exportTechAnalysisPDF()">📥 Exportar PDF</button>
+              <button type="button" class="btn btn-outline" id="btn-tech-analysis-pdf" onclick="exportTechAnalysisPDF()" title="PDF con texto seleccionable (se abre «Guardar como PDF» del navegador)">📥 Exportar PDF</button>
               <button type="button" class="btn btn-primary" onclick="saveTechAnalysisFromModal()" style="background:#0284c7; border-color:#0369a1; font-weight:700;">💾 Guardar</button>
             </div>
           </div>
@@ -24408,7 +24408,93 @@ function techAnalysisPdfTextToDictamen(text) {
       return { blob: buildPDFBytesFromJpegPages(pdfPages), filename: filename };
     }
 
-    async function exportTechAnalysisPDF() {
+    /**
+     * Exporta el dictamen a PDF con TEXTO SELECCIONABLE.
+     * Usa la impresión nativa de Chrome (Guardar como PDF) en vez de rasterizar a imagen:
+     * el PDF conserva texto, se puede buscar/copiar y respeta el diseño al 100%.
+     */
+    function exportTechAnalysisPDF() {
+      const btn = document.getElementById('btn-tech-analysis-pdf');
+      const prevLabel = btn ? btn.textContent : '📥 Exportar PDF';
+      try {
+        const best = techAnalysisSanitizeHtml(techAnalysisBestHtml() || currentTechAnalysisHtml || '');
+        if (techAnalysisHtmlSubstance(best) < 8) {
+          showToast('No hay contenido para exportar. Pega o escribe el análisis primero.');
+          return;
+        }
+        currentTechAnalysisHtml = best;
+        const openFolio = ((document.getElementById('quote-number') || {}).value || '').trim();
+        const folio = String(techAnalysisLinkedFolio || openFolio || 'SIN-FOLIO').trim();
+        const q = techAnalysisFindQuote(folio);
+        let clientName = (q && q.client && q.client.name) || '';
+        if (!clientName && folio && folio === openFolio) {
+          clientName = (document.getElementById('client-name') || {}).value || '';
+        }
+        if (techAnalysisLinkedFolio && techAnalysisHtmlSubstance(best) > 20) {
+          try { saveTechAnalysisFromModal(); } catch (e) {}
+        }
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Preparando…'; }
+        const docHtml = techAnalysisBuildPrintHTML(best, folio, clientName);
+        techAnalysisOpenPrintDialog(docHtml, 'Análisis técnico ' + folio);
+        showToast('Elige «Guardar como PDF» · el PDF sale con texto seleccionable', 'success');
+      } catch (err) {
+        console.error('export pdf', err);
+        showToast('Error al exportar: ' + (err && err.message ? err.message : err));
+      } finally {
+        setTimeout(function () {
+          if (btn) { btn.disabled = false; btn.textContent = prevLabel || '📥 Exportar PDF'; }
+        }, 1500);
+      }
+    }
+
+    /** Documento HTML paginado (membrete + hojas reales + CSS de la app) listo para imprimir. */
+    function techAnalysisBuildPrintHTML(html, folio, clientName) {
+      const stack = techAnalysisBuildPrintPages(html, folio);
+      const pagesHTML = stack.outerHTML;
+      try { stack.remove(); } catch (e) {}
+      const appCss = Array.from(document.querySelectorAll('style')).map(function (s) { return s.textContent || ''; }).join('\n');
+      const SIZE = { letter: 'Letter', a4: 'A4', legal: 'Legal', oficio: '8.5in 13.39in' };
+      const pageCss =
+        '@page{size:' + (SIZE[techAnalysisPageSize] || 'Letter') + ';margin:0;}' +
+        'html,body{margin:0!important;padding:0!important;background:#fff!important;}' +
+        'body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:Calibri,"Segoe UI",Arial,sans-serif;}' +
+        '.ta-real-page{break-after:page;page-break-after:always;box-shadow:none!important;margin:0 auto!important;}' +
+        '.ta-real-page:last-child{break-after:auto;page-break-after:auto;}' +
+        '.ta-page-badge{position:absolute!important;left:0;right:0;bottom:10px;text-align:center;font-size:8pt;color:#94a3b8;}' +
+        techAnalysisPrintStyles();
+      return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">' +
+        '<title>' + escapeHtml('Análisis técnico ' + (folio || '') + (clientName ? ' · ' + clientName : '')) + '</title>' +
+        '<style>' + appCss + '\n' + pageCss + '</style></head><body>' + pagesHTML + '</body></html>';
+    }
+
+    /** Abre el diálogo de impresión en un iframe oculto (no lo bloquea el anti-popups). */
+    function techAnalysisOpenPrintDialog(docHtml, title) {
+      const ifr = document.createElement('iframe');
+      ifr.setAttribute('aria-hidden', 'true');
+      ifr.setAttribute('title', String(title || 'Imprimir'));
+      ifr.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none;';
+      document.body.appendChild(ifr);
+      const idoc = ifr.contentDocument || (ifr.contentWindow && ifr.contentWindow.document);
+      if (!idoc) { try { ifr.remove(); } catch (e) {} showToast('No se pudo preparar la impresión.'); return; }
+      idoc.open();
+      idoc.write(docHtml);
+      idoc.close();
+      const doPrint = function () {
+        try {
+          ifr.contentWindow.focus();
+          ifr.contentWindow.print();
+        } catch (e) {
+          const w = window.open('', '_blank');
+          if (!w) { showToast('Permite las ventanas emergentes para exportar el PDF.'); return; }
+          w.document.open(); w.document.write(docHtml); w.document.close();
+          setTimeout(function () { try { w.focus(); w.print(); } catch (e2) {} }, 500);
+        }
+      };
+      setTimeout(doPrint, 600);
+      setTimeout(function () { try { ifr.remove(); } catch (e) {} }, 120000);
+    }
+
+    async function exportTechAnalysisPDFImage() {
       const btn = document.getElementById('btn-tech-analysis-pdf');
       try {
         if (btn) { btn.disabled = true; btn.textContent = '⏳ PDF...'; }
