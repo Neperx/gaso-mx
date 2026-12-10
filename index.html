@@ -24409,11 +24409,475 @@ function techAnalysisPdfTextToDictamen(text) {
       return { blob: buildPDFBytesFromJpegPages(pdfPages), filename: filename };
     }
 
-    /**
-     * Exporta el dictamen a PDF con TEXTO SELECCIONABLE.
-     * Usa la impresión nativa de Chrome (Guardar como PDF) en vez de rasterizar a imagen:
-     * el PDF conserva texto, se puede buscar/copiar y respeta el diseño al 100%.
-     */
+    /* =====================================================================
+       GENERADOR DE PDF PROPIO (sin impresora, sin canvas, texto vectorial)
+       Fuentes base Helvetica/WinAnsi → el PDF se puede seleccionar y buscar.
+       ===================================================================== */
+    const GPAF_WIN_ANSI = {
+      0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87,
+      0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91,
+      0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98,
+      0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F
+    };
+    const GPAF_REPLACE = { '≈': '~', '→': '->', '←': '<-', '≥': '>=', '≤': '<=', '×': 'x', '÷': '/', '—': '-', '–': '-', '✓': 'OK', '✔': 'OK', '☑': '[x]', '★': '*', '…': '...', '−': '-', '±': '+/-', '°': 'o', '²': '2', '³': '3' };
+    const GPAF_HELV_W = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+
+    function gpdfWinAnsiBytes(str) {
+      const out = [];
+      const s = String(str == null ? '' : str);
+      for (const ch of s) {
+        const cp = ch.codePointAt(0);
+        if (cp === 10 || cp === 13) continue;
+        if (cp === 9) { out.push(0x20); continue; }
+        let code = cp;
+        if (GPAF_WIN_ANSI[cp] != null) code = GPAF_WIN_ANSI[cp];
+        else if (cp > 255) {
+          const rep = GPAF_REPLACE[ch];
+          if (rep) { for (const rc of rep) out.push(rc.codePointAt(0) <= 255 ? rc.codePointAt(0) : 0x3F); continue; }
+          code = 0x3F;
+        }
+        out.push(code & 0xFF);
+      }
+      return out;
+    }
+
+    function gpdfEscape(bytes) {
+      let s = '';
+      for (const b of bytes) {
+        if (b === 0x28) s += '\\(';
+        else if (b === 0x29) s += '\\)';
+        else if (b === 0x5C) s += '\\\\';
+        else if (b < 32 || b > 126) s += '\\' + b.toString(8).padStart(3, '0');
+        else s += String.fromCharCode(b);
+      }
+      return s;
+    }
+
+    function gpdfLatin1Bytes(str) {
+      const s = String(str || '');
+      const out = new Uint8Array(s.length);
+      for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i) & 0xFF;
+      return out;
+    }
+
+    function gpdfConcat(chunks) {
+      let total = 0;
+      chunks.forEach(function (c) { total += c.length; });
+      const out = new Uint8Array(total);
+      let off = 0;
+      chunks.forEach(function (c) { out.set(c, off); off += c.length; });
+      return out;
+    }
+
+    function gpdfDefaultWidth(ch) {
+      const cp = ch.codePointAt(0);
+      if (cp >= 32 && cp <= 126) return GPAF_HELV_W[cp - 32] || 556;
+      return 556;
+    }
+
+    class GasoPDF {
+      constructor(opts) {
+        opts = opts || {};
+        this.W = opts.width || 612;
+        this.H = opts.height || 792;
+        this.margin = opts.margin != null ? opts.margin : 48;
+        this.pages = [];
+        this.images = [];
+        this.cur = null;
+        this._measureCanvas = null;
+        this.newPage();
+      }
+
+      newPage() {
+        this.cur = { ops: [], images: [] };
+        this.pages.push(this.cur);
+        this.x = this.margin;
+        this.y = this.H - this.margin;
+        return this.cur;
+      }
+
+      widthOf(text, size, bold) {
+        const s = String(text || '');
+        try {
+          if (!this._measureCanvas) this._measureCanvas = document.createElement('canvas').getContext('2d');
+          this._measureCanvas.font = (bold ? 'bold ' : '') + size + 'px Arial, Helvetica, sans-serif';
+          const w = this._measureCanvas.measureText(s).width;
+          if (w > 0) return w;
+        } catch (e) {}
+        let u = 0;
+        for (const ch of s) u += gpdfDefaultWidth(ch);
+        return (u / 1000) * size;
+      }
+
+      colorHexToRgb(hex) {
+        const h = String(hex || '').replace('#', '');
+        if (h.length !== 6) return [0, 0, 0];
+        return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255];
+      }
+
+      fontRes(bold, italic) {
+        if (bold && italic) return 'F4';
+        if (bold) return 'F2';
+        if (italic) return 'F3';
+        return 'F1';
+      }
+
+      text(str, x, y, o) {
+        o = o || {};
+        const bytes = gpdfWinAnsiBytes(str);
+        if (!bytes.length) return 0;
+        const size = o.size || 10;
+        const rgb = this.colorHexToRgb(o.color || '#000000');
+        this.cur.ops.push([
+          'BT',
+          '/' + this.fontRes(!!o.bold, !!o.italic) + ' ' + size + ' Tf',
+          rgb.map(function (v) { return v.toFixed(3); }).join(' ') + ' rg',
+          '1 0 0 1 ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' Tm',
+          '(' + gpdfEscape(bytes) + ') Tj',
+          'ET'
+        ].join('\n'));
+        return this.widthOf(str, size, !!o.bold);
+      }
+
+      /** Párrafo con ajuste de línea. */
+      paragraph(str, x, y, maxW, o) {
+        o = o || {};
+        const size = o.size || 10;
+        const lh = o.lineHeight || size * 1.35;
+        const words = String(str || '').replace(/\s+/g, ' ').trim().split(' ');
+        const lines = [];
+        let line = '';
+        for (const w of words) {
+          const test = line ? line + ' ' + w : w;
+          if (this.widthOf(test, size, o.bold) > maxW && line) { lines.push(line); line = w; }
+          else line = test;
+        }
+        if (line) lines.push(line);
+        lines.forEach((ln, i) => this.text(ln, x, y - i * lh, o));
+        return { y: y - lines.length * lh, lines: lines.length };
+      }
+
+      /** Alto que ocuparía un párrafo (para paginar antes de dibujar). */
+      paragraphsHeight(str, maxW, o) {
+        o = o || {};
+        const size = o.size || 10;
+        const lh = o.lineHeight || size * 1.35;
+        const words = String(str || '').replace(/\s+/g, ' ').trim().split(' ');
+        let n = 1, line = '';
+        for (const w of words) {
+          const test = line ? line + ' ' + w : w;
+          if (this.widthOf(test, size, o.bold) > maxW && line) { n++; line = w; }
+          else line = test;
+        }
+        return n * lh;
+      }
+
+      rect(x, y, w, h, o) {
+        o = o || {};
+        const op = [];
+        if (o.fill) {
+          const c = this.colorHexToRgb(o.fill);
+          op.push(c.map(function (v) { return v.toFixed(3); }).join(' ') + ' rg');
+          op.push(x.toFixed(2) + ' ' + y.toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2) + ' re f');
+        }
+        if (o.stroke) {
+          const c = this.colorHexToRgb(o.stroke);
+          op.push(c.map(function (v) { return v.toFixed(3); }).join(' ') + ' RG');
+          op.push((o.lineWidth || 0.6) + ' w');
+          op.push(x.toFixed(2) + ' ' + y.toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2) + ' re S');
+        }
+        if (op.length) this.cur.ops.push(op.join('\n'));
+      }
+
+      line(x1, y1, x2, y2, o) {
+        o = o || {};
+        const c = this.colorHexToRgb(o.color || '#000000');
+        this.cur.ops.push([
+          c.map(function (v) { return v.toFixed(3); }).join(' ') + ' RG',
+          (o.lineWidth || 0.6) + ' w',
+          x1.toFixed(2) + ' ' + y1.toFixed(2) + ' m',
+          x2.toFixed(2) + ' ' + y2.toFixed(2) + ' l S'
+        ].join('\n'));
+      }
+
+      /** Imagen JPEG (data URL o bytes). */
+      image(jpeg, x, y, w, h) {
+        let bytes;
+        if (typeof jpeg === 'string') {
+          const b64 = jpeg.replace(/^data:image\/jpe?g;base64,/i, '');
+          const bin = atob(b64);
+          bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        } else bytes = jpeg;
+        let wpx = 1, hpx = 1;
+        for (let i = 2; i < Math.min(bytes.length - 8, 60000); i++) {
+          if (bytes[i] === 0xFF && (bytes[i + 1] === 0xC0 || bytes[i + 1] === 0xC2)) {
+            hpx = (bytes[i + 5] << 8) | bytes[i + 6];
+            wpx = (bytes[i + 7] << 8) | bytes[i + 8];
+            break;
+          }
+        }
+        const name = 'Im' + (this.images.length + 1);
+        this.images.push({ name: name, bytes: bytes, w: wpx, h: hpx });
+        this.cur.images.push(name);
+        this.cur.ops.push(['q', w.toFixed(2) + ' 0 0 ' + h.toFixed(2) + ' ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' cm', '/' + name + ' Do', 'Q'].join('\n'));
+      }
+
+      build() {
+        const chunks = [];
+        const offsets = [];
+        let pos = 0;
+        const push = function (buf) { chunks.push(buf); pos += buf.length; };
+        const pushStr = function (s) { push(gpdfLatin1Bytes(s)); };
+        pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+        const obj = function (num, body) { offsets[num] = pos; pushStr(num + ' 0 obj\n' + body + '\nendobj\n'); };
+
+        ['Helvetica', 'Helvetica-Bold', 'Helvetica-Oblique', 'Helvetica-BoldOblique'].forEach(function (base, i) {
+          obj(3 + i, '<< /Type /Font /Subtype /Type1 /BaseFont /' + base + ' /Encoding /WinAnsiEncoding >>');
+        });
+
+        const imgStart = 7;
+        let next = imgStart + this.images.length;
+        const pageNums = [];
+        const contentNums = [];
+        this.pages.forEach(function () { pageNums.push(next++); contentNums.push(next++); });
+
+        const self = this;
+        this.images.forEach(function (img, i) {
+          offsets[imgStart + i] = pos;
+          pushStr((imgStart + i) + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + img.w + ' /Height ' + img.h +
+            ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + img.bytes.length + ' >>\nstream\n');
+          push(img.bytes);
+          pushStr('\nendstream\nendobj\n');
+        });
+
+        this.pages.forEach(function (pg, i) {
+          let xo = '';
+          if (pg.images.length) {
+            xo = ' /XObject << ' + pg.images.map(function (n) {
+              const idx = self.images.findIndex(function (x) { return x.name === n; });
+              return '/' + n + ' ' + (imgStart + idx) + ' 0 R';
+            }).join(' ') + ' >>';
+          }
+          obj(pageNums[i], '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + self.W + ' ' + self.H + '] ' +
+            '/Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >>' + xo + ' >> ' +
+            '/Contents ' + contentNums[i] + ' 0 R >>');
+          const stream = pg.ops.join('\n');
+          offsets[contentNums[i]] = pos;
+          pushStr(contentNums[i] + ' 0 obj\n<< /Length ' + stream.length + ' >>\nstream\n' + stream + '\nendstream\nendobj\n');
+        });
+
+        obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+        obj(2, '<< /Type /Pages /Kids [' + pageNums.map(function (n) { return n + ' 0 R'; }).join(' ') + '] /Count ' + pageNums.length + ' >>');
+
+        const total = next;
+        const xrefPos = pos;
+        let xref = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+        for (let i = 1; i < total; i++) xref += String(offsets[i] || 0).padStart(10, '0') + ' 00000 n \n';
+        pushStr(xref);
+        pushStr('trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF\n');
+        return gpdfConcat(chunks);
+      }
+    }
+
+    /** Logo de la empresa convertido a JPEG (para incrustarlo en el PDF). */
+    function techAnalysisLogoJpeg(maxW) {
+      try {
+        const img = document.getElementById('tech-analysis-lh-logo') || document.getElementById('logo-img') || document.querySelector('.ta-lh-logo');
+        const src = (img && img.src) || 'logo.png';
+        const tmp = new Image();
+        tmp.src = src;
+        if (!tmp.complete) return null;
+        const w = Math.min(maxW || 320, tmp.naturalWidth || 320);
+        const h = Math.round(w * ((tmp.naturalHeight || 100) / (tmp.naturalWidth || 320)));
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(tmp, 0, 0, w, h);
+        return canvas.toDataURL('image/jpeg', 0.9);
+      } catch (e) { return null; }
+    }
+
+    /** Maqueta el dictamen en PDF (texto vectorial) a partir de los bloques del editor. */
+    function techAnalysisRenderPDF(blocks, meta) {
+      const M = 42;
+      const pdf = new GasoPDF({ width: 612, height: 792, margin: M });
+      const CW = pdf.W - M * 2;
+      const BOTTOM = 56;
+      let y = pdf.H - M;
+      let pageNo = 1;
+
+      const footer = function () {
+        pdf.line(M, 34, pdf.W - M, 34, { color: '#e2e8f0', lineWidth: 0.8 });
+        pdf.text('GASO INGENIERÍA · Análisis técnico · ' + (meta.folio || '') + ' · p. ' + pageNo, M, 23, { size: 7.5, color: '#94a3b8' });
+      };
+      const newPage = function () {
+        footer();
+        pdf.newPage();
+        pageNo += 1;
+        y = pdf.H - M;
+      };
+      const ensure = function (h) { if (y - h < BOTTOM) newPage(); };
+
+      if (meta.logoJpeg) { try { pdf.image(meta.logoJpeg, M, y - 34, 92, 34); } catch (e) {} }
+      pdf.text(meta.company || 'GASO INGENIERÍA', M + 102, y - 12, { size: 15, bold: true, color: '#023e8a' });
+      if (meta.tagline) pdf.text(meta.tagline, M + 102, y - 25, { size: 7.2, color: '#64748b' });
+      pdf.rect(M + 102, y - 44, 152, 14, { fill: '#023e8a' });
+      pdf.text('ANÁLISIS / MEMORIA TÉCNICA', M + 108, y - 40, { size: 7.4, bold: true, color: '#ffffff' });
+      pdf.text('Folio: ' + (meta.folio || '—') + (meta.client ? '   ·   Cliente: ' + meta.client : ''), M + 102, y - 56, { size: 8, color: '#475569' });
+      if (meta.contact) pdf.text(meta.contact, M + 102, y - 68, { size: 7.2, color: '#94a3b8' });
+      y -= 82;
+      pdf.line(M, y, pdf.W - M, y, { color: '#cbd5e1', lineWidth: 1 });
+      y -= 12;
+
+      const drawKpi = function (rows) {
+        const cells = (rows && rows[0]) || [];
+        const n = cells.length || 1;
+        const gap = 6;
+        const bw = (CW - gap * (n - 1)) / n;
+        const bh = 46;
+        ensure(bh + 8);
+        let x = M;
+        cells.forEach(function (c) {
+          const raw = String((c && c.text) || '');
+          const parts = raw.split('\n').filter(Boolean);
+          const num = parts.length > 1 ? parts[0] : '';
+          const lab = parts.length > 1 ? parts.slice(1).join(' ') : raw;
+          pdf.rect(x, y - bh, bw, bh, { fill: (c && c.bg) || '#f8fafc', stroke: '#cbd5e1', lineWidth: 0.5 });
+          if (num) pdf.text(num, x + bw / 2 - pdf.widthOf(num, 17, true) / 2, y - 20, { size: 17, bold: true, color: '#0f172a' });
+          pdf.paragraph(lab, x + 5, y - (num ? 33 : 20), bw - 10, { size: 6.8, bold: true, color: '#334155' });
+          x += bw + gap;
+        });
+        y -= bh + 12;
+      };
+
+      const drawTable = function (rows) {
+        if (!rows || !rows.length) return;
+        const cols = Math.max.apply(null, rows.map(function (r) { return r.length; }));
+        const colW = CW / cols;
+        const pad = 4;
+        const fs = 7.4;
+        const lh = fs * 1.28;
+        const headRow = rows[0];
+        const drawHead = function (h) {
+          let hx = M;
+          for (let c = 0; c < cols; c++) {
+            const cell = headRow[c] || {};
+            pdf.rect(hx, y - h, colW, h, { fill: '#1f2d4a' });
+            pdf.paragraph(String(cell.text || ''), hx + pad, y - pad - fs, colW - pad * 2, { size: fs, bold: true, color: '#ffffff', lineHeight: lh });
+            hx += colW;
+          }
+          y -= h;
+        };
+        rows.forEach(function (row, ri) {
+          const isHead = ri === 0;
+          let maxH = fs;
+          for (let c = 0; c < cols; c++) {
+            const cell = row[c] || {};
+            const h = pdf.paragraphsHeight(String(cell.text || ''), colW - pad * 2, { size: fs, bold: isHead });
+            if (h > maxH) maxH = h;
+          }
+          const rowH = maxH + pad * 2;
+          if (y - rowH < BOTTOM) {
+            newPage();
+            if (!isHead) {
+              let headH = fs;
+              for (let c = 0; c < cols; c++) {
+                const cell = headRow[c] || {};
+                const h = pdf.paragraphsHeight(String(cell.text || ''), colW - pad * 2, { size: fs, bold: true });
+                if (h > headH) headH = h;
+              }
+              drawHead(headH + pad * 2);
+            }
+          }
+          let x = M;
+          for (let c = 0; c < cols; c++) {
+            const cell = row[c] || {};
+            const bg = isHead ? '#1f2d4a' : (cell.bg || null);
+            if (bg) pdf.rect(x, y - rowH, colW, rowH, { fill: bg });
+            pdf.rect(x, y - rowH, colW, rowH, { stroke: isHead ? '#1f2d4a' : '#d6dde6', lineWidth: 0.5 });
+            const color = isHead ? '#ffffff' : ((cell.runs && cell.runs[0] && cell.runs[0].color) || '#0f172a');
+            const bold = isHead || !!(cell.runs && cell.runs.some(function (r) { return r.bold; }));
+            pdf.paragraph(String(cell.text || ''), x + pad, y - pad - fs, colW - pad * 2, { size: fs, bold: bold, color: color, lineHeight: lh });
+            x += colW;
+          }
+          y -= rowH;
+        });
+        y -= 10;
+      };
+
+      blocks.forEach(function (b) {
+        if (!b) return;
+        const kind = b.kind;
+        if (kind === 'kpi') { drawKpi(b.rows); return; }
+        if (kind === 'table') { drawTable(b.rows); return; }
+        if (kind === 'hr') { ensure(10); pdf.line(M, y, pdf.W - M, y, { color: '#cbd5e1' }); y -= 10; return; }
+        if (kind === 'image') {
+          try {
+            if (/^data:image\/jpe?g/i.test(String(b.src || ''))) {
+              ensure(130);
+              pdf.image(b.src, M, y - 110, Math.min(CW, 300), 110);
+              y -= 118;
+            } else {
+              ensure(14);
+              pdf.text('[imagen]', M, y - 10, { size: 8, italic: true, color: '#94a3b8' });
+              y -= 14;
+            }
+          } catch (e) {}
+          return;
+        }
+        const text = String(b.text || '').trim();
+        if (!text) return;
+        if (kind === 'h1') {
+          const h = pdf.paragraphsHeight(text, CW, { size: 15, bold: true });
+          ensure(h + 16);
+          y = pdf.paragraph(text, M, y - 14, CW, { size: 15, bold: true, color: '#1f2d4a', lineHeight: 18 }).y - 4;
+          pdf.line(M, y, pdf.W - M, y, { color: '#1f2d4a', lineWidth: 1 });
+          y -= 10;
+          return;
+        }
+        if (kind === 'h2') {
+          const h = pdf.paragraphsHeight(text, CW, { size: 11.5, bold: true });
+          ensure(h + 16);
+          y = pdf.paragraph(text, M, y - 11, CW, { size: 11.5, bold: true, color: '#1f2d4a', lineHeight: 14 }).y - 3;
+          pdf.line(M, y, pdf.W - M, y, { color: '#cbd5e1', lineWidth: 0.8 });
+          y -= 9;
+          return;
+        }
+        if (kind === 'h3') {
+          const h = pdf.paragraphsHeight(text, CW, { size: 9.8, bold: true });
+          ensure(h + 10);
+          y = pdf.paragraph(text, M, y - 10, CW, { size: 9.8, bold: true, color: '#334155', lineHeight: 12 }).y - 3;
+          return;
+        }
+        if (kind === 'li') {
+          const h = pdf.paragraphsHeight(text, CW - 12, { size: 9 });
+          ensure(h + 4);
+          pdf.text('•', M + 2, y - 9, { size: 9, color: '#64748b' });
+          y = pdf.paragraph(text, M + 11, y - 9, CW - 11, { size: 9, color: '#0f172a', lineHeight: 12 }).y - 3;
+          return;
+        }
+        if (kind === 'callout') {
+          const h = pdf.paragraphsHeight(text, CW - 24, { size: 9 }) + 14;
+          ensure(h + 8);
+          pdf.rect(M, y - h, CW, h, { fill: b.warn ? '#fdf7e8' : '#edf3fb' });
+          pdf.rect(M, y - h, 4, h, { fill: b.warn ? '#e0a23c' : '#2a5c9a' });
+          pdf.paragraph(text, M + 12, y - 11, CW - 24, { size: 9, color: '#0f172a', lineHeight: 12 });
+          y -= h + 10;
+          return;
+        }
+        const h = pdf.paragraphsHeight(text, CW, { size: 9 });
+        ensure(h + 6);
+        y = pdf.paragraph(text, M, y - 9, CW, { size: 9, color: '#0f172a', lineHeight: 12 }).y - 6;
+      });
+
+      footer();
+      return pdf;
+    }
+
+    /** Exporta el dictamen a PDF (generador propio, descarga directa). */
     function exportTechAnalysisPDF() {
       const btn = document.getElementById('btn-tech-analysis-pdf');
       const prevLabel = btn ? btn.textContent : '📥 Exportar PDF';
@@ -24434,10 +24898,32 @@ function techAnalysisPdfTextToDictamen(text) {
         if (techAnalysisLinkedFolio && techAnalysisHtmlSubstance(best) > 20) {
           try { saveTechAnalysisFromModal(); } catch (e) {}
         }
-        if (btn) { btn.disabled = true; btn.textContent = '⏳ Preparando…'; }
-        const docHtml = techAnalysisBuildPrintHTML(best, folio, clientName);
-        techAnalysisOpenPrintDialog(docHtml, 'Análisis técnico ' + folio);
-        showToast('Elige «Guardar como PDF» · el PDF sale con texto seleccionable', 'success');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Generando…'; }
+        const blocks = techAnalysisHtmlToDrawBlocks(best);
+        const meta = {
+          folio: folio,
+          client: clientName,
+          company: ((document.getElementById('company-name') || {}).value || 'GASO INGENIERÍA'),
+          tagline: ((document.getElementById('company-tagline') || {}).value || ''),
+          contact: [
+            ((document.getElementById('company-phone') || {}).value || ''),
+            ((document.getElementById('company-email') || {}).value || '')
+          ].filter(Boolean).join(' · '),
+          logoJpeg: techAnalysisLogoJpeg(320)
+        };
+        const pdf = techAnalysisRenderPDF(blocks, meta);
+        const bytes = pdf.build();
+        const filename = ('ANALISIS-TEC-' + folio + '-' + (clientName || 'GASO')).replace(/[\\/:*?"<>|]+/g, '_').slice(0, 90) + '.pdf';
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 8000);
+        showToast('✅ PDF generado (texto seleccionable) · ' + filename, 'success');
       } catch (err) {
         console.error('export pdf', err);
         showToast('Error al exportar: ' + (err && err.message ? err.message : err));
