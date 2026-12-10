@@ -24623,6 +24623,39 @@ function techAnalysisPdfTextToDictamen(text) {
         this.cur.ops.push(['q', w.toFixed(2) + ' 0 0 ' + h.toFixed(2) + ' ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' cm', '/' + name + ' Do', 'Q'].join('\n'));
       }
 
+      /** Rectángulo con esquinas redondeadas (para badges y tarjetas). */
+      roundRect(x, y, w, h, r, o) {
+        o = o || {};
+        r = Math.max(0, Math.min(r || 0, Math.min(w, h) / 2));
+        const k = r * 0.5523;
+        const ops = [];
+        const setFill = function () { if (o.fill) { const c = o.fillRgb || null; return c; } return null; };
+        const path = [
+          (x + r).toFixed(2) + ' ' + y.toFixed(2) + ' m',
+          (x + w - r).toFixed(2) + ' ' + y.toFixed(2) + ' l',
+          (x + w - r + k).toFixed(2) + ' ' + y.toFixed(2) + ' ' + (x + w).toFixed(2) + ' ' + (y + r - k).toFixed(2) + ' ' + (x + w).toFixed(2) + ' ' + (y + r).toFixed(2) + ' c',
+          (x + w).toFixed(2) + ' ' + (y + h - r).toFixed(2) + ' l',
+          (x + w).toFixed(2) + ' ' + (y + h - r + k).toFixed(2) + ' ' + (x + w - r + k).toFixed(2) + ' ' + (y + h).toFixed(2) + ' ' + (x + w - r).toFixed(2) + ' ' + (y + h).toFixed(2) + ' c',
+          (x + r).toFixed(2) + ' ' + (y + h).toFixed(2) + ' l',
+          (x + r - k).toFixed(2) + ' ' + (y + h).toFixed(2) + ' ' + x.toFixed(2) + ' ' + (y + h - r + k).toFixed(2) + ' ' + x.toFixed(2) + ' ' + (y + h - r).toFixed(2) + ' c',
+          x.toFixed(2) + ' ' + (y + r).toFixed(2) + ' l',
+          x.toFixed(2) + ' ' + (y + r - k).toFixed(2) + ' ' + (x + r - k).toFixed(2) + ' ' + y.toFixed(2) + ' ' + (x + r).toFixed(2) + ' ' + y.toFixed(2) + ' c',
+          'h'
+        ].join('\n');
+        if (o.fill) {
+          const c = this.colorHexToRgb(o.fill);
+          ops.push(c.map(function (v) { return v.toFixed(3); }).join(' ') + ' rg');
+          ops.push(path + ' f');
+        }
+        if (o.stroke) {
+          const c = this.colorHexToRgb(o.stroke);
+          ops.push(c.map(function (v) { return v.toFixed(3); }).join(' ') + ' RG');
+          ops.push((o.lineWidth || 0.6) + ' w');
+          ops.push(path + ' S');
+        }
+        if (ops.length) this.cur.ops.push(ops.join('\n'));
+      }
+
       build() {
         const chunks = [];
         const offsets = [];
@@ -24795,12 +24828,23 @@ function techAnalysisPdfTextToDictamen(text) {
           let x = M;
           for (let c = 0; c < cols; c++) {
             const cell = row[c] || {};
-            const bg = isHead ? '#1f2d4a' : (cell.bg || null);
-            if (bg) pdf.rect(x, y - rowH, colW, rowH, { fill: bg });
-            pdf.rect(x, y - rowH, colW, rowH, { stroke: isHead ? '#1f2d4a' : '#d6dde6', lineWidth: 0.5 });
-            const color = isHead ? '#ffffff' : ((cell.runs && cell.runs[0] && cell.runs[0].color) || '#0f172a');
-            const bold = isHead || !!(cell.runs && cell.runs.some(function (r) { return r.bold; }));
-            pdf.paragraph(String(cell.text || ''), x + pad, y - pad - fs, colW - pad * 2, { size: fs, bold: bold, color: color, lineHeight: lh });
+            const txt = String(cell.text || '');
+            const badge = !isHead && cell.bg && txt.length > 0 && txt.length <= 30 && pdf.widthOf(txt, 7, true) < colW - 10;
+            if (isHead) pdf.rect(x, y - rowH, colW, rowH, { fill: '#1f2d4a' });
+            else if (!badge && ri % 2 === 0) pdf.rect(x, y - rowH, colW, rowH, { fill: '#f8fafc' });
+            pdf.rect(x, y - rowH, colW, rowH, { stroke: isHead ? '#1f2d4a' : '#e2e8f0', lineWidth: 0.5 });
+            if (badge) {
+              const pillH = Math.min(rowH - 6, 15);
+              const py = y - rowH + (rowH - pillH) / 2;
+              pdf.roundRect(x + 3, py, colW - 6, pillH, 3, { fill: cell.bg });
+              const tcol = (cell.runs && cell.runs[0] && cell.runs[0].color) || '#0f172a';
+              const tw = pdf.widthOf(txt, 7, true);
+              pdf.text(txt, x + colW / 2 - tw / 2, py + pillH / 2 - 2.4, { size: 7, bold: true, color: tcol });
+            } else {
+              const color = isHead ? '#ffffff' : ((cell.runs && cell.runs[0] && cell.runs[0].color) || '#0f172a');
+              const bold = isHead || !!(cell.runs && cell.runs.some(function (r) { return r.bold; }));
+              pdf.paragraph(txt, x + pad, y - pad - fs, colW - pad * 2, { size: fs, bold: bold, color: color, lineHeight: lh });
+            }
             x += colW;
           }
           y -= rowH;
@@ -25182,41 +25226,51 @@ function techAnalysisPdfTextToDictamen(text) {
       const newPage = function () { footer(); pdf.newPage(); pageNo += 1; y = pdf.H - M; };
       const ensure = function (h) { if (y - h < BOTTOM) newPage(); };
 
-      if (meta.logoJpeg) { try { pdf.image(meta.logoJpeg, M, y - 34, 92, 34); } catch (e) {} }
-      pdf.text(meta.company || 'GASO INGENIERÍA', M + 102, y - 13, { size: 16, bold: true, color: '#023e8a' });
-      if (meta.tagline) pdf.text(meta.tagline, M + 102, y - 26, { size: 7.4, color: '#64748b' });
-      if (meta.contact) pdf.text(meta.contact, M + 102, y - 38, { size: 7.2, color: '#94a3b8' });
+      // --- Banda de encabezado con el color de la marca ---
+      const bandH = 58;
+      pdf.rect(M, y - bandH, CW, bandH, { fill: '#023e8a' });
+      if (meta.logoJpeg) {
+        try {
+          pdf.rect(M + 8, y - bandH + 11, 84, 36, { fill: '#ffffff' });
+          pdf.image(meta.logoJpeg, M + 10, y - bandH + 13, 80, 32);
+        } catch (e) {}
+      }
+      pdf.text(meta.company || 'GASO INGENIERÍA', M + 102, y - 20, { size: 15, bold: true, color: '#ffffff' });
+      if (meta.tagline) pdf.text(meta.tagline, M + 102, y - 32, { size: 6.6, color: '#bfdbfe' });
+      if (meta.contact) pdf.text(meta.contact, M + 102, y - 43, { size: 6.6, color: '#bfdbfe' });
 
-      const rightX = pdf.W - M;
-      pdf.text('COTIZACIÓN', rightX - pdf.widthOf('COTIZACIÓN', 13, true), y - 13, { size: 13, bold: true, color: '#0f172a' });
+      const rightX = pdf.W - M - 8;
+      pdf.text('COTIZACIÓN', rightX - pdf.widthOf('COTIZACIÓN', 12, true), y - 20, { size: 12, bold: true, color: '#ffffff' });
       const l1 = 'Folio: ' + (data.folio || '');
-      pdf.text(l1, rightX - pdf.widthOf(l1, 9, true), y - 28, { size: 9, bold: true, color: '#b3261e' });
+      pdf.text(l1, rightX - pdf.widthOf(l1, 8.5, true), y - 34, { size: 8.5, bold: true, color: '#fde68a' });
       if (data.date) {
         const d = String(data.date).split('-').reverse().join('/');
         const l2 = 'Fecha: ' + d;
-        pdf.text(l2, rightX - pdf.widthOf(l2, 8, false), y - 40, { size: 8, color: '#475569' });
+        pdf.text(l2, rightX - pdf.widthOf(l2, 7.6, false), y - 45, { size: 7.6, color: '#dbeafe' });
       }
       if (data.expiry) {
         const ex = /^\d{4}-\d{2}-\d{2}$/.test(String(data.expiry)) ? String(data.expiry).split('-').reverse().join('/') : String(data.expiry);
         const l3 = 'Vigencia: ' + ex;
-        pdf.text(l3, rightX - pdf.widthOf(l3, 8, false), y - 51, { size: 8, color: '#475569' });
+        pdf.text(l3, rightX - pdf.widthOf(l3, 7.6, false), y - 55, { size: 7.6, color: '#dbeafe' });
       }
-      y -= 62;
-      pdf.line(M, y, pdf.W - M, y, { color: '#1f2d4a', lineWidth: 1.2 });
-      y -= 14;
+      y -= bandH + 14;
 
       const c = data.client || {};
-      pdf.text('CLIENTE', M, y, { size: 7.5, bold: true, color: '#64748b' });
-      y -= 13;
-      if (c.name) { pdf.text(c.name, M, y, { size: 10.5, bold: true, color: '#0f172a' }); y -= 12; }
       const bits = [];
       if (c.rfc) bits.push('RFC: ' + c.rfc);
       if (c.contact) bits.push('Atención: ' + c.contact);
-      if (bits.length) { pdf.text(bits.join('   ·   '), M, y, { size: 8, color: '#334155' }); y -= 11; }
-      if (c.address) { y = pdf.paragraph(c.address, M, y, CW, { size: 8, color: '#334155', lineHeight: 10 }).y - 3; }
       const cb = [c.phone, c.email].filter(Boolean).join('   ·   ');
-      if (cb) { pdf.text(cb, M, y, { size: 8, color: '#475569' }); y -= 11; }
-      y -= 8;
+      const addrH = c.address ? pdf.paragraphsHeight(c.address, CW - 20, { size: 8 }) : 0;
+      const boxClientH = 14 + (c.name ? 13 : 0) + (bits.length ? 11 : 0) + addrH + (cb ? 11 : 0) + 6;
+      pdf.rect(M, y - boxClientH, CW, boxClientH, { fill: '#f8fafc', stroke: '#e2e8f0', lineWidth: 0.6 });
+      pdf.rect(M, y - boxClientH, 3, boxClientH, { fill: '#023e8a' });
+      let cy = y - 12;
+      pdf.text('CLIENTE', M + 10, cy, { size: 7, bold: true, color: '#64748b' });
+      if (c.name) { cy -= 12; pdf.text(c.name, M + 10, cy, { size: 10.5, bold: true, color: '#0f172a' }); }
+      if (bits.length) { cy -= 11; pdf.text(bits.join('   ·   '), M + 10, cy, { size: 8, color: '#334155' }); }
+      if (c.address) { cy -= 11; cy = pdf.paragraph(c.address, M + 10, cy, CW - 20, { size: 8, color: '#475569', lineHeight: 9.5 }).y + 9.5; }
+      if (cb) { cy -= 11; pdf.text(cb, M + 10, cy, { size: 8, color: '#475569' }); }
+      y -= boxClientH + 12;
 
       const cols = [
         { w: 18, label: '#', align: 'center' },
@@ -25288,13 +25342,19 @@ function techAnalysisPdfTextToDictamen(text) {
       const boxX = pdf.W - M - boxW;
       const boxH = rowsT.length * 15 + 12;
       ensure(boxH + 10);
-      pdf.rect(boxX, y - boxH, boxW, boxH, { stroke: '#cbd5e1', lineWidth: 0.6 });
+      pdf.rect(boxX, y - boxH, boxW, boxH, { fill: '#f8fafc', stroke: '#cbd5e1', lineWidth: 0.6 });
       let ty2 = y - 14;
       rowsT.forEach(function (r) {
         const isTotal = r[2];
-        const sz = isTotal ? 9.5 : 8.5;
-        pdf.text(r[0], boxX + 8, ty2, { size: sz, bold: isTotal, color: isTotal ? '#0f172a' : '#475569' });
-        pdf.text(r[1], boxX + boxW - 8 - pdf.widthOf(r[1], sz, true), ty2, { size: sz, bold: true, color: isTotal ? '#0f172a' : '#334155' });
+        const sz = isTotal ? 10 : 8.5;
+        if (isTotal) {
+          pdf.rect(boxX + 1, ty2 - 6, boxW - 2, 16, { fill: '#023e8a' });
+          pdf.text(r[0], boxX + 8, ty2, { size: sz, bold: true, color: '#ffffff' });
+          pdf.text(r[1], boxX + boxW - 8 - pdf.widthOf(r[1], sz, true), ty2, { size: sz, bold: true, color: '#ffffff' });
+        } else {
+          pdf.text(r[0], boxX + 8, ty2, { size: sz, color: '#475569' });
+          pdf.text(r[1], boxX + boxW - 8 - pdf.widthOf(r[1], sz, true), ty2, { size: sz, bold: true, color: '#334155' });
+        }
         ty2 -= 15;
       });
       y -= boxH + 14;
