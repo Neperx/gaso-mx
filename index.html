@@ -25220,12 +25220,20 @@ function techAnalysisPdfTextToDictamen(text) {
             if (!r || r.width < 0.4) continue;
             const pg = pageOf((r.bottom - originTop) * s);
             const yy = yPdf(r.bottom, pg) + fs * 0.22;
+            const word = upper ? tk.w.toUpperCase() : tk.w;
+            // Ajuste horizontal: Helvetica no mide igual que Calibri/Segoe → se escala
+            // cada palabra al ancho REAL medido para que no se encimen.
+            const natural = Math.max(0.1, pdf.widthOf(word, fs, bold));
+            const target = r.width * s;
+            const tz = Math.max(35, Math.min(260, (target / natural) * 100));
             opsOf[pg].push([
               'BT',
               '/' + pdf.fontRes(bold, italic) + ' ' + fs.toFixed(2) + ' Tf',
               pdf.colorHexToRgb(color).map(function (v) { return v.toFixed(3); }).join(' ') + ' rg',
+              tz.toFixed(1) + ' Tz',
               '1 0 0 1 ' + xPdf(r.left).toFixed(2) + ' ' + yy.toFixed(2) + ' Tm',
-              '(' + gpdfEscape(gpdfWinAnsiBytes(upper ? tk.w.toUpperCase() : tk.w)) + ') Tj',
+              '(' + gpdfEscape(gpdfWinAnsiBytes(word + ' ')) + ') Tj',
+              '100 Tz',
               'ET'
             ].join('\n'));
           }
@@ -25255,19 +25263,26 @@ function techAnalysisPdfTextToDictamen(text) {
         if (pg < 0 || pg >= pages) return;
         let url = null;
         try {
-          if (el.tagName === 'CANVAS') url = el.toDataURL('image/jpeg', 0.92);
-          else {
+          if (el.tagName === 'CANVAS') {
+            url = el.toDataURL('image/jpeg', 0.92);
+          } else {
+            if (!el.complete) return;
+            let nw = el.naturalWidth || el.width || 0;
+            let nh = el.naturalHeight || el.height || 0;
+            if (!nw || !nh) return;
+            const maxW = 900;
+            if (nw > maxW) { nh = Math.round(nh * (maxW / nw)); nw = maxW; }
             const cv = document.createElement('canvas');
-            cv.width = el.naturalWidth || el.width || 100;
-            cv.height = el.naturalHeight || el.height || 100;
+            cv.width = nw;
+            cv.height = nh;
             const cx = cv.getContext('2d');
             cx.fillStyle = '#ffffff';
-            cx.fillRect(0, 0, cv.width, cv.height);
-            cx.drawImage(el, 0, 0, cv.width, cv.height);
+            cx.fillRect(0, 0, nw, nh);
+            cx.drawImage(el, 0, 0, nw, nh);
             url = cv.toDataURL('image/jpeg', 0.92);
           }
         } catch (e) { url = null; }
-        if (!url) return;
+        if (!url || url.length < 200) return;
         opsOf[pg].push({ kind: 'img', url: url, x: xPdf(r.left), y: yPdf(r.bottom, pg), w: r.width * s, h: r.height * s });
       };
 
