@@ -21052,6 +21052,303 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       return html;
     }
 
+// Texto copiado de un PDF (visor de Chrome) -> HTML de dictamen con tablas, KPI y secciones
+function techAnalysisPdfTextToDictamen(text) {
+  const E = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  const out = [];
+
+  let src = String(text || '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/\u00a0/g, ' ')
+    .replace(/\u00ad/g, '')
+    .replace(/[ \t]+$/gm, '');
+  let lines = src.split('\n');
+
+  const isFoot = (l) => /(·\s*p\.\s*\d+|\bp[áa]g(?:\.|ina)?\s*\d+\s*(?:de|\/)\s*\d+|\bpage\s*\d+\s*(?:of|de)\s*\d+)/i.test(l);
+  lines = lines.filter((l) => !isFoot(l));
+
+  // membrete
+  while (lines.length) {
+    const t = lines[0].trim();
+    if (!t) { lines.shift(); continue; }
+    const isLh = /^gaso\b/i.test(t) || /^an[aá]lisis\s*\//i.test(t) || /^folio\s*:/i.test(t) ||
+      /^ingenier[ií]a\s*,?\s*tecnolog/i.test(t) || /^\(?\d{2,3}\)?[\s.-]*\d{3}[\s.-]*\d{4}/.test(t) ||
+      (/@/.test(t) && t.length < 70);
+    if (!isLh) break;
+    lines.shift();
+  }
+
+  const isSectionH2 = (t) => /^\d{1,2}\.\s+\S/.test(t) && t.length < 130;
+  const isSectionH3 = (t) => /^[A-Z]\.\s+\S/.test(t) && t.length < 130;
+
+  const kpiKind = (label) => {
+    const u = norm(label);
+    if (/NO CUMPLE|CRITIC|OBSOLET|REEMPLAZ|RIESGO/.test(u)) return 'err';
+    if (/LIMITE|PARCIAL|REGULAR|VERIFICAR|MEDIO|ATENCION/.test(u)) return 'warn';
+    if (/COMPATIBLE|CUMPLE|OPTIMO|EXCELENTE|APTA/.test(u)) return 'ok';
+    if (/SIN DATO|PENDIENTE|CONFIRMAR|CONTINGENTE/.test(u)) return 'srv';
+    return 'warn';
+  };
+  const KPI_C = {
+    ok: { bg: '#eaf6ee', bd: '#8cc9a3', tx: '#1d7a46' },
+    warn: { bg: '#fdf6e3', bd: '#e3c46b', tx: '#8a6a00' },
+    err: { bg: '#fdeceb', bd: '#e5a09a', tx: '#b3261e' },
+    srv: { bg: '#fdf1e3', bd: '#e2b183', tx: '#a8571b' }
+  };
+
+  const cells = (t) => String(t).trim().split(/ {2,}/).map((c) => c.trim()).filter((c) => c.length);
+
+  const takeBadge = (t) => {
+    const re = /(SIN DATOS|NO CUMPLE|CUMPLE|PARCIAL|PENDIENTE(?:\s+DE\s+[A-ZÁÉÍÓÚ]+)?)\s*(\([^)]*\))?/gi;
+    let m, last = null;
+    while ((m = re.exec(t))) last = m;
+    if (!last) return null;
+    return { main: (last[1] || '').trim(), note: (last[2] || '').replace(/[()]/g, '').trim(), index: last.index, len: last[0].length };
+  };
+
+  const headerKind = (t) => {
+    const u = norm(t);
+    if (/^#/.test(t.trim()) && /(RAM\s+ACTUAL|MEMORIA\s+A\s+ADQUIRIR)/.test(u) && /EQUIPO/.test(u)) return 'conc';
+    if (/^#/.test(t.trim()) && /AREA\s*\/?\s*EQUIPO|EQUIPO\s*\/\s*ID/.test(u) && /DICTAMEN/.test(u)) return 'matrix';
+    if (/^#/.test(t.trim()) && /EQUIPO/.test(u) && /DICTAMEN|LICENCIA|ALMACENAMIENTO/.test(u)) return 'matrix';
+    if (/^PRIORIDAD/.test(u) && /INTERVENCION|ACCION/.test(u)) return 'plan';
+    if (/^PARTIDA/.test(u) && /ESPECIFICACION/.test(u)) return 'parts';
+    if (/^#/.test(t.trim()) && /DICTAMEN/.test(u)) return 'matrix';
+    return '';
+  };
+
+  const MATRIX_COLS = ['#', 'Área / Equipo (ID)', 'Procesador', 'Memoria RAM', 'Almacenamiento', 'Sistema Operativo', 'Dictamen Actual'];
+  const CONC_COLS = ['#', 'Equipo / ID', 'RAM actual → objetivo', 'Memoria a adquirir', 'Licencia SO', 'Almacenamiento', 'Equipo nuevo'];
+  const PLAN_COLS = ['Prioridad / Acción', 'Equipos Involucrados', 'Intervención Técnica Requerida'];
+  const PARTS_COLS = ['Partida', 'Especificación técnica', 'Cant.', 'Equipos que la requieren'];
+
+  const th = (label, center) =>
+    '<th style="background:#1f2d4a;color:#fff;font-size:8.5px;font-weight:700;text-align:' + (center ? 'center' : 'left') +
+    ';padding:7px;border:1px solid #1f2d4a;text-transform:uppercase;line-height:1.3">' + E(label) + '</th>';
+
+  const badgeCell = (main, note) => {
+    const c = KPI_C[kpiKind(main)];
+    return '<div class="ta-badge" style="background:' + c.bg + ';color:' + c.tx + ';border:1px solid ' + c.bd +
+      ';padding:4px 6px;border-radius:4px;font-weight:700;font-size:11px;text-align:center">' + E(main) +
+      (note ? '<span style="display:block;font-size:10px;font-weight:500;margin-top:2px">' + E(note) + '</span>' : '') + '</div>';
+  };
+
+  const cellTd = (html, center) =>
+    '<td style="padding:6px 7px;border:1px solid #dfe4ea;vertical-align:top;font-size:8.3pt;line-height:1.42;' +
+    (center ? 'text-align:center;font-weight:700;color:#1f2d4a;' : '') + '">' + (html || '&nbsp;') + '</td>';
+
+  const splitMatrixRow = (line) => {
+    const row = ['', '', '', '', '', '', ''];
+    let rest = ' ' + String(line).trim() + ' ';
+    const mN = rest.trim().match(/^(\d{1,3})\s+/);
+    if (mN) { row[0] = mN[1]; rest = rest.replace(/^\s*\d{1,3}\s+/, ' '); }
+    const b = takeBadge(rest);
+    if (b) {
+      row[6] = b.main; row._note = b.note;
+      rest = rest.slice(0, b.index) + ' ' + rest.slice(b.index + b.len);
+    }
+    const mOs = rest.match(/Windows\s+\d+(?:\s+(?:Home|Pro|Professional|Single\s+Language|Enterprise))*\s*(?:\(\d{2}H\d\))?/i);
+    if (mOs) { row[5] = mOs[0].trim(); rest = rest.replace(mOs[0], ' '); }
+    // El resto se reparte EN ORDEN en las columnas libres (área, procesador, RAM, disco)
+    const segs = rest.split(/ {2,}/).map((s) => s.trim()).filter(Boolean);
+    let target = 1;
+    segs.forEach((s) => {
+      if (!row[3] && /^\d+(?:\.\d+)?\s*GB\b/i.test(s) && target >= 3) { row[3] = s; return; }
+      if (!row[4] && /^(No visible|Pendiente|\d{2,4}\s*GB|SSD|OK)\b/i.test(s) && target >= 4) { row[4] = s; return; }
+      while (target < 5 && row[target]) target++;
+      if (target > 4) { row[4] = (row[4] ? row[4] + ' ' : '') + s; return; }
+      row[target] = s;
+      target++;
+    });
+    return row;
+  };
+
+  // ¿A qué columna pertenece una línea de continuación?
+  const continuationTarget = (seg) => {
+    const t = seg.trim();
+    if (/^\(?(edici[oó]n|home;|home\)|recapturar|sin soporte|ram al|probable|por confirmar)/i.test(t)) return 6;
+    if (/usados|libres|verificar|espacio|^SSD/i.test(t)) return 4;
+    if (/^\(?\d+(?:\.\d+)?\s*GB\b/i.test(t) || /^utilizable\)/i.test(t)) return 3;
+    if (/^(Windows|Single\s+Language|\d{2}H\d\)?)/i.test(t)) return 5;
+    if (/GHz\)|n[uú]cleos|hilos|^\(4 núcleos/i.test(t)) return 2;
+    if (/captura|corresponde a la pantalla/i.test(t)) return 2;
+    return -1;
+  };
+
+  // --- recorrido principal ---
+  let i = 0;
+
+  const capsBlock = [];
+  while (i < lines.length) {
+    const t = lines[i].trim();
+    if (!t) { if (capsBlock.length) break; i++; continue; }
+    if (/^[A-ZÁÉÍÓÚÑÜ0-9 ,.()\/%–—-]{6,}$/.test(t) && t.length > 3) { capsBlock.push(t); i++; if (capsBlock.join(' ').length > 150) break; continue; }
+    break;
+  }
+  if (capsBlock.length) {
+    out.push('<h1 style="font-size:19px;font-weight:700;color:#1f2d4a;text-transform:uppercase;line-height:1.28;margin:0 0 6px;padding:0 0 5px;border-bottom:1px solid #c7d0dc">' + E(capsBlock.join(' ')) + '</h1>');
+  }
+  while (i < lines.length && !lines[i].trim()) i++;
+  if (i < lines.length) {
+    const t = lines[i].trim();
+    if (!isSectionH2(t) && !isSectionH3(t) && !/^alcance\s*:/i.test(t) && !headerKind(t) && t.length < 220 && !/^\d{1,3}(\s+\d{1,3})+$/.test(t)) {
+      out.push('<div style="font-family:Segoe UI,Arial,Helvetica,sans-serif;font-size:10px;color:#5f6773;margin:7px 0 12px">' + E(t) + '</div>');
+      i++;
+    }
+  }
+
+  const para = [];
+  const flushPara = () => {
+    if (!para.length) return;
+    out.push('<p style="margin:0 0 9px;text-align:justify">' + E(para.join(' ')) + '</p>');
+    para.length = 0;
+  };
+
+  while (i < lines.length) {
+    const t = (lines[i] || '').trim();
+    if (!t) { flushPara(); i++; continue; }
+
+    if (isSectionH2(t)) {
+      flushPara();
+      out.push('<h2 style="font-size:13px;font-weight:700;color:#1f2d4a;text-transform:uppercase;margin:18px 0 8px;padding-bottom:5px;border-bottom:1px solid #c7d0dc">' + E(t) + '</h2>');
+      i++; continue;
+    }
+    if (isSectionH3(t)) {
+      flushPara();
+      out.push('<h3 style="font-size:11.4px;font-weight:700;color:#1f2d4a;text-transform:uppercase;margin:13px 0 6px">' + E(t) + '</h3>');
+      i++; continue;
+    }
+    if (/^alcance\s*:/i.test(t)) {
+      flushPara();
+      let body = t.replace(/^alcance\s*:\s*/i, '');
+      i++;
+      while (i < lines.length) {
+        const n = lines[i].trim();
+        if (!n || isSectionH2(n) || isSectionH3(n) || headerKind(n)) break;
+        if (/^\d{1,3}(?:\s+\d{1,3}){1,5}$/.test(n)) break;
+        if (/^[A-ZÁÉÍÓÚÑ0-9 ,.()\/%+-]{6,}$/.test(n) && body.length > 40) break;
+        body += ' ' + n; i++;
+      }
+      out.push('<p class="alcance" style="margin:0 0 14px;text-align:justify;font-size:12px;color:#475569"><strong>Alcance:</strong> ' + E(body) + '</p>');
+      continue;
+    }
+
+    if (/^\d{1,3}(?:\s+\d{1,3}){1,5}$/.test(t)) {
+      let j = i + 1;
+      while (j < lines.length && !lines[j].trim()) j++;
+      const labelsLine = j < lines.length ? lines[j].trim() : '';
+      const labels = labelsLine.split(/ {2,}/).map((x) => x.trim()).filter(Boolean);
+      const nums = t.split(/\s+/).filter(Boolean);
+      if (labels.length >= 2 && Math.abs(labels.length - nums.length) <= 1) {
+        flushPara();
+        let kpi = '<table class="ta-kpi-grid" style="width:100%;border-collapse:separate;border-spacing:5px;margin:8px 0 12px;table-layout:fixed"><tr>';
+        nums.forEach((num, idx) => {
+          const lab = labels[idx] || labels[labels.length - 1] || '';
+          const c = KPI_C[kpiKind(lab)];
+          kpi += '<td style="text-align:center;padding:8px 6px;border-radius:3px;border:1px solid ' + c.bd + ';background:' + c.bg + ';color:' + c.tx + ';vertical-align:middle">' +
+            '<strong style="display:block;font-size:20px;font-weight:700;line-height:1.05">' + E(num) + '</strong>' +
+            '<span style="display:block;font-size:9px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;margin-top:4px;line-height:1.25">' + E(lab) + '</span></td>';
+        });
+        out.push(kpi + '</tr></table>');
+        i = j + 1;
+        continue;
+      }
+    }
+
+    // Cabecera de tabla (puede venir partida en 2-3 líneas por el PDF)
+    let kind = headerKind(t);
+    let headerLines = 1;
+    if (!kind && t.length < 110) {
+      for (let extra = 2; extra <= 3; extra++) {
+        if (i + extra - 1 >= lines.length) break;
+        const parts = [t];
+        for (let k = 1; k < extra; k++) {
+          const nx = (lines[i + k] || '').trim();
+          if (!nx || nx.length > 120) { parts.length = 0; break; }
+          parts.push(nx);
+        }
+        if (!parts.length) break;
+        const joined = parts.join(' ');
+        const k2 = headerKind(joined);
+        if (k2) { kind = k2; headerLines = extra; break; }
+      }
+    }
+    if (kind) {
+      flushPara();
+      const cols = kind === 'conc' ? CONC_COLS : (kind === 'matrix' ? MATRIX_COLS : (kind === 'plan' ? PLAN_COLS : PARTS_COLS));
+      const rows = [];
+      i += headerLines;
+      while (i < lines.length) {
+        const n = lines[i].trim();
+        if (!n) { if (!rows.length) { i++; continue; } i++; break; }
+        if (isSectionH2(n) || isSectionH3(n)) break;
+        if (headerKind(n)) { i++; continue; }
+        if (!rows.length && /^(objetivo|memoria a adquirir|licencia so|almacenamiento|equipo nuevo|ram actual|cant\.|equipos que)/i.test(n)) { i++; continue; }
+        if (/^(nota|fuente)\b/i.test(n) && n.length > 60) break;
+        const isNewRow = (kind === 'matrix' || kind === 'conc') ? /^\d{1,3}\s/.test(n) : (kind === 'plan' ? /^\d+\.?\s/.test(n) : !/^\(/.test(n));
+        if (isNewRow) {
+          if (kind === 'matrix') rows.push(splitMatrixRow(n));
+          else {
+            const segs = cells(n);
+            const r = new Array(cols.length).fill('');
+            segs.forEach((s, k) => {
+              if (k < cols.length) r[k] = s;
+              else r[cols.length - 1] = (r[cols.length - 1] ? r[cols.length - 1] + ' ' : '') + s;
+            });
+            rows.push(r);
+          }
+          i++; continue;
+        }
+        const last = rows[rows.length - 1];
+        if (last) {
+          const segs = cells(n);
+          if (kind === 'matrix') {
+            const b = takeBadge(n);
+            if (b && !last[6]) { last[6] = b.main; if (!last._note && b.note) last._note = b.note; i++; continue; }
+            cells(n).forEach((s) => {
+              const tgt = continuationTarget(s);
+              const c = tgt >= 0 ? tgt : 1;
+              last[c] = (last[c] ? last[c] + ' ' : '') + s;
+            });
+          } else {
+            // continuación: se anexa a la celda que quedó abierta (paréntesis sin cerrar)
+            let open = -1;
+            for (let c = 0; c < cols.length; c++) {
+              const v = String(last[c] || '');
+              if ((v.match(/\(/g) || []).length > (v.match(/\)/g) || []).length) { open = c; break; }
+            }
+            const at = open >= 0 ? open : cols.length - 1;
+            last[at] = (last[at] ? last[at] + ' ' : '') + segs.join(' ');
+          }
+          i++; continue;
+        }
+        break;
+      }
+      if (rows.length) {
+        let tbl = '<table style="width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:8.3pt;table-layout:fixed">' +
+          '<thead><tr>' + cols.map((c, idx) => th(c, idx === 0 || /dictamen|cant/i.test(c))).join('') + '</tr></thead><tbody>';
+        rows.forEach((r) => {
+          tbl += '<tr>';
+          for (let c = 0; c < cols.length; c++) {
+            if (kind === 'matrix' && c === 6) tbl += cellTd(badgeCell(r[6] || '', r._note || ''), true);
+            else tbl += cellTd(E(r[c] || ''), c === 0);
+          }
+          tbl += '</tr>';
+        });
+        out.push(tbl + '</tbody></table>');
+      }
+      continue;
+    }
+
+    para.push(t);
+    i++;
+  }
+  flushPara();
+
+  return out.join('\n') || '<p><br></p>';
+}
+
     /** Reconstruye dictamen IA pegado como texto plano (ChatGPT/Word) → HTML con KPI/badges/tablas/callouts. */
     function techAnalysisDictamenPlainToHtml(text) {
       const src = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
@@ -21383,8 +21680,33 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       return out.join('\n') || '<p><br></p>';
     }
 
+    /** ¿El texto viene copiado de un PDF? (sin tabuladores, columnas alineadas con espacios, secciones) */
+    function techAnalysisLooksLikePdfText(text) {
+      const t = String(text || '');
+      if (t.length < 400) return false;
+      if (t.indexOf('\t') >= 0) return false;
+      const lines = t.split(/\r?\n/).filter(function (l) { return l.trim(); });
+      if (lines.length < 12) return false;
+      const withGaps = lines.filter(function (l) { return (l.match(/ {2,}/g) || []).length >= 2; }).length;
+      const hasStatus = /(NO\s+CUMPLE|SIN\s+DATOS|PARCIAL|CUMPLE)/i.test(t);
+      const hasOs = /Windows\s+\d/i.test(t);
+      const hasSections = /^\s*\d{1,2}\.\s+[A-ZÁÉÍÓÚ]/m.test(t);
+      return withGaps >= 3 && hasSections && (hasStatus || hasOs);
+    }
+
     function techAnalysisPlainToHtml(text) {
       const plain = String(text || '');
+      // Copiado directo del visor de PDF: reconstruir título, secciones, KPI, tablas y viñetas
+      if (techAnalysisLooksLikePdfText(plain)) {
+        try {
+          const pdfHtml = techAnalysisPdfTextToDictamen(plain);
+          if (techAnalysisHtmlSubstance(pdfHtml) > 120) {
+            return techAnalysisSanitizeHtml(pdfHtml);
+          }
+        } catch (err) {
+          console.warn('pdf text parse', err);
+        }
+      }
       if (techAnalysisLooksLikeDictamenPlain(plain)) {
         try {
           const built = techAnalysisDictamenPlainToHtml(plain);
@@ -22006,7 +22328,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         try {
           // Si el HTML del portapapeles es “fino” (ChatGPT/Word sin tablas) pero el texto
           // parece un dictamen completo, reconstruir desde plain para no perder KPIs/tablas.
-          if (html && techAnalysisIsThinPasteHtml(html) && techAnalysisLooksLikeDictamenPlain(plain)) {
+          if (html && techAnalysisIsThinPasteHtml(html) && (techAnalysisLooksLikeDictamenPlain(plain) || techAnalysisLooksLikePdfText(plain))) {
             html = techAnalysisPlainToHtml(plain);
           } else if (html) {
             html = techAnalysisSanitizeHtml(techAnalysisExtractPasteHtml(html));
