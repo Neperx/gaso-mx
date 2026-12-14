@@ -3548,7 +3548,7 @@
     .ta-workspace-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; justify-content: flex-end; flex: 1 1 auto; min-width: 0; max-width: 100%; }
     .ta-workspace-fields {
       display: grid;
-      grid-template-columns: auto minmax(180px, 1.4fr) minmax(150px, 1fr) auto;
+      grid-template-columns: auto minmax(180px, 1.3fr) minmax(135px, 1fr) minmax(150px, 1fr) auto;
       gap: 0.45rem 0.65rem;
       align-items: end;
       flex: 1 1 auto;
@@ -3559,6 +3559,39 @@
     @media (max-width: 1100px) {
       .ta-workspace-fields { grid-template-columns: 1fr 1fr; }
     }
+    .ta-cover-page {
+      border: 1px solid #cbd5e1;
+      border-top: 8px solid #023e8a;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 34%, #ffffff 88%, #f1f5f9 100%);
+      padding: 28px 30px 22px;
+      margin: 0;
+      text-align: center;
+    }
+    .ta-cover-accent { height: 4px; background: #0284c7; border-radius: 2px; margin: 0 auto 22px; width: 140px; }
+    .ta-cover-logo { max-width: 210px !important; max-height: 92px !important; width: auto !important; height: auto !important; display: block; margin: 0 auto 12px !important; object-fit: contain; }
+    .ta-cover-badge {
+      display: inline-block; background: #023e8a; color: #ffffff;
+      font-weight: 800; font-size: 9pt; letter-spacing: 0.08em;
+      padding: 6px 14px; border-radius: 999px; margin: 10px 0 14px;
+    }
+    .ta-cover-title {
+      color: #0f172a !important; font-size: 21pt !important; font-weight: 900 !important;
+      line-height: 1.2 !important; margin: 6px 0 8px !important; text-align: center !important;
+    }
+    .ta-cover-sub {
+      color: #475569; font-size: 10.5pt; line-height: 1.45; margin: 0 auto 18px; max-width: 90%; text-align: center;
+    }
+    .ta-cover-card {
+      width: 100%; border-collapse: collapse; margin: 14px 0 18px;
+      background: #ffffff; border: 1px solid #cbd5e1; border-left: 5px solid #0284c7; text-align: left;
+    }
+    .ta-cover-card td { padding: 7px 11px !important; border: 1px solid #e2e8f0 !important; font-size: 9.5pt !important; }
+    .ta-cover-foot {
+      border-top: 1px solid #cbd5e1; padding-top: 10px; margin-top: 18px;
+      font-size: 8.2pt; color: #64748b; text-align: center; line-height: 1.4;
+    }
+    .ta-page-break { height: 0; border-top: 1px dashed #cbd5e1; margin: 6px 0; }
     #tech-analysis-img-input { display: none; }
     .ta-page-count-chip {
       font-size: 0.75rem; font-weight: 700; color: #334155;
@@ -7416,9 +7449,14 @@ CLABE: 722969010514249300</textarea>
           </div>
         </div>
 
-        <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; font-weight:700; color:#065f46; background:#ecfdf5; border:1px solid #86efac; border-radius:8px; padding:0.55rem 0.75rem; cursor:pointer;">
-          <input type="checkbox" id="ta-tpl-hydrate" checked> 🔗 Autollenar Cliente, Folio y Partidas desde la cotización vinculada (si existe)
-        </label>
+        <div style="display:flex; flex-direction:column; gap:0.45rem;">
+          <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; font-weight:700; color:#023e8a; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:0.55rem 0.75rem; cursor:pointer;">
+            <input type="checkbox" id="ta-tpl-cover" checked> 🖼️ Incluir Portada Ejecutiva dedicada (Hoja 1 completa con logo institucional)
+          </label>
+          <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; font-weight:700; color:#065f46; background:#ecfdf5; border:1px solid #86efac; border-radius:8px; padding:0.55rem 0.75rem; cursor:pointer;">
+            <input type="checkbox" id="ta-tpl-hydrate" checked> 🔗 Autollenar Cliente, Folio y Partidas desde la cotización vinculada (si existe)
+          </label>
+        </div>
       </div>
       <div class="modal-footer" style="padding:0.8rem 1.1rem; display:flex; justify-content:flex-end; gap:0.5rem; background:#f8fafc;">
         <button type="button" class="btn btn-outline" onclick="closeModal('modal-ta-templates')">Cancelar</button>
@@ -7510,6 +7548,7 @@ CLABE: 722969010514249300</textarea>
               <button type="button" class="btn btn-outline btn-sm" id="btn-tech-analysis-fs" onclick="techAnalysisToggleFullscreen()" title="Pantalla completa">⛶ Pantalla completa</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="techAnalysisNewDocument()" title="Empezar documento en blanco">➕ Nuevo</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="openTechAnalysisTemplatesModal()" title="Insertar o crear desde plantilla profesional (Propuesta Ejecutiva, Dictamen, Alcance, Póliza)" style="color:#023e8a; border-color:#93c5fd; background:#eff6ff; font-weight:700;">📑 Plantillas</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="insertTechAnalysisCoverPage()" title="Agregar o actualizar portada institucional en la Hoja 1 sin borrar el contenido actual" style="color:#023e8a; border-color:#7dd3fc; background:#f0f9ff; font-weight:700;">🖼️ Portada</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="techAnalysisDiscardChanges()" title="Borrar el contenido del análisis (sin salir)" style="color:#b91c1c; border-color:#fca5a5;">🗑 Descartar</button>
               <button type="button" class="btn btn-outline" id="btn-tech-analysis-copy" onclick="techAnalysisCopyWithLetterhead()" title="Copia el documento completo con membrete y formato para pegarlo en Word, correo o WhatsApp">📋 Copiar con membrete</button>
               <button type="button" class="btn btn-outline" onclick="exportTechAnalysisHTML()" title="Exportar documento .HTML autocontenido (permite reimportar y regenerar todo)">🌐 Exportar HTML</button>
@@ -20248,7 +20287,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       };
       // Sin height/min-height: Word pega “páginas” de 11" y el PDF sale con hojas vacías
       const STYLE_KEEP = /^(color|background(-color)?|font-weight|font-style|text-decoration|text-align|text-transform|letter-spacing|border-radius|border|border-(top|right|bottom|left)(-color|-width|-style)?|width|min-width|max-width|max-height|padding|padding-(top|right|bottom|left)|margin|margin-(top|right|bottom|left)|vertical-align|white-space|display|line-height|font-size|font-family)$/i;
-      const CLASS_KEEP = /^(ta-formula|ta-diagram|ta-img|ta-callout|ta-callout-info|ta-callout-warn|ta-hl|ta-badge|ta-badge-ok|ta-badge-warn|ta-badge-err|ta-badge-note|ta-kpi-grid|ta-quote-group|ta-sub|ta-sub-warn|ta-sub-err|ta-sub-ok|badge|badge-ok|badge-warn|badge-err|badge-wn|badge-er|badge-note|badge-nota|callout|callout-info|callout-warn|callout-title|kpi-grid|kpi-card|kpi-num|kpi-label|ok|warn|err|server|srv|quote-group|quote-group-title|eq|eq-name|sub|sub-warn|sub-err|sub-wn|sub-er|sub-ok|server-highlight|server-table|fila-servidor|tabla-servidor|doc-header|doc-title|doc-subtitle|dictamen-wrapper|dictamen-container|alcance|center)$/;
+      const CLASS_KEEP = /^(ta-formula|ta-diagram|ta-img|ta-callout|ta-callout-info|ta-callout-warn|ta-hl|ta-badge|ta-badge-ok|ta-badge-warn|ta-badge-err|ta-badge-note|ta-kpi-grid|ta-quote-group|ta-sub|ta-sub-warn|ta-sub-err|ta-sub-ok|ta-cover-page|ta-cover-accent|ta-cover-logo|ta-cover-badge|ta-cover-title|ta-cover-sub|ta-cover-card|ta-cover-foot|ta-page-break|badge|badge-ok|badge-warn|badge-err|badge-wn|badge-er|badge-note|badge-nota|callout|callout-info|callout-warn|callout-title|kpi-grid|kpi-card|kpi-num|kpi-label|ok|warn|err|server|srv|quote-group|quote-group-title|eq|eq-name|sub|sub-warn|sub-err|sub-wn|sub-er|sub-ok|server-highlight|server-table|fila-servidor|tabla-servidor|doc-header|doc-title|doc-subtitle|dictamen-wrapper|dictamen-container|alcance|center)$/;
       const CSS_VARS = {
         'var(--navy)': '#1e3a5f',
         'var(--slate)': '#334155',
@@ -20389,14 +20428,25 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           const src = node.getAttribute('src') || '';
           if (!/^(data:image\/(png|jpe?g|gif|webp);base64,|https?:\/\/|blob:|logo\.png)/i.test(src)) return null;
           const el = document.createElement('img');
-          el.className = 'ta-img';
+          const origCls = String(node.getAttribute('class') || '');
+          const isCoverLogo = /\bta-cover-logo\b/.test(origCls);
+          el.className = isCoverLogo ? 'ta-img ta-cover-logo' : 'ta-img';
           el.setAttribute('src', src);
           const alt = node.getAttribute('alt') || '';
           if (alt) el.setAttribute('alt', alt);
-          el.style.maxWidth = '100%';
-          el.style.height = 'auto';
-          el.style.display = 'block';
-          el.style.margin = '0.75rem auto';
+          if (isCoverLogo) {
+            el.style.maxWidth = '210px';
+            el.style.maxHeight = '92px';
+            el.style.width = 'auto';
+            el.style.height = 'auto';
+            el.style.display = 'block';
+            el.style.margin = '0 auto 12px';
+          } else {
+            el.style.maxWidth = '100%';
+            el.style.height = 'auto';
+            el.style.display = 'block';
+            el.style.margin = '0.75rem auto';
+          }
           return el;
         }
 
@@ -20863,8 +20913,10 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           else el.removeAttribute('style');
         }
       });
-      // Quitar nodos que solo son chrome de paginación Word
+      // Quitar nodos que solo son chrome de paginación Word (respetando portada institucional)
       Array.from(root.querySelectorAll('p,div,span,h1,h2,h3,h4,section')).forEach(function (el) {
+        if (el.classList && (el.classList.contains('ta-cover-page') || el.classList.contains('ta-page-break'))) return;
+        if (el.closest && el.closest('.ta-cover-page')) return;
         if (el.querySelector('table,img,ul,ol,li')) return;
         const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
         if (techAnalysisIsWordPageChrome(t)) el.remove();
@@ -22376,6 +22428,87 @@ function techAnalysisPdfTextToDictamen(text) {
       };
     }
 
+    function buildTechAnalysisCoverHtml(opts) {
+      opts = opts || {};
+      const E = escapeHtml;
+      const m = opts.hydrate !== false ? _hydrateTechAnalysisQuoteMeta() : {
+        folio: '[FOLIO]', clientName: '[NOMBRE DEL CLIENTE / EMPRESA]', contact: '[CONTACTO]',
+        phone: '[TELÉFONO]', dateStr: new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'long', year: 'numeric' }),
+        totalFmt: ''
+      };
+      const dt = getTechAnalysisDocTypeMeta(opts.docType || techAnalysisDocType);
+      const compName = ((document.getElementById('company-name') || {}).value || 'GASO INGENIERÍA').trim();
+      const tagline = ((document.getElementById('company-tagline') || {}).value || 'Ingeniería Eléctrica, Redes, Videovigilancia y Domótica').trim();
+      const compPhone = ((document.getElementById('company-phone') || {}).value || '(222) 376-3195').trim();
+      const compEmail = ((document.getElementById('company-email') || {}).value || 'contacto@gaso.mx').trim();
+      const logoSrc = ((document.getElementById('logo-img') || {}).src || 'logo.png').replace(/"/g, '');
+      const rawTitle = String(opts.title || '').trim();
+      const projTitle = rawTitle || (dt.id === 'propuesta'
+        ? 'SOLUCIÓN INTEGRAL DE INGENIERÍA Y TECNOLOGÍA'
+        : (dt.id === 'alcance' ? 'PLAN DE TRABAJO, ALCANCE Y CRONOGRAMA' : (dt.id === 'poliza' ? 'PÓLIZA DE MANTENIMIENTO PREVENTIVO Y SLA' : 'DICTAMEN TÉCNICO DE INFRAESTRUCTURA')));
+      const projSub = String(opts.subtitle || '').trim() || 'Propuesta técnico-comercial elaborada bajo estándares de ingeniería certificada, respaldo y garantía.';
+      const invRow = (dt.id === 'propuesta' && m.totalFmt && !m.totalFmt.startsWith('['))
+        ? `<tr><td style="width:165px;font-weight:700;color:#334155;background:#f8fafc;">Inversión Estimada</td><td style="font-weight:800;color:#023e8a;">${E(m.totalFmt)}</td></tr>`
+        : '';
+
+      return `
+        <div class="ta-cover-page" style="border:1px solid #cbd5e1;border-top:8px solid #023e8a;border-radius:6px;background:#ffffff;padding:28px 28px 22px;margin:0;text-align:center;">
+          <img class="ta-img ta-cover-logo" src="${logoSrc}" alt="${E(compName)}" style="max-width:210px;max-height:92px;width:auto;height:auto;display:block;margin:0 auto 10px;">
+          <div style="font-size:12pt;font-weight:800;color:#023e8a;letter-spacing:0.06em;">${E(compName)}</div>
+          ${tagline ? `<div style="font-size:8.5pt;color:#64748b;margin:2px 0 12px;">${E(tagline)}</div>` : ''}
+          <div class="ta-cover-accent" style="height:4px;width:140px;background:#0284c7;margin:0 auto 14px;border-radius:2px;"></div>
+          <div class="ta-cover-badge" style="display:inline-block;background:#023e8a;color:#ffffff;font-weight:800;font-size:9pt;letter-spacing:0.07em;padding:6px 14px;border-radius:999px;margin:6px 0 14px;">${E(dt.banner)}</div>
+          <h1 class="ta-cover-title" style="color:#0f172a;font-size:21pt;font-weight:900;line-height:1.2;margin:8px 0 8px;text-align:center;">${E(projTitle)}</h1>
+          <p class="ta-cover-sub" style="color:#475569;font-size:10.5pt;line-height:1.45;margin:0 auto 18px;text-align:center;">${E(projSub)}</p>
+          <table class="ta-cover-card" style="width:100%;border-collapse:collapse;margin:14px 0 18px;background:#ffffff;border:1px solid #cbd5e1;border-left:5px solid #0284c7;text-align:left;">
+            <tbody>
+              <tr><td style="width:165px;font-weight:700;color:#334155;background:#f8fafc;">Preparado para</td><td style="font-weight:800;color:#0f172a;">${E(m.clientName)}</td></tr>
+              <tr><td style="font-weight:700;color:#334155;background:#f8fafc;">Atención / Contacto</td><td>${E(m.contact)}${m.phone && !m.phone.startsWith('[') ? ' · ' + E(m.phone) : ''}</td></tr>
+              <tr><td style="font-weight:700;color:#334155;background:#f8fafc;">Folio de Referencia</td><td style="font-weight:700;color:#023e8a;">${E(m.folio)}</td></tr>
+              <tr><td style="font-weight:700;color:#334155;background:#f8fafc;">Fecha y Vigencia</td><td>${E(m.dateStr)} · Vigencia: 15 días naturales</td></tr>
+              ${invRow}
+            </tbody>
+          </table>
+          <div class="ta-cover-foot" style="border-top:1px solid #cbd5e1;padding-top:10px;margin-top:16px;font-size:8.2pt;color:#64748b;text-align:center;">
+            <strong>DOCUMENTO EJECUTIVO · ${E(compName)}</strong><br>
+            ${E([compPhone, compEmail, 'gaso-mx.pages.dev'].filter(Boolean).join(' · '))}
+          </div>
+        </div>
+      `;
+    }
+
+    function insertTechAnalysisCoverPage() {
+      const cur = techAnalysisCollectHtml() || currentTechAnalysisHtml || '';
+      const parser = new DOMParser();
+      const doc = parser.parseFromString('<div id="ta-cwrap">' + cur + '</div>', 'text/html');
+      const wrap = doc.getElementById('ta-cwrap');
+      const existingCover = wrap && wrap.querySelector('.ta-cover-page');
+      const m = _hydrateTechAnalysisQuoteMeta();
+      const defTitle = existingCover
+        ? ((existingCover.querySelector('.ta-cover-title') || {}).textContent || '').trim()
+        : (m.items.length ? m.items[0].concept.slice(0, 80) : '');
+      const customTitle = prompt('Título principal en la portada ejecutiva (puedes editarlo después directo en la hoja):', defTitle || 'SOLUCIÓN INTEGRAL DE INGENIERÍA Y TECNOLOGÍA');
+      if (customTitle === null) return;
+      const coverHtml = buildTechAnalysisCoverHtml({ hydrate: true, title: customTitle, docType: techAnalysisDocType || 'propuesta' });
+      if (wrap && existingCover) {
+        existingCover.outerHTML = coverHtml;
+        techAnalysisPushHistory(true);
+        currentTechAnalysisHtml = techAnalysisSanitizeHtml(wrap.innerHTML);
+        _techAnalysisHtmlTrusted = true;
+        techAnalysisRenderRealPages();
+        techAnalysisPushHistory(true);
+        showToast('🖼️ Portada institucional actualizada en Hoja 1.', 'success');
+        return;
+      }
+      techAnalysisPushHistory(true);
+      const next = coverHtml + (techAnalysisHtmlSubstance(cur) >= 4 ? cur : '<p><br></p>');
+      currentTechAnalysisHtml = techAnalysisSanitizeHtml(next);
+      _techAnalysisHtmlTrusted = true;
+      techAnalysisRenderRealPages();
+      techAnalysisPushHistory(true);
+      showToast('🖼️ Portada institucional agregada en Hoja 1 (contenido intacto en Hoja 2).', 'success');
+    }
+
     function buildTechAnalysisTemplateHtml(kind, opts) {
       opts = opts || {};
       const E = escapeHtml;
@@ -22386,6 +22519,8 @@ function techAnalysisPdfTextToDictamen(text) {
       };
       const title = String(opts.title || '').trim();
       const fmtM = n => '$' + Number(n || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const mappedType = { propuesta: 'propuesta', dictamen: 'analisis', alcance: 'alcance', poliza: 'poliza' }[kind] || 'analisis';
+      const coverPrefix = opts.withCover ? buildTechAnalysisCoverHtml({ hydrate: !!opts.hydrate, title, docType: mappedType }) : '';
 
       if (kind === 'propuesta') {
         const projTitle = title || 'SOLUCIÓN INTEGRAL DE INGENIERÍA Y TECNOLOGÍA';
@@ -22393,7 +22528,7 @@ function techAnalysisPdfTextToDictamen(text) {
           ? m.items.map((it, i) => `<tr><td style="text-align:center;">${i + 1}</td><td>${E(it.concept)}</td><td style="text-align:center;">${it.qty}</td><td style="text-align:right;">${fmtM(it.unit)}</td><td style="text-align:right;font-weight:700;">${fmtM(it.amt)}</td></tr>`).join('')
           : `<tr><td style="text-align:center;">1</td><td>Suministro de equipamiento principal y licenciamiento</td><td style="text-align:center;">1</td><td style="text-align:right;">$0.00</td><td style="text-align:right;">$0.00</td></tr>
              <tr><td style="text-align:center;">2</td><td>Instalación, canalización, configuración y puesta a punto</td><td style="text-align:center;">1</td><td style="text-align:right;">$0.00</td><td style="text-align:right;">$0.00</td></tr>`;
-        return `
+        return coverPrefix + `
           <h1>PROPUESTA EJECUTIVA DE PROYECTO</h1>
           <p><strong>Proyecto:</strong> ${E(projTitle)}<br><strong>Preparada para:</strong> ${E(m.clientName)} · <strong>Atención:</strong> ${E(m.contact)} · <strong>Fecha:</strong> ${E(m.dateStr)} · <strong>Ref.:</strong> ${E(m.folio)}</p>
           <table class="ta-kpi-grid" style="width:100%;border-collapse:separate;border-spacing:6px;margin:10px 0;">
@@ -22441,7 +22576,7 @@ function techAnalysisPdfTextToDictamen(text) {
 
       if (kind === 'dictamen') {
         const projTitle = title || 'DIAGNÓSTICO Y DICTAMEN DE INFRAESTRUCTURA TI / SEGURIDAD';
-        return `
+        return coverPrefix + `
           <h1>DICTAMEN TÉCNICO DE INFRAESTRUCTURA</h1>
           <p><strong>Asunto:</strong> ${E(projTitle)}<br><strong>Cliente:</strong> ${E(m.clientName)} · <strong>Referencia:</strong> ${E(m.folio)} · <strong>Fecha:</strong> ${E(m.dateStr)}</p>
           <table class="ta-kpi-grid" style="width:100%;border-collapse:separate;border-spacing:6px;margin:10px 0;">
@@ -22469,7 +22604,7 @@ function techAnalysisPdfTextToDictamen(text) {
 
       if (kind === 'alcance') {
         const projTitle = title || 'PLAN DE TRABAJO, ALCANCE Y CRONOGRAMA DE OBRA';
-        return `
+        return coverPrefix + `
           <h1>ALCANCE Y CRONOGRAMA DE OBRA</h1>
           <p><strong>Proyecto:</strong> ${E(projTitle)}<br><strong>Cliente:</strong> ${E(m.clientName)} · <strong>Referencia:</strong> ${E(m.folio)} · <strong>Fecha:</strong> ${E(m.dateStr)}</p>
           <h2>1. Frentes de Trabajo y Responsabilidades</h2>
@@ -22492,7 +22627,7 @@ function techAnalysisPdfTextToDictamen(text) {
 
       // poliza
       const projTitle = title || 'PÓLIZA DE MANTENIMIENTO PREVENTIVO Y SOPORTE (SLA)';
-      return `
+      return coverPrefix + `
         <h1>PÓLIZA DE MANTENIMIENTO Y NIVELES DE SERVICIO (SLA)</h1>
         <p><strong>Servicio:</strong> ${E(projTitle)}<br><strong>Cliente:</strong> ${E(m.clientName)} · <strong>Referencia:</strong> ${E(m.folio)} · <strong>Fecha:</strong> ${E(m.dateStr)}</p>
         <h2>1. Niveles de Atención y Tiempos de Respuesta</h2>
@@ -22543,12 +22678,12 @@ function techAnalysisPdfTextToDictamen(text) {
       const kind = checked ? checked.value : 'propuesta';
       const mode = document.getElementById('ta-tpl-mode')?.value || 'append';
       const hydrate = !!document.getElementById('ta-tpl-hydrate')?.checked;
+      const withCover = !!document.getElementById('ta-tpl-cover')?.checked;
       const title = document.getElementById('ta-tpl-title')?.value || '';
       const curHtml = techAnalysisCollectHtml() || currentTechAnalysisHtml || '';
       if (mode === 'replace' && techAnalysisHtmlSubstance(curHtml) > 8) {
         if (!confirm('¿Reemplazar todo el contenido actual con la plantilla? Si quieres conservar tu avance, elige "Agregar al final" o "Insertar en la posición actual".')) return;
       }
-      const html = buildTechAnalysisTemplateHtml(kind, { hydrate, title });
       const mappedType = { propuesta: 'propuesta', dictamen: 'analisis', alcance: 'alcance', poliza: 'poliza' }[kind];
       if (mappedType && (mode === 'replace' || techAnalysisHtmlSubstance(curHtml) <= 8)) {
         techAnalysisDocType = mappedType;
@@ -22556,8 +22691,9 @@ function techAnalysisPdfTextToDictamen(text) {
         if (dtSel) dtSel.value = mappedType;
         techAnalysisRefreshLetterhead();
       }
+      const html = buildTechAnalysisTemplateHtml(kind, { hydrate, title, withCover });
       closeModal('modal-ta-templates');
-      _applyProcessedTechAnalysisHtml(html, mode, '📑 Plantilla aplicada correctamente.');
+      _applyProcessedTechAnalysisHtml(html, mode, withCover ? '📑 Plantilla + Portada institucional aplicadas.' : '📑 Plantilla aplicada correctamente.');
     }
 
     function openTechAnalysisPasteHtmlModal() {
@@ -22610,13 +22746,14 @@ function techAnalysisPdfTextToDictamen(text) {
       const m = _hydrateTechAnalysisQuoteMeta();
       const dt = getTechAnalysisDocTypeMeta(techAnalysisDocType);
       const docTitle = `${dt.footer} · ${m.folio}${m.clientName && !m.clientName.startsWith('[') ? ' · ' + m.clientName : ''}`;
-      const lh = techAnalysisLetterheadHtml(m.folio, m.clientName && !m.clientName.startsWith('[') ? m.clientName : '');
+      const hasCover = /class=["'][^"']*\bta-cover-page\b/i.test(best);
+      const lh = hasCover ? '' : techAnalysisLetterheadHtml(m.folio, m.clientName && !m.clientName.startsWith('[') ? m.clientName : '');
       const fullHtml = '<!DOCTYPE html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n' +
         `<meta name="gaso-doc-type" content="${escapeHtml(dt.id)}">\n` +
         `<meta name="gaso-page-size" content="${escapeHtml(techAnalysisPageSize || 'letter')}">\n` +
         `<title>${escapeHtml(docTitle)}</title>\n` +
-        `<style>body{font-family:Calibri,"Segoe UI",Arial,sans-serif;color:#0f172a;max-width:860px;margin:24px auto;padding:24px;background:#fff;line-height:1.45;}h1,h2,h3{color:#023e8a;margin:14px 0 6px;}table{width:100%;border-collapse:collapse;margin:8px 0;font-size:10pt;}th,td{border:1px solid #cbd5e1;padding:6px 8px;vertical-align:top;}th{background:#e2e8f0;font-weight:700;}.ta-callout{padding:10px 12px;border-radius:6px;margin:8px 0;border-left:4px solid #0284c7;background:#eff6ff;}.ta-callout-warn{border-left-color:#d97706;background:#fef3c7;}.ta-badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:8.5pt;font-weight:700;}.ta-badge-ok{background:#dcfce7;color:#166534;}.ta-badge-warn{background:#fef3c7;color:#92400e;}.ta-badge-err{background:#fee2e2;color:#991b1b;}</style>\n` +
-        `</head>\n<body>\n${lh}\n${best}\n</body>\n</html>`;
+        `<style>body{font-family:Calibri,"Segoe UI",Arial,sans-serif;color:#0f172a;max-width:860px;margin:24px auto;padding:24px;background:#fff;line-height:1.45;}h1,h2,h3{color:#023e8a;margin:14px 0 6px;}table{width:100%;border-collapse:collapse;margin:8px 0;font-size:10pt;}th,td{border:1px solid #cbd5e1;padding:6px 8px;vertical-align:top;}th{background:#e2e8f0;font-weight:700;}.ta-callout{padding:10px 12px;border-radius:6px;margin:8px 0;border-left:4px solid #0284c7;background:#eff6ff;}.ta-callout-warn{border-left-color:#d97706;background:#fef3c7;}.ta-badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:8.5pt;font-weight:700;}.ta-badge-ok{background:#dcfce7;color:#166534;}.ta-badge-warn{background:#fef3c7;color:#92400e;}.ta-badge-err{background:#fee2e2;color:#991b1b;}.ta-cover-page{border:1px solid #cbd5e1;border-top:8px solid #023e8a;border-radius:6px;background:linear-gradient(180deg,#f8fafc 0%,#ffffff 34%,#ffffff 88%,#f1f5f9 100%);padding:28px 30px 22px;margin:0 0 24px;text-align:center;page-break-after:always;break-after:page;}.ta-cover-logo{max-width:210px;max-height:92px;width:auto;height:auto;display:block;margin:0 auto 12px;}.ta-cover-accent{height:4px;background:#0284c7;border-radius:2px;margin:0 auto 20px;width:140px;}.ta-cover-badge{display:inline-block;background:#023e8a;color:#fff;font-weight:800;font-size:9pt;letter-spacing:.08em;padding:6px 14px;border-radius:999px;margin:10px 0 14px;}.ta-cover-title{color:#0f172a;font-size:21pt;font-weight:900;line-height:1.2;margin:6px 0 8px;text-align:center;}.ta-cover-sub{color:#475569;font-size:10.5pt;line-height:1.45;margin:0 auto 18px;max-width:90%;text-align:center;}.ta-cover-card{width:100%;border-collapse:collapse;margin:14px 0 18px;background:#fff;border:1px solid #cbd5e1;border-left:5px solid #0284c7;text-align:left;}.ta-cover-card td{padding:7px 11px;border:1px solid #e2e8f0;font-size:9.5pt;}.ta-cover-foot{border-top:1px solid #cbd5e1;padding-top:10px;margin-top:18px;font-size:8.2pt;color:#64748b;text-align:center;}.ta-page-break{page-break-after:always;break-after:page;height:0;}</style>\n` +
+        `</head>\n<body>\n${lh ? lh + '\n' : ''}${best}\n</body>\n</html>`;
       const filename = (dt.prefix + m.folio + '-' + (m.clientName && !m.clientName.startsWith('[') ? m.clientName : 'GASO')).replace(/[\\/:*?"<>|]+/g, '_').slice(0, 90) + '.html';
       const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -22866,6 +23003,8 @@ function techAnalysisPdfTextToDictamen(text) {
       const pagesContent = [];
       let pageNodes = [];
       let pageIdx = 0;
+      let lhTargetIdx = 0;
+      let normalStarted = false;
 
       function commitPage() {
         pagesContent.push(pageNodes);
@@ -22876,14 +23015,35 @@ function techAnalysisPdfTextToDictamen(text) {
       units.forEach(function (unit) {
         if (unit.kind === 'dom') {
           const el = unit.el;
+          const isCover = !!(el.classList && el.classList.contains('ta-cover-page'));
+          const isBreak = !!(el.classList && el.classList.contains('ta-page-break'));
+          if (isBreak) {
+            if (pageNodes.length) {
+              normalStarted = true;
+              commitPage();
+            }
+            return;
+          }
+          if (isCover) {
+            if (pageNodes.length) {
+              normalStarted = true;
+              commitPage();
+            }
+            pageNodes.push(el);
+            commitPage();
+            if (!normalStarted) lhTargetIdx = pageIdx;
+            return;
+          }
           const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
           const rich = !!(el.querySelector && el.querySelector('table,img,ul,ol,.ta-formula,.ta-diagram'));
           if (!rich && techAnalysisIsWordPageChrome(t)) return;
           if (!rich && !t && el.tagName !== 'IMG') return;
           const trial = pageNodes.concat([el]);
-          if (pageNodes.length && !measureFits(pageIdx === 0, trial)) {
+          if (pageNodes.length && !measureFits(pageIdx === lhTargetIdx, trial)) {
+            normalStarted = true;
             commitPage();
           }
+          normalStarted = true;
           pageNodes.push(el);
           // Si un solo bloque no cabe ni en hoja vacía, igual va (Balance lo partirá si es tabla; si es p, se queda)
           return;
@@ -22900,7 +23060,7 @@ function techAnalysisPdfTextToDictamen(text) {
             const mid = (lo + hi) >> 1;
             const trialChunk = techAnalysisBuildTableChunk(unit.headRow, allRows.slice(rowIdx, rowIdx + mid), unit.colCount);
             const trialNodes = pageNodes.concat([trialChunk]);
-            if (measureFits(pageIdx === 0, trialNodes)) {
+            if (measureFits(pageIdx === lhTargetIdx, trialNodes)) {
               take = mid;
               chunk = trialChunk;
               lo = mid + 1;
@@ -22909,11 +23069,16 @@ function techAnalysisPdfTextToDictamen(text) {
             }
           }
           if (take === 0) {
-            if (pageNodes.length) commitPage();
+            if (pageNodes.length) {
+              normalStarted = true;
+              commitPage();
+            }
             const one = techAnalysisBuildTableChunk(unit.headRow, [allRows[rowIdx]], unit.colCount);
+            normalStarted = true;
             pageNodes.push(one);
             rowIdx += 1;
           } else {
+            normalStarted = true;
             pageNodes.push(chunk);
             rowIdx += take;
           }
@@ -22926,12 +23091,16 @@ function techAnalysisPdfTextToDictamen(text) {
 
       stack.innerHTML = '';
       const total = pagesContent.length;
+      const firstNonCoverIdx = pagesContent.findIndex(function (ns) {
+        return !ns.some(function (n) { return n.classList && n.classList.contains('ta-cover-page'); });
+      });
       pagesContent.forEach(function (nodes, idx) {
         const paper = document.createElement('div');
-        paper.className = 'ta-doc-paper ta-real-page';
+        const hasCoverOnPage = nodes.some(function (n) { return n.classList && n.classList.contains('ta-cover-page'); });
+        paper.className = 'ta-doc-paper ta-real-page' + (hasCoverOnPage ? ' ta-has-cover' : '');
         if (idx === 0) paper.id = 'tech-analysis-paper';
         paper.setAttribute('data-page', String(idx + 1));
-        if (idx === 0) paper.appendChild(techAnalysisBuildLetterheadNode());
+        if (idx === firstNonCoverIdx) paper.appendChild(techAnalysisBuildLetterheadNode());
         const body = document.createElement('div');
         body.className = 'ta-page-body no-uppercase';
         if (idx === 0) body.id = 'tech-analysis-editor';
@@ -23734,9 +23903,10 @@ function techAnalysisPdfTextToDictamen(text) {
         if (!clientName && folio && folio === openFolio) {
           clientName = (document.getElementById('client-name') || {}).value || '';
         }
+        const hasCover = /class=["'][^"']*\bta-cover-page\b/i.test(bodyHtml);
         const html =
           '<div class="dictamen-container" style="max-width:760px;font-family:Calibri,\'Segoe UI\',Arial,sans-serif;font-size:11pt;color:#0f172a;line-height:1.35;background:#ffffff;">' +
-            techAnalysisLetterheadHtml(folio, clientName) +
+            (hasCover ? '' : techAnalysisLetterheadHtml(folio, clientName)) +
             '<div class="dictamen-body" style="font-size:11pt;">' + bodyHtml + '</div>' +
           '</div>';
         const ok = await techAnalysisCopyRich(html);
@@ -24031,10 +24201,11 @@ function techAnalysisPdfTextToDictamen(text) {
       function pushDom(el) {
         if (!el) return;
         if (el.nodeType === 1) {
+          const isCoverOrBreak = !!(el.classList && (el.classList.contains('ta-cover-page') || el.classList.contains('ta-page-break')));
           const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
           const rich = !!(el.querySelector && el.querySelector('table,img,ul,ol,.ta-formula,.ta-diagram'));
-          if (!rich && techAnalysisIsWordPageChrome(t)) return;
-          if (!rich && !t && el.tagName !== 'IMG' && el.tagName !== 'HR') return;
+          if (!isCoverOrBreak && !rich && techAnalysisIsWordPageChrome(t)) return;
+          if (!isCoverOrBreak && !rich && !t && el.tagName !== 'IMG' && el.tagName !== 'HR') return;
         }
         units.push({ kind: 'dom', el: el });
       }
@@ -24089,7 +24260,7 @@ function techAnalysisPdfTextToDictamen(text) {
           }
           if (tag === 'DIV' || tag === 'SECTION' || tag === 'ARTICLE' || tag === 'SPAN') {
             const cls = String(node.className || '');
-            if (/\bta-formula\b|\bta-diagram\b|\bta-callout\b|\bta-quote-group\b/.test(cls)) {
+            if (/\bta-cover-page\b|\bta-page-break\b|\bta-formula\b|\bta-diagram\b|\bta-callout\b|\bta-quote-group\b/.test(cls)) {
               pushDom(node.cloneNode(true));
               return;
             }
@@ -24168,6 +24339,8 @@ function techAnalysisPdfTextToDictamen(text) {
       const pagesContent = [];
       let pageNodes = [];
       let pageIdx = 0;
+      let lhTargetIdx = 0;
+      let normalStarted = false;
       function commitPage() {
         pagesContent.push(pageNodes);
         pageNodes = [];
@@ -24177,11 +24350,28 @@ function techAnalysisPdfTextToDictamen(text) {
       units.forEach(function (unit) {
         if (unit.kind === 'dom') {
           const el = unit.el;
+          const isCover = !!(el.classList && el.classList.contains('ta-cover-page'));
+          const isBreak = !!(el.classList && el.classList.contains('ta-page-break'));
+          if (isBreak) {
+            if (pageNodes.length) { normalStarted = true; commitPage(); }
+            return;
+          }
+          if (isCover) {
+            if (pageNodes.length) { normalStarted = true; commitPage(); }
+            pageNodes.push(el);
+            commitPage();
+            if (!normalStarted) lhTargetIdx = pageIdx;
+            return;
+          }
           const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
           const rich = !!(el.querySelector && el.querySelector('table,img,ul,ol,.ta-formula,.ta-diagram'));
           if (!rich && techAnalysisIsWordPageChrome(t)) return;
           if (!rich && !t && el.tagName !== 'IMG') return;
-          if (pageNodes.length && !fits(pageIdx === 0, pageNodes.concat([el]))) commitPage();
+          if (pageNodes.length && !fits(pageIdx === lhTargetIdx, pageNodes.concat([el]))) {
+            normalStarted = true;
+            commitPage();
+          }
+          normalStarted = true;
           pageNodes.push(el);
           return;
         }
@@ -24191,16 +24381,18 @@ function techAnalysisPdfTextToDictamen(text) {
           let chunk = null;
           for (let n = 1; n <= unit.rows.length - rowIdx; n++) {
             const trial = techAnalysisBuildTableChunk(unit.headRow, unit.rows.slice(rowIdx, rowIdx + n), unit.colCount);
-            if (fits(pageIdx === 0, pageNodes.concat([trial]))) {
+            if (fits(pageIdx === lhTargetIdx, pageNodes.concat([trial]))) {
               take = n;
               chunk = trial;
             } else break;
           }
           if (take === 0) {
-            if (pageNodes.length) commitPage();
+            if (pageNodes.length) { normalStarted = true; commitPage(); }
+            normalStarted = true;
             pageNodes.push(techAnalysisBuildTableChunk(unit.headRow, [unit.rows[rowIdx]], unit.colCount));
             rowIdx += 1;
           } else {
+            normalStarted = true;
             pageNodes.push(chunk);
             rowIdx += take;
           }
@@ -24209,6 +24401,9 @@ function techAnalysisPdfTextToDictamen(text) {
       if (pageNodes.length || !pagesContent.length) commitPage();
       try { measureHost.remove(); } catch (e) {}
 
+      const firstNonCoverIdx = pagesContent.findIndex(function (ns) {
+        return !ns.some(function (n) { return n.classList && n.classList.contains('ta-cover-page'); });
+      });
       pagesContent.forEach(function (nodes, idx) {
         const paper = document.createElement('div');
         paper.className = 'ta-doc-paper ta-real-page';
@@ -24224,7 +24419,7 @@ function techAnalysisPdfTextToDictamen(text) {
           'box-sizing:border-box',
           'position:relative'
         ].join(';');
-        if (idx === 0) paper.appendChild(techAnalysisBuildLetterheadNode());
+        if (idx === firstNonCoverIdx) paper.appendChild(techAnalysisBuildLetterheadNode());
         const body = document.createElement('div');
         body.className = 'ta-page-body';
         nodes.forEach(function (n) { body.appendChild(n); });
@@ -24423,6 +24618,37 @@ function techAnalysisPdfTextToDictamen(text) {
             const img = tag === 'IMG' ? node : node.querySelector('img');
             const src = img && img.getAttribute('src');
             if (src) blocks.push({ kind: 'image', src: src, alt: (img.getAttribute('alt') || '') });
+            return;
+          }
+          if (/\bta-page-break\b/.test(cls)) {
+            blocks.push({ kind: 'pageBreak' });
+            return;
+          }
+          if (/\bta-cover-page\b/.test(cls)) {
+            const badgeEl = node.querySelector && node.querySelector('.ta-cover-badge');
+            const titleEl = node.querySelector && node.querySelector('.ta-cover-title');
+            const subEl = node.querySelector && node.querySelector('.ta-cover-sub');
+            const footEl = node.querySelector && node.querySelector('.ta-cover-foot');
+            const cardEl = node.querySelector && node.querySelector('.ta-cover-card');
+            const rows = cardEl ? techAnalysisCollectTableRows(cardEl).map(function (tr) {
+              return Array.from(tr.cells || []).map(function (td) {
+                return String(td.textContent || '').replace(/\s+/g, ' ').trim();
+              });
+            }).filter(function (r) { return r.length >= 2 && (r[0] || r[1]); }) : [];
+            const footLines = footEl ? String(footEl.innerHTML || '')
+              .replace(/<br\s*\/?>/gi, '\n')
+              .replace(/<[^>]+>/g, '')
+              .split(/\n+/)
+              .map(function (s) { return s.replace(/\s+/g, ' ').trim(); })
+              .filter(Boolean) : [];
+            blocks.push({
+              kind: 'cover',
+              badge: badgeEl ? String(badgeEl.textContent || '').replace(/\s+/g, ' ').trim() : '',
+              title: titleEl ? String(titleEl.textContent || '').replace(/\s+/g, ' ').trim() : '',
+              subtitle: subEl ? String(subEl.textContent || '').replace(/\s+/g, ' ').trim() : '',
+              rows: rows,
+              footerLines: footLines
+            });
             return;
           }
           if (/\bta-callout\b/.test(cls) || /\bta-formula\b/.test(cls) || /\bta-quote-group\b/.test(cls)) {
@@ -25218,24 +25444,28 @@ function techAnalysisPdfTextToDictamen(text) {
       }
     }
 
-    /** Logo de la empresa convertido a JPEG (para incrustarlo en el PDF). */
-    function techAnalysisLogoJpeg(maxW) {
+    /** Logo institucional + dimensiones reales convertido a JPEG para el PDF vectorial. */
+    function techAnalysisLogoInfo(maxW) {
       try {
         const img = document.getElementById('tech-analysis-lh-logo') || document.getElementById('logo-img') || document.querySelector('.ta-lh-logo');
         const src = (img && img.src) || 'logo.png';
         const tmp = new Image();
         tmp.src = src;
-        if (!tmp.complete) return null;
-        const w = Math.min(maxW || 320, tmp.naturalWidth || 320);
-        const h = Math.round(w * ((tmp.naturalHeight || 100) / (tmp.naturalWidth || 320)));
+        if (!tmp.complete || !tmp.naturalWidth) return null;
+        const w = Math.min(maxW || 640, tmp.naturalWidth);
+        const h = Math.max(1, Math.round(w * (tmp.naturalHeight / tmp.naturalWidth)));
         const canvas = document.createElement('canvas');
         canvas.width = w; canvas.height = h;
         const ctx = canvas.getContext('2d');
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, w, h);
         ctx.drawImage(tmp, 0, 0, w, h);
-        return canvas.toDataURL('image/jpeg', 0.9);
+        return { dataUrl: canvas.toDataURL('image/jpeg', 0.94), width: w, height: h };
       } catch (e) { return null; }
+    }
+    function techAnalysisLogoJpeg(maxW) {
+      const info = techAnalysisLogoInfo(maxW);
+      return info ? info.dataUrl : null;
     }
 
     /** Maqueta el dictamen en PDF (texto vectorial) a partir de los bloques del editor. */
@@ -25246,9 +25476,11 @@ function techAnalysisPdfTextToDictamen(text) {
       const BOTTOM = 56;
       let y = pdf.H - M;
       let pageNo = 1;
+      let skipFooterOnce = false;
 
       const docMeta = getTechAnalysisDocTypeMeta(meta.docType || techAnalysisDocType);
       const footer = function () {
+        if (skipFooterOnce) { skipFooterOnce = false; return; }
         pdf.line(M, 34, pdf.W - M, 34, { color: '#e2e8f0', lineWidth: 0.8 });
         pdf.text('GASO INGENIERÍA · ' + docMeta.footer + ' · ' + (meta.folio || '') + ' · p. ' + pageNo, M, 23, { size: 7.5, color: '#94a3b8' });
       };
@@ -25260,17 +25492,154 @@ function techAnalysisPdfTextToDictamen(text) {
       };
       const ensure = function (h) { if (y - h < BOTTOM) newPage(); };
 
-      if (meta.logoJpeg) { try { pdf.image(meta.logoJpeg, M, y - 34, 92, 34); } catch (e) {} }
-      pdf.text(meta.company || 'GASO INGENIERÍA', M + 102, y - 12, { size: 15, bold: true, color: '#023e8a' });
-      if (meta.tagline) pdf.text(meta.tagline, M + 102, y - 25, { size: 7.2, color: '#64748b' });
-      const bannerW = Math.max(152, pdf.widthOf(docMeta.banner, 7.4, true) + 14);
-      pdf.rect(M + 102, y - 44, bannerW, 14, { fill: '#023e8a' });
-      pdf.text(docMeta.banner, M + 108, y - 40, { size: 7.4, bold: true, color: '#ffffff' });
-      pdf.text('Folio: ' + (meta.folio || '—') + (meta.client ? '   ·   Cliente: ' + meta.client : ''), M + 102, y - 56, { size: 8, color: '#475569' });
-      if (meta.contact) pdf.text(meta.contact, M + 102, y - 68, { size: 7.2, color: '#94a3b8' });
-      y -= 82;
-      pdf.line(M, y, pdf.W - M, y, { color: '#cbd5e1', lineWidth: 1 });
-      y -= 12;
+      const drawCompactHeader = function () {
+        const logoJpeg = (meta.logoInfo && meta.logoInfo.dataUrl) || meta.logoJpeg;
+        if (logoJpeg) {
+          let lw = 92, lh = 34;
+          if (meta.logoInfo && meta.logoInfo.width && meta.logoInfo.height) {
+            const sc = Math.min(92 / meta.logoInfo.width, 38 / meta.logoInfo.height);
+            lw = Math.max(24, meta.logoInfo.width * sc);
+            lh = Math.max(16, meta.logoInfo.height * sc);
+          }
+          try { pdf.image(logoJpeg, M, y - lh, lw, lh); } catch (e) {}
+        }
+        pdf.text(meta.company || 'GASO INGENIERÍA', M + 102, y - 12, { size: 15, bold: true, color: '#023e8a' });
+        if (meta.tagline) pdf.text(meta.tagline, M + 102, y - 25, { size: 7.2, color: '#64748b' });
+        const bannerW = Math.max(152, pdf.widthOf(docMeta.banner, 7.4, true) + 14);
+        pdf.rect(M + 102, y - 44, bannerW, 14, { fill: '#023e8a' });
+        pdf.text(docMeta.banner, M + 108, y - 40, { size: 7.4, bold: true, color: '#ffffff' });
+        pdf.text('Folio: ' + (meta.folio || '—') + (meta.client ? '   ·   Cliente: ' + meta.client : ''), M + 102, y - 56, { size: 8, color: '#475569' });
+        if (meta.contact) pdf.text(meta.contact, M + 102, y - 68, { size: 7.2, color: '#94a3b8' });
+        y -= 82;
+        pdf.line(M, y, pdf.W - M, y, { color: '#cbd5e1', lineWidth: 1 });
+        y -= 12;
+      };
+
+      const wrapCentered = function (txt, maxW, size, bold) {
+        const words = String(txt || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+        const lines = [];
+        let cur = '';
+        words.forEach(function (w) {
+          const test = cur ? cur + ' ' + w : w;
+          if (cur && pdf.widthOf(test, size, bold) > maxW) {
+            lines.push(cur);
+            cur = w;
+          } else {
+            cur = test;
+          }
+        });
+        if (cur) lines.push(cur);
+        return lines;
+      };
+
+      const drawCoverPage = function (cov, isFirst) {
+        if (!isFirst) newPage();
+        // Bandas institucionales superior/inferior y marco ejecutivo
+        pdf.rect(0, pdf.H - 14, pdf.W, 14, { fill: '#023e8a' });
+        pdf.rect(0, pdf.H - 19, pdf.W, 5, { fill: '#0284c7' });
+        pdf.rect(0, 0, pdf.W, 10, { fill: '#023e8a' });
+        pdf.rect(28, 26, pdf.W - 56, pdf.H - 60, { stroke: '#e2e8f0', lineWidth: 0.8 });
+
+        let cy = pdf.H - 64;
+        const logoJpeg = (meta.logoInfo && meta.logoInfo.dataUrl) || meta.logoJpeg;
+        if (logoJpeg) {
+          let lw = 175, lh = 72;
+          if (meta.logoInfo && meta.logoInfo.width && meta.logoInfo.height) {
+            const sc = Math.min(200 / meta.logoInfo.width, 86 / meta.logoInfo.height);
+            lw = Math.max(40, meta.logoInfo.width * sc);
+            lh = Math.max(24, meta.logoInfo.height * sc);
+          }
+          try { pdf.image(logoJpeg, pdf.W / 2 - lw / 2, cy - lh, lw, lh); } catch (e) {}
+          cy -= lh + 18;
+        } else {
+          cy -= 16;
+        }
+
+        const comp = meta.company || 'GASO INGENIERÍA';
+        pdf.text(comp, pdf.W / 2 - pdf.widthOf(comp, 14, true) / 2, cy, { size: 14, bold: true, color: '#023e8a' });
+        cy -= 15;
+        if (meta.tagline) {
+          const tagLines = wrapCentered(meta.tagline, CW - 40, 8.5, false);
+          tagLines.forEach(function (tl) {
+            pdf.text(tl, pdf.W / 2 - pdf.widthOf(tl, 8.5, false) / 2, cy, { size: 8.5, color: '#64748b' });
+            cy -= 12;
+          });
+        }
+        cy -= 6;
+        pdf.rect(pdf.W / 2 - 68, cy, 136, 3.5, { fill: '#0284c7' });
+        cy -= 30;
+
+        const badge = String(cov.badge || docMeta.banner || 'PROPUESTA EJECUTIVA').toUpperCase();
+        const bw = Math.min(CW - 40, Math.max(190, pdf.widthOf(badge, 8.5, true) + 32));
+        pdf.roundRect(pdf.W / 2 - bw / 2, cy - 16, bw, 22, 11, { fill: '#023e8a' });
+        pdf.text(badge, pdf.W / 2 - pdf.widthOf(badge, 8.5, true) / 2, cy - 9, { size: 8.5, bold: true, color: '#ffffff' });
+        cy -= 46;
+
+        const title = cov.title || 'PROPUESTA EJECUTIVA DE PROYECTO';
+        const titleLines = wrapCentered(title, CW - 44, 21, true);
+        titleLines.forEach(function (tl) {
+          pdf.text(tl, pdf.W / 2 - pdf.widthOf(tl, 21, true) / 2, cy, { size: 21, bold: true, color: '#0f172a' });
+          cy -= 27;
+        });
+        cy -= 6;
+
+        const sub = cov.subtitle || '';
+        if (sub) {
+          const subLines = wrapCentered(sub, CW - 76, 10.2, false);
+          subLines.forEach(function (sl) {
+            pdf.text(sl, pdf.W / 2 - pdf.widthOf(sl, 10.2, false) / 2, cy, { size: 10.2, color: '#475569' });
+            cy -= 15;
+          });
+        }
+        cy -= 22;
+
+        const cardRows = (cov.rows && cov.rows.length) ? cov.rows : [
+          ['Preparado para', meta.client || 'Cliente'],
+          ['Folio de Referencia', meta.folio || '—']
+        ];
+        const cardX = M + 24;
+        const cardW = CW - 48;
+        const labelW = 138;
+        const valW = cardW - labelW;
+        const rowHeights = cardRows.map(function (r) {
+          const vh = pdf.paragraphsHeight(String(r[1] || ''), valW - 20, { size: 9.2, bold: true });
+          return Math.max(25, vh + 13);
+        });
+        const totalCardH = rowHeights.reduce(function (a, b) { return a + b; }, 0);
+        const cardTop = Math.max(120 + totalCardH, Math.min(cy, 380));
+        let ry = cardTop;
+        cardRows.forEach(function (r, idx) {
+          const rh = rowHeights[idx];
+          pdf.rect(cardX, ry - rh, labelW, rh, { fill: '#f8fafc', stroke: '#e2e8f0', lineWidth: 0.5 });
+          pdf.rect(cardX + labelW, ry - rh, valW, rh, { fill: '#ffffff', stroke: '#e2e8f0', lineWidth: 0.5 });
+          pdf.text(String(r[0] || ''), cardX + 12, ry - 15.5, { size: 8.8, bold: true, color: '#334155' });
+          const isAccent = idx === 2 || /inversi[oó]n/i.test(String(r[0] || ''));
+          pdf.paragraph(String(r[1] || ''), cardX + labelW + 10, ry - 15.5, valW - 20, {
+            size: 9.2,
+            bold: idx === 0 || isAccent,
+            color: isAccent ? '#023e8a' : '#0f172a',
+            lineHeight: 12
+          });
+          ry -= rh;
+        });
+        pdf.rect(cardX, cardTop - totalCardH, 4.5, totalCardH, { fill: '#0284c7' });
+        pdf.rect(cardX, cardTop - totalCardH, cardW, totalCardH, { stroke: '#cbd5e1', lineWidth: 0.8 });
+
+        const fLines = (cov.footerLines && cov.footerLines.length)
+          ? cov.footerLines
+          : ['DOCUMENTO EJECUTIVO · ' + comp, [meta.contact, 'gaso-mx.pages.dev'].filter(Boolean).join(' · ')];
+        pdf.line(M + 24, 72, pdf.W - M - 24, 72, { color: '#cbd5e1', lineWidth: 0.7 });
+        let fy = 58;
+        fLines.slice(0, 3).forEach(function (fl, fi) {
+          const fs = fi === 0 ? 8.2 : 7.6;
+          pdf.text(fl, pdf.W / 2 - pdf.widthOf(fl, fs, fi === 0) / 2, fy, { size: fs, bold: fi === 0, color: '#64748b' });
+          fy -= 11;
+        });
+        skipFooterOnce = true;
+      };
+
+      const hasInitialCover = !!(blocks && blocks[0] && blocks[0].kind === 'cover');
+      if (!hasInitialCover) drawCompactHeader();
 
       const drawKpi = function (rows) {
         const cells = (rows && rows[0]) || [];
@@ -25359,9 +25728,20 @@ function techAnalysisPdfTextToDictamen(text) {
         y -= 10;
       };
 
-      blocks.forEach(function (b) {
+      blocks.forEach(function (b, bIdx) {
         if (!b) return;
         const kind = b.kind;
+        if (kind === 'cover') {
+          const isFirstCover = bIdx === 0;
+          drawCoverPage(b, isFirstCover);
+          const hasFollowing = blocks.slice(bIdx + 1).some(function (nb) { return nb && nb.kind !== 'pageBreak'; });
+          if (hasFollowing) {
+            newPage();
+            drawCompactHeader();
+          }
+          return;
+        }
+        if (kind === 'pageBreak') { newPage(); return; }
         if (kind === 'kpi') { drawKpi(b.rows); return; }
         if (kind === 'table') { drawTable(b.rows); return; }
         if (kind === 'hr') { ensure(10); pdf.line(M, y, pdf.W - M, y, { color: '#cbd5e1' }); y -= 10; return; }
@@ -25451,6 +25831,7 @@ function techAnalysisPdfTextToDictamen(text) {
         }
         if (btn) { btn.disabled = true; btn.textContent = '⏳ Generando…'; }
         const blocks = techAnalysisHtmlToDrawBlocks(best);
+        const logoInfo = techAnalysisLogoInfo(640);
         const meta = {
           folio: folio,
           client: clientName,
@@ -25461,7 +25842,8 @@ function techAnalysisPdfTextToDictamen(text) {
             ((document.getElementById('company-phone') || {}).value || ''),
             ((document.getElementById('company-email') || {}).value || '')
           ].filter(Boolean).join(' · '),
-          logoJpeg: techAnalysisLogoJpeg(320)
+          logoInfo: logoInfo,
+          logoJpeg: (logoInfo && logoInfo.dataUrl) || techAnalysisLogoJpeg(640)
         };
         const pdf = techAnalysisRenderPDF(blocks, meta);
         const bytes = pdf.build();
