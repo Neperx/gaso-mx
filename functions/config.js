@@ -192,7 +192,8 @@ async function handle(context) {
       for (const n of Object.keys(values)) {
         if (!settings.NAMES.includes(n)) continue;
         // Secretos (Gemini/Tecno/Syscom URL) sí se pueden guardar cifrados desde el panel.
-        const v = String(values[n] == null ? "" : values[n]).trim().replace(/^["']|["']$/g, "");
+        const rawVal = String(values[n] == null ? "" : values[n]).trim().replace(/^["']|["']$/g, "");
+        const v = (n === "GEMINI_MODEL" || n === "AI_MODEL" || n === "AI_PROVIDER") ? rawVal.toLowerCase() : rawVal;
         if (!v) continue;
         const err = validate(n, v);
         if (err) return json(400, { status: false, message: n + ": " + err });
