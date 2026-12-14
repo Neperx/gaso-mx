@@ -7363,6 +7363,103 @@ CLABE: 722969010514249300</textarea>
     </div>
   </main>
 
+  <!-- MODAL: PLANTILLAS PROFESIONALES DEL EDITOR TÉCNICO / PROPUESTAS -->
+  <div class="modal-backdrop no-print" id="modal-ta-templates">
+    <div class="modal-box" style="max-width:640px; background:#ffffff; border-radius:14px; overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#0f172a,#023e8a); color:#ffffff;">
+        <div>
+          <h3 style="color:#ffffff; margin:0; font-size:1.05rem;">📑 Plantillas Listas (Propuestas y Documentos GASO)</h3>
+          <div style="font-size:0.74rem; color:#bae6fd;">Compatibles al 100% con hojas reales, Copiar con membrete y PDF vectorial</div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('modal-ta-templates')" style="color:#ffffff;">✕</button>
+      </div>
+      <div class="modal-body" style="padding:1.1rem; display:flex; flex-direction:column; gap:0.75rem; max-height:74vh; overflow-y:auto;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.55rem;" id="ta-tpl-cards">
+          <label style="border:2px solid #0284c7; background:#f0f9ff; border-radius:10px; padding:0.65rem 0.75rem; cursor:pointer; display:flex; flex-direction:column; gap:0.2rem;">
+            <div style="display:flex; align-items:center; gap:0.4rem; font-weight:800; color:#023e8a; font-size:0.84rem;">
+              <input type="radio" name="ta-tpl-kind" value="propuesta" checked onchange="syncTaTemplateCardStyles()"> 💼 Propuesta Ejecutiva de Proyecto
+            </div>
+            <div style="font-size:0.73rem; color:#475569;">Portada ejecutiva, KPIs clave, arquitectura por fases, cronograma, inversión/partidas y aceptación.</div>
+          </label>
+          <label style="border:1.5px solid #cbd5e1; background:#ffffff; border-radius:10px; padding:0.65rem 0.75rem; cursor:pointer; display:flex; flex-direction:column; gap:0.2rem;">
+            <div style="display:flex; align-items:center; gap:0.4rem; font-weight:800; color:#0f172a; font-size:0.84rem;">
+              <input type="radio" name="ta-tpl-kind" value="dictamen" onchange="syncTaTemplateCardStyles()"> 📋 Dictamen / Análisis Técnico
+            </div>
+            <div style="font-size:0.73rem; color:#475569;">Semáforo KPI (Cumple/Parcial/No Cumple), diagnóstico, matriz comparativa y recomendaciones.</div>
+          </label>
+          <label style="border:1.5px solid #cbd5e1; background:#ffffff; border-radius:10px; padding:0.65rem 0.75rem; cursor:pointer; display:flex; flex-direction:column; gap:0.2rem;">
+            <div style="display:flex; align-items:center; gap:0.4rem; font-weight:800; color:#0f172a; font-size:0.84rem;">
+              <input type="radio" name="ta-tpl-kind" value="alcance" onchange="syncTaTemplateCardStyles()"> 🗓️ Alcance y Cronograma de Obra
+            </div>
+            <div style="font-size:0.73rem; color:#475569;">Frentes de trabajo, entregables, responsabilidades, hitos por semana y protocolo de pruebas.</div>
+          </label>
+          <label style="border:1.5px solid #cbd5e1; background:#ffffff; border-radius:10px; padding:0.65rem 0.75rem; cursor:pointer; display:flex; flex-direction:column; gap:0.2rem;">
+            <div style="display:flex; align-items:center; gap:0.4rem; font-weight:800; color:#0f172a; font-size:0.84rem;">
+              <input type="radio" name="ta-tpl-kind" value="poliza" onchange="syncTaTemplateCardStyles()"> 🛡️ Póliza de Mantenimiento / SLA
+            </div>
+            <div style="font-size:0.73rem; color:#475569;">Niveles de atención (SLA), tiempos de respuesta, rutinas preventivas y cobertura contratada.</div>
+          </label>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:0.6rem;">
+          <div>
+            <label style="font-size:0.74rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Título del proyecto / asunto (opcional):</label>
+            <input type="text" id="ta-tpl-title" class="form-input no-uppercase" placeholder="Ej. Modernización CCTV y Red Wi-Fi 6 Empresarial" style="width:100%;">
+          </div>
+          <div>
+            <label style="font-size:0.74rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Modo de inserción:</label>
+            <select id="ta-tpl-mode" class="form-select" style="width:100%; font-weight:700;">
+              <option value="append">➕ Agregar al final (sin borrar lo actual)</option>
+              <option value="cursor">📍 Insertar en la posición actual</option>
+              <option value="replace">♻️ Reemplazar todo el documento</option>
+            </select>
+          </div>
+        </div>
+
+        <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; font-weight:700; color:#065f46; background:#ecfdf5; border:1px solid #86efac; border-radius:8px; padding:0.55rem 0.75rem; cursor:pointer;">
+          <input type="checkbox" id="ta-tpl-hydrate" checked> 🔗 Autollenar Cliente, Folio y Partidas desde la cotización vinculada (si existe)
+        </label>
+      </div>
+      <div class="modal-footer" style="padding:0.8rem 1.1rem; display:flex; justify-content:flex-end; gap:0.5rem; background:#f8fafc;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-ta-templates')">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="applyTechAnalysisTemplate()" style="background:#023e8a; border-color:#023e8a; font-weight:800;">✨ Aplicar Plantilla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PEGAR CÓDIGO HTML / DOCUMENTO EXTERNO SIN PERDER AVANCE -->
+  <div class="modal-backdrop no-print" id="modal-ta-paste-html">
+    <div class="modal-box" style="max-width:640px; background:#ffffff; border-radius:14px; overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#0369a1,#0284c7); color:#ffffff;">
+        <div>
+          <h3 style="color:#ffffff; margin:0; font-size:1.05rem;">&lt;/&gt; Pegar HTML o Código de Propuesta</h3>
+          <div style="font-size:0.74rem; color:#e0f2fe;">Pega HTML completo (&lt;!DOCTYPE html&gt;, &lt;style&gt;...) o fragmentos sin archivo previo</div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('modal-ta-paste-html')" style="color:#ffffff;">✕</button>
+      </div>
+      <div class="modal-body" style="padding:1.1rem; display:flex; flex-direction:column; gap:0.7rem;">
+        <textarea id="ta-paste-html-src" class="form-input no-uppercase" rows="10" placeholder="Pega aquí tu código HTML (<!DOCTYPE html>... o <div>...<table>...)..." style="width:100%; font-family:monospace; font-size:0.78rem; line-height:1.4;"></textarea>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; align-items:center;">
+          <div>
+            <label style="font-size:0.74rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">¿Dónde aplicarlo?</label>
+            <select id="ta-paste-html-mode" class="form-select" style="width:100%; font-weight:700;">
+              <option value="append">➕ Agregar al final (conserva lo avanzado)</option>
+              <option value="cursor">📍 Insertar en el cursor / hoja actual</option>
+              <option value="replace">♻️ Reemplazar todo el documento</option>
+            </select>
+          </div>
+          <label style="display:flex; align-items:center; gap:0.4rem; font-size:0.77rem; font-weight:700; color:#1e3a8a; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:0.5rem 0.65rem; cursor:pointer;">
+            <input type="checkbox" id="ta-paste-inline-css" checked> 🎨 Conservar estilos &lt;style&gt; integrados
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer" style="padding:0.8rem 1.1rem; display:flex; justify-content:flex-end; gap:0.5rem; background:#f8fafc;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-ta-paste-html')">Cancelar</button>
+        <button type="button" id="btn-ta-paste-html-apply" class="btn btn-primary" onclick="applyTechAnalysisPasteHtmlModal()" style="background:#0284c7; border-color:#0284c7; font-weight:800;">✨ Procesar e Insertar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ANÁLISIS TÉCNICO: fuera de .app-container para ancho completo -->
     <!-- =================================================================== -->
     <!-- ANÁLISIS / MEMORIA TÉCNICA — página completa tipo Word               -->
@@ -7393,6 +7490,15 @@ CLABE: 722969010514249300</textarea>
                   <option value="oficio">Oficio Méx. ~216×340 mm</option>
                 </select>
               </div>
+              <div>
+                <label style="font-size:0.72rem; font-weight:700; display:block; margin-bottom:0.2rem;">Tipo de documento</label>
+                <select id="tech-analysis-doc-type" class="form-select" style="width:100%; font-size:0.84rem;" onchange="techAnalysisOnDocTypeChange()">
+                  <option value="analisis">📋 Análisis / Memoria Técnica</option>
+                  <option value="propuesta">💼 Propuesta Ejecutiva</option>
+                  <option value="alcance">🗓️ Alcance de Proyecto</option>
+                  <option value="poliza">🛡️ Póliza / SLA</option>
+                </select>
+              </div>
               <div style="display:flex; flex-direction:column; gap:0.25rem; align-items:flex-start;">
                 <span class="ta-page-count-chip" id="tech-analysis-page-count">1 página</span>
                 <div id="tech-analysis-link-hint" style="font-size:0.68rem; color:#64748b;">Hojas reales · sin cortar filas</div>
@@ -7403,9 +7509,11 @@ CLABE: 722969010514249300</textarea>
             <div class="ta-workspace-actions">
               <button type="button" class="btn btn-outline btn-sm" id="btn-tech-analysis-fs" onclick="techAnalysisToggleFullscreen()" title="Pantalla completa">⛶ Pantalla completa</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="techAnalysisNewDocument()" title="Empezar documento en blanco">➕ Nuevo</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openTechAnalysisTemplatesModal()" title="Insertar o crear desde plantilla profesional (Propuesta Ejecutiva, Dictamen, Alcance, Póliza)" style="color:#023e8a; border-color:#93c5fd; background:#eff6ff; font-weight:700;">📑 Plantillas</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="techAnalysisDiscardChanges()" title="Borrar el contenido del análisis (sin salir)" style="color:#b91c1c; border-color:#fca5a5;">🗑 Descartar</button>
-              <button type="button" class="btn btn-outline" id="btn-tech-analysis-copy" onclick="techAnalysisCopyWithLetterhead()" title="Copia el dictamen completo con membrete y formato para pegarlo en Word, correo o WhatsApp">📋 Copiar con membrete</button>
-              <button type="button" class="btn btn-outline" id="btn-tech-analysis-pdf" onclick="exportTechAnalysisPDF()" title="PDF con texto seleccionable (se abre «Guardar como PDF» del navegador)">📥 Exportar PDF</button>
+              <button type="button" class="btn btn-outline" id="btn-tech-analysis-copy" onclick="techAnalysisCopyWithLetterhead()" title="Copia el documento completo con membrete y formato para pegarlo en Word, correo o WhatsApp">📋 Copiar con membrete</button>
+              <button type="button" class="btn btn-outline" onclick="exportTechAnalysisHTML()" title="Exportar documento .HTML autocontenido (permite reimportar y regenerar todo)">🌐 Exportar HTML</button>
+              <button type="button" class="btn btn-outline" id="btn-tech-analysis-pdf" onclick="exportTechAnalysisPDF()" title="PDF con texto seleccionable">📥 Exportar PDF</button>
               <button type="button" class="btn btn-primary" onclick="saveTechAnalysisFromModal()" style="background:#0284c7; border-color:#0369a1; font-weight:700;">💾 Guardar</button>
             </div>
           </div>
@@ -7435,7 +7543,8 @@ CLABE: 722969010514249300</textarea>
           <button type="button" class="btn btn-sm btn-outline" onclick="techAnalysisGrowSelectedTable()" title="Aumentar texto de la tabla" style="padding:0.15rem 0.4rem; font-size:0.72rem;">A+</button>
           <button type="button" class="btn btn-sm btn-outline" onclick="techAnalysisDeleteSelectedTable()" title="Eliminar tabla seleccionada" style="padding:0.15rem 0.4rem; font-size:0.72rem; color:#b91c1c;">✕ Tabla</button>
           <span style="color:#cbd5e1; margin:0 0.1rem;">|</span>
-          <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('tech-analysis-html-input').click()" title="Importar dictamen (.html/.htm/.txt) conservando su formato" style="padding:0.15rem 0.4rem; font-size:0.75rem;">📂 Importar</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('tech-analysis-html-input').click()" title="Importar documento (.html/.htm/.txt) conservando su formato" style="padding:0.15rem 0.4rem; font-size:0.75rem;">📂 Importar</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="openTechAnalysisPasteHtmlModal()" title="Pegar código HTML directo sin borrar lo avanzado" style="padding:0.15rem 0.4rem; font-size:0.75rem; color:#0369a1; font-weight:700;">&lt;/&gt; Pegar HTML</button>
           <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('tech-analysis-img-input').click()" title="Insertar imagen" style="padding:0.15rem 0.4rem; font-size:0.75rem;">🖼 Imagen</button>
           <button type="button" class="btn btn-sm btn-outline" onclick="techAnalysisInsertFormula()" title="Fórmula" style="padding:0.15rem 0.4rem; font-size:0.75rem;">ƒx</button>
           <button type="button" class="btn btn-sm btn-outline" onclick="techAnalysisInsertDiagram()" title="Diagrama de flujo" style="padding:0.15rem 0.4rem; font-size:0.75rem;">🔀 Flujo</button>
@@ -13014,6 +13123,16 @@ function updateDashboardKPIs() { renderDashboard(); }
     let currentTechAnalysisUpdatedAt = '';
     let techAnalysisLinkedFolio = '';
     let techAnalysisPageSize = 'letter';
+    let techAnalysisDocType = 'analisis';
+    const TECH_ANALYSIS_DOC_TYPES = {
+      analisis: { id: 'analisis', banner: 'ANÁLISIS / MEMORIA TÉCNICA', footer: 'Análisis técnico', prefix: 'ANALISIS-TEC-' },
+      propuesta: { id: 'propuesta', banner: 'PROPUESTA EJECUTIVA DE PROYECTO', footer: 'Propuesta Ejecutiva', prefix: 'PROPUESTA-EJEC-' },
+      alcance: { id: 'alcance', banner: 'ALCANCE Y CRONOGRAMA DE OBRA', footer: 'Alcance de Obra', prefix: 'ALCANCE-OBRA-' },
+      poliza: { id: 'poliza', banner: 'PÓLIZA DE MANTENIMIENTO Y SLA', footer: 'Póliza / SLA', prefix: 'POLIZA-SLA-' }
+    };
+    function getTechAnalysisDocTypeMeta(type) {
+      return TECH_ANALYSIS_DOC_TYPES[type] || TECH_ANALYSIS_DOC_TYPES.analisis;
+    }
     let _techAnalysisRelayoutTimer = null;
     let _techAnalysisRelayouting = false;
     let _techAnalysisPasting = false;
@@ -13434,6 +13553,7 @@ function updateDashboardKPIs() { renderDashboard(); }
       currentTechAnalysisUpdatedAt = '';
       techAnalysisLinkedFolio = '';
       techAnalysisPageSize = 'letter';
+      techAnalysisDocType = 'analisis';
       applyTermsDefaults();
 
       document.getElementById('quote-number').value = nextFolio;
@@ -13515,6 +13635,10 @@ function updateDashboardKPIs() { renderDashboard(); }
           data.techAnalysisPageSize = quotesHistory[existingIdx].techAnalysisPageSize;
         }
         if (data.techAnalysisPageSize) techAnalysisPageSize = data.techAnalysisPageSize;
+        if (!data.techAnalysisDocType && existingIdx >= 0 && quotesHistory[existingIdx].techAnalysisDocType) {
+          data.techAnalysisDocType = quotesHistory[existingIdx].techAnalysisDocType;
+        }
+        if (data.techAnalysisDocType) techAnalysisDocType = data.techAnalysisDocType;
         // Mantener trazabilidad viva con proyectos si la COT se convirtió a Nota de Venta (NV)
         if (data.status === 'sales_note' && data.refCotFolio) {
           (projectsHistory || []).forEach(p => {
@@ -13813,7 +13937,8 @@ function updateDashboardKPIs() { renderDashboard(); }
         }),
         techAnalysisHtml: currentTechAnalysisHtml || '',
         techAnalysisUpdatedAt: currentTechAnalysisUpdatedAt || '',
-        techAnalysisPageSize: techAnalysisPageSize || 'letter'
+        techAnalysisPageSize: techAnalysisPageSize || 'letter',
+        techAnalysisDocType: techAnalysisDocType || 'analisis'
       };
     }
 
@@ -13828,6 +13953,7 @@ function updateDashboardKPIs() { renderDashboard(); }
       currentTechAnalysisHtml = q.techAnalysisHtml || '';
       currentTechAnalysisUpdatedAt = q.techAnalysisUpdatedAt || '';
       techAnalysisPageSize = q.techAnalysisPageSize || techAnalysisPageSize || 'letter';
+      techAnalysisDocType = q.techAnalysisDocType || 'analisis';
       techAnalysisLinkedFolio = q.number || '';
       document.getElementById('quote-number').value = q.number || 'COT-2026-001';
       if (document.getElementById('ref-cot-folio')) {
@@ -22142,12 +22268,363 @@ function techAnalysisPdfTextToDictamen(text) {
       const doc = new DOMParser().parseFromString(String(text || ''), 'text/html');
       const bodyHtml = doc && doc.body ? doc.body.innerHTML : '';
       if (!bodyHtml) return '';
+      try {
+        const metaType = doc.querySelector('meta[name="gaso-doc-type"]');
+        if (metaType && metaType.content && TECH_ANALYSIS_DOC_TYPES[metaType.content]) {
+          techAnalysisDocType = metaType.content;
+          const dtSel = document.getElementById('tech-analysis-doc-type');
+          if (dtSel) dtSel.value = techAnalysisDocType;
+        }
+        const metaSize = doc.querySelector('meta[name="gaso-page-size"]');
+        if (metaSize && metaSize.content && TECH_ANALYSIS_PAGE_SIZES[metaSize.content]) {
+          techAnalysisPageSize = metaSize.content;
+          const psSel = document.getElementById('tech-analysis-page-size');
+          if (psSel) psSel.value = techAnalysisPageSize;
+        }
+      } catch (eMeta) {}
       const cssText = Array.from(doc.querySelectorAll('style')).map(function (s) { return s.textContent || ''; }).join('\n');
       let inlined = bodyHtml;
       if (cssText) {
         try { inlined = await techAnalysisInlineCssIntoHtml(bodyHtml, cssText); } catch (e) { inlined = bodyHtml; }
       }
       return techAnalysisSanitizeHtml(inlined);
+    }
+
+    function _taLooksLikeHtmlSource(txt) {
+      const s = String(txt || '').trim();
+      if (s.length < 12) return false;
+      if (/^\s*(<!DOCTYPE|<html[\s>]|<head[\s>]|<body[\s>]|<style[\s>])/i.test(s)) return true;
+      return /^\s*<(div|table|section|article|h[1-6]|p|ul|ol|blockquote)\b[^>]*>[\s\S]*<\/(div|table|section|article|h[1-6]|p|ul|ol|blockquote)>/i.test(s);
+    }
+
+    function _applyProcessedTechAnalysisHtml(processedHtml, mode, toastMsg) {
+      const clean = techAnalysisSanitizeHtml(processedHtml || '');
+      if (techAnalysisHtmlSubstance(clean) < 4) {
+        showToast('No se detectó contenido válido para insertar.');
+        return false;
+      }
+      techAnalysisPushHistory(true);
+      const cur = techAnalysisCollectHtml() || currentTechAnalysisHtml || '';
+      const hasContent = techAnalysisHtmlSubstance(cur) >= 8;
+      if (mode === 'replace' || !hasContent) {
+        currentTechAnalysisHtml = clean;
+        _techAnalysisHtmlTrusted = true;
+        techAnalysisRenderRealPages();
+      } else if (mode === 'cursor') {
+        const ed = techAnalysisActiveEditor();
+        if (ed) ed.focus();
+        techAnalysisInsertHtml(clean);
+        currentTechAnalysisHtml = techAnalysisCollectHtml();
+        _techAnalysisHtmlTrusted = true;
+        techAnalysisRenderRealPages();
+      } else {
+        currentTechAnalysisHtml = cur + '<hr style="border:none;border-top:1px dashed #cbd5e1;margin:14px 0;">' + clean;
+        _techAnalysisHtmlTrusted = true;
+        techAnalysisRenderRealPages();
+      }
+      techAnalysisPushHistory(true);
+      if (toastMsg) showToast(toastMsg, 'success');
+      return true;
+    }
+
+    function _hydrateTechAnalysisQuoteMeta() {
+      const openFolio = ((document.getElementById('quote-number') || {}).value || '').trim();
+      const folio = String(techAnalysisLinkedFolio || openFolio || '').trim();
+      const q = techAnalysisFindQuote(folio);
+      let clientName = (q && q.client && q.client.name) || '';
+      let contact = (q && q.client && q.client.contact) || '';
+      let phone = (q && q.client && q.client.phone) || '';
+      let items = (q && Array.isArray(q.items)) ? q.items.slice() : [];
+      let currencyCode = (q && q.currency) || 'MXN';
+      let withInvoice = (q && q.billingWithInvoice !== undefined) ? !!q.billingWithInvoice : true;
+      let isMoral = (q && q.clientType === 'moral') || false;
+      if (folio && folio === openFolio) {
+        if (!clientName) clientName = ((document.getElementById('client-name') || {}).value || '').trim();
+        if (!contact) contact = ((document.getElementById('client-contact') || {}).value || '').trim();
+        if (!phone) phone = ((document.getElementById('client-phone') || {}).value || '').trim();
+        if (typeof currentCurrency !== 'undefined' && currentCurrency && currentCurrency.code) currencyCode = currentCurrency.code;
+        const bm = document.getElementById('billing-mode-toggle');
+        if (bm) withInvoice = !!bm.checked;
+        if (typeof currentClientType !== 'undefined') isMoral = currentClientType === 'moral';
+        if (!items.length && typeof getQuoteItemsFromDOM === 'function') {
+          try { items = getQuoteItemsFromDOM(); } catch (e) {}
+        }
+      }
+      let subtotal = 0;
+      const cleanItems = (items || []).filter(it => it && (it.concept || it.title)).slice(0, 25).map(it => {
+        const qty = Number(it.quantity != null ? it.quantity : it.qty) || 1;
+        const unit = Number(it.price != null ? it.price : it.unitPrice) || 0;
+        const amt = qty * unit;
+        subtotal += amt;
+        return { concept: String(it.concept || it.title || '').trim(), qty, unit, amt };
+      });
+      const iva = withInvoice ? subtotal * 0.16 : 0;
+      const resico = (withInvoice && isMoral) ? subtotal * 0.0125 : 0;
+      const netTotal = subtotal + iva - resico;
+      const fmtM = n => '$' + Number(n || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currencyCode;
+      return {
+        folio: folio || 'SIN-FOLIO',
+        clientName: clientName || '[NOMBRE DEL CLIENTE / EMPRESA]',
+        contact: contact || '[NOMBRE DE CONTACTO]',
+        phone: phone || '[TELÉFONO]',
+        dateStr: new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'long', year: 'numeric' }),
+        items: cleanItems,
+        withInvoice,
+        subtotalFmt: subtotal > 0 ? fmtM(subtotal) : '[POR DEFINIR]',
+        ivaFmt: !withInvoice ? '$0.00 (Sin IVA)' : (subtotal > 0 ? fmtM(iva) : '[+16% IVA]'),
+        totalFmt: subtotal > 0 ? fmtM(netTotal) : '[TOTAL INVERSIÓN]'
+      };
+    }
+
+    function buildTechAnalysisTemplateHtml(kind, opts) {
+      opts = opts || {};
+      const E = escapeHtml;
+      const m = opts.hydrate ? _hydrateTechAnalysisQuoteMeta() : {
+        folio: '[FOLIO]', clientName: '[NOMBRE DEL CLIENTE / EMPRESA]', contact: '[CONTACTO]',
+        phone: '[TELÉFONO]', dateStr: new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'long', year: 'numeric' }),
+        items: [], subtotalFmt: '[SUBTOTAL]', ivaFmt: '[IVA]', totalFmt: '[TOTAL INVERSIÓN]'
+      };
+      const title = String(opts.title || '').trim();
+      const fmtM = n => '$' + Number(n || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      if (kind === 'propuesta') {
+        const projTitle = title || 'SOLUCIÓN INTEGRAL DE INGENIERÍA Y TECNOLOGÍA';
+        const itemsRows = m.items.length
+          ? m.items.map((it, i) => `<tr><td style="text-align:center;">${i + 1}</td><td>${E(it.concept)}</td><td style="text-align:center;">${it.qty}</td><td style="text-align:right;">${fmtM(it.unit)}</td><td style="text-align:right;font-weight:700;">${fmtM(it.amt)}</td></tr>`).join('')
+          : `<tr><td style="text-align:center;">1</td><td>Suministro de equipamiento principal y licenciamiento</td><td style="text-align:center;">1</td><td style="text-align:right;">$0.00</td><td style="text-align:right;">$0.00</td></tr>
+             <tr><td style="text-align:center;">2</td><td>Instalación, canalización, configuración y puesta a punto</td><td style="text-align:center;">1</td><td style="text-align:right;">$0.00</td><td style="text-align:right;">$0.00</td></tr>`;
+        return `
+          <h1>PROPUESTA EJECUTIVA DE PROYECTO</h1>
+          <p><strong>Proyecto:</strong> ${E(projTitle)}<br><strong>Preparada para:</strong> ${E(m.clientName)} · <strong>Atención:</strong> ${E(m.contact)} · <strong>Fecha:</strong> ${E(m.dateStr)} · <strong>Ref.:</strong> ${E(m.folio)}</p>
+          <table class="ta-kpi-grid" style="width:100%;border-collapse:separate;border-spacing:6px;margin:10px 0;">
+            <tr>
+              <td style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:8px;text-align:center;"><strong>LLAVE EN MANO</strong><br><span style="font-size:8.5pt;color:#1e40af;">Suministro + Ingeniería + Pruebas</span></td>
+              <td style="background:#ecfdf5;border:1px solid #86efac;border-radius:6px;padding:8px;text-align:center;"><strong>5–10 DÍAS</strong><br><span style="font-size:8.5pt;color:#166534;">Tiempo estimado de ejecución</span></td>
+              <td style="background:#fef3c7;border:1px solid #fcd34d;border-radius:6px;padding:8px;text-align:center;"><strong>GARANTÍA</strong><br><span style="font-size:8.5pt;color:#92400e;">Póliza fabricante + Mano de obra</span></td>
+              <td style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px;text-align:center;"><strong>${E(m.totalFmt)}</strong><br><span style="font-size:8.5pt;color:#334155;">Inversión total estimada (${m.withInvoice === false ? 'sin IVA' : 'c/IVA'})</span></td>
+            </tr>
+          </table>
+          <h2>1. Resumen Ejecutivo y Objetivo</h2>
+          <p>Presentamos a <strong>${E(m.clientName)}</strong> la propuesta técnica y comercial para la implementación de <strong>${E(projTitle)}</strong>, orientada a garantizar continuidad operativa, seguridad física/digital y escalabilidad a mediano plazo bajo estándares profesionales vigentes.</p>
+          <div class="ta-callout ta-callout-info"><p><strong>Propuesta de Valor GASO Ingeniería:</strong> Arquitectura certificada, entrega documentada (planos/memorias de configuración), capacitación al personal responsable y soporte post-entrega.</p></div>
+          <h2>2. Alcance Técnico por Fases</h2>
+          <ul>
+            <li><strong>Fase 1 — Levantamiento e Ingeniería de Detalle:</strong> Validación de trayectorias, puntos de red/energía y plan de ejecución en sitio.</li>
+            <li><strong>Fase 2 — Suministro y Pre-configuración:</strong> Recepción, etiquetado y pruebas de laboratorio previas al despliegue.</li>
+            <li><strong>Fase 3 — Instalación y Puesta a Punto:</strong> Montaje certificado, peinado de cableado, configuración de seguridad y políticas de acceso.</li>
+            <li><strong>Fase 4 — Pruebas de Aceptación (SAT) y Entrega:</strong> Validación punto a punto junto al cliente, capacitación y entrega de bitácora.</li>
+          </ul>
+          <h2>3. Cronograma Estimado de Implementación</h2>
+          <table>
+            <thead><tr><th>Etapa / Hito</th><th>Actividades Clave</th><th>Tiempo</th><th>Entregable</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Semana 1</strong></td><td>Confirmación de pedido, procura de equipos y validación de sitio</td><td>Días 1–3</td><td><span class="ta-badge ta-badge-ok">Orden liberada</span></td></tr>
+              <tr><td><strong>Semana 1–2</strong></td><td>Instalación física, canalización, montaje y configuración lógica</td><td>Días 4–8</td><td><span class="ta-badge ta-badge-ok">Infraestructura operando</span></td></tr>
+              <tr><td><strong>Cierre</strong></td><td>Pruebas integrales, capacitación a usuarios y acta de entrega</td><td>Días 9–10</td><td><span class="ta-badge ta-badge-ok">Acta y Garantía</span></td></tr>
+            </tbody>
+          </table>
+          <h2>4. Resumen de Inversión y Partidas (Folio ${E(m.folio)})</h2>
+          <table>
+            <thead><tr><th style="width:36px;">#</th><th>Concepto / Solución</th><th style="width:58px;">Cant.</th><th style="width:96px;">P. Unitario</th><th style="width:104px;">Importe</th></tr></thead>
+            <tbody>${itemsRows}</tbody>
+          </table>
+          <p><strong>Subtotal:</strong> ${E(m.subtotalFmt)} &nbsp;|&nbsp; <strong>IVA 16%:</strong> ${E(m.ivaFmt)} &nbsp;|&nbsp; <strong>Total Neto:</strong> ${E(m.totalFmt)}</p>
+          <h2>5. Condiciones Comerciales y Aceptación</h2>
+          <ul>
+            <li><strong>Forma de pago:</strong> Liquidación total de equipamiento para liberación de pedido; mano de obra contra entrega conforme.</li>
+            <li><strong>Vigencia de propuesta:</strong> 15 días naturales a partir de su emisión (${E(m.dateStr)}).</li>
+            <li><strong>Garantía:</strong> Conforme a póliza oficial del fabricante en equipos y garantía en mano de obra de instalación.</li>
+          </ul>
+          <p><strong>Autorización del Proyecto:</strong> Firma de conformidad del cliente: ___________________________ &nbsp;&nbsp; Fecha: ____ / ____ / 2026</p>
+        `;
+      }
+
+      if (kind === 'dictamen') {
+        const projTitle = title || 'DIAGNÓSTICO Y DICTAMEN DE INFRAESTRUCTURA TI / SEGURIDAD';
+        return `
+          <h1>DICTAMEN TÉCNICO DE INFRAESTRUCTURA</h1>
+          <p><strong>Asunto:</strong> ${E(projTitle)}<br><strong>Cliente:</strong> ${E(m.clientName)} · <strong>Referencia:</strong> ${E(m.folio)} · <strong>Fecha:</strong> ${E(m.dateStr)}</p>
+          <table class="ta-kpi-grid" style="width:100%;border-collapse:separate;border-spacing:6px;margin:10px 0;">
+            <tr>
+              <td style="background:#dcfce7;border:1px solid #86efac;border-radius:6px;padding:8px;text-align:center;"><strong>CUMPLE (0)</strong><br><span style="font-size:8.5pt;color:#166534;">Equipos en parámetro</span></td>
+              <td style="background:#fef3c7;border:1px solid #fcd34d;border-radius:6px;padding:8px;text-align:center;"><strong>PARCIAL (0)</strong><br><span style="font-size:8.5pt;color:#92400e;">Requiere actualización</span></td>
+              <td style="background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;padding:8px;text-align:center;"><strong>NO CUMPLE (0)</strong><br><span style="font-size:8.5pt;color:#991b1b;">Riesgo crítico / Reemplazo</span></td>
+            </tr>
+          </table>
+          <h2>1. Alcance de la Inspección</h2>
+          <p>Evaluación técnica realizada en sitio a los sistemas de ${E(m.clientName)} con el propósito de identificar cuellos de botella, obsolescencia de componentes y vulnerabilidades operativas.</p>
+          <h2>2. Matriz de Hallazgos</h2>
+          <table>
+            <thead><tr><th>#</th><th>Área / Equipo</th><th>Especificación Actual</th><th>Hallazgo Técnico</th><th>Dictamen</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>[Área / Equipo 1]</td><td>[Modelo / Capacidad]</td><td>[Observación técnica]</td><td><span class="ta-badge ta-badge-ok">CUMPLE</span></td></tr>
+              <tr><td>2</td><td>[Área / Equipo 2]</td><td>[Modelo / Capacidad]</td><td>[Observación técnica]</td><td><span class="ta-badge ta-badge-warn">PARCIAL</span></td></tr>
+              <tr><td>3</td><td>[Área / Equipo 3]</td><td>[Modelo / Capacidad]</td><td>[Observación técnica]</td><td><span class="ta-badge ta-badge-err">NO CUMPLE</span></td></tr>
+            </tbody>
+          </table>
+          <h2>3. Recomendaciones y Plan de Acción</h2>
+          <div class="ta-callout ta-callout-warn"><p><strong>Prioridad Alta:</strong> Atender los puntos marcados en rojo antes de ampliar operación para evitar pérdida de datos o interrupciones de servicio.</p></div>
+        `;
+      }
+
+      if (kind === 'alcance') {
+        const projTitle = title || 'PLAN DE TRABAJO, ALCANCE Y CRONOGRAMA DE OBRA';
+        return `
+          <h1>ALCANCE Y CRONOGRAMA DE OBRA</h1>
+          <p><strong>Proyecto:</strong> ${E(projTitle)}<br><strong>Cliente:</strong> ${E(m.clientName)} · <strong>Referencia:</strong> ${E(m.folio)} · <strong>Fecha:</strong> ${E(m.dateStr)}</p>
+          <h2>1. Frentes de Trabajo y Responsabilidades</h2>
+          <table>
+            <thead><tr><th>Frente</th><th>Alcance GASO Ingeniería</th><th>Requisito por Parte del Cliente</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Canalización y Montaje</strong></td><td>Tubería, fijación, soportería y sellado</td><td>Acceso a áreas y permisos de altura</td><td><span class="ta-badge ta-badge-ok">Definido</span></td></tr>
+              <tr><td><strong>Red y Energía</strong></td><td>Cableado estructurado, ponchado y certificación</td><td>Contactos regulados / tablero disponible</td><td><span class="ta-badge ta-badge-ok">Definido</span></td></tr>
+              <tr><td><strong>Puesta a Punto</strong></td><td>Programación, usuarios, pruebas y capacitación</td><td>Visto bueno de supervisor responsable</td><td><span class="ta-badge ta-badge-warn">Por programar</span></td></tr>
+            </tbody>
+          </table>
+          <h2>2. Protocolo de Pruebas y Entrega (SAT)</h2>
+          <ul>
+            <li>Verificación de continuidad y etiquetado físico de cada nodo o cámara.</li>
+            <li>Respaldo de configuraciones iniciales entregado al responsable del área.</li>
+            <li>Firma de conformidad de entrega y arranque de periodo de garantía.</li>
+          </ul>
+        `;
+      }
+
+      // poliza
+      const projTitle = title || 'PÓLIZA DE MANTENIMIENTO PREVENTIVO Y SOPORTE (SLA)';
+      return `
+        <h1>PÓLIZA DE MANTENIMIENTO Y NIVELES DE SERVICIO (SLA)</h1>
+        <p><strong>Servicio:</strong> ${E(projTitle)}<br><strong>Cliente:</strong> ${E(m.clientName)} · <strong>Referencia:</strong> ${E(m.folio)} · <strong>Fecha:</strong> ${E(m.dateStr)}</p>
+        <h2>1. Niveles de Atención y Tiempos de Respuesta</h2>
+        <table>
+          <thead><tr><th>Prioridad</th><th>Descripción del Incidente</th><th>Atención Remota</th><th>Visita en Sitio</th></tr></thead>
+          <tbody>
+            <tr><td><span class="ta-badge ta-badge-err">Crítica (P1)</span></td><td>Caída total de red, servidor o grabador principal</td><td>&lt; 30 min</td><td>Mismo día / &lt; 4 hrs</td></tr>
+            <tr><td><span class="ta-badge ta-badge-warn">Media (P2)</span></td><td>Falla en nodo individual, cámara o estación puntual</td><td>&lt; 2 hrs</td><td>24 hrs hábiles</td></tr>
+            <tr><td><span class="ta-badge ta-badge-ok">Preventivo (P3)</span></td><td>Limpieza, respaldos, firmware y revisión programada</td><td>Programado</td><td>Mensual / Trimestral</td></tr>
+          </tbody>
+        </table>
+        <h2>2. Rutinas Incluidas en Cada Visita</h2>
+        <ul>
+          <li>Inspección física de conexiones, fuentes de poder, UPS y temperatura de racks.</li>
+          <li>Verificación de integridad de grabación/respaldos y actualización de seguridad.</li>
+          <li>Entrega de reporte técnico con estado general de cada subsistema.</li>
+        </ul>
+      `;
+    }
+
+    function syncTaTemplateCardStyles() {
+      const box = document.getElementById('ta-tpl-cards');
+      if (!box) return;
+      Array.from(box.querySelectorAll('label')).forEach(function (lbl) {
+        const inp = lbl.querySelector('input[type="radio"]');
+        const active = !!(inp && inp.checked);
+        lbl.style.borderColor = active ? '#0284c7' : '#cbd5e1';
+        lbl.style.borderWidth = active ? '2px' : '1.5px';
+        lbl.style.background = active ? '#f0f9ff' : '#ffffff';
+      });
+    }
+
+    function openTechAnalysisTemplatesModal() {
+      const curHtml = techAnalysisCollectHtml() || currentTechAnalysisHtml || '';
+      const modeSel = document.getElementById('ta-tpl-mode');
+      if (modeSel) modeSel.value = techAnalysisHtmlSubstance(curHtml) > 8 ? 'append' : 'replace';
+      const titleEl = document.getElementById('ta-tpl-title');
+      if (titleEl && !titleEl.value.trim()) {
+        const m = _hydrateTechAnalysisQuoteMeta();
+        if (m.items.length) titleEl.placeholder = 'Ej. ' + m.items[0].concept.slice(0, 48);
+      }
+      syncTaTemplateCardStyles();
+      openModal('modal-ta-templates');
+    }
+
+    function applyTechAnalysisTemplate() {
+      const checked = document.querySelector('input[name="ta-tpl-kind"]:checked');
+      const kind = checked ? checked.value : 'propuesta';
+      const mode = document.getElementById('ta-tpl-mode')?.value || 'append';
+      const hydrate = !!document.getElementById('ta-tpl-hydrate')?.checked;
+      const title = document.getElementById('ta-tpl-title')?.value || '';
+      const curHtml = techAnalysisCollectHtml() || currentTechAnalysisHtml || '';
+      if (mode === 'replace' && techAnalysisHtmlSubstance(curHtml) > 8) {
+        if (!confirm('¿Reemplazar todo el contenido actual con la plantilla? Si quieres conservar tu avance, elige "Agregar al final" o "Insertar en la posición actual".')) return;
+      }
+      const html = buildTechAnalysisTemplateHtml(kind, { hydrate, title });
+      const mappedType = { propuesta: 'propuesta', dictamen: 'analisis', alcance: 'alcance', poliza: 'poliza' }[kind];
+      if (mappedType && (mode === 'replace' || techAnalysisHtmlSubstance(curHtml) <= 8)) {
+        techAnalysisDocType = mappedType;
+        const dtSel = document.getElementById('tech-analysis-doc-type');
+        if (dtSel) dtSel.value = mappedType;
+        techAnalysisRefreshLetterhead();
+      }
+      closeModal('modal-ta-templates');
+      _applyProcessedTechAnalysisHtml(html, mode, '📑 Plantilla aplicada correctamente.');
+    }
+
+    function openTechAnalysisPasteHtmlModal() {
+      const curHtml = techAnalysisCollectHtml() || currentTechAnalysisHtml || '';
+      const modeSel = document.getElementById('ta-paste-html-mode');
+      if (modeSel) modeSel.value = techAnalysisHtmlSubstance(curHtml) > 8 ? 'append' : 'replace';
+      const ta = document.getElementById('ta-paste-html-src');
+      if (ta) ta.value = '';
+      openModal('modal-ta-paste-html');
+      setTimeout(() => { if (ta) ta.focus(); }, 100);
+    }
+
+    async function applyTechAnalysisPasteHtmlModal() {
+      const ta = document.getElementById('ta-paste-html-src');
+      const raw = String((ta && ta.value) || '').trim();
+      if (!raw) { showToast('Pega primero el código HTML o texto del documento.'); return; }
+      const mode = document.getElementById('ta-paste-html-mode')?.value || 'append';
+      const curHtml = techAnalysisCollectHtml() || currentTechAnalysisHtml || '';
+      if (mode === 'replace' && techAnalysisHtmlSubstance(curHtml) > 8) {
+        if (!confirm('¿Reemplazar el contenido actual con el HTML pegado?')) return;
+      }
+      const inlineCss = !!document.getElementById('ta-paste-inline-css')?.checked;
+      const btn = document.getElementById('btn-ta-paste-html-apply');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Procesando...'; }
+      try {
+        let processed = '';
+        if (inlineCss && /<style[\s>]|<!DOCTYPE|<html[\s>]/i.test(raw)) {
+          processed = await techAnalysisImportHtmlDocument(raw);
+        } else if (/<[a-z][\s\S]*>/i.test(raw)) {
+          processed = techAnalysisSanitizeHtml(raw);
+        } else {
+          processed = techAnalysisPlainToHtml(raw);
+        }
+        closeModal('modal-ta-paste-html');
+        _applyProcessedTechAnalysisHtml(processed, mode, '</> HTML procesado e insertado.');
+      } catch (err) {
+        showToast('Error al procesar HTML: ' + (err && err.message ? err.message : err), 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '✨ Procesar e Insertar'; }
+      }
+    }
+
+    function exportTechAnalysisHTML() {
+      const best = techAnalysisSanitizeHtml(techAnalysisBestHtml() || currentTechAnalysisHtml || '');
+      if (techAnalysisHtmlSubstance(best) < 8) {
+        showToast('No hay contenido para exportar. Aplica una plantilla o pega el documento primero.');
+        return;
+      }
+      currentTechAnalysisHtml = best;
+      const m = _hydrateTechAnalysisQuoteMeta();
+      const dt = getTechAnalysisDocTypeMeta(techAnalysisDocType);
+      const docTitle = `${dt.footer} · ${m.folio}${m.clientName && !m.clientName.startsWith('[') ? ' · ' + m.clientName : ''}`;
+      const lh = techAnalysisLetterheadHtml(m.folio, m.clientName && !m.clientName.startsWith('[') ? m.clientName : '');
+      const fullHtml = '<!DOCTYPE html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n' +
+        `<meta name="gaso-doc-type" content="${escapeHtml(dt.id)}">\n` +
+        `<meta name="gaso-page-size" content="${escapeHtml(techAnalysisPageSize || 'letter')}">\n` +
+        `<title>${escapeHtml(docTitle)}</title>\n` +
+        `<style>body{font-family:Calibri,"Segoe UI",Arial,sans-serif;color:#0f172a;max-width:860px;margin:24px auto;padding:24px;background:#fff;line-height:1.45;}h1,h2,h3{color:#023e8a;margin:14px 0 6px;}table{width:100%;border-collapse:collapse;margin:8px 0;font-size:10pt;}th,td{border:1px solid #cbd5e1;padding:6px 8px;vertical-align:top;}th{background:#e2e8f0;font-weight:700;}.ta-callout{padding:10px 12px;border-radius:6px;margin:8px 0;border-left:4px solid #0284c7;background:#eff6ff;}.ta-callout-warn{border-left-color:#d97706;background:#fef3c7;}.ta-badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:8.5pt;font-weight:700;}.ta-badge-ok{background:#dcfce7;color:#166534;}.ta-badge-warn{background:#fef3c7;color:#92400e;}.ta-badge-err{background:#fee2e2;color:#991b1b;}</style>\n` +
+        `</head>\n<body>\n${lh}\n${best}\n</body>\n</html>`;
+      const filename = (dt.prefix + m.folio + '-' + (m.clientName && !m.clientName.startsWith('[') ? m.clientName : 'GASO')).replace(/[\\/:*?"<>|]+/g, '_').slice(0, 90) + '.html';
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 6000);
+      showToast('🌐 HTML exportado (' + filename + ') — listo para regenerar cuando lo reimportes.', 'success');
     }
 
     function techAnalysisInsertFormula() {
@@ -22280,13 +22757,14 @@ function techAnalysisPdfTextToDictamen(text) {
       const lh = document.createElement('div');
       lh.className = 'ta-page-letterhead';
       lh.id = 'tech-analysis-letterhead';
+      const lhBanner = getTechAnalysisDocTypeMeta(techAnalysisDocType).banner;
       lh.innerHTML =
         '<div class="ta-lh-top">' +
           '<img id="tech-analysis-lh-logo" class="ta-lh-logo" src="' + String(logoSrc).replace(/"/g, '') + '" alt="GASO">' +
           '<div style="flex:1;min-width:0;">' +
             '<div class="ta-lh-name" id="tech-analysis-lh-company">' + escapeHtml(comp) + '</div>' +
             (tagline ? '<div style="font-size:0.68rem;color:#64748b;margin-top:2px;">' + escapeHtml(tagline) + '</div>' : '') +
-            '<div class="ta-lh-banner">ANÁLISIS / MEMORIA TÉCNICA</div>' +
+            '<div class="ta-lh-banner" id="tech-analysis-lh-banner">' + escapeHtml(lhBanner) + '</div>' +
             '<div class="ta-lh-meta" id="tech-analysis-lh-meta">Folio: ' + escapeHtml(folio) + (client ? '  ·  Cliente: ' + escapeHtml(client) : '') + '</div>' +
             (contact ? '<div style="font-size:0.65rem;color:#94a3b8;margin-top:3px;">' + escapeHtml(contact) + '</div>' : '') +
           '</div>' +
@@ -22550,9 +23028,14 @@ function techAnalysisPdfTextToDictamen(text) {
         clearTimeout(_techAnalysisRelayoutTimer);
         techAnalysisPushHistory(true);
         try {
-          // Si el HTML del portapapeles es “fino” (ChatGPT/Word sin tablas) pero el texto
-          // parece un dictamen completo, reconstruir desde plain para no perder KPIs/tablas.
-          if (html && techAnalysisIsThinPasteHtml(html) && (techAnalysisLooksLikeDictamenPlain(plain) || techAnalysisLooksLikePdfText(plain))) {
+          // Si pegó código HTML crudo como texto plano (ej. <!DOCTYPE html>... desde IA o editor)
+          // o un documento HTML completo con <style>, inlinear CSS automáticamente sin perder diseño.
+          const rawClipHtml = String(html || '');
+          if (_taLooksLikeHtmlSource(plain) && (!rawClipHtml || /<pre[\s>]|<code[\s>]/i.test(rawClipHtml) || techAnalysisIsThinPasteHtml(rawClipHtml))) {
+            html = await techAnalysisImportHtmlDocument(plain);
+          } else if (rawClipHtml && /<style[\s>]|<!DOCTYPE|<html[\s>]/i.test(rawClipHtml)) {
+            html = await techAnalysisImportHtmlDocument(rawClipHtml);
+          } else if (html && techAnalysisIsThinPasteHtml(html) && (techAnalysisLooksLikeDictamenPlain(plain) || techAnalysisLooksLikePdfText(plain))) {
             html = techAnalysisPlainToHtml(plain);
           } else if (html) {
             html = techAnalysisSanitizeHtml(techAnalysisExtractPasteHtml(html));
@@ -22858,6 +23341,9 @@ function techAnalysisPdfTextToDictamen(text) {
         if (!confirm('¿Crear un análisis nuevo en blanco?\n\nSe perderá el contenido actual si no lo guardaste.')) return;
       }
       techAnalysisLinkedFolio = '';
+      techAnalysisDocType = 'analisis';
+      const dtSel = document.getElementById('tech-analysis-doc-type');
+      if (dtSel) dtSel.value = 'analisis';
       const stack = document.getElementById('tech-analysis-stack');
       if (stack) stack.innerHTML = '';
       currentTechAnalysisHtml = '';
@@ -22916,6 +23402,8 @@ function techAnalysisPdfTextToDictamen(text) {
       else if (folio && folio === ((document.getElementById('quote-number') || {}).value || '').trim()) {
         client = (document.getElementById('client-name') || {}).value || '';
       }
+      const lhBanner = document.getElementById('tech-analysis-lh-banner');
+      if (lhBanner) lhBanner.textContent = getTechAnalysisDocTypeMeta(techAnalysisDocType).banner;
       const meta = document.getElementById('tech-analysis-lh-meta');
       if (meta) meta.textContent = 'Folio: ' + folio + (client ? '  ·  Cliente: ' + client : '');
       const hint = document.getElementById('tech-analysis-link-hint');
@@ -22960,11 +23448,13 @@ function techAnalysisPdfTextToDictamen(text) {
       techAnalysisLinkedFolio = f;
       let html = '';
       let pageSize = techAnalysisPageSize || 'letter';
+      let docType = techAnalysisDocType || 'analisis';
 
       if (f) {
         const q = techAnalysisFindQuote(f);
         const saved = (q && q.techAnalysisHtml) || '';
         if (q && q.techAnalysisPageSize) pageSize = q.techAnalysisPageSize;
+        if (q && q.techAnalysisDocType) docType = q.techAnalysisDocType;
         // Mismo folio / primer open: quedarse con el HTML más rico (live vs mem vs guardado)
         // Cambio de folio: priorizar el guardado de ese folio
         if (!prevFolio || f === prevFolio) {
@@ -22981,6 +23471,11 @@ function techAnalysisPdfTextToDictamen(text) {
       }
 
       techAnalysisPageSize = pageSize;
+      techAnalysisDocType = docType;
+      const dtSel = document.getElementById('tech-analysis-doc-type');
+      if (dtSel) dtSel.value = docType;
+      const psSel = document.getElementById('tech-analysis-page-size');
+      if (psSel) psSel.value = pageSize;
       currentTechAnalysisHtml = techAnalysisSanitizeHtml(html || '');
       _techAnalysisBaselineHtml = currentTechAnalysisHtml;
       techAnalysisApplyPageSizeVars();
@@ -23010,6 +23505,13 @@ function techAnalysisPdfTextToDictamen(text) {
       techAnalysisApplyPageSizeVars();
       techAnalysisRelayoutPages(true);
       showToast('Tamaño: ' + techAnalysisGetPageSpec().label);
+    }
+
+    function techAnalysisOnDocTypeChange() {
+      const sel = document.getElementById('tech-analysis-doc-type');
+      techAnalysisDocType = (sel && sel.value) || 'analisis';
+      techAnalysisRefreshLetterhead();
+      showToast('Tipo de documento: ' + getTechAnalysisDocTypeMeta(techAnalysisDocType).footer);
     }
 
     function techAnalysisUseCurrentQuote() {
@@ -23104,6 +23606,8 @@ function techAnalysisPdfTextToDictamen(text) {
       techAnalysisPopulateFolioSelect();
       const sizeSel = document.getElementById('tech-analysis-page-size');
       if (sizeSel) sizeSel.value = techAnalysisPageSize || 'letter';
+      const typeSel = document.getElementById('tech-analysis-doc-type');
+      if (typeSel) typeSel.value = techAnalysisDocType || 'analisis';
       techAnalysisLoadHtmlForFolio(techAnalysisLinkedFolio);
       techAnalysisBindPaste();
       setTimeout(function () {
@@ -23152,10 +23656,11 @@ function techAnalysisPdfTextToDictamen(text) {
         quotesHistory[idx].techAnalysisHtml = html;
         quotesHistory[idx].techAnalysisUpdatedAt = now;
         quotesHistory[idx].techAnalysisPageSize = techAnalysisPageSize || 'letter';
+        quotesHistory[idx].techAnalysisDocType = techAnalysisDocType || 'analisis';
         quotesHistory[idx]._u = Date.now();
         try { safeStorage.setItem('gaso_quotes_history', JSON.stringify(quotesHistory)); } catch (e) {}
         try { cloudPushSoon(); } catch (e) {}
-        showToast('Análisis técnico guardado en ' + quotesHistory[idx].number);
+        showToast(getTechAnalysisDocTypeMeta(techAnalysisDocType).footer + ' guardado en ' + quotesHistory[idx].number);
         return true;
       }
       if (folio === openFolio) {
@@ -23200,7 +23705,7 @@ function techAnalysisPdfTextToDictamen(text) {
           '<div style="flex:1;min-width:0;">' +
             '<div style="font-weight:800;font-size:20px;color:#023e8a;line-height:1.2;font-family:Calibri,Segoe UI,Arial,sans-serif;">' + compName + '</div>' +
             (tagline ? '<div style="font-size:11px;color:#64748b;margin-top:2px;">' + tagline + '</div>' : '') +
-            '<div style="display:inline-block;margin-top:8px;background:#023e8a;color:#fff;font-weight:800;font-size:11px;letter-spacing:0.04em;padding:5px 9px;border-radius:5px;">ANÁLISIS / MEMORIA TÉCNICA</div>' +
+            '<div style="display:inline-block;margin-top:8px;background:#023e8a;color:#fff;font-weight:800;font-size:11px;letter-spacing:0.04em;padding:5px 9px;border-radius:5px;">' + escapeHtml(getTechAnalysisDocTypeMeta(techAnalysisDocType).banner) + '</div>' +
             '<div style="font-size:11px;color:#475569;margin-top:8px;font-weight:600;">Referencia: ' + safeFolio + (safeClient ? '  ·  Cliente: ' + safeClient : '') + '</div>' +
             ((phone || email) ? '<div style="font-size:10px;color:#94a3b8;margin-top:3px;">' + [phone, email].filter(Boolean).join(' · ') + '</div>' : '') +
           '</div>' +
@@ -24742,9 +25247,10 @@ function techAnalysisPdfTextToDictamen(text) {
       let y = pdf.H - M;
       let pageNo = 1;
 
+      const docMeta = getTechAnalysisDocTypeMeta(meta.docType || techAnalysisDocType);
       const footer = function () {
         pdf.line(M, 34, pdf.W - M, 34, { color: '#e2e8f0', lineWidth: 0.8 });
-        pdf.text('GASO INGENIERÍA · Análisis técnico · ' + (meta.folio || '') + ' · p. ' + pageNo, M, 23, { size: 7.5, color: '#94a3b8' });
+        pdf.text('GASO INGENIERÍA · ' + docMeta.footer + ' · ' + (meta.folio || '') + ' · p. ' + pageNo, M, 23, { size: 7.5, color: '#94a3b8' });
       };
       const newPage = function () {
         footer();
@@ -24757,8 +25263,9 @@ function techAnalysisPdfTextToDictamen(text) {
       if (meta.logoJpeg) { try { pdf.image(meta.logoJpeg, M, y - 34, 92, 34); } catch (e) {} }
       pdf.text(meta.company || 'GASO INGENIERÍA', M + 102, y - 12, { size: 15, bold: true, color: '#023e8a' });
       if (meta.tagline) pdf.text(meta.tagline, M + 102, y - 25, { size: 7.2, color: '#64748b' });
-      pdf.rect(M + 102, y - 44, 152, 14, { fill: '#023e8a' });
-      pdf.text('ANÁLISIS / MEMORIA TÉCNICA', M + 108, y - 40, { size: 7.4, bold: true, color: '#ffffff' });
+      const bannerW = Math.max(152, pdf.widthOf(docMeta.banner, 7.4, true) + 14);
+      pdf.rect(M + 102, y - 44, bannerW, 14, { fill: '#023e8a' });
+      pdf.text(docMeta.banner, M + 108, y - 40, { size: 7.4, bold: true, color: '#ffffff' });
       pdf.text('Folio: ' + (meta.folio || '—') + (meta.client ? '   ·   Cliente: ' + meta.client : ''), M + 102, y - 56, { size: 8, color: '#475569' });
       if (meta.contact) pdf.text(meta.contact, M + 102, y - 68, { size: 7.2, color: '#94a3b8' });
       y -= 82;
@@ -24947,6 +25454,7 @@ function techAnalysisPdfTextToDictamen(text) {
         const meta = {
           folio: folio,
           client: clientName,
+          docType: techAnalysisDocType || 'analisis',
           company: ((document.getElementById('company-name') || {}).value || 'GASO INGENIERÍA'),
           tagline: ((document.getElementById('company-tagline') || {}).value || ''),
           contact: [
@@ -24957,7 +25465,8 @@ function techAnalysisPdfTextToDictamen(text) {
         };
         const pdf = techAnalysisRenderPDF(blocks, meta);
         const bytes = pdf.build();
-        const filename = ('ANALISIS-TEC-' + folio + '-' + (clientName || 'GASO')).replace(/[\\/:*?"<>|]+/g, '_').slice(0, 90) + '.pdf';
+        const prefix = getTechAnalysisDocTypeMeta(meta.docType).prefix;
+        const filename = (prefix + folio + '-' + (clientName || 'GASO')).replace(/[\\/:*?"<>|]+/g, '_').slice(0, 90) + '.pdf';
         const blob = new Blob([bytes], { type: 'application/pdf' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
