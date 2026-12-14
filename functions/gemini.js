@@ -104,6 +104,11 @@ export async function onRequestPost(context) {
   await llm.ready(env);
 
   const action = String(b.action || "").trim();
+  if (action === "warmup") {
+    await llm.ready(env, true);
+    const readyFlag = await llm.configured(env);
+    return json(200, { ok: true, action: "warmup", ready: readyFlag, provider: llm.provider(env) });
+  }
   if (action) {
     return handleAction(action, b, opts, env);
   }
@@ -119,7 +124,7 @@ export async function onRequestPost(context) {
     : llm.provider(env);
 
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 25000);
+  const timer = setTimeout(() => ctl.abort(), 38000);
   try {
     if (activeProvider === "anthropic") {
       const r = await llm.anthropicRaw(prompt, ctl.signal, opts, env);

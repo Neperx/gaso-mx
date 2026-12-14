@@ -5966,7 +5966,10 @@ CLABE: 722969010514249300</textarea>
                 <button type="button" class="prj-pill hide-for-tecnico" data-filter="cuts" onclick="setProjectFilter('cuts')">✂️ Cortes Cerrados</button>
               </div>
               <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
-                <input type="text" id="prj-search-input" class="form-input no-uppercase" oninput="renderProjectsDashboard()" placeholder="🔍 Buscar N.º, cliente o alcance..." style="min-width:220px; font-size:0.82rem; padding:0.4rem 0.65rem;">
+                <select id="prj-filter-client" class="form-select no-uppercase" onchange="renderProjectsDashboard()" style="max-width:220px; font-size:0.8rem; padding:0.38rem 0.55rem; font-weight:700;">
+                  <option value="">👥 Todos los clientes (CRM)</option>
+                </select>
+                <input type="text" id="prj-search-input" class="form-input no-uppercase" oninput="renderProjectsDashboard()" placeholder="🔍 Buscar N.º, cliente o alcance..." style="min-width:200px; font-size:0.82rem; padding:0.4rem 0.65rem;">
                 <select id="prj-sort-select" class="form-input" onchange="renderProjectsDashboard()" style="font-size:0.82rem; padding:0.4rem 0.6rem; font-weight:700;">
                   <option value="folio_asc">Orden: Folio N.º ↑</option>
                   <option value="folio_desc">Orden: Folio N.º ↓</option>
@@ -6077,8 +6080,14 @@ CLABE: 722969010514249300</textarea>
                 <input type="date" id="prj-det-date" class="form-input" onchange="onProjectMetaChanged()" style="width:100%;">
               </div>
               <div>
-                <label style="font-size:0.75rem; font-weight:700; color:var(--gray-600); display:block; margin-bottom:0.2rem;">Cliente:</label>
-                <input type="text" id="prj-det-client" list="prj-crm-clients-datalist" class="form-input no-uppercase" oninput="onProjectClientInput()" onchange="onProjectMetaChanged()" placeholder="Nombre del cliente..." style="width:100%; font-weight:700;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.35rem; flex-wrap:wrap; margin-bottom:0.2rem;">
+                  <label style="font-size:0.75rem; font-weight:700; color:var(--gray-600);">Cliente (CRM):</label>
+                  <span id="prj-det-crm-status" style="display:inline-flex; align-items:center; gap:0.3rem; font-size:0.71rem;"></span>
+                </div>
+                <select id="prj-det-crm-select" class="form-select no-uppercase" onchange="onProjectCrmSelect(this.value)" style="width:100%; font-weight:700; font-size:0.81rem; margin-bottom:0.3rem; background:#f8fafc; border-color:#93c5fd;">
+                  <option value="">-- Elegir cliente del CRM --</option>
+                </select>
+                <input type="text" id="prj-det-client" list="prj-crm-clients-datalist" class="form-input no-uppercase" oninput="onProjectClientInput()" onchange="onProjectMetaChanged()" placeholder="O escribe nombre del cliente..." style="width:100%; font-weight:700;">
                 <datalist id="prj-crm-clients-datalist"></datalist>
               </div>
               <div>
@@ -9026,6 +9035,7 @@ CLABE: 722969010514249300</textarea>
       if (_bootstrapped) return;
       _bootstrapped = true;
       startSessionKeepAlive();
+      try { setTimeout(() => { if (typeof _warmUpGasoAI === 'function') _warmUpGasoAI(false); }, 120); } catch (e) {}
       try { ensureDefaultPublicClients(); refreshCRMViews(); } catch (e) {}
       try { await cloudBootstrap(); refreshCRMViews(); } catch (e) {}
       try {
@@ -10562,6 +10572,7 @@ ${JSON.stringify(list)}`;
       if (prevSelectedVal !== "" && crmClients[prevSelectedVal]) {
         select.value = prevSelectedVal;
       }
+      try { if (typeof populateProjectClientDatalist === 'function') populateProjectClientDatalist(); } catch (e) {}
 
       const webLeadsAll = crmClients.filter(c => c && (c.source === 'Sitio web' || c.lastFolio === 'WEB'));
       const webBanner = document.getElementById('crm-web-leads-banner');
@@ -10692,11 +10703,7 @@ ${JSON.stringify(list)}`;
       const banner = document.getElementById('crm-web-leads-banner');
       showToast('✨ Redactando seguimiento IA para ' + (cli.name || 'cliente') + '...');
       try {
-        const res = await fetch('/gemini', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+        const data = await fetchGeminiWithWarmRetry({
             action: 'crm_followup',
             context: {
               name: cli.name,
@@ -10709,10 +10716,8 @@ ${JSON.stringify(list)}`;
               totalWon: cli.totalWon,
               notes: cli.notes || ''
             }
-          })
-        });
-        const data = await res.json();
-        if (!res.ok || data.error || !data.draft) throw new Error((data.error && data.error.message) || 'Error de IA');
+          });
+        if (!data.draft) throw new Error('Error de IA');
         const waMsg = String(data.draft.whatsapp || '').trim();
         const digits = String(cli.phone || '').replace(/\D/g, '');
         const waHref = digits.length >= 10
@@ -10774,6 +10779,7 @@ ${JSON.stringify(list)}`;
         folioNum,
         folioCode,
         date: new Date().toISOString().slice(0, 10),
+        clientId: cli.id || '',
         clientName: cli.name,
         clientPhone: cli.phone || '',
         concept: cli.notes || 'Servicios Técnicos Integrales',
@@ -11751,14 +11757,8 @@ function updateDashboardKPIs() { renderDashboard(); }
           shopOrdersCount: activePrjs.filter(p => p.source === 'Tienda Virtual' || String(p.id || '').startsWith('prj-shop-')).length,
           webLeadsCount: (crmClients || []).filter(c => c && (c.source === 'Sitio web' || c.lastFolio === 'WEB')).length
         };
-        const res = await fetch('/gemini', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'exec_brief', context: ctx })
-        });
-        const data = await res.json();
-        if (!res.ok || data.error || !data.brief) throw new Error((data.error && data.error.message) || 'Error en análisis ejecutivo');
+        const data = await fetchGeminiWithWarmRetry({ action: 'exec_brief', context: ctx });
+        if (!data.brief) throw new Error('Error en análisis ejecutivo');
         const b = data.brief;
         const priHtml = (Array.isArray(b.priorities) ? b.priorities : []).map(pr => `
           <div class="dash-row" style="align-items:flex-start; gap:0.5rem; padding:0.45rem 0;">
@@ -14676,12 +14676,78 @@ function updateDashboardKPIs() { renderDashboard(); }
       cfgBusy(btn, false);
     }
 
+    let _aiWarmupPromise = null;
+    async function _warmUpGasoAI(force = false) {
+      if (_aiWarmupPromise && !force) return _aiWarmupPromise;
+      const p = (async () => {
+        try {
+          const r = await fetch('/gemini', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'warmup' })
+          });
+          if (!r.ok) return { ok: false };
+          return await r.json().catch(() => ({ ok: false }));
+        } catch (e) {
+          return { ok: false };
+        }
+      })();
+      if (!force) _aiWarmupPromise = p;
+      return p;
+    }
+
+    async function fetchGeminiWithWarmRetry(payload, timeoutMs = 42000) {
+      let lastErr = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        if (attempt === 1) await _warmUpGasoAI(true);
+        const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctl ? setTimeout(() => ctl.abort(), timeoutMs) : null;
+        try {
+          const response = await fetch('/gemini', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            signal: ctl ? ctl.signal : undefined
+          });
+          let data = {};
+          try { data = await response.json(); } catch (e) { data = {}; }
+          if (!response.ok || data.error) {
+            const msg = (data && data.error && data.error.message) || (data && data.message) || ('HTTP ' + response.status);
+            const transient = response.status === 429 || response.status >= 500 || /tard[oó]|tiempo|no est[aá] list|conexi[oó]n|temporar/i.test(msg);
+            if (attempt === 0 && transient) {
+              lastErr = new Error(msg);
+              continue;
+            }
+            const err = new Error(msg);
+            err.httpStatus = response.status;
+            err.data = data;
+            throw err;
+          }
+          return data;
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            lastErr = new Error('La IA tardó demasiado en responder');
+          } else {
+            lastErr = err;
+          }
+          if (attempt === 0 && (!err || !err.httpStatus || err.httpStatus >= 500 || err.httpStatus === 429)) {
+            continue;
+          }
+          throw lastErr;
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+      throw lastErr || new Error('No se pudo conectar con ' + aiProviderLabel() + '.');
+    }
+
     async function discoverActiveGeminiModels() { return []; }
 
     async function callGeminiWithFallback(userPrompt, preferredModel, apiKey, extra = {}) {
-      let candidates = [];
-      if (preferredModel) candidates.push(preferredModel);
-      candidates.push('gemini-flash-latest');
+      const explicitModel = preferredModel && preferredModel !== 'auto' ? preferredModel : '';
+      let candidates = explicitModel ? [explicitModel, ''] : [''];
 
       const discovered = await discoverActiveGeminiModels(apiKey);
       discovered.forEach(m => {
@@ -14693,36 +14759,31 @@ function updateDashboardKPIs() { renderDashboard(); }
 
       for (let i = 0; i < candidates.length; i++) {
         const modelName = candidates[i];
-        if (!modelName || tried.has(modelName)) continue;
-        tried.add(modelName);
+        const keyTry = modelName || '__server_default__';
+        if (tried.has(keyTry)) continue;
+        tried.add(keyTry);
 
         try {
-          const response = await fetch('/gemini', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(Object.assign({}, extra, { model: modelName, provider: getAIProvider(), prompt: userPrompt }))
-          });
+          const reqBody = Object.assign({}, extra, { provider: getAIProvider(), prompt: userPrompt });
+          const reqTimeout = Number(reqBody.timeoutMs) || 42000;
+          delete reqBody.timeoutMs;
+          if (modelName) reqBody.model = modelName;
+          else delete reqBody.model;
 
-          const data = await response.json();
-          if (data.error) {
-            const errMsg = data.error.message || 'Error en API';
-            lastError = new Error(errMsg);
-            const suggestedMatch = errMsg.match(/models\/([a-zA-Z0-9.\-_]+)/);
-            if (suggestedMatch && suggestedMatch[1] && !tried.has(suggestedMatch[1])) {
-              candidates.splice(i + 1, 0, suggestedMatch[1]);
-            }
-            continue;
-          }
-
+          const data = await fetchGeminiWithWarmRetry(reqBody, reqTimeout);
           const replyText = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts[0]
             ? data.candidates[0].content.parts[0].text
             : '';
           if (replyText) {
-            return { text: replyText, modelUsed: data.modelUsed || modelName, provider: data.provider || getAIProvider() };
+            return { text: replyText, modelUsed: data.modelUsed || modelName || 'gemini', provider: data.provider || getAIProvider() };
           }
         } catch (err) {
           lastError = err;
+          const errMsg = (err && err.message) || '';
+          const suggestedMatch = errMsg.match(/models\/([a-zA-Z0-9.\-_]+)/);
+          if (suggestedMatch && suggestedMatch[1] && !tried.has(suggestedMatch[1])) {
+            candidates.splice(i + 1, 0, suggestedMatch[1]);
+          }
         }
       }
       throw lastError || new Error('No se pudo conectar con ' + aiProviderLabel() + '.');
@@ -15037,7 +15098,7 @@ ${aiHistoryText() || '(sin mensajes previos)'}
 ÚLTIMO MENSAJE:
 ${promptText}`;
       try {
-        const r = await callGeminiWithFallback(plan, preferredModel, apiKey, { json: true, maxTokens: 512, temperature: 0.2 });
+        const r = await callGeminiWithFallback(plan, preferredModel, apiKey, { json: true, maxTokens: 512, temperature: 0.2, timeoutMs: 9000 });
         const parsed = parseAIJson(r.text);
         if (parsed && Array.isArray(parsed.searches)) return parsed.searches.map(s => String(s || '').slice(0, 80)).filter(Boolean).slice(0, 8);
       } catch (e) { /* si falla, se busca con el mensaje tal cual */ }
@@ -15279,7 +15340,7 @@ ${promptText}`;
       const aiMode = (document.getElementById('ai-mode-select') && document.getElementById('ai-mode-select').value) || 'auto';
       const marginPct = parseFloat(document.getElementById('ai-margin-pct').value) || 30;
       const modelEl = document.getElementById('gemini-model-select');
-      const preferredModel = (modelEl && modelEl.value) || 'gemini-flash-latest';
+      const preferredModel = (modelEl && modelEl.value) || '';
       const btn = document.getElementById('btn-run-ai');
 
       inp.value = '';
@@ -27512,8 +27573,30 @@ function techAnalysisPdfTextToDictamen(text) {
       renderProjectsDashboard();
     }
 
+    function findCRMClientForProject(pOrName) {
+      const list = Array.isArray(crmClients) ? crmClients : [];
+      if (!list.length) return { idx: -1, cli: null };
+      if (pOrName && typeof pOrName === 'object') {
+        if (pOrName.clientId) {
+          const byId = list.findIndex(c => c && c.id === pOrName.clientId);
+          if (byId >= 0) return { idx: byId, cli: list[byId] };
+        }
+        const key = _normCliName(pOrName.clientName || '');
+        if (key) {
+          const byName = list.findIndex(c => c && _normCliName(c.name) === key);
+          if (byName >= 0) return { idx: byName, cli: list[byName] };
+        }
+        return { idx: -1, cli: null };
+      }
+      const key = _normCliName(pOrName || '');
+      if (!key) return { idx: -1, cli: null };
+      const idx = list.findIndex(c => c && _normCliName(c.name) === key);
+      return idx >= 0 ? { idx, cli: list[idx] } : { idx: -1, cli: null };
+    }
+
     function renderProjectsDashboard() {
       updateProjectsBadge();
+      populateProjectClientDatalist();
       const list = (projectsHistory || []).map(p => recomputeProjectTotals(p));
 
       let totalPend = 0, totalExecDue = 0, totalExecCount = 0, totalContracted = 0, totalPaid = 0, totalExpenses = 0, totalNetRev = 0;
@@ -27628,6 +27711,7 @@ function techAnalysisPdfTextToDictamen(text) {
       }
 
       const q = (document.getElementById('prj-search-input')?.value || '').trim().toLowerCase();
+      const clientFilterKey = (document.getElementById('prj-filter-client')?.value || '').trim();
       const sortMode = document.getElementById('prj-sort-select')?.value || 'folio_asc';
 
       let filtered = list.filter(p => {
@@ -27638,6 +27722,12 @@ function techAnalysisPdfTextToDictamen(text) {
         if (projectFilterMode === 'recurring' && !p.isRecurring) return false;
         if (projectFilterMode === 'paid' && p.status !== 'Liquidado') return false;
         if (projectFilterMode === 'cuts' && p.status !== 'Corte Cerrado') return false;
+        if (clientFilterKey) {
+          const matchedCli = findCRMClientForProject(p).cli;
+          const matchesId = matchedCli && (matchedCli.id === clientFilterKey || _normCliName(matchedCli.name) === _normCliName(clientFilterKey));
+          const matchesName = _normCliName(p.clientName || '') === _normCliName(clientFilterKey);
+          if (!matchesId && !matchesName) return false;
+        }
         if (q) {
           const hay = `${p.folioNum} ${p.folioCode || ''} ${p.clientName} ${p.concept} ${p.status}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -27679,10 +27769,14 @@ function techAnalysisPdfTextToDictamen(text) {
         const shopPill = isShopOrd
           ? `<div style="font-size:0.66rem; font-weight:800; color:#0369a1; margin-top:0.18rem;">🛒 Tienda Virtual</div>`
           : '';
+        const crmMatch = findCRMClientForProject(p).cli;
+        const crmPill = crmMatch
+          ? `<div style="font-size:0.67rem; font-weight:700; color:#0369a1; margin-top:2px;">🔗 CRM${crmMatch.rfc ? ' · ' + escPrj(crmMatch.rfc) : ''}</div>`
+          : `<div style="font-size:0.66rem; font-weight:600; color:#94a3b8; margin-top:2px;">Sin vínculo CRM</div>`;
         return `
           <tr style="cursor:pointer; ${isCut ? 'opacity:0.78;' : ''}" onclick="openProjectDetail('${escPrj(p.id)}')">
             <td style="text-align:center; font-weight:900; color:#023e8a; white-space:nowrap; font-size:0.74rem; font-family:monospace;">${escPrj(dispFolio)}</td>
-            <td style="font-weight:800; color:#0f172a; line-height:1.28;">${escPrj(p.clientName)}</td>
+            <td style="font-weight:800; color:#0f172a; line-height:1.28;">${escPrj(p.clientName)}${crmPill}</td>
             <td title="${escPrj(scope)}"><div class="prj-scope-clamp">${p.prevFolioRef ? `<span style="color:#b45309; font-weight:700;">[De ${escPrj(p.prevFolioCode || ('N.º ' + p.prevFolioRef))}]</span> ` : ''}${escPrj(scope)}</div></td>
             <td>${getProjectStatusBadge(p.status)}${shopPill}${taskPill}${rpPill}</td>
             <td class="prj-money-cell hide-for-tecnico" style="font-weight:700;">${fmtMXN(p.totalAmount)}</td>
@@ -27736,22 +27830,224 @@ function techAnalysisPdfTextToDictamen(text) {
       projectsHistory.push(np);
       persistProjects(`Proyecto ${folioCode} creado.`);
       openProjectDetail(np.id);
-      setTimeout(() => { document.getElementById('prj-det-client')?.focus(); }, 100);
+      setTimeout(() => { (document.getElementById('prj-det-crm-select') || document.getElementById('prj-det-client'))?.focus(); }, 100);
     }
 
     function populateProjectClientDatalist() {
       const dl = document.getElementById('prj-crm-clients-datalist');
-      if (!dl) return;
-      const names = new Set();
-      (crmClients || []).forEach(c => { if (c && c.name) names.add(c.name); });
-      (projectsHistory || []).forEach(p => { if (p && p.clientName) names.add(p.clientName); });
-      dl.innerHTML = Array.from(names).sort().map(n => `<option value="${escPrj(n)}">`).join('');
+      const detSel = document.getElementById('prj-det-crm-select');
+      const listSel = document.getElementById('prj-filter-client');
+      const crmSorted = (crmClients || [])
+        .map((c, idx) => ({ c, idx }))
+        .filter(x => x.c && x.c.name)
+        .sort((a, b) => String(a.c.name).localeCompare(String(b.c.name), 'es'));
+
+      if (dl) {
+        const names = new Set();
+        crmSorted.forEach(x => names.add(x.c.name));
+        (projectsHistory || []).forEach(p => { if (p && p.clientName) names.add(p.clientName); });
+        dl.innerHTML = Array.from(names).sort().map(n => `<option value="${escPrj(n)}">`).join('');
+      }
+
+      if (detSel) {
+        const prev = detSel.value;
+        detSel.innerHTML = '<option value="">-- Elegir cliente del CRM --</option>' +
+          crmSorted.map(({ c, idx }) => {
+            const val = c.id || ('idx:' + idx);
+            const tag = c.type === 'moral' ? 'Moral' : 'Física';
+            const ph = c.phone ? (' · ' + c.phone) : '';
+            return `<option value="${escPrj(val)}">${escPrj(c.name)} [${tag}${escPrj(ph)}]</option>`;
+          }).join('') +
+          '<option value="__manual__">✍️ Escribir cliente nuevo / manual…</option>';
+        if (prev) detSel.value = prev;
+      }
+
+      if (listSel) {
+        const prevFilter = listSel.value;
+        const usedKeys = new Set();
+        const opts = [];
+        crmSorted.forEach(({ c }) => {
+          const k = _normCliName(c.name);
+          if (!k || usedKeys.has(k)) return;
+          usedKeys.add(k);
+          opts.push(`<option value="${escPrj(c.id || c.name)}">🔗 ${escPrj(c.name)}</option>`);
+        });
+        (projectsHistory || []).forEach(p => {
+          if (!p || !p.clientName) return;
+          const k = _normCliName(p.clientName);
+          if (!k || usedKeys.has(k)) return;
+          usedKeys.add(k);
+          opts.push(`<option value="${escPrj(p.clientName)}">${escPrj(p.clientName)}</option>`);
+        });
+        listSel.innerHTML = '<option value="">👥 Todos los clientes (CRM)</option>' + opts.join('');
+        if (prevFilter) listSel.value = prevFilter;
+      }
+    }
+
+    function renderProjectCrmStatusBadge(p) {
+      const box = document.getElementById('prj-det-crm-status');
+      const detSel = document.getElementById('prj-det-crm-select');
+      const match = findCRMClientForProject(p || { clientName: (document.getElementById('prj-det-client')?.value || '') });
+      if (detSel) {
+        if (match.cli) {
+          detSel.value = match.cli.id || ('idx:' + match.idx);
+        } else if (p && String(p.clientName || '').trim()) {
+          detSel.value = '__manual__';
+        } else {
+          detSel.value = '';
+        }
+      }
+      if (!box) return;
+      if (match.cli) {
+        box.innerHTML = `<span style="background:#dcfce7; color:#166534; border:1px solid #86efac; border-radius:999px; padding:1px 7px; font-weight:800;">🔗 CRM enlazado</span>` +
+          `<button type="button" onclick="openProjectCRMClientDossier()" style="background:#eff6ff; color:#1d4ed8; border:1px solid #93c5fd; border-radius:6px; padding:1px 7px; font-size:0.7rem; font-weight:800; cursor:pointer;" title="Abrir expediente completo del cliente en CRM">📂 Expediente</button>`;
+      } else if (p && String(p.clientName || '').trim()) {
+        box.innerHTML = `<span style="background:#fef3c7; color:#92400e; border:1px solid #fcd34d; border-radius:999px; padding:1px 7px; font-weight:700;">Sin ficha CRM</span>` +
+          `<button type="button" onclick="saveActiveProjectClientToCRM()" style="background:#023e8a; color:#fff; border:none; border-radius:6px; padding:2px 8px; font-size:0.7rem; font-weight:800; cursor:pointer;" title="Registrar este cliente en el CRM y vincularlo">+ Guardar en CRM</button>`;
+      } else {
+        box.innerHTML = `<span style="color:#0369a1; font-weight:700;">Elige de tu cartera CRM 👇</span>`;
+      }
+    }
+
+    function renderProjectTraceBanner(p) {
+      const traceBanner = document.getElementById('prj-det-trace-banner');
+      if (!traceBanner || !p) return;
+      const cliKey = _normCliName(p.clientName || '');
+      const matchQuotes = (!p.refCotFolio && (!p.items || p.items.length === 0) && cliKey)
+        ? (quotesHistory || []).filter(q => q && q.status !== 'cancelled' && q.client && _normCliName(q.client.name) === cliKey)
+        : [];
+      if (matchQuotes.length) {
+        traceBanner.style.display = 'block';
+        traceBanner.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem;">
+            <div style="font-size:0.82rem; color:#1e3a8a;">
+              🔗 <strong>Trazabilidad detectada:</strong> Este proyecto está vacío pero <strong>${escPrj(p.clientName)}</strong> tiene cotización/nota en archivo:
+              ${matchQuotes.map(mq => `<span style="display:inline-block; background:#fff; border:1px solid #93c5fd; border-radius:6px; padding:2px 7px; font-weight:800; margin-left:4px;">${escPrj(mq.number)} (${fmtMXN(mq.totalAmount || 0)})</span>`).join('')}
+            </div>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              ${matchQuotes.slice(0, 2).map(mq => `<button type="button" class="btn btn-primary btn-sm" style="background:#023e8a; border-color:#023e8a; font-weight:800;" onclick="hydrateProjectFromQuote('${escPrj(p.id)}','${escPrj(mq.number)}')">📥 Importar Partidas de ${escPrj(mq.number)}</button>`).join('')}
+              <button type="button" class="btn btn-outline btn-sm" onclick="openQuoteByNumber('${escPrj(matchQuotes[0].number)}')">✏️ Ver en Cotizador</button>
+            </div>
+          </div>`;
+      } else {
+        traceBanner.style.display = 'none';
+        traceBanner.innerHTML = '';
+      }
+    }
+
+    function onProjectCrmSelect(val) {
+      const p = getActiveProject();
+      if (!p) return;
+      if (val === '__manual__') {
+        p.clientId = '';
+        const inp = document.getElementById('prj-det-client');
+        if (inp) { inp.focus(); inp.select(); }
+        renderProjectCrmStatusBadge(p);
+        return;
+      }
+      if (!val) {
+        renderProjectCrmStatusBadge(p);
+        return;
+      }
+      let cli = null;
+      if (String(val).startsWith('idx:')) {
+        const idx = parseInt(String(val).slice(4), 10);
+        cli = (crmClients || [])[idx] || null;
+      } else {
+        cli = (crmClients || []).find(c => c && (c.id === val || _normCliName(c.name) === _normCliName(val))) || null;
+      }
+      if (!cli) return;
+
+      p.clientId = cli.id || '';
+      p.clientName = cli.name || '';
+      if (cli.phone) p.clientPhone = cli.phone;
+      const clientEl = document.getElementById('prj-det-client');
+      const phoneEl = document.getElementById('prj-det-phone');
+      if (clientEl) clientEl.value = p.clientName;
+      if (phoneEl && cli.phone) phoneEl.value = cli.phone;
+
+      if (!p.items || !p.items.length) {
+        const isMoral = cli.type === 'moral';
+        p.useIva = isMoral;
+        p.useResico = isMoral;
+        const ivaEl = document.getElementById('prj-det-use-iva');
+        const resEl = document.getElementById('prj-det-use-resico');
+        const resWrap = document.getElementById('prj-det-resico-wrap');
+        if (ivaEl) ivaEl.checked = isMoral;
+        if (resEl) resEl.checked = isMoral;
+        if (resWrap) resWrap.style.display = isMoral ? 'inline-flex' : 'none';
+      }
+
+      onProjectMetaChanged();
+      renderProjectTraceBanner(p);
+      showToast(`🔗 Cliente "${cli.name}" enlazado desde CRM.`);
+    }
+
+    function openProjectCRMClientDossier() {
+      const p = getActiveProject();
+      if (!p) return;
+      const match = findCRMClientForProject(p);
+      if (match.idx < 0) {
+        showToast('Este cliente aún no tiene ficha en el CRM.');
+        return;
+      }
+      switchTab('crm');
+      setTimeout(() => {
+        try { openClientDossierModal(match.idx); } catch (e) {}
+      }, 60);
+    }
+
+    function saveActiveProjectClientToCRM() {
+      const p = getActiveProject();
+      if (!p) return;
+      const name = (document.getElementById('prj-det-client')?.value || p.clientName || '').trim();
+      const phone = (document.getElementById('prj-det-phone')?.value || p.clientPhone || '').trim();
+      if (!name) {
+        showToast('Escribe primero el nombre del cliente para guardarlo en el CRM.');
+        document.getElementById('prj-det-client')?.focus();
+        return;
+      }
+      const existing = findCRMClientForProject({ clientName: name });
+      let cli = existing.cli;
+      if (!cli) {
+        cli = {
+          id: 'cli-' + Date.now().toString(36),
+          name,
+          type: p.useIva && p.useResico ? 'moral' : 'fisica',
+          rfc: '',
+          contact: name,
+          phone,
+          email: '',
+          address: '',
+          cpFiscal: '',
+          regimen: '',
+          usoCfdi: '',
+          source: 'Cuentas por Cobrar',
+          notes: p.concept || '',
+          _u: Date.now()
+        };
+        crmClients.push(cli);
+        safeStorage.setItem('gaso_crm_clients', JSON.stringify(crmClients));
+      } else if (phone && !cli.phone) {
+        cli.phone = phone;
+        cli._u = Date.now();
+        safeStorage.setItem('gaso_crm_clients', JSON.stringify(crmClients));
+      }
+      p.clientId = cli.id;
+      p.clientName = cli.name;
+      p._u = Date.now();
+      populateProjectClientDatalist();
+      renderProjectCrmStatusBadge(p);
+      refreshCRMViews();
+      persistProjects(`✅ Cliente "${cli.name}" guardado y vinculado al CRM.`);
     }
 
     function openProjectDetail(id) {
       const p = (projectsHistory || []).find(x => x.id === id);
       if (!p) return;
       activeProjectId = id;
+      const matched = findCRMClientForProject(p);
+      if (matched.cli && !p.clientId) p.clientId = matched.cli.id || '';
       recomputeProjectTotals(p);
       populateProjectClientDatalist();
 
@@ -27764,7 +28060,7 @@ function techAnalysisPdfTextToDictamen(text) {
       document.getElementById('prj-det-folio').value = p.folioNum;
       document.getElementById('prj-det-date').value = p.date || new Date().toISOString().slice(0, 10);
       document.getElementById('prj-det-client').value = p.clientName || '';
-      document.getElementById('prj-det-phone').value = p.clientPhone || '';
+      document.getElementById('prj-det-phone').value = p.clientPhone || (matched.cli ? matched.cli.phone || '' : '');
       document.getElementById('prj-det-concept').value = p.concept || '';
       document.getElementById('prj-det-status').value = p.status || 'Cotizado';
       document.getElementById('prj-det-use-iva').checked = !!p.useIva;
@@ -27776,6 +28072,7 @@ function techAnalysisPdfTextToDictamen(text) {
       if (recOpts) recOpts.style.display = p.isRecurring ? 'inline-flex' : 'none';
       if (document.getElementById('prj-det-recurring-period')) document.getElementById('prj-det-recurring-period').value = p.recurringPeriod || 'Mensual';
       if (document.getElementById('prj-det-recurring-day')) document.getElementById('prj-det-recurring-day').value = p.recurringDay || 1;
+      renderProjectCrmStatusBadge(p);
 
       const prevBanner = document.getElementById('prj-det-prev-cut-banner');
       if (prevBanner) {
@@ -27789,30 +28086,7 @@ function techAnalysisPdfTextToDictamen(text) {
       }
 
       renderProjectMPBadge(p);
-      const traceBanner = document.getElementById('prj-det-trace-banner');
-      if (traceBanner) {
-        const cliKey = _normCliName(p.clientName || '');
-        const matchQuotes = (!p.refCotFolio && (!p.items || p.items.length === 0) && cliKey)
-          ? (quotesHistory || []).filter(q => q && q.status !== 'cancelled' && q.client && _normCliName(q.client.name) === cliKey)
-          : [];
-        if (matchQuotes.length) {
-          traceBanner.style.display = 'block';
-          traceBanner.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem;">
-              <div style="font-size:0.82rem; color:#1e3a8a;">
-                🔗 <strong>Trazabilidad detectada:</strong> Este proyecto está vacío pero <strong>${escPrj(p.clientName)}</strong> tiene cotización/nota en archivo:
-                ${matchQuotes.map(mq => `<span style="display:inline-block; background:#fff; border:1px solid #93c5fd; border-radius:6px; padding:2px 7px; font-weight:800; margin-left:4px;">${escPrj(mq.number)} (${fmtMXN(mq.totalAmount || 0)})</span>`).join('')}
-              </div>
-              <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-                ${matchQuotes.slice(0, 2).map(mq => `<button type="button" class="btn btn-primary btn-sm" style="background:#023e8a; border-color:#023e8a; font-weight:800;" onclick="hydrateProjectFromQuote('${escPrj(p.id)}','${escPrj(mq.number)}')">📥 Importar Partidas de ${escPrj(mq.number)}</button>`).join('')}
-                <button type="button" class="btn btn-outline btn-sm" onclick="openQuoteByNumber('${escPrj(matchQuotes[0].number)}')">✏️ Ver en Cotizador</button>
-              </div>
-            </div>`;
-        } else {
-          traceBanner.style.display = 'none';
-          traceBanner.innerHTML = '';
-        }
-      }
+      renderProjectTraceBanner(p);
       const cotRefBtn = document.getElementById('prj-det-cot-ref-badge');
       if (cotRefBtn) {
         if (p.refCotFolio) {
@@ -27890,11 +28164,16 @@ function techAnalysisPdfTextToDictamen(text) {
     }
 
     function onProjectClientInput() {
-      const val = (document.getElementById('prj-det-client')?.value || '').trim().toLowerCase();
+      const p = getActiveProject();
+      const val = (document.getElementById('prj-det-client')?.value || '').trim();
       const phoneEl = document.getElementById('prj-det-phone');
-      if (!val || !phoneEl || phoneEl.value.trim()) return;
-      const crmMatch = (crmClients || []).find(c => (c.name || '').trim().toLowerCase() === val);
-      if (crmMatch && crmMatch.phone) phoneEl.value = crmMatch.phone;
+      const crmMatch = findCRMClientForProject({ clientName: val }).cli;
+      if (p) p.clientId = crmMatch ? (crmMatch.id || '') : '';
+      if (crmMatch && crmMatch.phone && phoneEl && !phoneEl.value.trim()) {
+        phoneEl.value = crmMatch.phone;
+      }
+      renderProjectCrmStatusBadge(p ? Object.assign({}, p, { clientName: val }) : { clientName: val });
+      if (p) renderProjectTraceBanner(Object.assign({}, p, { clientName: val }));
     }
 
     function onProjectFolioChanged() {
@@ -27925,7 +28204,10 @@ function techAnalysisPdfTextToDictamen(text) {
       if (!p) return;
       p.date = document.getElementById('prj-det-date').value || p.date;
       p.clientName = (document.getElementById('prj-det-client').value || '').trim();
+      const matchedCrm = findCRMClientForProject({ clientId: p.clientId, clientName: p.clientName });
+      p.clientId = matchedCrm.cli ? (matchedCrm.cli.id || '') : '';
       p.clientPhone = (document.getElementById('prj-det-phone').value || '').trim();
+      renderProjectCrmStatusBadge(p);
       p.concept = (document.getElementById('prj-det-concept').value || '').trim();
       p.status = document.getElementById('prj-det-status').value;
       p.useIva = !!document.getElementById('prj-det-use-iva').checked;
@@ -29748,14 +30030,7 @@ function techAnalysisPdfTextToDictamen(text) {
           `Nota del ingeniero: """${text}"""`
         ].join('\n');
 
-        const res = await fetch('/gemini', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt, json: true, temperature: 0.2, maxTokens: 2048 })
-        });
-        const data = await res.json();
-        if (!res.ok || data.error) throw new Error((data.error && data.error.message) || 'Error en IA');
+        const data = await fetchGeminiWithWarmRetry({ prompt, json: true, temperature: 0.2, maxTokens: 2048 });
         const rawText = (data.candidates && data.candidates[0]?.content?.parts?.[0]?.text) || '';
         const cleanJson = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
         const parsed = JSON.parse(cleanJson);
@@ -29808,13 +30083,16 @@ function techAnalysisPdfTextToDictamen(text) {
 
       if (!target) {
         const { folioCode, folioNum } = reserveNextUnifiedFolio();
+        const aiClientName = (parsed.clientName || 'Cliente Nuevo').trim();
+        const aiCrmMatch = findCRMClientForProject({ clientName: aiClientName }).cli;
         target = {
           id: 'prj-' + folioNum + '-' + Date.now().toString(36),
           folioNum,
           folioCode,
           date: new Date().toISOString().slice(0, 10),
-          clientName: (parsed.clientName || 'Cliente Nuevo').trim(),
-          clientPhone: '',
+          clientId: aiCrmMatch ? (aiCrmMatch.id || '') : '',
+          clientName: aiCrmMatch ? aiCrmMatch.name : aiClientName,
+          clientPhone: aiCrmMatch ? (aiCrmMatch.phone || '') : '',
           concept: parsed.concept || '',
           status: parsed.suggestedStatus || 'En ejecución / Por cobrar',
           useIva: false,
@@ -30719,6 +30997,7 @@ function techAnalysisPdfTextToDictamen(text) {
         folioNum,
         folioCode,
         date: q.date || today,
+        clientId: (findCRMClientForProject({ clientName }).cli || {}).id || '',
         clientName,
         clientPhone: (q.client && q.client.phone) || '',
         concept: conceptSummary,
