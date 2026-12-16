@@ -5916,6 +5916,8 @@ CLABE: 722969010514249300</textarea>
               <div class="gaso-dd hide-for-tecnico" id="prj-list-tools-dd">
                 <button type="button" class="btn btn-outline btn-sm" onclick="toggleGasoDropdown('prj-list-tools-dd', event)" style="font-weight:700;">⚙️ Herramientas ▾</button>
                 <div class="gaso-dd-list">
+                  <button type="button" onclick="closeAllGasoDropdowns(); cleanStrictlyBlankRecords()" style="color:#dc2626;">🧹 Limpiar en blanco / vacíos</button>
+                  <button type="button" onclick="closeAllGasoDropdowns(); openDocTracerModal('', 'audit')" style="color:#023e8a;">🔍 Auditoría de trazabilidad</button>
                   <button type="button" onclick="closeAllGasoDropdowns(); exportProjectsAccountingCSV()" style="color:#15803d;">📊 Reporte Contable (CSV)</button>
                   <button type="button" onclick="closeAllGasoDropdowns(); openLaborCatalogModal()">⚡ Tabulador Mano de Obra</button>
                   <button type="button" onclick="closeAllGasoDropdowns(); switchTab('payables')" style="color:#7e22ce;">💸 Ir a Cuentas por Pagar (CxP)</button>
@@ -5923,17 +5925,20 @@ CLABE: 722969010514249300</textarea>
                   <button type="button" onclick="closeAllGasoDropdowns(); openResetProjectsControlModal()" style="color:#475569;">🔄 Reiniciar Control / Folios</button>
                 </div>
               </div>
+              <button type="button" id="btn-prj-clean-blanks" class="btn btn-outline btn-sm hide-for-tecnico" onclick="cleanStrictlyBlankRecords()" style="display:none; color:#b91c1c; border-color:#fca5a5; background:#fef2f2; font-weight:800;" title="Eliminar cotizaciones y cuentas 100% en blanco ($0.00 / 0 partidas)">
+                🧹 Limpiar vacíos
+              </button>
               <button type="button" class="btn btn-primary hide-for-tecnico" onclick="createNewProjectAccount()" style="background:#023e8a; border-color:#023e8a; font-weight:800;">
                 + Nueva Cuenta / Proyecto
               </button>
             </div>
           </div>
 
+          <!-- Alerta proactiva de cobranza / registros vacíos (visible arriba sin scrollear) -->
+          <div id="prj-collection-alerts" style="display:none; margin-bottom:1rem;"></div>
+
           <!-- KPIs Cartera -->
           <div class="prj-kpi-grid" id="prj-kpi-grid"></div>
-
-          <!-- Alerta proactiva de cobranza / oportunidades de ingresos -->
-          <div id="prj-collection-alerts" style="display:none; margin-bottom:1rem;"></div>
 
           <!-- Asistente IA Global: Nota rápida -> Proyecto / Partidas / Abonos -->
           <div class="prj-ai-box">
@@ -11332,8 +11337,25 @@ function updateDashboardKPIs() { renderDashboard(); }
         '<div class="dash-card"><h3>🧩 Qué vendes</h3>' + (Object.keys(m.cat).length ? Object.entries(m.cat).sort((a, b) => b[1] - a[1]).map(([k, v]) => '<div class="dash-row"><span>' + E(k.replace('_', ' ')) + '</span><b>' + Math.round(v / catTotal * 100) + '% · ' + dashFmt(v) + '</b></div>').join('') : '<p style="font-size:0.78rem; color:#64748b;">Sin datos.</p>') + '<div class="dash-row"><span>Moral / Física</span><b>' + Math.round(m.moralWon / wonTotal * 100) + '% / ' + Math.round(m.fisicaWon / wonTotal * 100) + '%</b></div></div>' +
         '<div class="dash-card"><h3>📦 Más cotizados</h3>' + (m.topProducts.length ? m.topProducts.map(x => '<div class="dash-row"><span>' + E(x.name) + '</span><b>' + x.qty + ' pz</b></div>').join('') : '<p style="font-size:0.78rem; color:#64748b;">Sin datos.</p>') + '</div></div>';
 
+      const dashAudit = typeof collectBlankAndSupersededAudit === 'function' ? collectBlankAndSupersededAudit() : { blankProjects: [], noClientProjects: [], blankQuotes: [] };
+      const dashStrictBlanks = dashAudit.blankProjects.length + dashAudit.blankQuotes.length;
+      const dashCleanAlert = (dashStrictBlanks > 0 || dashAudit.noClientProjects.length > 0)
+        ? '<div style="background:#fef2f2; border:1.5px solid #ef4444; border-radius:10px; padding:0.65rem 0.9rem; margin-bottom:0.7rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">' +
+            '<div style="font-size:0.8rem; color:#991b1b;"><strong>🧹 Registros en blanco o sin cliente:</strong> ' +
+              (dashAudit.blankQuotes.length ? dashAudit.blankQuotes.length + ' cotización(es) $0.00 (' + dashAudit.blankQuotes.slice(0, 3).map(x => E(x.q.number)).join(', ') + ') ' : '') +
+              (dashAudit.blankProjects.length ? '· ' + dashAudit.blankProjects.length + ' cuenta(s) CxC en blanco (' + dashAudit.blankProjects.slice(0, 3).map(x => E(getProjectDisplayFolio(x.p))).join(', ') + ') ' : '') +
+              (dashAudit.noClientProjects.length ? '· ' + dashAudit.noClientProjects.length + ' sin cliente (' + dashAudit.noClientProjects.slice(0, 2).map(x => E(getProjectDisplayFolio(x.p))).join(', ') + ')' : '') +
+            '</div>' +
+            '<div style="display:flex; gap:0.4rem; flex-wrap:wrap;">' +
+              (dashStrictBlanks > 0 ? '<button type="button" class="btn btn-primary btn-sm" onclick="cleanStrictlyBlankRecords()" style="background:#dc2626; border-color:#dc2626; font-weight:800;">🧹 Limpiar ' + dashStrictBlanks + ' en blanco</button>' : '') +
+              '<button type="button" class="btn btn-outline btn-sm" onclick="openDocTracerModal(\'\', \'audit\')" style="color:#023e8a; border-color:#93c5fd; font-weight:800;">🔍 Ver Auditoría</button>' +
+            '</div>' +
+          '</div>'
+        : '';
+
       const histHtml =
         '<div class="dash-card"><h3>📋 Historial de cotizaciones y notas de venta</h3>' +
+        dashCleanAlert +
         '<div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.7rem;">' +
         '<input type="search" id="dash-search" class="form-input" placeholder="🔎 Buscar por cliente, folio o RFC..." value="' + E(DASH.q) + '" oninput="DASH.q=this.value; DASH.page=1; dashRenderTable()" style="flex:1; min-width:220px; font-size:0.8rem;">' +
         '<select class="form-select" style="font-size:0.78rem;" onchange="DASH.status=this.value; DASH.page=1; dashRenderTable()">' + [['all', 'Todos los estados']].concat(Object.keys(DASH_STATUS).map(k => [k, DASH_STATUS[k][0]])).map(([k, l]) => '<option value="' + k + '"' + (DASH.status === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>' +
@@ -27676,6 +27698,7 @@ function techAnalysisPdfTextToDictamen(text) {
       persistProjects(`🧹 Limpieza aplicada: ${removePrjIds.size} cuenta(s) y ${removeQuoteNums.size} cotización(es) en blanco eliminadas.`);
       try { cloudSync(); } catch (e) {}
       renderProjectsDashboard();
+      try { if (typeof renderDashboard === 'function') renderDashboard(); } catch (e) {}
     }
 
     function persistProjects(msg) {
@@ -27844,6 +27867,15 @@ function techAnalysisPdfTextToDictamen(text) {
 
         const blankAudit = collectBlankAndSupersededAudit();
         const strictBlankCount = blankAudit.blankProjects.length + blankAudit.blankQuotes.length;
+        const topCleanBtn = document.getElementById('btn-prj-clean-blanks');
+        if (topCleanBtn) {
+          if (strictBlankCount > 0) {
+            topCleanBtn.style.display = 'inline-flex';
+            topCleanBtn.textContent = `🧹 Limpiar vacíos (${strictBlankCount})`;
+          } else {
+            topCleanBtn.style.display = 'none';
+          }
+        }
         if (strictBlankCount > 0 || blankAudit.noClientProjects.length > 0) {
           const msgs = [];
           if (blankAudit.blankProjects.length) {
