@@ -1,5 +1,5 @@
 // Service Worker para GASO MX - PWA & Android TWA con soporte Offline robusto
-const CACHE_NAME = 'gaso-pwa-v81';
+const CACHE_NAME = 'gaso-pwa-v82';
 const STATIC_RESOURCES = [
   '/manifest.json',
   '/logo.png',

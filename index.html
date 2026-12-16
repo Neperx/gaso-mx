@@ -9237,6 +9237,9 @@ CLABE: 722969010514249300</textarea>
       const target = document.getElementById(id);
       if (!target) return;
       const willOpen = !target.classList.contains('open');
+      if (activeTabBefore && activeTabBefore !== tabName) {
+        try { if (typeof _discardUnsavedBlankProjectIfNeeded === 'function') _discardUnsavedBlankProjectIfNeeded(); } catch (e) {}
+      }
       closeAllGasoDropdowns();
       if (willOpen) target.classList.add('open');
     }
@@ -9313,7 +9316,14 @@ CLABE: 722969010514249300</textarea>
       closeAllGasoDropdowns();
       document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.bottom-nav-item').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      let activeTabBefore = '';
+      document.querySelectorAll('.tab-pane').forEach(p => {
+        if (p.classList.contains('active') && p.id) activeTabBefore = p.id.replace(/^pane-/, '');
+        p.classList.remove('active');
+      });
+      if (activeTabBefore && activeTabBefore !== tabName) {
+        try { if (typeof _discardUnsavedBlankProjectIfNeeded === 'function') _discardUnsavedBlankProjectIfNeeded(); } catch (e) {}
+      }
 
       const isSuper = !currentAuthUser || currentAuthUser.role === 'SUPERADMIN';
       const isHubTab = ['dashboard', 'crm', 'projects', 'payables', 'treasury'].includes(tabName);
@@ -10790,12 +10800,13 @@ ${JSON.stringify(list)}`;
         payments: [],
         expenses: [],
         tasks: [],
+        _isUnsavedBlank: true,
         _u: Date.now()
       };
       recomputeProjectTotals(np);
       projectsHistory.unshift(np);
       openProjectDetail(np.id);
-      persistProjects(`📂 Proyecto ${folioCode} iniciado para ${cli.name}.`);
+      showToast(`📂 Borrador ${folioCode} para ${cli.name}. Agrega al menos 1 partida para guardarlo en Cuentas.`);
     }
 
     function loadSelectedClientIntoQuote(idx) {
@@ -11082,11 +11093,13 @@ function updateDashboardKPIs() { renderDashboard(); }
                 : '');
           const fbtn = (r.status === 'approved' || r.status === 'sales_note') ? '<button type="button" class="btn btn-primary btn-sm" onclick="openInvoiceSheet(' + idx + ')">🧾 Facturar</button> ' : '';
           const inv = r.invoice ? '<div style="font-size:0.66rem; color:#15803d;">🧾 Facturada ' + escapeHtml(r.invoice.date || '') + (r.invoice.uuid ? ' · ' + escapeHtml(String(r.invoice.uuid).slice(0, 8)) + '…' : '') + '</div>' : '';
+          const isBlankQ = typeof isQuoteStrictlyBlank === 'function' ? isQuoteStrictlyBlank(r) : false;
+          const blankTag = isBlankQ ? ' <span style="background:#fee2e2;color:#b91c1c;padding:1px 6px;border-radius:999px;font-size:0.65rem;font-weight:800;">EN BLANCO</span>' : '';
           const acts = '<button type="button" class="btn btn-outline btn-sm" onclick="loadQuoteFromHistory(' + idx + ')" title="Cargar en el cotizador para seguir editando el mismo folio">✏️ Editar</button> ' + prjBtn + fbtn +
-            (r.status === 'draft' ? (isAdmin ? '<button type="button" class="btn btn-outline btn-sm" style="color:#b91c1c;" onclick="dashDeleteQuote(' + idx + ')">🗑️ Eliminar</button>' : '')
+            ((r.status === 'draft' || isBlankQ) ? (isAdmin ? '<button type="button" class="btn btn-outline btn-sm" style="color:#b91c1c;" onclick="dashDeleteQuote(' + idx + ')">🗑️ Eliminar</button>' : '')
               : r.status === 'cancelled' ? '<button type="button" class="btn btn-outline btn-sm" onclick="dashRestoreQuote(' + idx + ')">↩️ Restaurar</button>'
               : '<button type="button" class="btn btn-outline btn-sm" style="color:#b45309;" onclick="dashCancelQuote(' + idx + ')">🚫 Cancelar</button>');
-          return '<tr style="border-top:1px solid #e2e8f0;' + (r.status === 'cancelled' ? ' opacity:0.55; text-decoration:line-through;' : '') + '"><td style="padding:0.5rem 0.4rem; font-weight:800; color:#023e8a;">' + escapeHtml(r.number) + link + inv + '</td><td>' + escapeHtml((r.client && r.client.name) || '—') + '</td><td>' + escapeHtml(r.date || '') + '</td><td><span style="color:' + st[1] + '; font-weight:800;">' + st[0] + '</span></td><td style="text-align:right; font-weight:700;">' + dashFmt(dashMxn(r)) + '</td><td style="text-align:right; white-space:nowrap;">' + acts + '</td></tr>';
+          return '<tr style="border-top:1px solid #e2e8f0;' + (r.status === 'cancelled' ? ' opacity:0.55; text-decoration:line-through;' : '') + '"><td style="padding:0.5rem 0.4rem; font-weight:800; color:#023e8a;">' + escapeHtml(r.number) + blankTag + link + inv + '</td><td>' + escapeHtml((r.client && r.client.name) || '—') + '</td><td>' + escapeHtml(r.date || '') + '</td><td><span style="color:' + st[1] + '; font-weight:800;">' + st[0] + '</span></td><td style="text-align:right; font-weight:700;">' + dashFmt(dashMxn(r)) + '</td><td style="text-align:right; white-space:nowrap;">' + acts + '</td></tr>';
         }).join('') + '</tbody></table></div>'
         : '<p style="text-align:center; color:#64748b; padding:1.2rem; font-size:0.82rem;">No hay cotizaciones con esos filtros.</p>') +
         '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.6rem; font-size:0.74rem; color:#64748b;"><span>' + rows.length + ' resultado(s)</span><span>' +
@@ -11103,11 +11116,12 @@ function updateDashboardKPIs() { renderDashboard(); }
     function dashDeleteQuote(idx) {
       const r = quotesHistory[idx]; if (!r) return;
       if (!currentAuthUser || currentAuthUser.role !== 'SUPERADMIN') { showToast('Solo el superusuario puede eliminar cotizaciones.'); return; }
-      if (r.status !== 'draft') { showToast('Solo se eliminan borradores. Para las demás usa "Cancelar" (conserva el folio).'); return; }
-      if (!confirm('¿Eliminar definitivamente el borrador ' + r.number + '? Esta acción no se puede deshacer.')) return;
+      const isBlankQ = typeof isQuoteStrictlyBlank === 'function' ? isQuoteStrictlyBlank(r) : false;
+      if (r.status !== 'draft' && !isBlankQ) { showToast('Solo se eliminan borradores o cotizaciones en blanco ($0.00). Para las demás usa "Cancelar" (conserva el folio).'); return; }
+      if (!confirm('¿Eliminar definitivamente ' + (isBlankQ ? 'la cotización en blanco ' : 'el borrador ') + r.number + '? Esta acción también la borrará de la nube y no se puede deshacer.')) return;
       quotesHistory.splice(idx, 1);
-      logSecurityEvent(currentAuthUser.username, currentAuthUser.role, '🗑️ Eliminó el borrador ' + r.number);
-      dashPersist('Borrador eliminado.');
+      logSecurityEvent(currentAuthUser.username, currentAuthUser.role, '🗑️ Eliminó ' + r.number);
+      dashPersist(isBlankQ ? 'Cotización en blanco eliminada.' : 'Borrador eliminado.');
     }
     function dashCancelQuote(idx) {
       const r = quotesHistory[idx]; if (!r) return;
@@ -13353,6 +13367,7 @@ function updateDashboardKPIs() { renderDashboard(); }
       });
       (projectsHistory || []).forEach(function(p) {
         if (!p || !p.id) return;
+        if (p._isUnsavedBlank && typeof isProjectBlank === 'function' && isProjectBlank(p)) return;
         seenP[p.id] = 1;
         var h = cloudStrip(p);
         if (snap.p[p.id] !== h) {
@@ -13527,15 +13542,17 @@ function updateDashboardKPIs() { renderDashboard(); }
       clearTimeout(QUOTE_AUTOSAVE.timer);
       QUOTE_AUTOSAVE.timer = setTimeout(function() { autosaveCurrentQuote(); }, 1800);
     }
-    function quoteHasMeaningfulContent(data) {
-      if (!data) return false;
-      const name = ((data.client && data.client.name) || '').trim().toUpperCase();
-      const isDefaultPublic = !name || name.indexOf('VENTA AL PÚBLICO') === 0;
-      const hasText = (data.items || []).some(function(it) {
-        return String(it.description || '').trim().length > 8 || String(it.concept || '').trim().length > 2 || (parseFloat(it.price) || 0) > 0;
+    function isQuoteStrictlyBlank(q) {
+      if (!q) return true;
+      const hasItemData = Array.isArray(q.items) && q.items.some(function(it) {
+        return it && (String(it.concept || '').trim() || String(it.description || '').trim() || String(it.sku || '').trim() || (parseFloat(it.price) || 0) > 0);
       });
-      const hasClient = !isDefaultPublic || String((data.client && data.client.contact) || '').trim() || String((data.client && data.client.phone) || '').trim();
-      return hasText || hasClient || (parseFloat(data.totalAmount) || 0) > 0;
+      const hasTech = typeof q.techAnalysisHtml === 'string' && q.techAnalysisHtml.replace(/<[^>]+>/g, '').trim().length > 8;
+      const hasAmt = (parseFloat(q.totalAmount) || 0) > 0;
+      return !hasItemData && !hasTech && !hasAmt;
+    }
+    function quoteHasMeaningfulContent(data) {
+      return !isQuoteStrictlyBlank(data);
     }
     function autosaveCurrentQuote() {
       if (QUOTE_AUTOSAVE.saving || QUOTE_AUTOSAVE.suppress) return;
@@ -13596,6 +13613,8 @@ function updateDashboardKPIs() { renderDashboard(); }
       applyTermsDefaults();
 
       document.getElementById('quote-number').value = nextFolio;
+      const refCotEl = document.getElementById('ref-cot-folio');
+      if (refCotEl) refCotEl.textContent = '';
       document.getElementById('quote-date').value = new Date().toISOString().split('T')[0];
       updateExpiryFromValidityDays(15);
       document.getElementById('quote-status').value = 'draft';
@@ -13635,8 +13654,11 @@ function updateDashboardKPIs() { renderDashboard(); }
       QUOTE_AUTOSAVE.saving = true;
       try {
         const data = getQuoteData();
-        if (auto && !quoteHasMeaningfulContent(data)) {
+        if (!quoteHasMeaningfulContent(data)) {
           QUOTE_AUTOSAVE.dirty = false;
+          if (!auto && !silent) {
+            showToast('⚠️ No puedes guardar una cotización en blanco. Agrega al menos una partida con concepto o monto.');
+          }
           return false;
         }
         let existingIdx = quotesHistory.findIndex(q => q.number === data.number);
@@ -13718,7 +13740,18 @@ function updateDashboardKPIs() { renderDashboard(); }
     }
 
     function handleStatusChange() {
-      const st = document.getElementById('quote-status').value;
+      const stSel = document.getElementById('quote-status');
+      const st = stSel ? stSel.value : 'draft';
+      if ((st === 'sent' || st === 'approved' || st === 'sales_note') && !QUOTE_AUTOSAVE.suppress) {
+        try {
+          const checkData = getQuoteData();
+          if (isQuoteStrictlyBlank(checkData)) {
+            if (stSel) stSel.value = 'draft';
+            showToast('⚠️ No puedes enviar ni aprobar una cotización en blanco ($0.00 sin partidas). Agrega primero al menos una partida.');
+            return;
+          }
+        } catch (e) {}
+      }
       const titleText = document.getElementById('doc-main-title-text');
       const subTitleText = document.getElementById('doc-sub-title-text');
       const folioInput = document.getElementById('quote-number');
@@ -13931,10 +13964,15 @@ function updateDashboardKPIs() { renderDashboard(); }
       const grandTotalStr = document.getElementById('grand-total-val').textContent.replace(/[^0-9.-]+/g, "");
       const totalAmt = parseFloat(grandTotalStr) || 0;
 
+      const rowRefCotEl = document.getElementById('row-ref-cot');
+      const refCotVisible = !!(rowRefCotEl && rowRefCotEl.style.display !== 'none');
+      const rawRefCot = document.getElementById('ref-cot-folio') ? String(document.getElementById('ref-cot-folio').textContent || '').trim() : '';
+      const qStatusVal = document.getElementById('quote-status').value;
+
       return {
         id: document.getElementById('quote-number').value || ('COT-' + Date.now()),
         number: document.getElementById('quote-number').value,
-        refCotFolio: document.getElementById('ref-cot-folio') ? document.getElementById('ref-cot-folio').textContent : '',
+        refCotFolio: (qStatusVal === 'sales_note' || refCotVisible) ? rawRefCot : '',
         date: document.getElementById('quote-date').value,
         expiryDate: document.getElementById('quote-expiry-date').value,
         validityDays: document.getElementById('quote-validity-days').value,
@@ -27543,9 +27581,111 @@ function techAnalysisPdfTextToDictamen(text) {
       return Math.max(mx + 1, minNext, 1);
     }
 
+    const EXEC_PROJECT_STATUSES = ['En ejecución / Por cobrar', 'En ejecución / Con saldo', 'Ejecutado / Por cobrar', 'Liquidado'];
+
+    function isProjectBlank(p) {
+      if (!p) return true;
+      const hasItems = Array.isArray(p.items) && p.items.some(it => it && ((it.title || '').trim() || (it.desc || '').trim() || (parseFloat(it.unitPrice) || 0) > 0));
+      const hasPayments = Array.isArray(p.payments) && p.payments.some(py => py && (parseFloat(py.amount) || 0) > 0);
+      const hasExpenses = Array.isArray(p.expenses) && p.expenses.some(ex => ex && (parseFloat(ex.amount) || 0) > 0);
+      const hasTasks = Array.isArray(p.tasks) && p.tasks.some(tk => tk && (tk.text || '').trim());
+      const hasPrevBal = (parseFloat(p.prevBalanceAmount) || 0) > 0;
+      return !hasItems && !hasPayments && !hasExpenses && !hasTasks && !hasPrevBal;
+    }
+
+    function _discardUnsavedBlankProjectIfNeeded(prjId) {
+      const targetId = prjId || activeProjectId;
+      if (!targetId) return false;
+      const idx = (projectsHistory || []).findIndex(x => x && x.id === targetId);
+      if (idx < 0) return false;
+      const p = projectsHistory[idx];
+      if ((p._isUnsavedBlank || !(p.clientName || '').trim()) && isProjectBlank(p)) {
+        projectsHistory.splice(idx, 1);
+        if (activeProjectId === targetId) activeProjectId = null;
+        updateProjectsBadge();
+        showToast('Borrador en blanco descartado (sin partidas ni saldo).');
+        return true;
+      }
+      return false;
+    }
+
+    function _absorbClientBlankProjects(clientName, keepId) {
+      const key = _normCliName(clientName || '');
+      if (!key) return 0;
+      let removed = 0;
+      projectsHistory = (projectsHistory || []).filter(p => {
+        if (!p) return false;
+        if (p.id === keepId || p.status === 'Corte Cerrado' || p.status === 'Cancelado') return true;
+        if (_normCliName(p.clientName || '') === key && isProjectBlank(p)) {
+          removed++;
+          return false;
+        }
+        return true;
+      });
+      return removed;
+    }
+
+    function collectBlankAndSupersededAudit() {
+      const blankProjects = [];
+      const noClientProjects = [];
+      const blankQuotes = [];
+      const activePrjs = (projectsHistory || []).filter(p => p && p.status !== 'Cancelado' && !p._isUnsavedBlank);
+      activePrjs.forEach(p => {
+        recomputeProjectTotals(p);
+        const cliKey = _normCliName(p.clientName || '');
+        const hasClient = !!cliKey;
+        const blank = isProjectBlank(p);
+        if (blank && p.status !== 'Corte Cerrado') {
+          const peerPrj = cliKey ? activePrjs.find(o => o.id !== p.id && _normCliName(o.clientName || '') === cliKey && !isProjectBlank(o)) : null;
+          const peerQuote = cliKey ? (quotesHistory || []).find(q => q && q.status !== 'cancelled' && !isQuoteStrictlyBlank(q) && q.client && _normCliName(q.client.name) === cliKey) : null;
+          blankProjects.push({ p, peerPrj, peerQuote });
+        } else if (!hasClient && !blank) {
+          noClientProjects.push({ p });
+        }
+      });
+      (quotesHistory || []).forEach((q, idx) => {
+        if (!q || q.status === 'cancelled') return;
+        if (isQuoteStrictlyBlank(q)) blankQuotes.push({ q, idx });
+      });
+      return { blankProjects, noClientProjects, blankQuotes };
+    }
+
+    function cleanStrictlyBlankRecords() {
+      const { blankProjects, blankQuotes } = collectBlankAndSupersededAudit();
+      if (!blankProjects.length && !blankQuotes.length) {
+        showToast('✅ No hay cuentas ni cotizaciones 100% en blanco para limpiar.');
+        return;
+      }
+      const labels = [
+        ...blankProjects.map(x => `• Proyecto ${getProjectDisplayFolio(x.p)} (${x.p.clientName || 'Sin cliente'}, $0.00${x.peerPrj ? ' — ya existe ' + getProjectDisplayFolio(x.peerPrj) : ''})`),
+        ...blankQuotes.map(x => `• Cotización ${x.q.number} (${(x.q.client && x.q.client.name) || 'Sin cliente'}, $0.00)`)
+      ];
+      if (!confirm(`Se eliminarán ${labels.length} registro(s) 100% en blanco (0 partidas, $0.00) de tu lista y de la nube:\n\n${labels.slice(0, 12).join('\n')}${labels.length > 12 ? '\n...' : ''}\n\n(Los trabajos que sí tienen partidas o monto como los que faltan de cliente NO se borran.)\n\n¿Confirmar limpieza?`)) {
+        return;
+      }
+      const removePrjIds = new Set(blankProjects.map(x => x.p.id));
+      const removeQuoteNums = new Set(blankQuotes.map(x => x.q.number));
+      if (removePrjIds.size) {
+        projectsHistory = (projectsHistory || []).filter(p => p && !removePrjIds.has(p.id));
+      }
+      if (removeQuoteNums.size) {
+        quotesHistory = (quotesHistory || []).filter(q => q && !removeQuoteNums.has(q.number));
+        safeStorage.setItem('gaso_quotes_history', JSON.stringify(quotesHistory));
+      }
+      try { recomputeAllCRMStats(); refreshCRMViews(); } catch (e) {}
+      persistProjects(`🧹 Limpieza aplicada: ${removePrjIds.size} cuenta(s) y ${removeQuoteNums.size} cotización(es) en blanco eliminadas.`);
+      try { cloudSync(); } catch (e) {}
+      renderProjectsDashboard();
+    }
+
     function persistProjects(msg) {
-      projectsHistory.forEach(p => recomputeProjectTotals(p));
-      safeStorage.setItem('gaso_projects_history', JSON.stringify(projectsHistory));
+      (projectsHistory || []).forEach(p => {
+        if (!p) return;
+        recomputeProjectTotals(p);
+        if (p._isUnsavedBlank && !isProjectBlank(p)) delete p._isUnsavedBlank;
+      });
+      const saveable = (projectsHistory || []).filter(p => p && !(p._isUnsavedBlank && isProjectBlank(p)));
+      safeStorage.setItem('gaso_projects_history', JSON.stringify(saveable));
       updateProjectsBadge();
       try { cloudPushSoon(); } catch (e) {}
       if (msg) showToast(msg);
@@ -27702,6 +27842,32 @@ function techAnalysisPdfTextToDictamen(text) {
             </div>`);
         }
 
+        const blankAudit = collectBlankAndSupersededAudit();
+        const strictBlankCount = blankAudit.blankProjects.length + blankAudit.blankQuotes.length;
+        if (strictBlankCount > 0 || blankAudit.noClientProjects.length > 0) {
+          const msgs = [];
+          if (blankAudit.blankProjects.length) {
+            msgs.push(`${blankAudit.blankProjects.length} cuenta(s) en blanco ($0.00 / 0 partidas: ${blankAudit.blankProjects.slice(0, 3).map(x => getProjectDisplayFolio(x.p) + (x.peerPrj ? ' → ya pasó a ' + getProjectDisplayFolio(x.peerPrj) : '')).join(', ')})`);
+          }
+          if (blankAudit.blankQuotes.length) {
+            msgs.push(`${blankAudit.blankQuotes.length} cotización(es) en blanco (${blankAudit.blankQuotes.slice(0, 3).map(x => x.q.number).join(', ')})`);
+          }
+          if (blankAudit.noClientProjects.length) {
+            msgs.push(`${blankAudit.noClientProjects.length} cuenta(s) con partidas pero sin cliente (${blankAudit.noClientProjects.slice(0, 2).map(x => getProjectDisplayFolio(x.p) + ' ' + fmtMXN(x.p.totalAmount)).join(', ')})`);
+          }
+          blocks.push(`
+            <div style="background:#fef2f2; border:1.5px solid #ef4444; border-radius:10px; padding:0.7rem 0.95rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <div style="font-size:0.81rem; color:#991b1b;">
+                <strong>🧹 Registros incompletos / en blanco detectados:</strong> ${escPrj(msgs.join(' · '))}
+              </div>
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                ${strictBlankCount > 0 ? `<button type="button" class="btn btn-primary btn-sm" onclick="cleanStrictlyBlankRecords()" style="background:#dc2626; border-color:#dc2626; font-weight:800;">🧹 Limpiar ${strictBlankCount} en blanco</button>` : ''}
+                ${blankAudit.noClientProjects.length ? `<button type="button" class="btn btn-outline btn-sm" onclick="openProjectDetail('${escPrj(blankAudit.noClientProjects[0].p.id)}')" style="color:#991b1b; border-color:#f87171; font-weight:800;">👤 Revisar sin cliente (${escPrj(getProjectDisplayFolio(blankAudit.noClientProjects[0].p))})</button>` : ''}
+                <button type="button" class="btn btn-outline btn-sm" onclick="openDocTracerModal('', 'audit')" style="color:#023e8a; border-color:#93c5fd; font-weight:800;">🔍 Ver Auditoría</button>
+              </div>
+            </div>`);
+        }
+
         if (blocks.length > 0) {
           alertBox.style.display = 'block';
           alertBox.innerHTML = `<div style="display:flex; flex-direction:column; gap:0.5rem;">${blocks.join('')}</div>`;
@@ -27820,16 +27986,17 @@ function techAnalysisPdfTextToDictamen(text) {
         clientName: '',
         clientPhone: '',
         concept: '',
-        status: 'En ejecución / Por cobrar',
+        status: 'Cotizado',
         useIva: false,
         useResico: false,
         items: [],
         payments: [],
+        _isUnsavedBlank: true,
         _u: Date.now()
       });
       projectsHistory.push(np);
-      persistProjects(`Proyecto ${folioCode} creado.`);
       openProjectDetail(np.id);
+      showToast(`📝 Borrador ${folioCode} abierto. Elige el Cliente del CRM y agrega al menos 1 partida.`);
       setTimeout(() => { (document.getElementById('prj-det-crm-select') || document.getElementById('prj-det-client'))?.focus(); }, 100);
     }
 
@@ -28146,6 +28313,7 @@ function techAnalysisPdfTextToDictamen(text) {
     }
 
     function closeProjectDetail() {
+      _discardUnsavedBlankProjectIfNeeded(activeProjectId);
       activeProjectId = null;
       document.getElementById('projects-detail-view').style.display = 'none';
       document.getElementById('projects-list-view').style.display = 'block';
@@ -28209,7 +28377,14 @@ function techAnalysisPdfTextToDictamen(text) {
       p.clientPhone = (document.getElementById('prj-det-phone').value || '').trim();
       renderProjectCrmStatusBadge(p);
       p.concept = (document.getElementById('prj-det-concept').value || '').trim();
-      p.status = document.getElementById('prj-det-status').value;
+      const stEl = document.getElementById('prj-det-status');
+      let nextStatus = stEl ? stEl.value : (p.status || 'Cotizado');
+      if (EXEC_PROJECT_STATUSES.includes(nextStatus) && (!p.clientName || isProjectBlank(p))) {
+        nextStatus = 'Cotizado';
+        if (stEl) stEl.value = 'Cotizado';
+        showToast('⚠️ No puedes dejar un trabajo "En ejecución" en blanco. Asigna Cliente del CRM y agrega al menos 1 partida.');
+      }
+      p.status = nextStatus;
       p.useIva = !!document.getElementById('prj-det-use-iva').checked;
       document.getElementById('prj-det-resico-wrap').style.display = p.useIva ? 'inline-flex' : 'none';
       if (!p.useIva) {
@@ -28224,6 +28399,10 @@ function techAnalysisPdfTextToDictamen(text) {
       const recOpts = document.getElementById('prj-det-recurring-opts');
       if (recOpts) recOpts.style.display = p.isRecurring ? 'inline-flex' : 'none';
       p._u = Date.now();
+      if (!isProjectBlank(p)) {
+        delete p._isUnsavedBlank;
+        _absorbClientBlankProjects(p.clientName, p.id);
+      }
       recomputeProjectTotals(p);
       const approveBtn = document.getElementById('btn-prj-approve-to-cobrar');
       if (approveBtn) approveBtn.style.display = p.status === 'Cotizado' ? 'inline-flex' : 'none';
@@ -28232,8 +28411,15 @@ function techAnalysisPdfTextToDictamen(text) {
     }
 
     function saveActiveProjectNow(notify) {
+      const p = getActiveProject();
       onProjectMetaChanged();
-      if (notify) showToast('💾 Proyecto y estado de cuenta guardados.');
+      if (notify && p) {
+        if (!p.clientName || isProjectBlank(p)) {
+          showToast(!p.clientName ? '⚠️ Elige primero un Cliente del CRM antes de activar este proyecto.' : '⚠️ Cuenta en blanco: agrega al menos una partida o saldo para guardarla en Cuentas.');
+        } else {
+          showToast('💾 Proyecto y estado de cuenta guardados.');
+        }
+      }
     }
 
     function deleteActiveProject() {
@@ -28286,6 +28472,10 @@ function techAnalysisPdfTextToDictamen(text) {
         unitPrice: (preset && preset.price != null) ? preset.price : ((preset && preset.unitPrice) || 0)
       });
       p._u = Date.now();
+      if (!isProjectBlank(p)) {
+        delete p._isUnsavedBlank;
+        _absorbClientBlankProjects(p.clientName, p.id);
+      }
       recomputeProjectTotals(p);
       renderProjectItems();
       renderProjectFinancialSummary();
@@ -28303,6 +28493,10 @@ function techAnalysisPdfTextToDictamen(text) {
         p.items[idx][field] = val;
       }
       p._u = Date.now();
+      if (!isProjectBlank(p)) {
+        delete p._isUnsavedBlank;
+        _absorbClientBlankProjects(p.clientName, p.id);
+      }
       recomputeProjectTotals(p);
       const approveBtn = document.getElementById('btn-prj-approve-to-cobrar');
       if (approveBtn) approveBtn.style.display = p.status === 'Cotizado' ? 'inline-flex' : 'none';
@@ -28330,6 +28524,10 @@ function techAnalysisPdfTextToDictamen(text) {
       if (!p) return;
       p.items.splice(idx, 1);
       p._u = Date.now();
+      if (!isProjectBlank(p)) {
+        delete p._isUnsavedBlank;
+        _absorbClientBlankProjects(p.clientName, p.id);
+      }
       recomputeProjectTotals(p);
       renderProjectItems();
       renderProjectFinancialSummary();
@@ -28383,6 +28581,10 @@ function techAnalysisPdfTextToDictamen(text) {
         amount: (preset && preset.amount) || 0
       });
       p._u = Date.now();
+      if (!isProjectBlank(p)) {
+        delete p._isUnsavedBlank;
+        _absorbClientBlankProjects(p.clientName, p.id);
+      }
       recomputeProjectTotals(p);
       renderProjectPayments();
       renderProjectFinancialSummary();
@@ -28394,6 +28596,10 @@ function techAnalysisPdfTextToDictamen(text) {
       if (!p || !p.payments[idx]) return;
       p.payments[idx][field] = field === 'amount' ? (parseFloat(val) || 0) : val;
       p._u = Date.now();
+      if (!isProjectBlank(p)) {
+        delete p._isUnsavedBlank;
+        _absorbClientBlankProjects(p.clientName, p.id);
+      }
       recomputeProjectTotals(p);
       const approveBtn = document.getElementById('btn-prj-approve-to-cobrar');
       if (approveBtn) approveBtn.style.display = p.status === 'Cotizado' ? 'inline-flex' : 'none';
@@ -28407,6 +28613,10 @@ function techAnalysisPdfTextToDictamen(text) {
       if (!p) return;
       p.payments.splice(idx, 1);
       p._u = Date.now();
+      if (!isProjectBlank(p)) {
+        delete p._isUnsavedBlank;
+        _absorbClientBlankProjects(p.clientName, p.id);
+      }
       recomputeProjectTotals(p);
       renderProjectPayments();
       renderProjectFinancialSummary();
@@ -28480,6 +28690,10 @@ function techAnalysisPdfTextToDictamen(text) {
       }
       p.status = 'Liquidado';
       p._u = Date.now();
+      if (!isProjectBlank(p)) {
+        delete p._isUnsavedBlank;
+        _absorbClientBlankProjects(p.clientName, p.id);
+      }
       recomputeProjectTotals(p);
       const stEl = document.getElementById('prj-det-status');
       if (stEl) stEl.value = 'Liquidado';
@@ -28497,6 +28711,10 @@ function techAnalysisPdfTextToDictamen(text) {
       p.discountAmount = 0;
       delete p.discountReason;
       p._u = Date.now();
+      if (!isProjectBlank(p)) {
+        delete p._isUnsavedBlank;
+        _absorbClientBlankProjects(p.clientName, p.id);
+      }
       recomputeProjectTotals(p);
       renderProjectFinancialSummary();
       persistProjects('Descuento retirado.');
@@ -28591,6 +28809,10 @@ function techAnalysisPdfTextToDictamen(text) {
         amount: (preset && preset.amount) || 0
       });
       p._u = Date.now();
+      if (!isProjectBlank(p)) {
+        delete p._isUnsavedBlank;
+        _absorbClientBlankProjects(p.clientName, p.id);
+      }
       recomputeProjectTotals(p);
       renderProjectExpenses();
       renderProjectProfitSummary();
@@ -28604,6 +28826,10 @@ function techAnalysisPdfTextToDictamen(text) {
       if (!p || !p.expenses || !p.expenses[idx]) return;
       p.expenses[idx][field] = field === 'amount' ? (parseFloat(val) || 0) : val;
       p._u = Date.now();
+      if (!isProjectBlank(p)) {
+        delete p._isUnsavedBlank;
+        _absorbClientBlankProjects(p.clientName, p.id);
+      }
       recomputeProjectTotals(p);
       renderProjectProfitSummary();
       if (field === 'payStatus') renderProjectExpenses();
@@ -28616,6 +28842,10 @@ function techAnalysisPdfTextToDictamen(text) {
       if (!p || !p.expenses) return;
       p.expenses.splice(idx, 1);
       p._u = Date.now();
+      if (!isProjectBlank(p)) {
+        delete p._isUnsavedBlank;
+        _absorbClientBlankProjects(p.clientName, p.id);
+      }
       recomputeProjectTotals(p);
       renderProjectExpenses();
       renderProjectProfitSummary();
@@ -30083,8 +30313,10 @@ function techAnalysisPdfTextToDictamen(text) {
 
       if (!target) {
         const { folioCode, folioNum } = reserveNextUnifiedFolio();
-        const aiClientName = (parsed.clientName || 'Cliente Nuevo').trim();
-        const aiCrmMatch = findCRMClientForProject({ clientName: aiClientName }).cli;
+        const rawCli = String(parsed.clientName || '').trim();
+        const isAnonCli = !rawCli || /^cliente(\s+nuevo)?$/i.test(rawCli);
+        const aiClientName = isAnonCli ? '' : rawCli;
+        const aiCrmMatch = aiClientName ? findCRMClientForProject({ clientName: aiClientName }).cli : null;
         target = {
           id: 'prj-' + folioNum + '-' + Date.now().toString(36),
           folioNum,
@@ -30094,7 +30326,7 @@ function techAnalysisPdfTextToDictamen(text) {
           clientName: aiCrmMatch ? aiCrmMatch.name : aiClientName,
           clientPhone: aiCrmMatch ? (aiCrmMatch.phone || '') : '',
           concept: parsed.concept || '',
-          status: parsed.suggestedStatus || 'En ejecución / Por cobrar',
+          status: aiClientName ? (parsed.suggestedStatus || 'En ejecución / Por cobrar') : 'Cotizado',
           useIva: false,
           useResico: false,
           items: [],
@@ -30121,18 +30353,21 @@ function techAnalysisPdfTextToDictamen(text) {
         });
       });
       if (parsed.concept && !target.concept) target.concept = parsed.concept;
-      if (parsed.suggestedStatus) target.status = parsed.suggestedStatus;
+      if (parsed.suggestedStatus && target.clientName) target.status = parsed.suggestedStatus;
+      if (!target.clientName) target.status = 'Cotizado';
       target._u = Date.now();
       recomputeProjectTotals(target);
-      if (target.balanceAmount <= 0.01 && target.totalAmount > 0) target.status = 'Liquidado';
+      if (target.balanceAmount <= 0.01 && target.totalAmount > 0 && target.clientName) target.status = 'Liquidado';
+      if (target.clientName) _absorbClientBlankProjects(target.clientName, target.id);
 
       discardProjectAIPreview();
       const inp = document.getElementById(mode === 'global' ? 'prj-global-ai-input' : 'prj-det-ai-input');
       if (inp) inp.value = '';
-      persistProjects(`✅ Cambios aplicados al Proyecto N.º ${target.folioNum}.`);
+      persistProjects(target.clientName ? `✅ Cambios aplicados al Proyecto N.º ${target.folioNum}.` : `⚠️ Nota aplicada en ${target.folioCode}: falta elegir Cliente del CRM.`);
 
-      if (mode === 'detail') {
+      if (mode === 'detail' || !target.clientName) {
         openProjectDetail(target.id);
+        if (!target.clientName) setTimeout(() => { document.getElementById('prj-det-crm-select')?.focus(); }, 120);
       } else {
         renderProjectsDashboard();
       }
@@ -30648,6 +30883,10 @@ function techAnalysisPdfTextToDictamen(text) {
       if (!p) return;
       p.prevBalanceAmount = parseFloat(document.getElementById('prj-det-prev-balance')?.value || '0') || 0;
       p._u = Date.now();
+      if (!isProjectBlank(p)) {
+        delete p._isUnsavedBlank;
+        _absorbClientBlankProjects(p.clientName, p.id);
+      }
       recomputeProjectTotals(p);
       const approveBtn = document.getElementById('btn-prj-approve-to-cobrar');
       if (approveBtn) approveBtn.style.display = p.status === 'Cotizado' ? 'inline-flex' : 'none';
@@ -31014,6 +31253,7 @@ function techAnalysisPdfTextToDictamen(text) {
       });
 
       projectsHistory.push(newPrj);
+      _absorbClientBlankProjects(clientName, newPrj.id);
 
       if (q.status === 'draft' || q.status === 'sent') {
         q.status = 'approved';
@@ -31035,8 +31275,16 @@ function techAnalysisPdfTextToDictamen(text) {
     function approveQuotedProjectToCobrar() {
       const p = getActiveProject();
       if (!p) return;
+      if (!p.clientName || isProjectBlank(p)) {
+        showToast('⚠️ No puedes aprobar a "En ejecución" una cuenta sin Cliente o sin partidas.');
+        return;
+      }
       p.status = (p.paidAmount || 0) > 0 ? 'En ejecución / Con saldo' : 'En ejecución / Por cobrar';
       p._u = Date.now();
+      if (!isProjectBlank(p)) {
+        delete p._isUnsavedBlank;
+        _absorbClientBlankProjects(p.clientName, p.id);
+      }
       recomputeProjectTotals(p);
       const sel = document.getElementById('prj-det-status');
       if (sel) sel.value = p.status;
@@ -31115,6 +31363,10 @@ function techAnalysisPdfTextToDictamen(text) {
       const titles = prjItems.filter(it => it.unitPrice > 0 || it.title).slice(0, 3).map(it => it.title);
       if (!p.concept || p.concept === 'Servicios Técnicos Integrales') p.concept = titles.join(' + ');
       p._u = Date.now();
+      if (!isProjectBlank(p)) {
+        delete p._isUnsavedBlank;
+        _absorbClientBlankProjects(p.clientName, p.id);
+      }
       recomputeProjectTotals(p);
       q.linkedProjectId = p.id;
       q.linkedProjectFolio = p.folioNum;
@@ -31155,13 +31407,22 @@ function techAnalysisPdfTextToDictamen(text) {
 
     function computeTraceabilityFindings() {
       const findings = [];
-      const activePrjs = (projectsHistory || []).filter(p => p && p.status !== 'Cancelado');
+      const activePrjs = (projectsHistory || []).filter(p => p && p.status !== 'Cancelado' && !p._isUnsavedBlank);
       activePrjs.forEach(p => {
         recomputeProjectTotals(p);
         const cliKey = _normCliName(p.clientName || '');
-        if ((!p.items || p.items.length === 0) && (p.totalAmount || 0) <= 0 && cliKey) {
-          const matchQ = (quotesHistory || []).find(q => q && q.status !== 'cancelled' && q.client && _normCliName(q.client.name) === cliKey && (q.items || []).length > 0);
-          if (matchQ) {
+        if (isProjectBlank(p) && p.status !== 'Corte Cerrado') {
+          const peerPrj = cliKey ? activePrjs.find(o => o.id !== p.id && _normCliName(o.clientName || '') === cliKey && !isProjectBlank(o)) : null;
+          const matchQ = cliKey ? (quotesHistory || []).find(q => q && q.status !== 'cancelled' && !isQuoteStrictlyBlank(q) && q.client && _normCliName(q.client.name) === cliKey && (q.items || []).length > 0) : null;
+          if (peerPrj) {
+            findings.push({
+              kind: 'empty_prj_superseded',
+              severity: 'high',
+              title: `Proyecto en blanco ${getProjectDisplayFolio(p)} (${p.clientName}) — ya existe ${getProjectDisplayFolio(peerPrj)} (${fmtMXN(peerPrj.totalAmount || 0)} · ${peerPrj.status})`,
+              detail: 'Este folio quedó vacío en $0.00 cuando el trabajo ya pasó o se cobró en otro folio.',
+              prjId: p.id
+            });
+          } else if (matchQ) {
             findings.push({
               kind: 'empty_prj_with_quote',
               severity: 'high',
@@ -31174,15 +31435,34 @@ function techAnalysisPdfTextToDictamen(text) {
             findings.push({
               kind: 'empty_prj',
               severity: 'med',
-              title: `Proyecto ${getProjectDisplayFolio(p)} (${p.clientName || 'Sin cliente'}) no tiene partidas ni monto`,
-              detail: `Estado actual: ${p.status}. Abre el proyecto para capturar partidas o eliminarlo si fue prueba.`,
+              title: `Proyecto en blanco ${getProjectDisplayFolio(p)} (${p.clientName || 'Sin cliente'}) no tiene partidas ni monto`,
+              detail: `Estado actual: ${p.status}. Abre el proyecto para capturar partidas o elimínalo.`,
               prjId: p.id
             });
           }
+        } else if (!cliKey && !isProjectBlank(p)) {
+          findings.push({
+            kind: 'no_client_prj',
+            severity: 'high',
+            title: `Proyecto ${getProjectDisplayFolio(p)} (${fmtMXN(p.totalAmount || 0)} · ${p.status}) NO tiene cliente asignado`,
+            detail: 'Asigna un cliente del CRM o verifica si ya se duplicó/cobró en otro folio.',
+            prjId: p.id
+          });
         }
       });
       (quotesHistory || []).forEach((q, qIdx) => {
         if (!q || q.status === 'cancelled' || q.status === 'rejected') return;
+        if (isQuoteStrictlyBlank(q)) {
+          findings.push({
+            kind: 'blank_quote',
+            severity: 'high',
+            title: `Cotización en blanco ${q.number} (${(q.client && q.client.name) || 'Sin cliente'} · $0.00)`,
+            detail: `Estado actual: ${q.status}. No tiene partidas ni importe; conviene eliminarla o completarla.`,
+            qIdx,
+            quoteNumber: q.number
+          });
+          return;
+        }
         const linked = findLinkedProjectForQuote(q.number, q.refCotFolio);
         if ((q.status === 'approved' || q.status === 'sales_note') && !linked && (parseFloat(q.totalAmount) || 0) > 0) {
           findings.push({
@@ -31285,7 +31565,10 @@ function techAnalysisPdfTextToDictamen(text) {
         body.innerHTML = '<div style="padding:1.5rem; text-align:center; color:#15803d; font-weight:800; font-size:0.88rem;">✅ ¡Trazabilidad íntegra! No hay proyectos vacíos con cotizaciones huérfanas ni documentos desconectados.</div>';
         return;
       }
-      body.innerHTML = auditFiltered.map(f => `
+      const cleanBar = auditFiltered.some(f => f.kind === 'empty_prj_superseded' || f.kind === 'empty_prj' || f.kind === 'blank_quote')
+        ? `<div style="margin-bottom:0.6rem; display:flex; justify-content:flex-end;"><button type="button" class="btn btn-primary btn-sm" onclick="cleanStrictlyBlankRecords(); setTimeout(renderDocTracer, 120);" style="background:#dc2626; border-color:#dc2626; font-weight:800;">🧹 Limpiar todos los registros 100% en blanco</button></div>`
+        : '';
+      body.innerHTML = cleanBar + auditFiltered.map(f => `
         <div style="background:#ffffff; border:1.5px solid ${f.severity === 'high' ? '#ef4444' : '#f59e0b'}; border-radius:10px; padding:0.75rem 0.9rem; margin-bottom:0.55rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
           <div>
             <div style="font-weight:800; font-size:0.84rem; color:${f.severity === 'high' ? '#b91c1c' : '#92400e'};">${f.severity === 'high' ? '🚨' : '⚠️'} ${escapeHtml(f.title)}</div>
@@ -31295,6 +31578,7 @@ function techAnalysisPdfTextToDictamen(text) {
             ${f.kind === 'empty_prj_with_quote' ? `<button type="button" class="btn btn-primary btn-sm" style="background:#16a34a; border-color:#16a34a; font-weight:800;" onclick="hydrateProjectFromQuote('${escPrj(f.prjId)}','${escPrj(f.quoteNumber)}')">🔗 Importar ${escapeHtml(f.quoteNumber)}</button>` : ''}
             ${f.prjId ? `<button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-doc-tracer'); switchTab('projects'); openProjectDetail('${escPrj(f.prjId)}')">📂 Abrir Proyecto</button>` : ''}
             ${f.kind === 'won_quote_no_prj' ? `<button type="button" class="btn btn-primary btn-sm" onclick="closeModal('modal-doc-tracer'); convertQuoteToProjectByIndex(${f.qIdx})">🚀 Pasar a Proyecto</button>` : ''}
+            ${f.kind === 'blank_quote' ? `<button type="button" class="btn btn-outline btn-sm" style="color:#b91c1c; border-color:#fca5a5;" onclick="dashDeleteQuote(${f.qIdx}); setTimeout(renderDocTracer, 120);">🗑️ Eliminar</button>` : ''}
             ${f.quoteNumber ? `<button type="button" class="btn btn-outline btn-sm" onclick="openQuoteByNumber('${escPrj(f.quoteNumber)}')">✏️ Ver ${escapeHtml(f.quoteNumber)}</button>` : ''}
           </div>
         </div>`).join('');
@@ -31792,6 +32076,10 @@ function techAnalysisPdfTextToDictamen(text) {
       rp.status = 'applied';
       rp.appliedAt = new Date().toISOString();
       p._u = Date.now();
+      if (!isProjectBlank(p)) {
+        delete p._isUnsavedBlank;
+        _absorbClientBlankProjects(p.clientName, p.id);
+      }
       recomputeProjectTotals(p);
       renderProjectPayments();
       renderReportedPaymentsBanner(p);
