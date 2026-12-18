@@ -3458,6 +3458,9 @@
       hyphens: auto; min-width: 0; max-width: 0;
     }
     #tech-analysis-editor th, .ta-page-body th { background: #e2e8f0; font-weight: 700; }
+    #tech-analysis-editor td[style*="width"], #tech-analysis-editor th[style*="width"],
+    .ta-page-body td[style*="width"], .ta-page-body th[style*="width"] { max-width: none; }
+    #tech-analysis-editor table[style*="font-size"], .ta-page-body table[style*="font-size"] { font-size: inherit; }
     #tech-analysis-editor table.ta-cols-6, .ta-page-body table.ta-cols-6 { font-size: 7.5pt; }
     #tech-analysis-editor table.ta-cols-7, .ta-page-body table.ta-cols-7,
     #tech-analysis-editor table.ta-cols-8, .ta-page-body table.ta-cols-8,
@@ -7566,7 +7569,8 @@ CLABE: 722969010514249300</textarea>
               <button type="button" class="btn btn-outline btn-sm" onclick="techAnalysisDiscardChanges()" title="Borrar el contenido del análisis (sin salir)" style="color:#b91c1c; border-color:#fca5a5;">🗑 Descartar</button>
               <button type="button" class="btn btn-outline" id="btn-tech-analysis-copy" onclick="techAnalysisCopyWithLetterhead()" title="Copia el documento completo con membrete y formato para pegarlo en Word, correo o WhatsApp">📋 Copiar con membrete</button>
               <button type="button" class="btn btn-outline" onclick="exportTechAnalysisHTML()" title="Exportar documento .HTML autocontenido (permite reimportar y regenerar todo)">🌐 Exportar HTML</button>
-              <button type="button" class="btn btn-outline" id="btn-tech-analysis-pdf" onclick="exportTechAnalysisPDF()" title="PDF con texto seleccionable">📥 Exportar PDF</button>
+              <button type="button" class="btn btn-outline" id="btn-tech-analysis-pdf-img" onclick="exportTechAnalysisPDFImage()" title="PDF visual exacto en Canvas (conserva dibujos, diagramas de flujo, barras Gantt y cajas)">🖼️ PDF Canvas</button>
+              <button type="button" class="btn btn-outline" id="btn-tech-analysis-pdf" onclick="exportTechAnalysisPDF()" title="PDF vectorial con texto seleccionable">📥 PDF Texto</button>
               <button type="button" class="btn btn-primary" onclick="saveTechAnalysisFromModal()" style="background:#0284c7; border-color:#0369a1; font-weight:700;">💾 Guardar</button>
             </div>
           </div>
@@ -20247,6 +20251,19 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       return (quotesHistory || []).find(x => x && x.status === 'sales_note' && x.refCotFolio === f) || null;
     }
 
+    /* Busca un proyecto de "Mis proyectos" (projectsHistory) por su folio visible/derivado. */
+    function techAnalysisFindProjectByFolio(folio) {
+      const f = String(folio || '').trim().toUpperCase();
+      if (!f) return null;
+      const list = (typeof projectsHistory !== 'undefined' && Array.isArray(projectsHistory)) ? projectsHistory : [];
+      const n = v => String(v == null ? '' : v).trim().toUpperCase();
+      return list.find(function (p) {
+        if (!p) return false;
+        try { if (n(getProjectDisplayFolio(p)) === f) return true; } catch (e) {}
+        return n(p.folioCode) === f || n(p.refCotFolio) === f || n(p.folio) === f || n(p.folioNum) === f || n(p.id) === f;
+      }) || null;
+    }
+
     /** Extrae el cuerpo útil de pegados de ChatGPT/Claude/Word (documento completo). */
     function techAnalysisExtractPasteHtml(raw) {
       let html = String(raw || '');
@@ -20407,7 +20424,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         IMG: 1, FIGURE: 1, FIGCAPTION: 1
       };
       // Sin height/min-height: Word pega “páginas” de 11" y el PDF sale con hojas vacías
-      const STYLE_KEEP = /^(color|background(-color)?|font-weight|font-style|text-decoration|text-align|text-transform|letter-spacing|border-radius|border|border-(top|right|bottom|left)(-color|-width|-style)?|width|min-width|max-width|max-height|padding|padding-(top|right|bottom|left)|margin|margin-(top|right|bottom|left)|vertical-align|white-space|display|line-height|font-size|font-family)$/i;
+      const STYLE_KEEP = /^(color|background(-color)?|font-weight|font-style|text-decoration|text-align|text-transform|letter-spacing|border-radius|border|border-(top|right|bottom|left)(-color|-width|-style)?|width|min-width|max-width|max-height|padding|padding-(top|right|bottom|left)|margin|margin-(top|right|bottom|left)|vertical-align|white-space|display|line-height|font-size|font-family|box-sizing|table-layout|border-collapse|border-spacing)$/i;
       const CLASS_KEEP = /^(ta-formula|ta-diagram|ta-img|ta-callout|ta-callout-info|ta-callout-warn|ta-hl|ta-badge|ta-badge-ok|ta-badge-warn|ta-badge-err|ta-badge-note|ta-kpi-grid|ta-quote-group|ta-sub|ta-sub-warn|ta-sub-err|ta-sub-ok|ta-cover-page|ta-cover-accent|ta-cover-logo|ta-cover-badge|ta-cover-title|ta-cover-sub|ta-cover-card|ta-cover-foot|ta-page-break|badge|badge-ok|badge-warn|badge-err|badge-wn|badge-er|badge-note|badge-nota|callout|callout-info|callout-warn|callout-title|kpi-grid|kpi-card|kpi-num|kpi-label|ok|warn|err|server|srv|quote-group|quote-group-title|eq|eq-name|sub|sub-warn|sub-err|sub-wn|sub-er|sub-ok|server-highlight|server-table|fila-servidor|tabla-servidor|doc-header|doc-title|doc-subtitle|dictamen-wrapper|dictamen-container|alcance|center)$/;
       const CSS_VARS = {
         'var(--navy)': '#1e3a5f',
@@ -20582,6 +20599,9 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           const rs = node.getAttribute('rowspan');
           if (cs && parseInt(cs, 10) > 1) el.setAttribute('colspan', String(parseInt(cs, 10)));
           if (rs && parseInt(rs, 10) > 1) el.setAttribute('rowspan', String(parseInt(rs, 10)));
+          if (/(?:^|;)\s*border\s*:\s*(?:none|0)\b|border-style\s*:\s*none/i.test(node.getAttribute('style') || '')) {
+            el.setAttribute('data-ta-noborder', '1');
+          }
         }
         if (tag === 'TABLE') {
           el.style.borderCollapse = 'collapse';
@@ -20639,6 +20659,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
             cell.style.overflowWrap = 'break-word';
             cell.style.wordBreak = 'normal';
             cell.style.whiteSpace = 'normal';
+            if (cell.getAttribute('data-ta-noborder') === '1') cell.style.border = '0px none transparent';
           });
         }
         return el;
@@ -20992,8 +21013,11 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         th.style.color = '#ffffff';
       });
       Array.from(root.querySelectorAll('td')).forEach(function (td) {
-        if (!td.style.padding) td.style.padding = '7px 9px';
-        if (!td.style.border) td.style.border = '1px solid #cbd5e1';
+        const rawSt = String(td.getAttribute('style') || '');
+        if (!/\bpadding(?:-(?:top|right|bottom|left))?\s*:/i.test(rawSt) && !td.style.padding) td.style.padding = '7px 9px';
+        const hasAnyBorderDecl = /\bborder(?:-(?:top|right|bottom|left|style|width|color))?\s*:/i.test(rawSt) ||
+          td.style.borderStyle === 'none' || td.style.borderWidth === '0px' || td.getAttribute('data-ta-noborder') === '1';
+        if (!hasAnyBorderDecl && !td.style.border) td.style.border = '1px solid #cbd5e1';
         td.style.verticalAlign = td.style.verticalAlign || 'middle';
       });
 
@@ -21034,12 +21058,14 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           else el.removeAttribute('style');
         }
       });
-      // Quitar nodos que solo son chrome de paginación Word (respetando portada institucional)
+      // Quitar nodos que solo son chrome de paginación Word (respetando portada y cajas/renglones con borde/fondo)
       Array.from(root.querySelectorAll('p,div,span,h1,h2,h3,h4,section')).forEach(function (el) {
         if (el.classList && (el.classList.contains('ta-cover-page') || el.classList.contains('ta-page-break'))) return;
         if (el.closest && el.closest('.ta-cover-page')) return;
-        if (el.querySelector('table,img,ul,ol,li')) return;
+        if (el.querySelector('table,img,ul,ol,li,div[style*="border"]')) return;
+        if (techAnalysisIsStyledVisualBox(el)) return;
         const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!t) return;
         if (techAnalysisIsWordPageChrome(t)) el.remove();
       });
       // Reparar pegados "AspelPage" / "SiigoAspelPage"
@@ -21059,12 +21085,30 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         if (fixed !== t) el.textContent = fixed;
         if (!fixed && !el.querySelector('img,table')) el.remove();
       });
-      // Párrafos vacíos
+      // Párrafos vacíos (conservar cajas/renglones visuales con borde o fondo, ej. Observaciones)
       Array.from(root.querySelectorAll('p,div')).forEach(function (el) {
         if (el.querySelector('img,table,ul,ol,.ta-formula,.ta-diagram')) return;
+        if (el.tagName === 'DIV' && (techAnalysisIsStyledVisualBox(el) || el.querySelector('div[style*="border"]'))) return;
         if (!(el.textContent || '').trim()) el.remove();
       });
       return root;
+    }
+
+    function techAnalysisIsStyledVisualBox(el) {
+      if (!el || el.nodeType !== 1) return false;
+      const st = String(el.getAttribute('style') || '');
+      if (!st) return false;
+      return /(?:border(?:-(?:top|right|bottom|left))?|background(?:-color)?|border-radius)\s*:/i.test(st);
+    }
+
+    function techAnalysisIsStyledRichTable(table) {
+      if (!table || !table.querySelectorAll) return false;
+      const cells = table.querySelectorAll('td, th');
+      for (let i = 0; i < cells.length; i++) {
+        const st = String(cells[i].getAttribute('style') || '');
+        if (/background(?:-color)?\s*:|border-radius\s*:|border\s*:\s*none|font-size\s*:/i.test(st)) return true;
+      }
+      return false;
     }
 
     function techAnalysisFitTableEl(table) {
@@ -21072,24 +21116,26 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       table.style.width = '100%';
       table.style.maxWidth = '100%';
       table.style.tableLayout = 'fixed';
-      table.style.wordBreak = 'break-word';
+      const richStyled = techAnalysisIsStyledRichTable(table);
+      table.style.wordBreak = richStyled ? 'normal' : 'break-word';
       let cols = 0;
       if (table.rows[0]) cols = table.rows[0].cells.length;
       Array.from(table.querySelectorAll('td, th')).forEach(function (cell) {
-        cell.style.wordBreak = 'break-word';
-        cell.style.overflowWrap = 'anywhere';
-        cell.style.whiteSpace = 'pre-wrap';
+        cell.style.wordBreak = richStyled ? 'normal' : 'break-word';
+        cell.style.overflowWrap = 'break-word';
+        cell.style.whiteSpace = 'normal';
         cell.style.minWidth = '0';
-        // quitar anchos fijos de Word/Excel que empujan fuera de margen
-        if (cell.style.width) cell.style.width = '';
+        // conservar anchos porcentuales (%) de diagramas/Gantt/tablas; quitar anchos rígidos en px/pt/cm/in
+        const cw = String(cell.style.width || '');
+        if (cw && !/(?:%|auto)/i.test(cw)) cell.style.width = '';
         if (cell.style.minWidth && /px|pt|cm|in/i.test(cell.style.minWidth)) cell.style.minWidth = '0';
       });
       Array.from(table.classList).forEach(function (c) {
         if (/^ta-cols-\d+$/.test(c)) table.classList.remove(c);
       });
-      if (cols >= 6) table.classList.add('ta-cols-' + Math.min(cols, 12));
+      if (!richStyled && cols >= 6) table.classList.add('ta-cols-' + Math.min(cols, 12));
       // Conservar tamaño de A− / A+; solo default si no hay fuente propia
-      if (!table.getAttribute('data-ta-font-px')) {
+      if (!table.getAttribute('data-ta-font-px') && !richStyled) {
         const inline = table.style.fontSize || '';
         let px = NaN;
         if (inline) {
@@ -21107,7 +21153,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         table.setAttribute('data-ta-font-px', String(px));
       } else {
         const keep = parseFloat(table.getAttribute('data-ta-font-px'));
-        if (!isNaN(keep)) table.style.fontSize = keep + 'px';
+        if (!isNaN(keep) && !table.style.fontSize) table.style.fontSize = keep + 'px';
       }
     }
 
@@ -22504,13 +22550,18 @@ function techAnalysisPdfTextToDictamen(text) {
       const openFolio = ((document.getElementById('quote-number') || {}).value || '').trim();
       const folio = String(techAnalysisLinkedFolio || openFolio || '').trim();
       const q = techAnalysisFindQuote(folio);
-      let clientName = (q && q.client && q.client.name) || '';
-      let contact = (q && q.client && q.client.contact) || '';
-      let phone = (q && q.client && q.client.phone) || '';
+      let projF = q ? null : techAnalysisFindProjectByFolio(folio);
+      let clientName = (q && q.client && q.client.name) || (projF && (projF.clientName || (projF.client && projF.client.name))) || '';
+      let contact = (q && q.client && q.client.contact) || (projF && (projF.clientContact || projF.contact || (projF.client && projF.client.contact))) || '';
+      let phone = (q && q.client && q.client.phone) || (projF && (projF.clientPhone || projF.phone || (projF.client && projF.client.phone))) || '';
       let items = (q && Array.isArray(q.items)) ? q.items.slice() : [];
-      let currencyCode = (q && q.currency) || 'MXN';
-      let withInvoice = (q && q.billingWithInvoice !== undefined) ? !!q.billingWithInvoice : true;
-      let isMoral = (q && q.clientType === 'moral') || false;
+      if (!items.length) {
+        if (!projF) projF = techAnalysisFindProjectByFolio(folio);
+        if (projF && Array.isArray(projF.items)) items = projF.items.slice();
+      }
+      let currencyCode = (q && q.currency) || (projF && projF.currency) || 'MXN';
+      let withInvoice = (q && q.billingWithInvoice !== undefined) ? !!q.billingWithInvoice : (projF && projF.billingWithInvoice !== undefined ? !!projF.billingWithInvoice : true);
+      let isMoral = (q && q.clientType === 'moral') ? true : (!!projF && projF.clientType === 'moral');
       if (folio && folio === openFolio) {
         if (!clientName) clientName = ((document.getElementById('client-name') || {}).value || '').trim();
         if (!contact) contact = ((document.getElementById('client-contact') || {}).value || '').trim();
@@ -22531,6 +22582,10 @@ function techAnalysisPdfTextToDictamen(text) {
         subtotal += amt;
         return { concept: String(it.concept || it.title || '').trim(), qty, unit, amt };
       });
+      if (subtotal <= 0 && projF) {
+        const ps = Number(projF.subtotalAmount != null ? projF.subtotalAmount : (projF.subtotal != null ? projF.subtotal : 0)) || 0;
+        if (ps > 0) subtotal = ps;
+      }
       const iva = withInvoice ? subtotal * 0.16 : 0;
       const resico = (withInvoice && isMoral) ? subtotal * 0.0125 : 0;
       const netTotal = subtotal + iva - resico;
@@ -23156,7 +23211,7 @@ function techAnalysisPdfTextToDictamen(text) {
             return;
           }
           const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
-          const rich = !!(el.querySelector && el.querySelector('table,img,ul,ol,.ta-formula,.ta-diagram'));
+          const rich = !!(el.querySelector && (el.querySelector('table,img,ul,ol,.ta-formula,.ta-diagram,div[style*="border"]') || techAnalysisIsStyledVisualBox(el)));
           if (!rich && techAnalysisIsWordPageChrome(t)) return;
           if (!rich && !t && el.tagName !== 'IMG') return;
           const trial = pageNodes.concat([el]);
@@ -23179,7 +23234,7 @@ function techAnalysisPdfTextToDictamen(text) {
           let chunk = null;
           while (lo <= hi) {
             const mid = (lo + hi) >> 1;
-            const trialChunk = techAnalysisBuildTableChunk(unit.headRow, allRows.slice(rowIdx, rowIdx + mid), unit.colCount);
+            const trialChunk = techAnalysisBuildTableChunk(unit.headRow, allRows.slice(rowIdx, rowIdx + mid), unit.colCount, unit.tableMeta);
             const trialNodes = pageNodes.concat([trialChunk]);
             if (measureFits(pageIdx === lhTargetIdx, trialNodes)) {
               take = mid;
@@ -23194,7 +23249,7 @@ function techAnalysisPdfTextToDictamen(text) {
               normalStarted = true;
               commitPage();
             }
-            const one = techAnalysisBuildTableChunk(unit.headRow, [allRows[rowIdx]], unit.colCount);
+            const one = techAnalysisBuildTableChunk(unit.headRow, [allRows[rowIdx]], unit.colCount, unit.tableMeta);
             normalStarted = true;
             pageNodes.push(one);
             rowIdx += 1;
@@ -23721,6 +23776,17 @@ function techAnalysisPdfTextToDictamen(text) {
         const label = q.number + (q.client && q.client.name ? ' — ' + q.client.name : '');
         html += '<option value="' + escapeHtml(q.number) + '"' + (q.number === cur ? ' selected' : '') + '>' + escapeHtml(label) + '</option>';
       });
+      try {
+        (typeof projectsHistory !== 'undefined' ? projectsHistory : []).slice().forEach(function (p) {
+          if (!p) return;
+          let f = '';
+          try { f = String(getProjectDisplayFolio(p) || '').trim(); } catch (e) {}
+          if (!f || seen[f]) return;
+          seen[f] = 1;
+          const label = f + ' — ' + (p.clientName || p.concept || 'Proyecto') + ' (Proyecto)';
+          html += '<option value="' + escapeHtml(f) + '"' + (f === cur ? ' selected' : '') + '>' + escapeHtml(label) + '</option>';
+        });
+      } catch (e) {}
       const openFolio = ((document.getElementById('quote-number') || {}).value || '').trim();
       if (openFolio && !seen[openFolio]) {
         html = '<option value="' + escapeHtml(openFolio) + '"' + (openFolio === cur ? ' selected' : '') + '>' + escapeHtml(openFolio + ' (abierta)') + '</option>' + html;
@@ -24095,6 +24161,8 @@ function techAnalysisPdfTextToDictamen(text) {
         '.ta-print-page .ta-print-body{font-size:10.5pt;line-height:1.35;overflow:visible;}' +
         '.ta-print-page table{border-collapse:collapse;width:100%!important;max-width:100%!important;margin:4px 0;font-size:7.5pt;table-layout:fixed!important;word-break:break-word;}' +
         '.ta-print-page th,.ta-print-page td{border:1px solid #64748b;padding:2px 3px;vertical-align:top;word-break:break-word;overflow-wrap:anywhere;white-space:normal;min-width:0;max-width:0;}' +
+        '.ta-print-page td[style*="width"],.ta-print-page th[style*="width"]{max-width:none;}' +
+        '.ta-print-page table[style*="font-size"]{font-size:inherit;}' +
         '.ta-print-page th{background:#e2e8f0;font-weight:700;}' +
         '.ta-print-page img{max-width:100%!important;height:auto!important;display:block;margin:6px auto;}' +
         '.ta-print-page h1,.ta-print-page h2,.ta-print-page h3{color:#023e8a;margin:6px 0 3px;line-height:1.2;}' +
@@ -24217,7 +24285,7 @@ function techAnalysisPdfTextToDictamen(text) {
           while (body.lastElementChild) {
             const tail = body.lastElementChild;
             const t = (tail.textContent || '').replace(/\s+/g, ' ').trim();
-            const rich = !!(tail.querySelector && tail.querySelector('table,img,ul,ol,.ta-formula,.ta-diagram,.ta-callout'));
+            const rich = !!(tail.querySelector && (tail.querySelector('table,img,ul,ol,.ta-formula,.ta-diagram,.ta-callout,div[style*="border"]') || techAnalysisIsStyledVisualBox(tail)));
             if (!rich && !t) { tail.remove(); moved = true; continue; }
             break;
           }
@@ -24301,17 +24369,23 @@ function techAnalysisPdfTextToDictamen(text) {
       techAnalysisUpdatePageCount(all.length);
     }
 
-    function techAnalysisBuildTableChunk(headRow, dataRows, colCount) {
+    function techAnalysisBuildTableChunk(headRow, dataRows, colCount, tableMeta) {
       const tbl = document.createElement('table');
+      if (tableMeta && tableMeta.tableClass) tbl.className = tableMeta.tableClass;
+      if (tableMeta && tableMeta.tableStyle) tbl.style.cssText = tableMeta.tableStyle;
       const tb = document.createElement('tbody');
       if (headRow) tb.appendChild(headRow.cloneNode(true));
       dataRows.forEach(function (r) { tb.appendChild(r.cloneNode(true)); });
       tbl.appendChild(tb);
       tbl.style.width = '100%';
+      tbl.style.maxWidth = '100%';
       tbl.style.tableLayout = 'fixed';
-      if (colCount >= 8) tbl.style.fontSize = '6.5pt';
-      else if (colCount >= 6) tbl.style.fontSize = '7pt';
-      else tbl.style.fontSize = '7.5pt';
+      tbl.style.borderCollapse = 'collapse';
+      if (!(tableMeta && tableMeta.richStyled) && !tbl.style.fontSize) {
+        if (colCount >= 8) tbl.style.fontSize = '6.5pt';
+        else if (colCount >= 6) tbl.style.fontSize = '7pt';
+        else tbl.style.fontSize = '7.5pt';
+      }
       return tbl;
     }
 
@@ -24324,7 +24398,7 @@ function techAnalysisPdfTextToDictamen(text) {
         if (el.nodeType === 1) {
           const isCoverOrBreak = !!(el.classList && (el.classList.contains('ta-cover-page') || el.classList.contains('ta-page-break')));
           const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
-          const rich = !!(el.querySelector && el.querySelector('table,img,ul,ol,.ta-formula,.ta-diagram'));
+          const rich = !!(el.querySelector && (el.querySelector('table,img,ul,ol,.ta-formula,.ta-diagram,div[style*="border"]') || techAnalysisIsStyledVisualBox(el)));
           if (!isCoverOrBreak && !rich && techAnalysisIsWordPageChrome(t)) return;
           if (!isCoverOrBreak && !rich && !t && el.tagName !== 'IMG' && el.tagName !== 'HR') return;
         }
@@ -24344,7 +24418,7 @@ function techAnalysisPdfTextToDictamen(text) {
           if (node.nodeType !== 1) return;
           const tag = node.tagName.toUpperCase();
           if (tag === 'TABLE') {
-            // KPI: no partir por filas (conserva clase y colores de celda)
+            // KPI / diagramas / cajas de firma: no partir por filas (conserva bordes redondeados y colores)
             if (/\bta-kpi-grid\b/.test(String(node.className || ''))) {
               pushDom(node.cloneNode(true));
               return;
@@ -24354,7 +24428,15 @@ function techAnalysisPdfTextToDictamen(text) {
               pushDom(node.cloneNode(true));
               return;
             }
-            const headRow = rows[0] && rows[0].querySelector('th') ? rows[0] : null;
+            const hasDiagramOrSignature = !!node.querySelector('td[style*="border-radius"], th[style*="border-radius"], div[style*="border-top"]');
+            if (rows.length <= 1 || hasDiagramOrSignature) {
+              pushDom(node.cloneNode(true));
+              return;
+            }
+            const firstIsDarkHead = !!(rows[0] && rows[0].cells && rows[0].cells.length && Array.from(rows[0].cells).every(function (c) {
+              return /background(?:-color)?\s*:\s*#(?:1f4e79|2e75b6|2e9e5b|1f2d4a|0f172a|023e8a|334155)/i.test(String(c.getAttribute('style') || ''));
+            }));
+            const headRow = (rows[0] && (rows[0].querySelector('th') || firstIsDarkHead)) ? rows[0] : null;
             const dataRows = headRow ? rows.slice(1) : rows.slice();
             const colCount = (headRow || rows[0]).cells.length;
             if (!dataRows.length) {
@@ -24365,7 +24447,12 @@ function techAnalysisPdfTextToDictamen(text) {
               kind: 'table',
               headRow: headRow,
               rows: dataRows.map(function (r) { return r.cloneNode(true); }),
-              colCount: colCount
+              colCount: colCount,
+              tableMeta: {
+                tableStyle: node.getAttribute('style') || '',
+                tableClass: node.className || '',
+                richStyled: techAnalysisIsStyledRichTable(node)
+              }
             });
             return;
           }
@@ -24384,6 +24471,14 @@ function techAnalysisPdfTextToDictamen(text) {
             if (/\bta-cover-page\b|\bta-page-break\b|\bta-formula\b|\bta-diagram\b|\bta-callout\b|\bta-quote-group\b/.test(cls)) {
               pushDom(node.cloneNode(true));
               return;
+            }
+            if (tag !== 'SPAN') {
+              const hasBlockKids = !!node.querySelector('table, p, ul, ol, h1, h2, h3, h4, h5, h6, figure, hr');
+              const hasChildDivs = !!node.querySelector('div, section, article');
+              if (!hasBlockKids && (!hasChildDivs || techAnalysisIsStyledVisualBox(node))) {
+                pushDom(node.cloneNode(true));
+                return;
+              }
             }
             if (node.childNodes && node.childNodes.length) {
               walkNodes(node);
@@ -24485,7 +24580,7 @@ function techAnalysisPdfTextToDictamen(text) {
             return;
           }
           const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
-          const rich = !!(el.querySelector && el.querySelector('table,img,ul,ol,.ta-formula,.ta-diagram'));
+          const rich = !!(el.querySelector && (el.querySelector('table,img,ul,ol,.ta-formula,.ta-diagram,div[style*="border"]') || techAnalysisIsStyledVisualBox(el)));
           if (!rich && techAnalysisIsWordPageChrome(t)) return;
           if (!rich && !t && el.tagName !== 'IMG') return;
           if (pageNodes.length && !fits(pageIdx === lhTargetIdx, pageNodes.concat([el]))) {
@@ -24501,7 +24596,7 @@ function techAnalysisPdfTextToDictamen(text) {
           let take = 0;
           let chunk = null;
           for (let n = 1; n <= unit.rows.length - rowIdx; n++) {
-            const trial = techAnalysisBuildTableChunk(unit.headRow, unit.rows.slice(rowIdx, rowIdx + n), unit.colCount);
+            const trial = techAnalysisBuildTableChunk(unit.headRow, unit.rows.slice(rowIdx, rowIdx + n), unit.colCount, unit.tableMeta);
             if (fits(pageIdx === lhTargetIdx, pageNodes.concat([trial]))) {
               take = n;
               chunk = trial;
@@ -24510,7 +24605,7 @@ function techAnalysisPdfTextToDictamen(text) {
           if (take === 0) {
             if (pageNodes.length) { normalStarted = true; commitPage(); }
             normalStarted = true;
-            pageNodes.push(techAnalysisBuildTableChunk(unit.headRow, [unit.rows[rowIdx]], unit.colCount));
+            pageNodes.push(techAnalysisBuildTableChunk(unit.headRow, [unit.rows[rowIdx]], unit.colCount, unit.tableMeta));
             rowIdx += 1;
           } else {
             normalStarted = true;
@@ -24685,8 +24780,13 @@ function techAnalysisPdfTextToDictamen(text) {
       function cellRich(cell) {
         const runs = techAnalysisExtractRuns(cell);
         let bg = null;
+        const rawSt = String((cell.getAttribute && cell.getAttribute('style')) || '');
         const stBg = (cell.style && cell.style.backgroundColor) || '';
         bg = techAnalysisNormalizeColor(stBg);
+        if (!bg && rawSt) {
+          const mBg = rawSt.match(/background(?:-color)?\s*:\s*([^;]+)/i);
+          if (mBg) bg = techAnalysisNormalizeColor(mBg[1]);
+        }
         if (!bg) {
           const badge = cell.querySelector && cell.querySelector('.ta-badge, .badge');
           if (badge) bg = techAnalysisNormalizeColor((badge.style && badge.style.backgroundColor) || '');
@@ -24698,7 +24798,21 @@ function techAnalysisPdfTextToDictamen(text) {
           else if (/NO\s*CUMPLE|RIESGO|REEMPLAZO/.test(plain)) bg = '#fee2e2';
           else if (/PARCIAL/.test(plain)) bg = '#fef3c7';
         }
-        return { text: techAnalysisRunsPlain(runs), runs: runs, bg: bg };
+        const mW = rawSt.match(/(?:^|;)\s*width\s*:\s*([0-9.]+)\s*%/i);
+        const colPct = mW ? parseFloat(mW[1]) : 0;
+        const borderNone = /\bborder\s*:\s*(?:none|0)|border-style\s*:\s*none|border-width\s*:\s*0/i.test(rawSt) ||
+          (cell.getAttribute && cell.getAttribute('data-ta-noborder') === '1');
+        const rounded = /\bborder-radius\s*:/i.test(rawSt);
+        const sigLine = !!(cell.querySelector && cell.querySelector('div[style*="border-top"]'));
+        return {
+          text: techAnalysisRunsPlain(runs),
+          runs: runs,
+          bg: bg,
+          colPct: colPct,
+          borderNone: borderNone,
+          rounded: rounded,
+          sigLine: sigLine
+        };
       }
 
       function walk(parent) {
@@ -24723,8 +24837,9 @@ function techAnalysisPdfTextToDictamen(text) {
           if (tag === 'TABLE') {
             const rows = techAnalysisCollectTableRows(node).map(function (tr) {
               return Array.from(tr.cells || []).map(cellRich);
-            }).filter(function (r) { return r.some(function (c) { return c && c.text; }); });
-            // Inferir KPI: 1 fila, 3–5 celdas, textos Cumple/Parcial/No cumple
+            }).filter(function (r) { return r.some(function (c) { return c && (c.text || c.bg || c.sigLine); }); });
+            if (!rows.length) return;
+            // Inferir KPI: 1 fila, 3–5 celdas, textos Cumple/Parcial/No cumple o métricas grandes (números/tokens)
             if (rows.length === 1 && rows[0].length >= 3 && rows[0].length <= 5) {
               const blob = rows[0].map(function (c) { return (c.text || '').toLowerCase(); }).join(' | ');
               if (/cumple/.test(blob) && /parcial|no\s*cumple|servidor|riesgo/.test(blob)) {
@@ -24732,7 +24847,13 @@ function techAnalysisPdfTextToDictamen(text) {
                 return;
               }
             }
-            if (rows.length) blocks.push({ kind: 'table', rows: rows });
+            const rawTrs = techAnalysisCollectTableRows(node);
+            const firstTrHasTh = !!(rawTrs[0] && rawTrs[0].querySelector('th'));
+            const firstRowAllBg = !!(rows[0] && rows[0].length > 1 && rows[0].every(function (c) { return !!(c && c.bg); }));
+            const isFlowDiagram = !!(rows[0] && rows[0].some(function (c) { return c && (c.borderNone || c.rounded); }));
+            const isHeroOrBanner = rows.length === 1 && rows[0].length <= 2 && !firstTrHasTh;
+            const noAutoHead = rows.length === 1 || isFlowDiagram || isHeroOrBanner || (!firstTrHasTh && !firstRowAllBg);
+            blocks.push({ kind: 'table', rows: rows, noAutoHead: noAutoHead, isDiagram: isFlowDiagram });
             return;
           }
           if (tag === 'IMG' || (tag === 'FIGURE' && node.querySelector('img'))) {
@@ -24810,6 +24931,46 @@ function techAnalysisPdfTextToDictamen(text) {
           }
           if (tag === 'BR') return;
           if (tag === 'DIV' || tag === 'SECTION' || tag === 'ARTICLE' || tag === 'SPAN') {
+            if (tag !== 'SPAN') {
+              const rawSt = String(node.getAttribute('style') || '');
+              const hasBlockKids = !!node.querySelector('table, p, ul, ol, h1, h2, h3, h4, h5, h6, figure, hr');
+              const ruledChildren = Array.from(node.children || []).filter(function (ch) {
+                return ch.tagName === 'DIV' && /border-bottom\s*:/i.test(String(ch.getAttribute('style') || '')) && !(ch.textContent || '').trim();
+              });
+              if (!hasBlockKids && ruledChildren.length >= 2) {
+                blocks.push({ kind: 'ruledLines', count: ruledChildren.length });
+                return;
+              }
+              const txt = String(node.textContent || '').replace(/\s+/g, ' ').trim();
+              if (!hasBlockKids && txt && !node.querySelector('div')) {
+                if (/border-bottom\s*:/i.test(rawSt) && txt.length < 160) {
+                  pushRich('h2', node);
+                  return;
+                }
+                if (/background(?:-color)?\s*:/i.test(rawSt) && /border-left\s*:/i.test(rawSt) && txt.length < 160) {
+                  const mBg = rawSt.match(/background(?:-color)?\s*:\s*([^;]+)/i);
+                  const mBd = rawSt.match(/border-left[^:]*:\s*[^;]*?(#[0-9a-f]{3,8}|rgb\([^)]+\))/i);
+                  pushRich('callout', node, {
+                    customFill: mBg ? techAnalysisNormalizeColor(mBg[1]) : '#edf3fb',
+                    customBar: mBd ? techAnalysisNormalizeColor(mBd[1]) : '#1f4e79'
+                  });
+                  return;
+                }
+                if (/^\s*•/.test(txt)) {
+                  const cloneLi = node.cloneNode(true);
+                  const firstBulletSpan = cloneLi.querySelector('span');
+                  if (firstBulletSpan && /^\s*•\s*$/.test(firstBulletSpan.textContent || '')) firstBulletSpan.remove();
+                  pushRich('li', cloneLi);
+                  return;
+                }
+                const mFs = rawSt.match(/font-size\s*:\s*([0-9.]+)/i);
+                const mFw = rawSt.match(/font-weight\s*:\s*([^;]+)/i);
+                if (mFs && parseFloat(mFs[1]) >= 11 && mFw && /bold|[7-9]00/i.test(mFw[1]) && txt.length < 120) {
+                  pushRich('h3', node);
+                  return;
+                }
+              }
+            }
             if (node.childNodes && node.childNodes.length) walk(node);
             else pushRich('p', node);
             return;
@@ -24822,22 +24983,123 @@ function techAnalysisPdfTextToDictamen(text) {
       return blocks;
     }
 
+    async function techAnalysisRenderPagesToJpegList(bestHtml, folio) {
+      if (typeof XMLSerializer === 'undefined' || typeof Image === 'undefined') return null;
+      const spec = techAnalysisGetPageSpec();
+      let stack = null;
+      try {
+        stack = techAnalysisBuildPrintPages(bestHtml, folio);
+        const pages = Array.from(stack.querySelectorAll('.ta-real-page'));
+        if (!pages.length) return null;
+
+        const logoInfo = techAnalysisLogoInfo(640);
+        const imgCache = new Map();
+        const inlineImgSrc = function (imgEl) {
+          const src = String((imgEl && imgEl.getAttribute('src')) || '');
+          if (!src) return;
+          if (/^data:image\//i.test(src)) return;
+          if (imgCache.has(src)) { imgEl.setAttribute('src', imgCache.get(src)); return; }
+          if ((imgEl.id === 'tech-analysis-lh-logo' || /\bta-lh-logo\b|\bta-cover-logo\b/.test(imgEl.className || '')) && logoInfo && logoInfo.dataUrl) {
+            imgCache.set(src, logoInfo.dataUrl);
+            imgEl.setAttribute('src', logoInfo.dataUrl);
+            return;
+          }
+          try {
+            if (imgEl.complete && imgEl.naturalWidth > 0) {
+              const tc = document.createElement('canvas');
+              tc.width = imgEl.naturalWidth;
+              tc.height = imgEl.naturalHeight;
+              tc.getContext('2d').drawImage(imgEl, 0, 0);
+              const durl = tc.toDataURL('image/png');
+              imgCache.set(src, durl);
+              imgEl.setAttribute('src', durl);
+            }
+          } catch (e) {}
+        };
+
+        const rawCss = Array.from(document.querySelectorAll('style'))
+          .map(function (s) { return s.textContent || ''; })
+          .join('\n') + '\n' + techAnalysisPrintStyles();
+        const safeCss = rawCss.replace(/\]\]>/g, '] ]>');
+
+        const W = 1700;
+        const H = Math.round(W * (spec.h / spec.w));
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        const ser = new XMLSerializer();
+        const out = [];
+
+        for (let i = 0; i < pages.length; i++) {
+          const clone = pages[i].cloneNode(true);
+          clone.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+          clone.style.margin = '0';
+          clone.style.boxShadow = 'none';
+          Array.from(clone.querySelectorAll('img')).forEach(inlineImgSrc);
+          const xhtml = ser.serializeToString(clone);
+          const svg =
+            '<svg xmlns="http://www.w3.org/2000/svg" width="' + spec.w + '" height="' + spec.h + '" viewBox="0 0 ' + spec.w + ' ' + spec.h + '">' +
+            '<foreignObject x="0" y="0" width="' + spec.w + '" height="' + spec.h + '">' +
+            '<div xmlns="http://www.w3.org/1999/xhtml" style="width:' + spec.w + 'px;height:' + spec.h + 'px;margin:0;padding:0;background:#ffffff;overflow:hidden;">' +
+            '<style>/*<![CDATA[*/\n' + safeCss + '\n/*]]>*/</style>' +
+            xhtml +
+            '</div></foreignObject></svg>';
+
+          const dataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+          const img = await new Promise(function (resolve, reject) {
+            const im = new Image();
+            im.onload = function () { resolve(im); };
+            im.onerror = function (err) { reject(err || new Error('svg load error')); };
+            im.src = dataUri;
+          });
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, W, H);
+          ctx.drawImage(img, 0, 0, W, H);
+
+          // Validar que la página tenga contenido visible (no en blanco por taint/CSP)
+          const pxData = ctx.getImageData(0, 0, W, H).data;
+          let nonWhite = 0;
+          for (let p = 0; p < pxData.length; p += 1600) {
+            if (pxData[p] < 245 || pxData[p + 1] < 245 || pxData[p + 2] < 245) {
+              nonWhite++;
+              if (nonWhite >= 20) break;
+            }
+          }
+          if (nonWhite < 8) return null;
+          out.push({ jpegDataUrl: canvas.toDataURL('image/jpeg', 0.95), width: W, height: H });
+        }
+        return out.length ? out : null;
+      } catch (e) {
+        return null;
+      } finally {
+        if (stack) { try { stack.remove(); } catch (e) {} }
+      }
+    }
+
     async function generateTechAnalysisPDFBlob() {
-      // MISMO pipeline que cotización / anexo: canvas 1700×2200 → JPEG → MediaBox 612×792.
-      // Sin html2canvas. Sin capturar el editor.
+      // Intenta primero renderizado visual exacto de las páginas (.ta-real-page → SVG/Canvas 1700×2200 → JPEG),
+      // conservando dibujos, diagramas de flujo, barras Gantt y cajas; si falla, cae al dibujante por bloques.
       const folio = (techAnalysisLinkedFolio || (document.getElementById('quote-number') || {}).value || 'SIN-FOLIO').trim();
       const q = techAnalysisFindQuote(folio);
       let clientName = (q && q.client && q.client.name) || '';
       if (!clientName && folio === ((document.getElementById('quote-number') || {}).value || '').trim()) {
         clientName = (document.getElementById('client-name') || {}).value || '';
       }
-      const filename = ('ANALISIS-TEC-' + folio + '-' + (clientName || 'GASO')).replace(/[\/:*?"<>|]+/g, '_').slice(0, 90) + '.pdf';
+      const prefix = (typeof getTechAnalysisDocTypeMeta === 'function' ? getTechAnalysisDocTypeMeta(techAnalysisDocType || 'analisis').prefix : 'ANALISIS-TEC-');
+      const filename = (prefix + folio + '-' + (clientName || 'GASO')).replace(/[\/:*?"<>|]+/g, '_').slice(0, 90) + '.pdf';
 
       const best = techAnalysisSanitizeHtml(techAnalysisBestHtml() || currentTechAnalysisHtml || '');
       if (techAnalysisHtmlSubstance(best) < 8) {
         throw new Error('Sin contenido en el análisis técnico');
       }
       currentTechAnalysisHtml = best;
+
+      const visualPages = await techAnalysisRenderPagesToJpegList(best, folio);
+      if (visualPages && visualPages.length) {
+        return { blob: buildPDFBytesFromJpegPages(visualPages), filename: filename, visual: true };
+      }
+
       const blocks = techAnalysisHtmlToDrawBlocks(best);
       if (!blocks.length) throw new Error('Sin bloques para dibujar en el PDF');
 
@@ -25783,66 +26045,110 @@ function techAnalysisPdfTextToDictamen(text) {
         y -= bh + 12;
       };
 
-      const drawTable = function (rows) {
+      const isDarkBgHex = function (hex) {
+        const m = String(hex || '').match(/^#([0-9a-f]{6})$/i);
+        if (!m) return false;
+        const n = parseInt(m[1], 16);
+        const lum = 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
+        return lum < 148;
+      };
+
+      const drawTable = function (tableBlock) {
+        const rows = Array.isArray(tableBlock) ? tableBlock : (tableBlock && tableBlock.rows);
         if (!rows || !rows.length) return;
+        const noAutoHead = !!(tableBlock && tableBlock.noAutoHead);
         const cols = Math.max.apply(null, rows.map(function (r) { return r.length; }));
-        const colW = CW / cols;
-        const pad = 4;
-        const fs = 7.4;
-        const lh = fs * 1.28;
+        const rawPcts = [];
+        for (let c = 0; c < cols; c++) {
+          let pct = 0;
+          for (let r = 0; r < rows.length && !pct; r++) {
+            pct = (rows[r][c] && rows[r][c].colPct) || 0;
+          }
+          rawPcts.push(pct);
+        }
+        const knownSum = rawPcts.reduce(function (a, b) { return a + (b || 0); }, 0);
+        const unknownCount = rawPcts.filter(function (v) { return !v; }).length;
+        let colWs;
+        if (knownSum > 0) {
+          const fallbackPct = unknownCount ? Math.max(4, (100 - Math.min(96, knownSum)) / unknownCount) : 0;
+          const adj = rawPcts.map(function (v) { return v || fallbackPct; });
+          const tot = adj.reduce(function (a, b) { return a + b; }, 0) || 100;
+          colWs = adj.map(function (v) { return CW * (v / tot); });
+        } else {
+          colWs = Array.from({ length: cols }, function () { return CW / cols; });
+        }
+        const colXs = [M];
+        for (let c = 1; c < cols; c++) colXs.push(colXs[c - 1] + colWs[c - 1]);
+
+        const pad = cols >= 9 ? 2.5 : 4;
+        const fs = cols >= 9 ? 6.4 : 7.4;
+        const lh = fs * 1.25;
+        const useHeadRepeat = !noAutoHead && rows.length > 1;
         const headRow = rows[0];
         const drawHead = function (h) {
-          let hx = M;
           for (let c = 0; c < cols; c++) {
             const cell = headRow[c] || {};
-            pdf.rect(hx, y - h, colW, h, { fill: '#1f2d4a' });
-            pdf.paragraph(String(cell.text || ''), hx + pad, y - pad - fs, colW - pad * 2, { size: fs, bold: true, color: '#ffffff', lineHeight: lh });
-            hx += colW;
+            const cw = colWs[c], cx = colXs[c];
+            const hFill = cell.bg || '#1f2d4a';
+            const hTxt = (cell.runs && cell.runs[0] && cell.runs[0].color && !isDarkBgHex(hFill)) ? cell.runs[0].color : '#ffffff';
+            pdf.rect(cx, y - h, cw, h, { fill: hFill, stroke: hFill, lineWidth: 0.5 });
+            pdf.paragraph(String(cell.text || ''), cx + pad, y - pad - fs, cw - pad * 2, { size: fs, bold: true, color: hTxt, lineHeight: lh });
           }
           y -= h;
         };
         rows.forEach(function (row, ri) {
-          const isHead = ri === 0;
+          const isHead = useHeadRepeat && ri === 0;
           let maxH = fs;
+          let hasSig = false;
           for (let c = 0; c < cols; c++) {
             const cell = row[c] || {};
-            const h = pdf.paragraphsHeight(String(cell.text || ''), colW - pad * 2, { size: fs, bold: isHead });
+            const cw = colWs[c];
+            if (cell.sigLine) hasSig = true;
+            const h = pdf.paragraphsHeight(String(cell.text || ''), Math.max(8, cw - pad * 2), { size: fs, bold: isHead });
             if (h > maxH) maxH = h;
           }
-          const rowH = maxH + pad * 2;
+          const rowH = Math.max(hasSig ? 42 : 0, maxH + pad * 2);
           if (y - rowH < BOTTOM) {
             newPage();
-            if (!isHead) {
+            if (useHeadRepeat && !isHead) {
               let headH = fs;
               for (let c = 0; c < cols; c++) {
                 const cell = headRow[c] || {};
-                const h = pdf.paragraphsHeight(String(cell.text || ''), colW - pad * 2, { size: fs, bold: true });
+                const h = pdf.paragraphsHeight(String(cell.text || ''), Math.max(8, colWs[c] - pad * 2), { size: fs, bold: true });
                 if (h > headH) headH = h;
               }
               drawHead(headH + pad * 2);
             }
           }
-          let x = M;
           for (let c = 0; c < cols; c++) {
             const cell = row[c] || {};
+            const cw = colWs[c], cx = colXs[c];
             const txt = String(cell.text || '');
-            const badge = !isHead && cell.bg && txt.length > 0 && txt.length <= 30 && pdf.widthOf(txt, 7, true) < colW - 10;
-            if (isHead) pdf.rect(x, y - rowH, colW, rowH, { fill: '#1f2d4a' });
-            else if (!badge && ri % 2 === 0) pdf.rect(x, y - rowH, colW, rowH, { fill: '#f8fafc' });
-            pdf.rect(x, y - rowH, colW, rowH, { stroke: isHead ? '#1f2d4a' : '#e2e8f0', lineWidth: 0.5 });
-            if (badge) {
-              const pillH = Math.min(rowH - 6, 15);
-              const py = y - rowH + (rowH - pillH) / 2;
-              pdf.roundRect(x + 3, py, colW - 6, pillH, 3, { fill: cell.bg });
-              const tcol = (cell.runs && cell.runs[0] && cell.runs[0].color) || '#0f172a';
-              const tw = pdf.widthOf(txt, 7, true);
-              pdf.text(txt, x + colW / 2 - tw / 2, py + pillH / 2 - 2.4, { size: 7, bold: true, color: tcol });
-            } else {
-              const color = isHead ? '#ffffff' : ((cell.runs && cell.runs[0] && cell.runs[0].color) || '#0f172a');
-              const bold = isHead || !!(cell.runs && cell.runs.some(function (r) { return r.bold; }));
-              pdf.paragraph(txt, x + pad, y - pad - fs, colW - pad * 2, { size: fs, bold: bold, color: color, lineHeight: lh });
+            const cellFill = isHead ? (cell.bg || '#1f2d4a') : (cell.bg || (ri % 2 === 1 && rows.length > 2 ? '#f8fafc' : null));
+            if (cell.borderNone) {
+              if (txt) {
+                const tcol = (cell.runs && cell.runs[0] && cell.runs[0].color) || '#475569';
+                pdf.paragraph(txt, cx + 1, y - rowH / 2 - fs / 2 + 2, Math.max(6, cw - 2), { size: fs + 2, bold: true, color: tcol, lineHeight: lh });
+              }
+              continue;
             }
-            x += colW;
+            if (cell.rounded && cellFill) {
+              pdf.roundRect(cx + 1.5, y - rowH + 1.5, Math.max(4, cw - 3), Math.max(8, rowH - 3), 4, { fill: cellFill, stroke: '#cbd5e1', lineWidth: 0.4 });
+            } else {
+              if (cellFill) pdf.rect(cx, y - rowH, cw, rowH, { fill: cellFill });
+              pdf.rect(cx, y - rowH, cw, rowH, { stroke: isHead ? cellFill : '#cbd5e1', lineWidth: 0.45 });
+            }
+            if (cell.sigLine) {
+              pdf.line(cx + 14, y - rowH + 18, cx + cw - 14, y - rowH + 18, { color: '#94a3b8', lineWidth: 0.7 });
+              if (txt) pdf.paragraph(txt, cx + pad, y - rowH + 12, Math.max(8, cw - pad * 2), { size: 7.2, color: '#595959', lineHeight: 9 });
+            } else if (txt) {
+              const rawRunCol = (cell.runs && cell.runs[0] && cell.runs[0].color) || '#0f172a';
+              const color = isHead
+                ? (cell.bg && !isDarkBgHex(cell.bg) ? rawRunCol : '#ffffff')
+                : (cell.bg && isDarkBgHex(cell.bg) ? '#ffffff' : rawRunCol);
+              const bold = isHead || !!(cell.runs && cell.runs.some(function (r) { return r.bold; }));
+              pdf.paragraph(txt, cx + pad, y - pad - fs, Math.max(8, cw - pad * 2), { size: fs, bold: bold, color: color, lineHeight: lh });
+            }
           }
           y -= rowH;
         });
@@ -25864,7 +26170,19 @@ function techAnalysisPdfTextToDictamen(text) {
         }
         if (kind === 'pageBreak') { newPage(); return; }
         if (kind === 'kpi') { drawKpi(b.rows); return; }
-        if (kind === 'table') { drawTable(b.rows); return; }
+        if (kind === 'table') { drawTable(b); return; }
+        if (kind === 'ruledLines') {
+          const cnt = Math.max(1, Math.min(10, b.count || 4));
+          const stepH = 18;
+          const boxH = cnt * stepH + 10;
+          ensure(boxH + 8);
+          pdf.rect(M, y - boxH, CW, boxH, { stroke: '#cbd3dd', lineWidth: 0.6 });
+          for (let li = 1; li <= cnt; li++) {
+            pdf.line(M + 8, y - 5 - li * stepH, pdf.W - M - 8, y - 5 - li * stepH, { color: '#e2e7ed', lineWidth: 0.5 });
+          }
+          y -= boxH + 10;
+          return;
+        }
         if (kind === 'hr') { ensure(10); pdf.line(M, y, pdf.W - M, y, { color: '#cbd5e1' }); y -= 10; return; }
         if (kind === 'image') {
           try {
@@ -25914,8 +26232,10 @@ function techAnalysisPdfTextToDictamen(text) {
         if (kind === 'callout') {
           const h = pdf.paragraphsHeight(text, CW - 24, { size: 9 }) + 14;
           ensure(h + 8);
-          pdf.rect(M, y - h, CW, h, { fill: b.warn ? '#fdf7e8' : '#edf3fb' });
-          pdf.rect(M, y - h, 4, h, { fill: b.warn ? '#e0a23c' : '#2a5c9a' });
+          const fillCol = b.customFill || (b.warn ? '#fdf7e8' : '#edf3fb');
+          const barCol = b.customBar || (b.warn ? '#e0a23c' : '#2a5c9a');
+          pdf.rect(M, y - h, CW, h, { fill: fillCol });
+          pdf.rect(M, y - h, 4, h, { fill: barCol });
           pdf.paragraph(text, M + 12, y - 11, CW - 24, { size: 9, color: '#0f172a', lineHeight: 12 });
           y -= h + 10;
           return;
@@ -26067,9 +26387,10 @@ function techAnalysisPdfTextToDictamen(text) {
     }
 
     async function exportTechAnalysisPDFImage() {
-      const btn = document.getElementById('btn-tech-analysis-pdf');
+      const btn = document.getElementById('btn-tech-analysis-pdf-img') || document.getElementById('btn-tech-analysis-pdf');
+      const prevLabel = btn ? btn.textContent : '🖼️ PDF Canvas';
       try {
-        if (btn) { btn.disabled = true; btn.textContent = '⏳ PDF...'; }
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Canvas...'; }
         const best = techAnalysisBestHtml();
         if (techAnalysisHtmlSubstance(best) < 8) {
           showToast('No hay contenido para exportar. Pega o escribe el análisis primero.');
@@ -26085,12 +26406,12 @@ function techAnalysisPdfTextToDictamen(text) {
         a.href = url; a.download = res.filename;
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 6000);
-        showToast('✅ PDF análisis (canvas como anexo) · ' + res.filename);
+        showToast((res.visual ? '✅ PDF Canvas visual exacto · ' : '✅ PDF análisis · ') + res.filename, 'success');
       } catch (err) {
         console.error(err);
         showToast('Error al generar análisis técnico: ' + (err && err.message ? err.message : err));
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '📥 Exportar PDF'; }
+        if (btn) { btn.disabled = false; btn.textContent = prevLabel || '🖼️ PDF Canvas'; }
       }
     }
 
