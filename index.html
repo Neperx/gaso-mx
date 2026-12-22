@@ -11481,12 +11481,14 @@ ${JSON.stringify(list)}`;
       if (idx === "" || idx === null) return;
       const cli = crmClients[idx];
       if (cli) {
-        document.getElementById('client-name').value = cli.name;
-        document.getElementById('client-rfc').value = cli.rfc;
-        document.getElementById('client-contact').value = cli.contact;
-        document.getElementById('client-phone').value = cli.phone;
-        document.getElementById('client-email').value = cli.email;
-        document.getElementById('client-address').value = cli.address;
+        document.getElementById('client-name').value = cli.name || '';
+        document.getElementById('client-rfc').value = cli.rfc || '';
+        document.getElementById('client-contact').value = cli.contact || '';
+        document.getElementById('client-phone').value = cli.phone || '';
+        document.getElementById('client-email').value = cli.email || '';
+        document.getElementById('client-address').value = cli.address || '';
+        const sel = document.getElementById('select-crm-client');
+        if (sel) sel.value = String(idx);
         setClientType(cli.type || 'moral');
         setClientFiscal(cli);
         updateQRStamp();
@@ -13742,10 +13744,53 @@ function updateDashboardKPIs() { renderDashboard(); }
         sel.innerHTML = '<option value="">— Selecciona —</option>' + list.map(([c, n]) => '<option value="' + c + '">' + c + ' - ' + n + '</option>').join('');
       });
     }
+    function _normClientKey(str) {
+      return String(str || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+    }
+    function findCRMClientMatch(clientObj) {
+      const list = Array.isArray(crmClients) ? crmClients : [];
+      if (!clientObj || typeof clientObj !== 'object' || !list.length) return { idx: -1, client: null };
+      const rfc = String(clientObj.rfc || '').trim().toUpperCase();
+      const isSpecificRfc = rfc && !/^(XAXX|XEXX)010101000$/.test(rfc);
+      if (isSpecificRfc) {
+        const byRfc = list.findIndex(c => String(c && c.rfc || '').trim().toUpperCase() === rfc);
+        if (byRfc >= 0) return { idx: byRfc, client: list[byRfc] };
+      }
+      const nameKey = _normClientKey(clientObj.name);
+      if (nameKey) {
+        const byName = list.findIndex(c => _normClientKey(c && c.name) === nameKey);
+        if (byName >= 0) return { idx: byName, client: list[byName] };
+      }
+      return { idx: -1, client: null };
+    }
+    function enrichClientFromCRM(clientObj) {
+      const base = normalizeClientRecord(Object.assign({}, clientObj || {}));
+      const match = findCRMClientMatch(base);
+      if (match.client) {
+        const crm = normalizeClientRecord(Object.assign({}, match.client));
+        const fill = (k) => { if (!String(base[k] || '').trim() && String(crm[k] || '').trim()) base[k] = crm[k]; };
+        ['rfc', 'contact', 'phone', 'email', 'cpFiscal', 'regimen', 'usoCfdi', 'type'].forEach(fill);
+        const baseAddr = String(base.address || '').trim();
+        const crmAddr = String(crm.address || '').trim();
+        if (crmAddr && (!baseAddr || (/^\d{5}$/.test(baseAddr) && crmAddr.length > baseAddr.length))) {
+          base.address = crmAddr;
+        }
+      }
+      if (!String(base.cpFiscal || '').trim() && base.address) {
+        const mZip = String(base.address).match(/\b(\d{5})\b/);
+        if (mZip) base.cpFiscal = mZip[1];
+      }
+      return { client: base, crmIdx: match.idx };
+    }
     function setClientFiscal(cli) {
       cli = cli || {};
       const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v || ''; };
-      set('client-cp-fiscal', cli.cpFiscal); set('client-regimen', cli.regimen); set('client-uso-cfdi', cli.usoCfdi);
+      let cp = String(cli.cpFiscal || '').trim();
+      if (!cp && cli.address) {
+        const mZip = String(cli.address).match(/\b(\d{5})\b/);
+        if (mZip) cp = mZip[1];
+      }
+      set('client-cp-fiscal', cp); set('client-regimen', cli.regimen); set('client-uso-cfdi', cli.usoCfdi);
     }
 
     function buildInvoiceData(q) {
@@ -13768,7 +13813,7 @@ function updateDashboardKPIs() { renderDashboard(); }
       });
       const subtotal = T.subtotal, descuento = T.discountAmount, iva = T.iva, retIsr = T.retIsr, retIva = T.retIva, total = T.grand;
 
-      const c = q.client || {}, rfc = String(c.rfc || '').trim().toUpperCase(), cp = String(c.cpFiscal || '').trim();
+      const c = enrichClientFromCRM(q.client || {}).client, rfc = String(c.rfc || '').trim().toUpperCase(), cp = String(c.cpFiscal || '').trim();
       const warnings = [];
       if (!withInvoice) warnings.push('Esta cotización está en modo "Sin factura": confirma que sí se va a facturar.');
       if (!rfc) warnings.push('Falta el RFC del cliente.');
@@ -14745,18 +14790,22 @@ function updateDashboardKPIs() { renderDashboard(); }
       if (q.validityDays) document.getElementById('quote-validity-days').value = q.validityDays;
       if (q.status) document.getElementById('quote-status').value = q.status;
 
+      let enrichedClient = q.client || null;
       if (q.client) {
-        const nc = normalizeClientRecord(Object.assign({}, q.client));
-        document.getElementById('client-name').value = nc.name || '';
-        document.getElementById('client-rfc').value = nc.rfc || '';
-        document.getElementById('client-contact').value = nc.contact || '';
-        document.getElementById('client-phone').value = nc.phone || '';
-        document.getElementById('client-email').value = nc.email || '';
-        document.getElementById('client-address').value = nc.address || '';
+        const res = enrichClientFromCRM(q.client);
+        enrichedClient = res.client;
+        document.getElementById('client-name').value = enrichedClient.name || '';
+        document.getElementById('client-rfc').value = enrichedClient.rfc || '';
+        document.getElementById('client-contact').value = enrichedClient.contact || '';
+        document.getElementById('client-phone').value = enrichedClient.phone || '';
+        document.getElementById('client-email').value = enrichedClient.email || '';
+        document.getElementById('client-address').value = enrichedClient.address || '';
+        const selCrm = document.getElementById('select-crm-client');
+        if (selCrm) selCrm.value = res.crmIdx >= 0 ? String(res.crmIdx) : '';
       }
-      setClientType(q.clientType || 'fisica');
+      setClientType(q.clientType || (enrichedClient && enrichedClient.type) || 'fisica');
       restoreQuoteTerms(q);
-      setClientFiscal(q.client);
+      setClientFiscal(enrichedClient || q.client);
 
       if (q.currency) {
         const code = q.currency === 'USD' ? 'USD' : 'MXN';
@@ -18637,7 +18686,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       _fapiStampSource = q;
 
       const d = typeof buildInvoiceData === "function" ? buildInvoiceData(q) : null;
-      const c = q.client || {};
+      const c = typeof enrichClientFromCRM === "function" ? enrichClientFromCRM(q.client || {}).client : (q.client || {});
       const setV = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ""; };
       setV("fapi-rec-name", c.name || "");
       setV("fapi-rec-rfc", (c.rfc || "").toUpperCase());

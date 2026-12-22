@@ -271,13 +271,18 @@ export async function onRequestPost(context) {
     const rawItems = Array.isArray(body.items) ? body.items : [];
 
     const rfc = String(rec.rfc || "").trim().toUpperCase();
-    const isPublicGeneral = rfc === "XAXX010101000";
-    const legalName = isPublicGeneral
-      ? "PUBLICO EN GENERAL"
-      : String(rec.name || rec.legal_name || "").trim().toUpperCase();
+    const rawName = String(rec.name || rec.legal_name || "").trim().toUpperCase();
+    const isGenericRfc = rfc === "XAXX010101000";
+    const normalizedNoAccent = rawName.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
+    const isPublicGeneral = isGenericRfc && (
+      !rawName ||
+      normalizedNoAccent === "PUBLICO EN GENERAL" ||
+      normalizedNoAccent.includes("VENTA AL PUBLICO EN GENERAL")
+    );
+    const legalName = isPublicGeneral ? "PUBLICO EN GENERAL" : rawName;
     const zip = String(rec.cp || rec.zip || "").trim();
-    const taxSystem = isPublicGeneral ? "616" : String(rec.regimen || rec.tax_system || "").trim();
-    const useCfdi = isPublicGeneral ? "S01" : String(rec.usoCfdi || rec.use || "G03").trim().toUpperCase();
+    const taxSystem = isGenericRfc ? "616" : String(rec.regimen || rec.tax_system || "").trim();
+    const useCfdi = isGenericRfc ? "S01" : String(rec.usoCfdi || rec.use || "G03").trim().toUpperCase();
     const email = String(rec.email || "").trim();
 
     if (!legalName) return resp(400, { ok: false, message: "Falta la Razón Social o Nombre del receptor." });
@@ -294,7 +299,9 @@ export async function onRequestPost(context) {
       return resp(400, { ok: false, message: "Agrega al menos una partida con cantidad y precio mayor a 0." });
     }
 
-    const paymentMethod = String(comp.payment_method || "PUE").trim().toUpperCase() === "PPD" ? "PPD" : "PUE";
+    const paymentMethod = isPublicGeneral
+      ? "PUE"
+      : (String(comp.payment_method || "PUE").trim().toUpperCase() === "PPD" ? "PPD" : "PUE");
     const paymentForm = paymentMethod === "PPD"
       ? "99"
       : (String(comp.payment_form || "03").trim() || "03");
@@ -302,9 +309,9 @@ export async function onRequestPost(context) {
     const exchangeRate = Number(comp.exchange_rate) || 0;
     const taxRatePct = comp.tax_rate != null ? Number(comp.tax_rate) : 16;
     const discountPct = Math.max(0, Math.min(99, Number(comp.discount_pct) || 0));
-    const applyResicoRet = !!comp.apply_resico_ret && !isPublicGeneral;
+    const applyResicoRet = !!comp.apply_resico_ret && !isGenericRfc;
     const resicoPct = Number(comp.resico_pct) || 1.25;
-    const applyRetIva = !!comp.apply_ret_iva && !isPublicGeneral;
+    const applyRetIva = !!comp.apply_ret_iva && !isGenericRfc;
     const retIvaPct = Number(comp.ret_iva_pct) || 10.6667;
 
     const items = [];
@@ -375,6 +382,21 @@ export async function onRequestPost(context) {
       payment_method: paymentMethod,
       currency
     };
+    if (isPublicGeneral) {
+      const mxParts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Mexico_City",
+        year: "numeric",
+        month: "2-digit"
+      }).formatToParts(new Date());
+      const mxYear = Number((mxParts.find(p => p.type === "year") || {}).value) || new Date().getUTCFullYear();
+      const mxMonth = (mxParts.find(p => p.type === "month") || {}).value || String(new Date().getUTCMonth() + 1).padStart(2, "0");
+      const gIn = comp.global && typeof comp.global === "object" ? comp.global : {};
+      invoicePayload.global = {
+        periodicity: String(gIn.periodicity || "day").trim() || "day",
+        months: String(gIn.months || mxMonth).trim().padStart(2, "0"),
+        year: Number(gIn.year) || mxYear
+      };
+    }
     if (currency === "USD" && exchangeRate > 0) {
       invoicePayload.exchange = exchangeRate;
     }
