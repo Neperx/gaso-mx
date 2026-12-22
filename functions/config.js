@@ -1,6 +1,7 @@
 import session from "../lib/session.js";
 import * as settings from "../lib/settings.js";
 import * as llm from "../lib/llm.js";
+import { testFacturapiConnection } from "./facturapi.js";
 
 const { requireAuth } = session;
 
@@ -93,6 +94,11 @@ async function testTecno(env) {
   } catch (e) {
     return chk("Tecnosinergia", false, e.name === "AbortError" ? "Tiempo de espera agotado" : e.message, "Verifica conectividad.");
   }
+}
+
+async function testFacturapi(env) {
+  const r = await testFacturapiConnection(env);
+  return chk("Facturapi (CFDI 4.0)", r.ok, r.detail, r.fix);
 }
 
 async function testDb(env) {
@@ -215,6 +221,7 @@ async function handle(context) {
       gemini: () => testGemini(env),
       anthropic: () => testAnthropic(env),
       tecno: () => testTecno(env),
+      facturapi: () => testFacturapi(env),
       db: () => testDb(env),
       catalogs: () => testCatalogs(env)
     };
@@ -225,6 +232,7 @@ async function handle(context) {
         chk("Sesión y login en servidor", true, "Funcionando (sesión de " + s.u + ")."),
         provider === "anthropic" ? await testAnthropic(env) : await testGemini(env),
         await testTecno(env),
+        await testFacturapi(env),
         await testDb(env),
         await testCatalogs(env)
       ];
