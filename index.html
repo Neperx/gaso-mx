@@ -3649,58 +3649,37 @@
     }
     .hub-subnav.visible { display: flex; }
 
-    /* ====== Fase 2: Sidebar Lateral Desktop (4 Bloques) + Sub-pestañas CxC ====== */
-    .gaso-sidebar { display: none; }
-    #btn-gaso-sb-toggle { display: none; }
+    /* ====== Navegación Superior Agrupada Desktop (4 Bloques Limpios, 100% Ancho) ====== */
+    .gaso-top-nav { display: none; }
     @media (min-width: 901px) {
-      body.app-authenticated #btn-gaso-sb-toggle {
-        display: inline-flex; align-items: center; justify-content: center;
-        width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.35);
-        background: rgba(15,23,42,0.45); color: #e2e8f0; cursor: pointer; font-size: 1rem;
-      }
-      body.app-authenticated #btn-gaso-sb-toggle:hover { background: rgba(56,189,248,0.2); border-color: #38bdf8; }
       body.app-authenticated .top-bar .nav-tabs { display: none !important; }
-      body.app-authenticated .hub-subnav { display: none !important; }
-      body.app-authenticated .gaso-sidebar {
-        display: flex; flex-direction: column; position: fixed; left: 0; top: 56px; bottom: 0; width: 224px;
-        background: #0f172a; border-right: 1px solid #1e293b; color: #cbd5e1; z-index: 95;
-        overflow-y: auto; padding: 0.75rem 0.6rem 1.25rem; gap: 0.9rem; transition: width 0.2s ease;
-      }
-      body.app-authenticated main.app-container {
-        margin-left: 224px; max-width: calc(100% - 224px); transition: margin-left 0.2s ease, max-width 0.2s ease;
-      }
-      body.app-authenticated.gaso-sb-collapsed .gaso-sidebar { width: 64px; padding: 0.75rem 0.35rem; }
-      body.app-authenticated.gaso-sb-collapsed .gaso-sb-group-title,
-      body.app-authenticated.gaso-sb-collapsed .gaso-sb-label,
-      body.app-authenticated.gaso-sb-collapsed .gaso-sb-badge { display: none !important; }
-      body.app-authenticated.gaso-sb-collapsed .gaso-sb-item { justify-content: center; padding: 0.55rem 0.3rem; }
-      body.app-authenticated.gaso-sb-collapsed main.app-container {
-        margin-left: 64px; max-width: calc(100% - 64px);
+      body.app-authenticated .gaso-top-nav {
+        display: flex; align-items: center; gap: 0.35rem; flex: 0 1 auto;
       }
     }
-    @media print {
-      .gaso-sidebar, #btn-gaso-sb-toggle { display: none !important; }
-      body.app-authenticated main.app-container { margin-left: 0 !important; max-width: 100% !important; }
+    @media (max-width: 900px), print {
+      .gaso-top-nav { display: none !important; }
     }
-    .gaso-sb-group { display: flex; flex-direction: column; gap: 0.2rem; }
-    .gaso-sb-group-title {
-      font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
-      color: #64748b; padding: 0.15rem 0.65rem 0.25rem;
+    .gaso-tnav-btn {
+      display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.42rem 0.78rem;
+      border-radius: 8px; border: 1px solid transparent; background: transparent;
+      color: #cbd5e1; font-size: 0.83rem; font-weight: 700; cursor: pointer;
+      white-space: nowrap; transition: all 0.15s ease;
     }
-    .gaso-sb-item {
-      display: flex; align-items: center; gap: 0.55rem; width: 100%; border: 1px solid transparent;
-      background: transparent; color: #cbd5e1; border-radius: 8px; padding: 0.5rem 0.65rem;
-      font-size: 0.81rem; font-weight: 700; cursor: pointer; text-align: left; transition: all 0.15s;
+    .gaso-tnav-btn:hover { background: rgba(255,255,255,0.09); color: #ffffff; }
+    .gaso-tnav-btn.active {
+      background: rgba(56,189,248,0.18); color: #ffffff; border-color: rgba(56,189,248,0.48);
     }
-    .gaso-sb-item:hover { background: rgba(255,255,255,0.07); color: #ffffff; }
-    .gaso-sb-item.active { background: rgba(56,189,248,0.16); color: #ffffff; border-color: rgba(56,189,248,0.45); }
-    .gaso-sb-icon { font-size: 0.95rem; line-height: 1; flex-shrink: 0; }
-    .gaso-sb-label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .gaso-sb-badge {
-      font-size: 0.68rem; font-weight: 800; padding: 0.08rem 0.42rem; border-radius: 999px;
-      background: rgba(148,163,184,0.22); color: #e2e8f0; font-variant-numeric: tabular-nums;
+    .gaso-tnav-caret { font-size: 0.7rem; opacity: 0.78; margin-left: 0.05rem; }
+    .gaso-tnav-dd .gaso-dd-list { left: 0; right: auto; min-width: 235px; }
+    .gaso-tnav-item { justify-content: space-between !important; }
+    .gaso-tnav-item.active { background: #eff6ff !important; color: #0369a1 !important; }
+    .gaso-tnav-item-left { display: inline-flex; align-items: center; gap: 0.5rem; }
+    .gaso-tnav-badge {
+      font-size: 0.7rem; font-weight: 800; padding: 0.08rem 0.45rem; border-radius: 999px;
+      background: #e2e8f0; color: #334155; font-variant-numeric: tabular-nums;
     }
-    .gaso-sb-item.active .gaso-sb-badge { background: #0284c7; color: #ffffff; }
+    .gaso-tnav-item.active .gaso-tnav-badge { background: #0284c7; color: #ffffff; }
 
     .prj-subtabs-bar {
       display: flex; gap: 0.4rem; flex-wrap: wrap; padding: 0.45rem; margin-bottom: 0.9rem;
@@ -5303,9 +5282,72 @@
   <header class="top-bar no-print">
     <div class="top-bar-inner">
       <div class="brand-section" style="gap:0.65rem;">
-        <button type="button" id="btn-gaso-sb-toggle" onclick="toggleGasoSidebar()" title="Colapsar / expandir menú lateral" aria-label="Menú lateral">☰</button>
         <img src="logo.png" alt="GASO INGENIERÍA" class="nav-logo-img">
       </div>
+
+      <!-- Navegación Superior Agrupada Desktop (4 Grupos Limpios) -->
+      <nav id="gaso-top-nav" class="gaso-top-nav no-print" aria-label="Navegación principal GASO">
+        <button type="button" class="gaso-tnav-btn active" id="tnav-btn-cotizador" data-tnav-tab="cotizador" onclick="closeAllGasoDropdowns(); switchTab('cotizador')">
+          <span>📄</span><span>Cotizador</span>
+        </button>
+
+        <div class="gaso-dd gaso-tnav-dd" id="tnav-dd-comercial" data-tnav-group="comercial">
+          <button type="button" class="gaso-tnav-btn" id="tnav-grp-comercial" onclick="toggleGasoDropdown('tnav-dd-comercial', event)">
+            <span>💼</span><span>Comercial</span><span class="gaso-tnav-caret">▾</span>
+          </button>
+          <div class="gaso-dd-list">
+            <button type="button" class="gaso-tnav-item" data-tnav-tab="crm" onclick="closeAllGasoDropdowns(); switchTab('crm')">
+              <span class="gaso-tnav-item-left"><span>👥</span><span>Clientes (CRM)</span></span>
+              <span class="gaso-tnav-badge" id="tnav-cnt-crm">0</span>
+            </button>
+            <button type="button" class="gaso-tnav-item" data-tnav-tab="stores" onclick="closeAllGasoDropdowns(); switchTab('stores')">
+              <span class="gaso-tnav-item-left"><span>🛒</span><span>Tiendas &amp; Catálogos</span></span>
+            </button>
+            <button type="button" class="gaso-tnav-item" data-tnav-tab="portafolio" onclick="closeAllGasoDropdowns(); switchTab('portafolio')">
+              <span class="gaso-tnav-item-left"><span>🖥️</span><span>Portafolio &amp; Demos</span></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="gaso-dd gaso-tnav-dd" id="tnav-dd-finanzas" data-tnav-group="finanzas">
+          <button type="button" class="gaso-tnav-btn" id="tnav-grp-finanzas" onclick="toggleGasoDropdown('tnav-dd-finanzas', event)">
+            <span>💰</span><span>Finanzas</span><span class="gaso-tnav-caret">▾</span>
+          </button>
+          <div class="gaso-dd-list">
+            <button type="button" class="gaso-tnav-item" data-tnav-tab="dashboard" onclick="closeAllGasoDropdowns(); switchTab('dashboard')">
+              <span class="gaso-tnav-item-left"><span>📈</span><span>Dashboard</span></span>
+            </button>
+            <button type="button" class="gaso-tnav-item" data-tnav-tab="projects" onclick="closeAllGasoDropdowns(); switchTab('projects')">
+              <span class="gaso-tnav-item-left"><span>💰</span><span>Cuentas por Cobrar</span></span>
+              <span class="gaso-tnav-badge" id="tnav-cnt-projects">0</span>
+            </button>
+            <button type="button" class="gaso-tnav-item" data-tnav-tab="payables" onclick="closeAllGasoDropdowns(); switchTab('payables')">
+              <span class="gaso-tnav-item-left"><span>💸</span><span>Cuentas por Pagar</span></span>
+              <span class="gaso-tnav-badge" id="tnav-cnt-payables">0</span>
+            </button>
+            <button type="button" class="gaso-tnav-item" data-tnav-tab="treasury" onclick="closeAllGasoDropdowns(); switchTab('treasury')">
+              <span class="gaso-tnav-item-left"><span>💵</span><span>Flujo &amp; Tesorería</span></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="gaso-dd gaso-tnav-dd" id="tnav-dd-sistema" data-tnav-group="sistema">
+          <button type="button" class="gaso-tnav-btn" id="tnav-grp-sistema" onclick="toggleGasoDropdown('tnav-dd-sistema', event)">
+            <span>🔐</span><span>Sistema</span><span class="gaso-tnav-caret">▾</span>
+          </button>
+          <div class="gaso-dd-list">
+            <button type="button" class="gaso-tnav-item" data-tnav-tab="vault" onclick="closeAllGasoDropdowns(); switchTab('vault')">
+              <span class="gaso-tnav-item-left"><span>🔐</span><span>Caja Fuerte</span></span>
+            </button>
+            <button type="button" class="gaso-tnav-item" data-tnav-tab="users" onclick="closeAllGasoDropdowns(); switchTab('users')">
+              <span class="gaso-tnav-item-left"><span>🛡️</span><span>Usuarios &amp; Roles</span></span>
+            </button>
+            <button type="button" class="gaso-tnav-item" data-tnav-tab="config" onclick="closeAllGasoDropdowns(); switchTab('config')">
+              <span class="gaso-tnav-item-left"><span>⚙️</span><span>Configuración &amp; APIs</span></span>
+            </button>
+          </div>
+        </div>
+      </nav>
 
       <!-- Navigation Tabs -->
       <div class="nav-tabs">
@@ -5395,32 +5437,7 @@
     <span>✨ Asistente IA</span>
   </button>
 
-  <!-- Sidebar Lateral Desktop (4 Bloques Ordenados) -->
-  <aside id="gaso-sidebar" class="gaso-sidebar no-print" aria-label="Navegación principal GASO">
-    <div class="gaso-sb-group" data-sb-group="comercial">
-      <div class="gaso-sb-group-title">Comercial</div>
-      <button type="button" class="gaso-sb-item active" data-sb-tab="cotizador" onclick="switchTab('cotizador')" title="Cotizador"><span class="gaso-sb-icon">📄</span><span class="gaso-sb-label">Cotizador</span></button>
-      <button type="button" class="gaso-sb-item" data-sb-tab="crm" onclick="switchTab('crm')" title="Clientes (CRM)"><span class="gaso-sb-icon">👥</span><span class="gaso-sb-label">Clientes (CRM)</span><span class="gaso-sb-badge" id="sb-cnt-crm">0</span></button>
-      <button type="button" class="gaso-sb-item" data-sb-tab="stores" onclick="switchTab('stores')" title="Tiendas y Catálogos"><span class="gaso-sb-icon">🛒</span><span class="gaso-sb-label">Tiendas &amp; Catálogos</span></button>
-      <button type="button" class="gaso-sb-item" data-sb-tab="portafolio" onclick="switchTab('portafolio')" title="Portafolio y Demos"><span class="gaso-sb-icon">🖥️</span><span class="gaso-sb-label">Portafolio &amp; Demos</span></button>
-    </div>
-    <div class="gaso-sb-group" data-sb-group="finanzas">
-      <div class="gaso-sb-group-title">Finanzas &amp; Control</div>
-      <button type="button" class="gaso-sb-item" data-sb-tab="dashboard" onclick="switchTab('dashboard')" title="Dashboard"><span class="gaso-sb-icon">📈</span><span class="gaso-sb-label">Dashboard</span></button>
-      <button type="button" class="gaso-sb-item" data-sb-tab="projects" onclick="switchTab('projects')" title="Cuentas por Cobrar"><span class="gaso-sb-icon">💰</span><span class="gaso-sb-label">Cuentas x Cobrar</span><span class="gaso-sb-badge" id="sb-cnt-projects">0</span></button>
-      <button type="button" class="gaso-sb-item" data-sb-tab="payables" onclick="switchTab('payables')" title="Cuentas por Pagar"><span class="gaso-sb-icon">💸</span><span class="gaso-sb-label">Cuentas x Pagar</span><span class="gaso-sb-badge" id="sb-cnt-payables">0</span></button>
-      <button type="button" class="gaso-sb-item" data-sb-tab="treasury" onclick="switchTab('treasury')" title="Flujo y Tesorería"><span class="gaso-sb-icon">💵</span><span class="gaso-sb-label">Flujo &amp; Tesorería</span></button>
-    </div>
-    <div class="gaso-sb-group" data-sb-group="seguridad">
-      <div class="gaso-sb-group-title">Seguridad</div>
-      <button type="button" class="gaso-sb-item" data-sb-tab="vault" onclick="switchTab('vault')" title="Caja Fuerte"><span class="gaso-sb-icon">🔐</span><span class="gaso-sb-label">Caja Fuerte</span></button>
-    </div>
-    <div class="gaso-sb-group" data-sb-group="sistema">
-      <div class="gaso-sb-group-title">Sistema</div>
-      <button type="button" class="gaso-sb-item" data-sb-tab="users" onclick="switchTab('users')" title="Usuarios y Roles"><span class="gaso-sb-icon">🛡️</span><span class="gaso-sb-label">Usuarios &amp; Roles</span></button>
-      <button type="button" class="gaso-sb-item" data-sb-tab="config" onclick="switchTab('config')" title="Configuración"><span class="gaso-sb-icon">⚙️</span><span class="gaso-sb-label">Configuración</span></button>
-    </div>
-  </aside>
+
 
   <main class="app-container">
 
@@ -9551,13 +9568,7 @@ CLABE: 722969010514249300</textarea>
       if (typeof updateSidebarState === 'function') updateSidebarState(tabName);
     }
 
-    function toggleGasoSidebar() {
-      const collapsed = document.body.classList.toggle('gaso-sb-collapsed');
-      try { safeStorage.setItem('gaso_sb_collapsed', collapsed ? '1' : '0'); } catch (e) {}
-    }
-    try {
-      if (safeStorage.getItem('gaso_sb_collapsed') === '1') document.body.classList.add('gaso-sb-collapsed');
-    } catch (e) {}
+    function toggleGasoSidebar() {}
 
     function setProjectDetailSubtab(key) {
       const target = key || 'items';
@@ -9570,8 +9581,8 @@ CLABE: 722969010514249300</textarea>
     }
 
     function updateSidebarState(tabName) {
-      const sb = document.getElementById('gaso-sidebar');
-      if (!sb) return;
+      const nav = document.getElementById('gaso-top-nav');
+      if (!nav) return;
       const role = (currentAuthUser && currentAuthUser.role) ? currentAuthUser.role : 'SUPERADMIN';
       const isSuper = role === 'SUPERADMIN';
       const isTecnico = role === 'TECNICO';
@@ -9589,18 +9600,31 @@ CLABE: 722969010514249300</textarea>
         users: isSuper,
         config: isSuper
       };
-      sb.querySelectorAll('.gaso-sb-item').forEach(btn => {
-        const t = btn.getAttribute('data-sb-tab');
-        btn.style.display = allow[t] ? 'flex' : 'none';
-        if (tabName) btn.classList.toggle('active', t === tabName);
+      const activeTab = tabName || ((document.querySelector('.tab-pane.active') || {}).id || '').replace('pane-', '') || 'cotizador';
+      const directCot = document.getElementById('tnav-btn-cotizador');
+      if (directCot) {
+        directCot.style.display = allow.cotizador ? 'inline-flex' : 'none';
+        directCot.classList.toggle('active', activeTab === 'cotizador');
+      }
+      nav.querySelectorAll('.gaso-tnav-dd').forEach(dd => {
+        let hasVis = false;
+        let hasActive = false;
+        dd.querySelectorAll('[data-tnav-tab]').forEach(item => {
+          const t = item.getAttribute('data-tnav-tab');
+          const ok = !!allow[t];
+          item.style.display = ok ? 'flex' : 'none';
+          const isAct = ok && t === activeTab;
+          item.classList.toggle('active', isAct);
+          if (ok) hasVis = true;
+          if (isAct) hasActive = true;
+        });
+        dd.style.display = hasVis ? 'inline-block' : 'none';
+        const trig = dd.querySelector('.gaso-tnav-btn');
+        if (trig) trig.classList.toggle('active', hasActive);
       });
-      sb.querySelectorAll('.gaso-sb-group').forEach(grp => {
-        const hasVis = Array.from(grp.querySelectorAll('.gaso-sb-item')).some(b => b.style.display !== 'none');
-        grp.style.display = hasVis ? 'flex' : 'none';
-      });
-      const scCrm = document.getElementById('sb-cnt-crm');
-      const scPrj = document.getElementById('sb-cnt-projects');
-      const scPay = document.getElementById('sb-cnt-payables');
+      const scCrm = document.getElementById('tnav-cnt-crm');
+      const scPrj = document.getElementById('tnav-cnt-projects');
+      const scPay = document.getElementById('tnav-cnt-payables');
       if (scCrm) scCrm.textContent = String((crmClients || []).length);
       if (scPrj) scPrj.textContent = String((projectsHistory || []).filter(p => p && p.status !== 'Liquidado' && p.status !== 'Corte Cerrado' && p.status !== 'Cancelado').length);
       if (scPay && typeof computePayablesLedger === 'function') {
