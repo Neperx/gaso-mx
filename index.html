@@ -5814,8 +5814,8 @@
           <div class="client-grid">
             <div style="display:flex; flex-direction:column; gap:0.18rem;">
               <div class="client-field-row">
-                <label>Razón Social:</label>
-                <input type="text" id="client-name" class="editable-field" style="font-weight:700;" value="" placeholder="Nombre o Razón Social del Cliente" oninput="updateQRStamp()">
+                <label>Nombre comercial:</label>
+                <input type="text" id="client-name" class="editable-field" style="font-weight:700;" value="" placeholder="Nombre comercial o Empresa" oninput="updateQRStamp()">
               </div>
               <div class="client-field-row">
                 <label>RFC Cliente:</label>
@@ -5839,6 +5839,10 @@
               <div class="client-field-row">
                 <label>Correo:</label>
                 <input type="email" id="client-email" class="editable-field no-uppercase" value="" placeholder="correo@cliente.com" autocomplete="email">
+              </div>
+              <div class="client-field-row no-print">
+                <label>Razón social (SAT):</label>
+                <input type="text" id="client-legal-name" class="editable-field" value="" placeholder="Nombre exacto en Constancia SAT (si difiere)">
               </div>
               <div class="client-field-row no-print">
                 <label>CP fiscal:</label>
@@ -9155,8 +9159,8 @@ CLABE: 722969010514249300</textarea>
         <div class="modal-body">
           <input type="hidden" id="crm-client-id">
           <div>
-            <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:0.25rem;">Razón Social / Nombre Completo:</label>
-            <input type="text" id="crm-modal-name" class="form-input" style="width:100%;" placeholder="Ej. Industrias Metalmecánicas S.A. de C.V.">
+            <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:0.25rem;">Nombre comercial / Empresa:</label>
+            <input type="text" id="crm-modal-name" class="form-input" style="width:100%;" placeholder="Ej. COMANDO SPORT o Industrias Metalmecánicas">
           </div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
             <div>
@@ -9190,6 +9194,11 @@ CLABE: 722969010514249300</textarea>
             <input type="text" id="crm-modal-address" class="form-input" style="width:100%;" placeholder="C.P. y Dirección">
           </div>
           <div style="font-size:0.78rem; font-weight:800; color:#0369a1; margin-top:0.4rem;">🧾 Datos para facturar (de su Constancia de Situación Fiscal)</div>
+          <div>
+            <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:0.25rem;">Razón social / Nombre fiscal (SAT):</label>
+            <input type="text" id="crm-modal-legal-name" class="form-input" style="width:100%;" placeholder="Ej. FERNANDO CANTERO ... (tal cual Constancia SAT)">
+            <div style="font-size:0.7rem; color:#64748b; margin-top:0.15rem;">Tal como aparece en su Constancia SAT. Si está vacío, se factura con el Nombre comercial.</div>
+          </div>
           <div>
             <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:0.25rem;">Código postal fiscal:</label>
             <input type="text" id="crm-modal-cp" class="form-input" inputmode="numeric" maxlength="5" style="width:100%;" placeholder="72730">
@@ -9280,7 +9289,7 @@ CLABE: 722969010514249300</textarea>
     }
     function normalizeClientRecord(cli) {
       if (!cli || typeof cli !== 'object') return cli;
-      ['name', 'rfc', 'contact', 'phone', 'address', 'cpFiscal'].forEach(function (k) {
+      ['name', 'legalName', 'rfc', 'contact', 'phone', 'address', 'cpFiscal'].forEach(function (k) {
         if (cli[k] != null && cli[k] !== '') cli[k] = toGasoUpper(cli[k]);
       });
       if (cli.email) cli.email = String(cli.email).trim().toLowerCase();
@@ -11503,6 +11512,7 @@ ${JSON.stringify(list)}`;
 
     function saveCurrentClientToCRM() {
       const name = toGasoUpper(document.getElementById('client-name').value.trim());
+      const legalName = toGasoUpper((document.getElementById('client-legal-name')?.value || '').trim());
       const rfc = toGasoUpper(document.getElementById('client-rfc').value.trim());
       const contact = toGasoUpper(document.getElementById('client-contact').value.trim());
       const phone = toGasoUpper(document.getElementById('client-phone').value.trim());
@@ -11520,6 +11530,7 @@ ${JSON.stringify(list)}`;
       const existingIdx = crmClients.findIndex(c => c.name.toLowerCase() === name.toLowerCase() || (rfc && c.rfc === rfc));
       if (existingIdx >= 0) {
         crmClients[existingIdx].type = currentClientType;
+        if (legalName) crmClients[existingIdx].legalName = legalName;
         crmClients[existingIdx].rfc = rfc;
         crmClients[existingIdx].contact = contact;
         crmClients[existingIdx].phone = phone;
@@ -11533,6 +11544,7 @@ ${JSON.stringify(list)}`;
         crmClients.push({
           id: 'cli-' + Date.now(),
           name: name,
+          legalName: legalName,
           type: currentClientType,
           rfc: rfc,
           contact: contact,
@@ -11566,7 +11578,7 @@ ${JSON.stringify(list)}`;
       document.getElementById('crm-modal-email').value = '';
       document.getElementById('crm-modal-address').value = '';
       document.getElementById('crm-modal-type').value = 'moral';
-      ['crm-modal-cp', 'crm-modal-regimen', 'crm-modal-uso'].forEach(id => { document.getElementById(id).value = ''; });
+      ['crm-modal-legal-name', 'crm-modal-cp', 'crm-modal-regimen', 'crm-modal-uso'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       openModal('modal-client');
     }
 
@@ -11582,6 +11594,7 @@ ${JSON.stringify(list)}`;
       document.getElementById('crm-modal-email').value = cli.email || '';
       document.getElementById('crm-modal-address').value = cli.address || '';
       document.getElementById('crm-modal-type').value = cli.type || 'moral';
+      if (document.getElementById('crm-modal-legal-name')) document.getElementById('crm-modal-legal-name').value = cli.legalName || '';
       document.getElementById('crm-modal-cp').value = cli.cpFiscal || '';
       document.getElementById('crm-modal-regimen').value = cli.regimen || '';
       document.getElementById('crm-modal-uso').value = cli.usoCfdi || '';
@@ -11598,6 +11611,7 @@ ${JSON.stringify(list)}`;
       const editIdx = document.getElementById('crm-client-id').value;
       const clientObj = normalizeClientRecord({
         name: name,
+        legalName: (document.getElementById('crm-modal-legal-name')?.value || '').trim(),
         type: document.getElementById('crm-modal-type').value,
         rfc: document.getElementById('crm-modal-rfc').value.trim(),
         contact: document.getElementById('crm-modal-contact').value.trim(),
@@ -13769,7 +13783,7 @@ function updateDashboardKPIs() { renderDashboard(); }
       if (match.client) {
         const crm = normalizeClientRecord(Object.assign({}, match.client));
         const fill = (k) => { if (!String(base[k] || '').trim() && String(crm[k] || '').trim()) base[k] = crm[k]; };
-        ['rfc', 'contact', 'phone', 'email', 'cpFiscal', 'regimen', 'usoCfdi', 'type'].forEach(fill);
+        ['legalName', 'rfc', 'contact', 'phone', 'email', 'cpFiscal', 'regimen', 'usoCfdi', 'type'].forEach(fill);
         const baseAddr = String(base.address || '').trim();
         const crmAddr = String(crm.address || '').trim();
         if (crmAddr && (!baseAddr || (/^\d{5}$/.test(baseAddr) && crmAddr.length > baseAddr.length))) {
@@ -13790,7 +13804,7 @@ function updateDashboardKPIs() { renderDashboard(); }
         const mZip = String(cli.address).match(/\b(\d{5})\b/);
         if (mZip) cp = mZip[1];
       }
-      set('client-cp-fiscal', cp); set('client-regimen', cli.regimen); set('client-uso-cfdi', cli.usoCfdi);
+      set('client-legal-name', cli.legalName); set('client-cp-fiscal', cp); set('client-regimen', cli.regimen); set('client-uso-cfdi', cli.usoCfdi);
     }
 
     function buildInvoiceData(q) {
@@ -13830,7 +13844,7 @@ function updateDashboardKPIs() { renderDashboard(); }
       const saved = parseFloat(q.totalAmount) || 0;
       if (Math.abs(saved - total) > 0.05) warnings.push('El total calculado ($' + total.toFixed(2) + ') difiere del total guardado en la cotización ($' + saved.toFixed(2) + '). Revísalo antes de facturar.');
       return {
-        receptor: { nombre: String(c.name || '').trim(), rfc, cp, regimen: satLabel(SAT_REGIMENES, c.regimen), uso: satLabel(SAT_USOS, c.usoCfdi) },
+        receptor: { nombre: String(c.legalName || c.name || '').trim(), rfc, cp, regimen: satLabel(SAT_REGIMENES, c.regimen), uso: satLabel(SAT_USOS, c.usoCfdi) },
         comprobante: { tipo: 'I - Ingreso', moneda: q.currency || 'MXN', tipoCambio: q.currency === 'USD' ? (parseFloat(st.exchangeRate) || '') : '', forma: q.formaPagoText || '', metodo: q.metodoPagoText || '', condiciones: q.condPago || '', exportacion: '01 - No objeto de exportación', folio: q.number || '' },
         conceptos, totales: { subtotal, descuento, iva, retIsr, retIva, total, taxRate, resicoPct, retIvaPct }, warnings
       };
@@ -14744,6 +14758,7 @@ function updateDashboardKPIs() { renderDashboard(); }
         mercadopagoUrl: window.currentDocPaymentUrl || '',
         client: normalizeClientRecord({
           name: document.getElementById('client-name').value,
+          legalName: document.getElementById('client-legal-name') ? document.getElementById('client-legal-name').value.trim() : '',
           rfc: document.getElementById('client-rfc').value,
           contact: document.getElementById('client-contact').value,
           phone: document.getElementById('client-phone').value,
@@ -18674,6 +18689,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         q = Object.assign({}, base, snap, {
           client: Object.assign({}, base.client || {}, {
             name: (document.getElementById("client-name")?.value || "").trim(),
+            legalName: (document.getElementById("client-legal-name")?.value || "").trim(),
             rfc: (document.getElementById("client-rfc")?.value || "").trim().toUpperCase(),
             cpFiscal: (document.getElementById("client-cp-fiscal")?.value || "").trim(),
             regimen: (document.getElementById("client-regimen")?.value || "").trim(),
@@ -18688,7 +18704,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       const d = typeof buildInvoiceData === "function" ? buildInvoiceData(q) : null;
       const c = typeof enrichClientFromCRM === "function" ? enrichClientFromCRM(q.client || {}).client : (q.client || {});
       const setV = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ""; };
-      setV("fapi-rec-name", c.name || "");
+      setV("fapi-rec-name", c.legalName || c.name || "");
       setV("fapi-rec-rfc", (c.rfc || "").toUpperCase());
       setV("fapi-rec-cp", c.cpFiscal || "");
       setV("fapi-rec-regimen", c.regimen || (String(c.rfc || "").toUpperCase() === "XAXX010101000" ? "616" : (q.clientType === "moral" ? "601" : "612")));
