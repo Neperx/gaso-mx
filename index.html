@@ -26,7 +26,7 @@
             window.location.reload();
           }
         });
-        navigator.serviceWorker.register('/sw.js?v=74', { updateViaCache: 'none' })
+        navigator.serviceWorker.register('/sw.js?v=75', { updateViaCache: 'none' })
           .then(reg => { try { reg.update(); } catch(e) {} })
           .catch(err => console.warn('SW error:', err));
       });
@@ -1611,7 +1611,7 @@
     .role-cotizador { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
     .role-tecnico { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     body.role-is-tecnico .hide-for-tecnico,
-    body.role-is-tecnico .nav-tab-btn:not(#tab-btn-projects),
+    body.role-is-tecnico .nav-tab-btn:not(#tab-btn-projects):not(#tab-btn-portafolio),
     body.role-is-tecnico .bottom-nav-item:not(#bnav-btn-projects),
     body.role-is-tecnico #prj-kpi-grid,
     body.role-is-tecnico #prj-collection-alerts,
@@ -3632,6 +3632,73 @@
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
     }
     .hub-subnav.visible { display: flex; }
+
+    /* ====== Fase 2: Sidebar Lateral Desktop (4 Bloques) + Sub-pestañas CxC ====== */
+    .gaso-sidebar { display: none; }
+    #btn-gaso-sb-toggle { display: none; }
+    @media (min-width: 1024px) {
+      body.app-authenticated #btn-gaso-sb-toggle {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.35);
+        background: rgba(15,23,42,0.45); color: #e2e8f0; cursor: pointer; font-size: 1rem;
+      }
+      body.app-authenticated #btn-gaso-sb-toggle:hover { background: rgba(56,189,248,0.2); border-color: #38bdf8; }
+      body.app-authenticated .top-bar .nav-tabs { display: none !important; }
+      body.app-authenticated .hub-subnav { display: none !important; }
+      body.app-authenticated .gaso-sidebar {
+        display: flex; flex-direction: column; position: fixed; left: 0; top: 56px; bottom: 0; width: 224px;
+        background: #0f172a; border-right: 1px solid #1e293b; color: #cbd5e1; z-index: 95;
+        overflow-y: auto; padding: 0.75rem 0.6rem 1.25rem; gap: 0.9rem; transition: width 0.2s ease;
+      }
+      body.app-authenticated main.app-container {
+        margin-left: 224px; max-width: calc(100% - 224px); transition: margin-left 0.2s ease, max-width 0.2s ease;
+      }
+      body.app-authenticated.gaso-sb-collapsed .gaso-sidebar { width: 64px; padding: 0.75rem 0.35rem; }
+      body.app-authenticated.gaso-sb-collapsed .gaso-sb-group-title,
+      body.app-authenticated.gaso-sb-collapsed .gaso-sb-label,
+      body.app-authenticated.gaso-sb-collapsed .gaso-sb-badge { display: none !important; }
+      body.app-authenticated.gaso-sb-collapsed .gaso-sb-item { justify-content: center; padding: 0.55rem 0.3rem; }
+      body.app-authenticated.gaso-sb-collapsed main.app-container {
+        margin-left: 64px; max-width: calc(100% - 64px);
+      }
+    }
+    @media print {
+      .gaso-sidebar, #btn-gaso-sb-toggle { display: none !important; }
+      body.app-authenticated main.app-container { margin-left: 0 !important; max-width: 100% !important; }
+    }
+    .gaso-sb-group { display: flex; flex-direction: column; gap: 0.2rem; }
+    .gaso-sb-group-title {
+      font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      color: #64748b; padding: 0.15rem 0.65rem 0.25rem;
+    }
+    .gaso-sb-item {
+      display: flex; align-items: center; gap: 0.55rem; width: 100%; border: 1px solid transparent;
+      background: transparent; color: #cbd5e1; border-radius: 8px; padding: 0.5rem 0.65rem;
+      font-size: 0.81rem; font-weight: 700; cursor: pointer; text-align: left; transition: all 0.15s;
+    }
+    .gaso-sb-item:hover { background: rgba(255,255,255,0.07); color: #ffffff; }
+    .gaso-sb-item.active { background: rgba(56,189,248,0.16); color: #ffffff; border-color: rgba(56,189,248,0.45); }
+    .gaso-sb-icon { font-size: 0.95rem; line-height: 1; flex-shrink: 0; }
+    .gaso-sb-label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gaso-sb-badge {
+      font-size: 0.68rem; font-weight: 800; padding: 0.08rem 0.42rem; border-radius: 999px;
+      background: rgba(148,163,184,0.22); color: #e2e8f0; font-variant-numeric: tabular-nums;
+    }
+    .gaso-sb-item.active .gaso-sb-badge { background: #0284c7; color: #ffffff; }
+
+    .prj-subtabs-bar {
+      display: flex; gap: 0.4rem; flex-wrap: wrap; padding: 0.45rem; margin-bottom: 0.9rem;
+      background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px;
+    }
+    .prj-subtab-btn {
+      flex: 1 1 150px; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      padding: 0.52rem 0.8rem; border-radius: 8px; border: 1px solid transparent; background: transparent;
+      color: #475569; font-size: 0.81rem; font-weight: 800; cursor: pointer; transition: all 0.15s;
+    }
+    .prj-subtab-btn:hover { background: #e2e8f0; color: #0f172a; }
+    .prj-subtab-btn.active { background: #ffffff; color: #023e8a; border-color: #93c5fd; box-shadow: 0 1px 4px rgba(15,23,42,0.08); }
+    .prj-subtab-panel { display: none; }
+    .prj-subtab-panel.active { display: block; }
     .hub-breadcrumb {
       display: flex;
       align-items: center;
@@ -3982,6 +4049,7 @@
 
     /* ====== Menús Agrupados Limpios (Descongestionar botones) ====== */
     .gaso-dd { position: relative; display: inline-block; }
+    .gaso-dd.open { z-index: 520; }
     .gaso-dd-list {
       display: none;
       position: absolute;
@@ -3993,7 +4061,7 @@
       border-radius: 10px;
       box-shadow: 0 14px 32px rgba(15, 23, 42, 0.2);
       padding: 0.35rem;
-      z-index: 260;
+      z-index: 521;
     }
     .gaso-dd.open .gaso-dd-list { display: block; }
     .gaso-dd-list button {
@@ -5122,7 +5190,7 @@
 
         <!-- Acceso Biométrico por Huella / Rostro (Solo Móvil / APK) -->
         <div id="login-bio-area" class="mobile-only-ui" style="display:none; background:#f0f9ff; border:2px solid #0284c7; border-radius:12px; padding:1.35rem 1.25rem; margin-bottom:1.25rem; text-align:center;">
-          <div style="font-size:2.8rem; margin-bottom:0.35rem;">👆</div>
+          <img src="logo.png" alt="GASO INGENIERÍA" class="login-bio-gaso-logo" width="88" height="88" style="display:block; margin:0 auto 0.65rem; object-fit:contain; border-radius:14px; box-shadow:0 6px 20px rgba(2,132,199,0.22);">
           <div style="font-size:1.1rem; font-weight:800; color:#0369a1; margin-bottom:0.25rem;">Acceso con Huella Digital / Biometría</div>
           <div style="font-size:0.78rem; color:#64748b; margin-bottom:1.15rem;">Usa el sensor biométrico de tu teléfono para ingresar al instante</div>
           <button type="button" class="btn btn-primary" onclick="appLoginWithBiometrics()" style="width:100%; background:#0284c7; border-color:#0284c7; font-weight:800; font-size:1rem; padding:0.8rem; display:flex; align-items:center; justify-content:center; gap:0.5rem; box-shadow:0 4px 14px rgba(2,132,199,0.35);">
@@ -5181,7 +5249,7 @@
 
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.15rem; font-size:0.78rem;">
             <label style="display:flex; align-items:center; gap:0.35rem; cursor:pointer; color:#475569; font-weight:600;">
-              <input type="checkbox" id="login-remember" checked> Mantener sesión iniciada
+              <input type="checkbox" id="login-remember"> Mantener sesión iniciada (hasta 8 h)
             </label>
             <a href="javascript:void(0)" onclick="toggleRecoveryBox()" style="color:#2563eb; text-decoration:none; font-weight:600;">
               ¿Olvidaste tu clave?
@@ -5209,6 +5277,7 @@
   <header class="top-bar no-print">
     <div class="top-bar-inner">
       <div class="brand-section" style="gap:0.65rem;">
+        <button type="button" id="btn-gaso-sb-toggle" onclick="toggleGasoSidebar()" title="Colapsar / expandir menú lateral" aria-label="Menú lateral">☰</button>
         <img src="logo.png" alt="GASO INGENIERÍA" class="nav-logo-img">
       </div>
 
@@ -5249,6 +5318,11 @@
           Seguridad<span id="users-badge-count" style="display:none;">1</span>
         </button>
 
+        <button class="nav-tab-btn" id="tab-btn-portafolio" onclick="switchTab('portafolio')" style="border:1px solid rgba(34, 197, 94, 0.48); color:#86efac;" title="Portafolio Ejecutivo, Presentaciones PDF/HTML y Demo S&amp;E RUBBER (Acceso SSO directo)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Portafolio &amp; Demos
+        </button>
+
         <button class="nav-tab-btn" id="tab-btn-config" onclick="switchTab('config')" style="display:none; border:1px solid rgba(148,163,184,0.5); color:#e2e8f0;" title="APIs y conexiones (Exclusivo Superusuario)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           Configuración
@@ -5264,17 +5338,16 @@
           🔔 <span id="top-web-alerts-count">0</span>
         </button>
         <div class="actions-menu" id="actions-menu">
-          <button type="button" class="btn btn-primary btn-sm" id="btn-actions-toggle" onclick="toggleActionsMenu(event)" aria-haspopup="true" aria-expanded="false" style="font-weight:700;">⚡ Acciones ▾</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-actions-toggle" onclick="toggleActionsMenu(event)" aria-haspopup="true" aria-expanded="false" style="font-weight:700;">⚡ Cotizador ▾</button>
           <div class="actions-menu-list" id="actions-menu-list" role="menu">
-            <button type="button" role="menuitem" onclick="closeActionsMenu(); openDocTracerModal()">🗂️ Abrir Historial / Documentos</button>
             <button type="button" role="menuitem" onclick="closeActionsMenu(); startNewQuote()">➕ Nueva cotización</button>
             <button type="button" role="menuitem" onclick="closeActionsMenu(); saveCurrentQuote()">💾 Guardar</button>
-            <button type="button" role="menuitem" id="btn-export-pdf-txt" onclick="closeActionsMenu(); exportQuotePDFText()" title="PDF con texto seleccionable (se descarga directo)">🖨 Descargar PDF (texto)</button>
-            <button type="button" role="menuitem" id="btn-export-pdf" onclick="closeActionsMenu(); exportDirectPDF()">📥 Descargar PDF</button>
-            <button type="button" role="menuitem" id="btn-export-annex" onclick="closeActionsMenu(); exportAnnexPDF()">📄 PDF Anexo técnico</button>
+            <button type="button" role="menuitem" id="btn-export-pdf-txt" onclick="closeActionsMenu(); exportQuotePDFText()" title="PDF con texto seleccionable (recomendado)">📄 Descargar PDF (Recomendado)</button>
+            <button type="button" role="menuitem" id="btn-export-pdf" onclick="closeActionsMenu(); exportDirectPDF()" title="PDF visual por imagen">🖼️ Descargar PDF (Imagen)</button>
+            <button type="button" role="menuitem" id="btn-export-annex" onclick="closeActionsMenu(); exportAnnexPDF()">📎 PDF Anexo técnico</button>
             <button type="button" role="menuitem" id="btn-tech-analysis" onclick="closeActionsMenu(); openTechAnalysisPage()">📋 Análisis técnico</button>
-            <button type="button" role="menuitem" id="btn-share-wa" onclick="closeActionsMenu(); shareQuoteViaWhatsApp()">📲 WhatsApp</button>
-            <button type="button" role="menuitem" id="btn-cobro-mp" onclick="closeActionsMenu(); openMercadoPagoModal()" style="color:#0284c7; border-top:1px dashed #cbd5e1; margin-top:0.25rem; padding-top:0.6rem;">💳 Cobrar con Mercado Pago</button>
+            <button type="button" role="menuitem" id="btn-share-wa" onclick="closeActionsMenu(); shareQuoteViaWhatsApp()" style="border-top:1px dashed #cbd5e1; margin-top:0.25rem; padding-top:0.6rem;">📲 Enviar por WhatsApp</button>
+            <button type="button" role="menuitem" id="btn-cobro-mp" onclick="closeActionsMenu(); openMercadoPagoModal()" style="color:#0284c7;">💳 Cobrar con Mercado Pago</button>
           </div>
         </div>
         <div class="user-chip-top" id="active-user-chip" style="display:none !important;">
@@ -5295,6 +5368,33 @@
     <span style="font-size:1.05rem;">💬</span>
     <span>✨ Asistente IA</span>
   </button>
+
+  <!-- Sidebar Lateral Desktop (4 Bloques Ordenados) -->
+  <aside id="gaso-sidebar" class="gaso-sidebar no-print" aria-label="Navegación principal GASO">
+    <div class="gaso-sb-group" data-sb-group="comercial">
+      <div class="gaso-sb-group-title">Comercial</div>
+      <button type="button" class="gaso-sb-item active" data-sb-tab="cotizador" onclick="switchTab('cotizador')" title="Cotizador"><span class="gaso-sb-icon">📄</span><span class="gaso-sb-label">Cotizador</span></button>
+      <button type="button" class="gaso-sb-item" data-sb-tab="crm" onclick="switchTab('crm')" title="Clientes (CRM)"><span class="gaso-sb-icon">👥</span><span class="gaso-sb-label">Clientes (CRM)</span><span class="gaso-sb-badge" id="sb-cnt-crm">0</span></button>
+      <button type="button" class="gaso-sb-item" data-sb-tab="stores" onclick="switchTab('stores')" title="Tiendas y Catálogos"><span class="gaso-sb-icon">🛒</span><span class="gaso-sb-label">Tiendas &amp; Catálogos</span></button>
+      <button type="button" class="gaso-sb-item" data-sb-tab="portafolio" onclick="switchTab('portafolio')" title="Portafolio y Demos"><span class="gaso-sb-icon">🖥️</span><span class="gaso-sb-label">Portafolio &amp; Demos</span></button>
+    </div>
+    <div class="gaso-sb-group" data-sb-group="finanzas">
+      <div class="gaso-sb-group-title">Finanzas &amp; Control</div>
+      <button type="button" class="gaso-sb-item" data-sb-tab="dashboard" onclick="switchTab('dashboard')" title="Dashboard"><span class="gaso-sb-icon">📈</span><span class="gaso-sb-label">Dashboard</span></button>
+      <button type="button" class="gaso-sb-item" data-sb-tab="projects" onclick="switchTab('projects')" title="Cuentas por Cobrar"><span class="gaso-sb-icon">💰</span><span class="gaso-sb-label">Cuentas x Cobrar</span><span class="gaso-sb-badge" id="sb-cnt-projects">0</span></button>
+      <button type="button" class="gaso-sb-item" data-sb-tab="payables" onclick="switchTab('payables')" title="Cuentas por Pagar"><span class="gaso-sb-icon">💸</span><span class="gaso-sb-label">Cuentas x Pagar</span><span class="gaso-sb-badge" id="sb-cnt-payables">0</span></button>
+      <button type="button" class="gaso-sb-item" data-sb-tab="treasury" onclick="switchTab('treasury')" title="Flujo y Tesorería"><span class="gaso-sb-icon">💵</span><span class="gaso-sb-label">Flujo &amp; Tesorería</span></button>
+    </div>
+    <div class="gaso-sb-group" data-sb-group="seguridad">
+      <div class="gaso-sb-group-title">Seguridad</div>
+      <button type="button" class="gaso-sb-item" data-sb-tab="vault" onclick="switchTab('vault')" title="Caja Fuerte"><span class="gaso-sb-icon">🔐</span><span class="gaso-sb-label">Caja Fuerte</span></button>
+    </div>
+    <div class="gaso-sb-group" data-sb-group="sistema">
+      <div class="gaso-sb-group-title">Sistema</div>
+      <button type="button" class="gaso-sb-item" data-sb-tab="users" onclick="switchTab('users')" title="Usuarios y Roles"><span class="gaso-sb-icon">🛡️</span><span class="gaso-sb-label">Usuarios &amp; Roles</span></button>
+      <button type="button" class="gaso-sb-item" data-sb-tab="config" onclick="switchTab('config')" title="Configuración"><span class="gaso-sb-icon">⚙️</span><span class="gaso-sb-label">Configuración</span></button>
+    </div>
+  </aside>
 
   <main class="app-container">
 
@@ -5369,10 +5469,6 @@
         <div class="setting-group">
           <label><input type="checkbox" id="enable-ret-iva" onchange="calculateTotals()"> Ret. IVA (10.67%)</label>
         </div>
-
-        <button class="btn btn-success btn-sm" onclick="saveAsDefaultCompany()" title="Guardar mis datos fiscales y de contacto para que aparezcan siempre por defecto">
-          💾 Guardar Mis Datos Fiscales
-        </button>
       </div>
 
       
@@ -5919,12 +6015,11 @@ CLABE: 722969010514249300</textarea>
               <div class="gaso-dd hide-for-tecnico" id="prj-list-tools-dd">
                 <button type="button" class="btn btn-outline btn-sm" onclick="toggleGasoDropdown('prj-list-tools-dd', event)" style="font-weight:700;">⚙️ Herramientas ▾</button>
                 <div class="gaso-dd-list">
-                  <button type="button" onclick="closeAllGasoDropdowns(); cleanStrictlyBlankRecords()" style="color:#dc2626;">🧹 Limpiar en blanco / vacíos</button>
-                  <button type="button" onclick="closeAllGasoDropdowns(); openDocTracerModal('', 'audit')" style="color:#023e8a;">🔍 Auditoría de trazabilidad</button>
                   <button type="button" onclick="closeAllGasoDropdowns(); exportProjectsAccountingCSV()" style="color:#15803d;">📊 Reporte Contable (CSV)</button>
+                  <button type="button" onclick="closeAllGasoDropdowns(); openDocTracerModal('', 'audit')" style="color:#023e8a;">🔍 Auditoría de trazabilidad</button>
                   <button type="button" onclick="closeAllGasoDropdowns(); openLaborCatalogModal()">⚡ Tabulador Mano de Obra</button>
-                  <button type="button" onclick="closeAllGasoDropdowns(); switchTab('payables')" style="color:#7e22ce;">💸 Ir a Cuentas por Pagar (CxP)</button>
                   <div class="gaso-dd-sep"></div>
+                  <button type="button" onclick="closeAllGasoDropdowns(); cleanStrictlyBlankRecords()" style="color:#dc2626;">🧹 Limpiar registros en blanco</button>
                   <button type="button" onclick="closeAllGasoDropdowns(); openResetProjectsControlModal()" style="color:#475569;">🔄 Reiniciar Control / Folios</button>
                 </div>
               </div>
@@ -5964,8 +6059,8 @@ CLABE: 722969010514249300</textarea>
           <div class="prj-card" style="padding:0.75rem 1rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
               <div class="prj-pill-bar" id="prj-filter-pills">
-                <button type="button" class="prj-pill active" data-filter="all" onclick="setProjectFilter('all')">Todos</button>
-                <button type="button" class="prj-pill hide-for-tecnico" data-filter="pending" onclick="setProjectFilter('pending')">💰 Con Saldo Pendiente</button>
+                <button type="button" class="prj-pill" data-filter="all" onclick="setProjectFilter('all')">Todos</button>
+                <button type="button" class="prj-pill hide-for-tecnico active" data-filter="pending" onclick="setProjectFilter('pending')">💰 Con Saldo Pendiente</button>
                 <button type="button" class="prj-pill hide-for-tecnico" data-filter="exec_due" onclick="setProjectFilter('exec_due')">🚨 Ejecutado / Por Cobrar</button>
                 <button type="button" class="prj-pill" data-filter="quoted" onclick="setProjectFilter('quoted')">📝 Cotizados</button>
                 <button type="button" class="prj-pill" data-filter="shop" onclick="setProjectFilter('shop')">🛒 Pedidos Tienda</button>
@@ -6027,25 +6122,31 @@ CLABE: 722969010514249300</textarea>
             </div>
             <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
               <button type="button" class="btn btn-outline btn-sm" onclick="saveActiveProjectNow(true)" style="font-weight:800; color:#15803d; border-color:#86efac; background:#f0fdf4;">💾 Guardar</button>
-              <div class="gaso-dd" id="prj-det-share-dd">
-                <button type="button" class="btn btn-primary btn-sm" onclick="toggleGasoDropdown('prj-det-share-dd', event)" style="background:#023e8a; border-color:#023e8a; font-weight:800;">📤 Cobrar / PDF ▾</button>
+              <div class="gaso-dd hide-for-tecnico" id="prj-det-client-dd">
+                <button type="button" class="btn btn-primary btn-sm" onclick="toggleGasoDropdown('prj-det-client-dd', event)" style="background:#4f46e5; border-color:#4f46e5; font-weight:800;">👤 Cliente &amp; Cobro ▾</button>
                 <div class="gaso-dd-list">
-                  <button type="button" class="hide-for-tecnico" id="btn-prj-export-pdf" onclick="closeAllGasoDropdowns(); exportProjectPDF()" style="color:#023e8a;">📥 Descargar Estado de Cuenta (PDF)</button>
-                  <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); openProjectWhatsApp(null, true)" style="color:#16a34a;">📲 Enviar por WhatsApp</button>
-                  <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); openProjectMercadoPago()" style="color:#0284c7;">💳 Link Mercado Pago</button>
-                  <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); openCRMAccessModalForActiveProject()" style="color:#4f46e5;">🔑 Acceso Directo Cliente (Mi Cuenta)</button>
+                  <button type="button" onclick="closeAllGasoDropdowns(); openCRMAccessModalForActiveProject()" style="color:#4f46e5; font-weight:700;">🔑 Acceso Directo Cliente (Mi Cuenta)</button>
+                  <button type="button" onclick="closeAllGasoDropdowns(); openProjectPortalModal()" style="color:#0f766e;">🌐 Link Portal Único (Token / PIN)</button>
                   <div class="gaso-dd-sep"></div>
-                  <button type="button" id="btn-prj-workorder-pdf" onclick="closeAllGasoDropdowns(); exportProjectWorkOrderPDF()" style="color:#15803d;">🛠️ Orden de Trabajo (PDF sin precios)</button>
+                  <button type="button" onclick="closeAllGasoDropdowns(); openProjectMercadoPago()" style="color:#0284c7;">💳 Link de Pago (Mercado Pago)</button>
+                  <button type="button" onclick="closeAllGasoDropdowns(); openProjectWhatsApp(null, true)" style="color:#16a34a;">📲 Enviar Estado por WhatsApp</button>
                 </div>
               </div>
-              <div class="gaso-dd" id="prj-det-ops-dd">
-                <button type="button" class="btn btn-outline btn-sm" onclick="toggleGasoDropdown('prj-det-ops-dd', event)" style="font-weight:800; color:#334155;">⚙️ Operaciones ▾</button>
+              <div class="gaso-dd" id="prj-det-share-dd">
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleGasoDropdown('prj-det-share-dd', event)" style="color:#023e8a; border-color:#93c5fd; background:#eff6ff; font-weight:800;">📄 PDF / Docs ▾</button>
                 <div class="gaso-dd-list">
-                  <button type="button" onclick="closeAllGasoDropdowns(); openProjectSurtidoModal()" style="color:#0369a1;">📦 Surtido Proveedores (Syscom / CT)</button>
-                  <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); addProjectExpense()" style="color:#7e22ce;">💸 Registrar Compra / Gasto (CxP)</button>
+                  <button type="button" class="hide-for-tecnico" id="btn-prj-export-pdf" onclick="closeAllGasoDropdowns(); exportProjectPDF()" style="color:#023e8a;">📥 Estado de Cuenta (PDF)</button>
+                  <button type="button" id="btn-prj-workorder-pdf" onclick="closeAllGasoDropdowns(); exportProjectWorkOrderPDF()" style="color:#15803d;">🛠️ Orden de Trabajo (PDF sin precios)</button>
                   <div class="gaso-dd-sep hide-for-tecnico"></div>
                   <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); convertProjectToCotizador('quote')" style="color:#1d4ed8;">📄 Abrir en Cotizador (COT)</button>
                   <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); convertProjectToSalesNote()" style="color:#0f172a;">🧾 Pasar a Nota de Venta (NV)</button>
+                </div>
+              </div>
+              <div class="gaso-dd" id="prj-det-ops-dd">
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleGasoDropdown('prj-det-ops-dd', event)" style="font-weight:800; color:#334155;">⚙️ Gestión ▾</button>
+                <div class="gaso-dd-list">
+                  <button type="button" onclick="closeAllGasoDropdowns(); openProjectSurtidoModal()" style="color:#0369a1;">📦 Surtido Proveedores (Syscom / CT)</button>
+                  <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); addProjectExpense()" style="color:#7e22ce;">💸 Registrar Compra / Gasto (CxP)</button>
                   <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); cutProjectToNewNote()" style="color:#9a3412;">✂️ Hacer Corte / Nueva Nota</button>
                   <div class="gaso-dd-sep hide-for-tecnico"></div>
                   <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); deleteActiveProject()" style="color:#dc2626;">🗑️ Eliminar Cuenta / Proyecto</button>
@@ -6132,6 +6233,15 @@ CLABE: 722969010514249300</textarea>
             </div>
           </div>
 
+          <!-- Sub-pestañas internas del Detalle de Proyecto (Fase 2) -->
+          <div class="prj-subtabs-bar no-print" id="prj-det-subtabs" role="tablist">
+            <button type="button" class="prj-subtab-btn active" data-prj-subtab="items" onclick="setProjectDetailSubtab('items')">📋 1. Partidas &amp; IA</button>
+            <button type="button" class="prj-subtab-btn hide-for-tecnico" data-prj-subtab="payments" onclick="setProjectDetailSubtab('payments')">💰 2. Abonos &amp; WhatsApp</button>
+            <button type="button" class="prj-subtab-btn hide-for-tecnico" data-prj-subtab="expenses" onclick="setProjectDetailSubtab('expenses')">💸 3. Gastos &amp; Utilidad</button>
+            <button type="button" class="prj-subtab-btn" data-prj-subtab="ops" onclick="setProjectDetailSubtab('ops')">🛠️ 4. Obra &amp; Evidencias</button>
+          </div>
+
+          <div class="prj-subtab-panel active" id="prj-subtab-items">
           <!-- Asistente IA dentro del Proyecto -->
           <div class="prj-ai-box">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.4rem;">
@@ -6181,7 +6291,9 @@ CLABE: 722969010514249300</textarea>
               </table>
             </div>
           </div>
+          </div>
 
+          <div class="prj-subtab-panel" id="prj-subtab-payments">
           <!-- 2. HISTORIAL DE ABONOS + WHATSAPP ACTUALIZADO -->
           <div class="prj-detail-grid">
             <!-- Historial de abonos y balance -->
@@ -6226,7 +6338,9 @@ CLABE: 722969010514249300</textarea>
               <div class="prj-wa-preview" id="prj-det-wa-preview"></div>
             </div>
           </div>
+          </div>
 
+          <div class="prj-subtab-panel" id="prj-subtab-expenses">
           <!-- 3. CONTROL INTERNO DE GASTOS Y UTILIDAD REAL (USO EXCLUSIVO GASO - NO SE EXPORTA AL CLIENTE) -->
           <div class="prj-card" id="prj-det-expenses-card" style="border:1.5px solid #a855f7; background:linear-gradient(180deg, #faf5ff 0%, #ffffff 70px);">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
@@ -6261,7 +6375,9 @@ CLABE: 722969010514249300</textarea>
             </div>
             <div id="prj-det-profit-box" style="background:#f5f3ff; border:1px solid #d8b4fe; border-radius:10px; padding:0.85rem 1rem; font-size:0.84rem;"></div>
           </div>
+          </div>
 
+          <div class="prj-subtab-panel" id="prj-subtab-ops">
           <!-- 4. BITÁCORA Y EVIDENCIA FOTOGRÁFICA DE OBRA -->
           <div class="prj-card" id="prj-det-evidences-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.75rem;">
@@ -6312,6 +6428,7 @@ CLABE: 722969010514249300</textarea>
               </button>
             </div>
             <div id="prj-det-tasks-list" style="display:flex; flex-direction:column; gap:0.45rem;"></div>
+          </div>
           </div>
         </div>
       </div>
@@ -7296,6 +7413,7 @@ CLABE: 722969010514249300</textarea>
         <div style="display:flex; gap:0.5rem; margin-bottom:1rem; flex-wrap:wrap;">
           <button type="button" class="btn btn-primary btn-sm" onclick="cfgTest('all')" style="font-weight:700;">🔍 Probar todo</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="cfgLoad()">↻ Recargar estado</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="saveAsDefaultCompany()" title="Guardar los datos fiscales y de contacto actuales del Cotizador como predeterminados">🏢 Guardar Datos Fiscales del Cotizador</button>
         </div>
         <div id="cfg-result-all" style="font-size:0.8rem; line-height:1.5; margin-bottom:1rem;"></div>
 
@@ -7408,6 +7526,77 @@ CLABE: 722969010514249300</textarea>
             <label style="font-size:0.78rem;">CT <input type="file" accept=".json" onchange="cfgImportCatalog('ct', this)"></label>
           </div>
           <div id="cfg-result-cat" style="font-size:0.8rem; line-height:1.5; margin-top:0.5rem;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PESTAÑA PORTAFOLIO & DEMOS (SSO directo hacia gaso-proyectos.pages.dev) -->
+    <div class="tab-pane no-print" id="pane-portafolio">
+      <div class="card" style="max-width:980px; margin:0 auto; overflow:hidden; border:1px solid #cbd5e1;">
+        <div style="background:linear-gradient(135deg,#071929 0%,#0f3557 58%,#14532d 100%); color:#ffffff; padding:1.4rem 1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.85rem;">
+            <div>
+              <div style="display:inline-flex; align-items:center; gap:0.45rem; background:rgba(34,197,94,0.22); border:1px solid rgba(134,239,172,0.4); color:#bbf7d0; font-size:0.74rem; font-weight:800; padding:0.22rem 0.65rem; border-radius:999px; margin-bottom:0.55rem;">
+                🔐 ACCESO DIRECTO SSO · GASO MX ↔ PORTAFOLIO PROYECTOS
+              </div>
+              <h2 style="margin:0; font-size:1.38rem; font-weight:800; color:#ffffff;">Portafolio de Proyectos, Demos y Presentaciones</h2>
+              <p style="margin:0.35rem 0 0; font-size:0.88rem; color:#dbeafe; max-width:650px;">
+                Ingresa con un solo clic desde tu sesión actual de GASO INGENIERÍA hacia tus demos interactivas, presentaciones PDF/HTML con apuntador láser rojo/neón y la plataforma S&amp;E RUBBER.
+              </p>
+            </div>
+            <div id="portafolio-sso-status" style="background:rgba(15,23,42,0.55); border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:0.55rem 0.85rem; font-size:0.78rem; color:#e2e8f0; min-width:210px;">
+              Verificando enlace SSO...
+            </div>
+          </div>
+        </div>
+
+        <div style="padding:1.35rem 1.5rem; display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1rem; background:#f8fafc;">
+          <div style="background:#ffffff; border:1.5px solid #bae6fd; border-radius:12px; padding:1.15rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.85rem; box-shadow:0 4px 14px rgba(15,23,42,0.05);">
+            <div>
+              <span style="display:inline-block; background:#eff6ff; color:#0369a1; font-weight:800; font-size:0.72rem; padding:0.2rem 0.55rem; border-radius:999px;">PORTAFOLIO GENERAL</span>
+              <h3 style="margin:0.5rem 0 0.35rem; font-size:1.06rem; color:#0f172a;">Centro de Presentaciones y Proyectos</h3>
+              <p style="margin:0; font-size:0.83rem; color:#475569; line-height:1.5;">
+                Abre tu portafolio privado con tus PDFs, demos HTML, diapositivas y enlaces compartibles con controles de presentación, pantalla completa, láser neón, lupa y mano.
+              </p>
+            </div>
+            <a
+              id="btn-open-portfolio-sso"
+              href="/portfolio-sso?go=1"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+              style="display:inline-flex; justify-content:center; align-items:center; gap:0.45rem; text-decoration:none; background:#0284c7; border-color:#0369a1; font-weight:800;"
+            >
+              🚀 Abrir Portafolio Completo (SSO) ↗
+            </a>
+          </div>
+
+          <div style="background:#ffffff; border:1.5px solid #bbf7d0; border-radius:12px; padding:1.15rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.85rem; box-shadow:0 4px 14px rgba(15,23,42,0.05);">
+            <div>
+              <span style="display:inline-block; background:#dcfce7; color:#166534; font-weight:800; font-size:0.72rem; padding:0.2rem 0.55rem; border-radius:999px;">DEMO DESTACADA</span>
+              <h3 style="margin:0.5rem 0 0.35rem; font-size:1.06rem; color:#0f172a;">S&amp;E RUBBER · Trazabilidad QR 17 Etapas</h3>
+              <p style="margin:0; font-size:0.83rem; color:#475569; line-height:1.5;">
+                Salta directo al simulador de piso con Score en vivo, semáforo de entregas, layout de tornos EQ-00 a EQ-06, firmas con PIN de plantilla y verificación WhatsApp.
+              </p>
+            </div>
+            <a
+              id="btn-open-serubber-sso"
+              href="/portfolio-sso?go=1&amp;proyecto=se-rubber-trazabilidad"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+              style="display:inline-flex; justify-content:center; align-items:center; gap:0.45rem; text-decoration:none; background:#15803d; border-color:#166534; font-weight:800;"
+            >
+              ⚙️ Abrir Demo S&amp;E RUBBER (SSO) ↗
+            </a>
+          </div>
+        </div>
+
+        <div style="padding:0.85rem 1.5rem 1.2rem; background:#ffffff; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; font-size:0.78rem; color:#64748b;">
+          <span>🔒 Autenticación automática mediante ticket HMAC-SHA256 de un solo uso (vigencia 45 s) — no expone contraseñas.</span>
+          <a href="https://gaso-proyectos.pages.dev/" target="_blank" rel="noopener noreferrer" style="color:#0369a1; font-weight:700; text-decoration:none;">
+            Abrir URL directa (sin SSO) ↗
+          </a>
         </div>
       </div>
     </div>
@@ -7683,6 +7872,9 @@ CLABE: 722969010514249300</textarea>
       </button>
       <button type="button" class="mobile-more-btn" id="btn-mobile-more-pin" onclick="handleMobileMorePinClick()" style="color:#15803d; font-weight:700;">
         🔢 Configurar PIN Rápido (4 Dígitos)
+      </button>
+      <button type="button" class="mobile-more-btn" id="bnav-more-portafolio" onclick="closeMobileMoreMenu(); switchTab('portafolio')" style="color:#065f46; background:#ecfdf5; font-weight:800;">
+        🚀 Portafolio &amp; Demos (SSO)
       </button>
       <button type="button" class="mobile-more-btn" onclick="closeMobileMoreMenu(); switchTab('users')">
         🛡️ Seguridad y Usuarios
@@ -9024,18 +9216,29 @@ CLABE: 722969010514249300</textarea>
       }
       return true;
     }
-    // Sesión: 30 min de inactividad (se renueva mientras uses la app). Con "Mantener sesión" dura 7 días.
+    // Sesión sin "recordar": 30 min de inactividad en servidor (ping). Con "Mantener sesión": cookie JWT hasta 8 h.
     let _sessRemember = false, _lastActivity = Date.now(), _keepAliveOn = false;
     ['click', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach(ev => document.addEventListener(ev, () => { _lastActivity = Date.now(); }, { passive: true }));
     function startSessionKeepAlive() {
       if (_keepAliveOn) return;
       _keepAliveOn = true;
       setInterval(async () => {
-        if (!document.body.classList.contains('app-authenticated') || _sessRemember) return;
+        if (!document.body.classList.contains('app-authenticated') || _appIsLocked) return;
         const idleMin = (Date.now() - _lastActivity) / 60000;
-        if (idleMin >= 30) { showToast('Sesión cerrada por inactividad.'); logoutSession(); return; }
-        if (idleMin < 5) {
-          try { await fetch('/auth', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'ping' }) }); } catch (e) {}
+        if (!_sessRemember) {
+          if (idleMin >= 30) { showToast('Sesión cerrada por inactividad.'); logoutSession(); return; }
+          if (idleMin < 5) {
+            try {
+              const res = await fetch('/auth', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'ping' }) });
+              if (res.status === 401) { showToast('Sesión expirada. Vuelve a iniciar sesión.'); logoutSession(); }
+            } catch (e) {}
+          }
+        } else {
+          try {
+            const res = await fetch('/auth', { credentials: 'same-origin', cache: 'no-store' });
+            const d = await res.json().catch(() => ({}));
+            if (!d || !d.authenticated) { showToast('Tu sesión caducó. Inicia sesión de nuevo.'); logoutSession(); }
+          } catch (e) {}
         }
       }, 4 * 60 * 1000);
     }
@@ -9246,12 +9449,10 @@ CLABE: 722969010514249300</textarea>
       const target = document.getElementById(id);
       if (!target) return;
       const willOpen = !target.classList.contains('open');
-      if (activeTabBefore && activeTabBefore !== tabName) {
-        try { if (typeof _discardUnsavedBlankProjectIfNeeded === 'function') _discardUnsavedBlankProjectIfNeeded(); } catch (e) {}
-      }
       closeAllGasoDropdowns();
       if (willOpen) target.classList.add('open');
     }
+
     function closeAllGasoDropdowns() {
       document.querySelectorAll('.gaso-dd.open').forEach(el => el.classList.remove('open'));
     }
@@ -9295,6 +9496,64 @@ CLABE: 722969010514249300</textarea>
         const led = computePayablesLedger();
         cPay.textContent = String(led.pendingCount || 0);
       }
+      if (typeof updateSidebarState === 'function') updateSidebarState(tabName);
+    }
+
+    function toggleGasoSidebar() {
+      const collapsed = document.body.classList.toggle('gaso-sb-collapsed');
+      try { safeStorage.setItem('gaso_sb_collapsed', collapsed ? '1' : '0'); } catch (e) {}
+    }
+    try {
+      if (safeStorage.getItem('gaso_sb_collapsed') === '1') document.body.classList.add('gaso-sb-collapsed');
+    } catch (e) {}
+
+    function setProjectDetailSubtab(key) {
+      const target = key || 'items';
+      document.querySelectorAll('#prj-det-subtabs .prj-subtab-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-prj-subtab') === target);
+      });
+      document.querySelectorAll('#projects-detail-view .prj-subtab-panel').forEach(p => {
+        p.classList.toggle('active', p.id === 'prj-subtab-' + target);
+      });
+    }
+
+    function updateSidebarState(tabName) {
+      const sb = document.getElementById('gaso-sidebar');
+      if (!sb) return;
+      const role = (currentAuthUser && currentAuthUser.role) ? currentAuthUser.role : 'SUPERADMIN';
+      const isSuper = role === 'SUPERADMIN';
+      const isTecnico = role === 'TECNICO';
+      const isCotizador = role === 'COTIZADOR';
+      const allow = {
+        cotizador: !isTecnico,
+        crm: !isCotizador && !isTecnico,
+        stores: !isTecnico,
+        portafolio: !isTecnico,
+        dashboard: isSuper,
+        projects: !isCotizador,
+        payables: isSuper,
+        treasury: isSuper,
+        vault: isSuper,
+        users: isSuper,
+        config: isSuper
+      };
+      sb.querySelectorAll('.gaso-sb-item').forEach(btn => {
+        const t = btn.getAttribute('data-sb-tab');
+        btn.style.display = allow[t] ? 'flex' : 'none';
+        if (tabName) btn.classList.toggle('active', t === tabName);
+      });
+      sb.querySelectorAll('.gaso-sb-group').forEach(grp => {
+        const hasVis = Array.from(grp.querySelectorAll('.gaso-sb-item')).some(b => b.style.display !== 'none');
+        grp.style.display = hasVis ? 'flex' : 'none';
+      });
+      const scCrm = document.getElementById('sb-cnt-crm');
+      const scPrj = document.getElementById('sb-cnt-projects');
+      const scPay = document.getElementById('sb-cnt-payables');
+      if (scCrm) scCrm.textContent = String((crmClients || []).length);
+      if (scPrj) scPrj.textContent = String((projectsHistory || []).filter(p => p && p.status !== 'Liquidado' && p.status !== 'Corte Cerrado' && p.status !== 'Cancelado').length);
+      if (scPay && typeof computePayablesLedger === 'function') {
+        try { scPay.textContent = String(computePayablesLedger().pendingCount || 0); } catch (e) {}
+      }
     }
 
     function switchTab(tabName) {
@@ -9323,6 +9582,7 @@ CLABE: 722969010514249300</textarea>
         return;
       }
       closeAllGasoDropdowns();
+      if (typeof dashXpCmdClose === 'function') dashXpCmdClose();
       document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.bottom-nav-item').forEach(b => b.classList.remove('active'));
       let activeTabBefore = '';
@@ -9344,7 +9604,10 @@ CLABE: 722969010514249300</textarea>
       if (activeBtn) activeBtn.classList.add('active');
       if (activeBnav) activeBnav.classList.add('active');
       if (activePane) activePane.classList.add('active');
+      const topActMenu = document.getElementById('actions-menu');
+      if (topActMenu) topActMenu.style.display = (tabName === 'cotizador') ? '' : 'none';
       updateHubSubnav(tabName);
+      if (typeof updateSidebarState === 'function') updateSidebarState(tabName);
 
       if (tabName === 'crm' || tabName === 'dashboard') {
         refreshCRMViews();
@@ -9369,6 +9632,9 @@ CLABE: 722969010514249300</textarea>
       }
       if (tabName === 'vault') {
         vaultInit();
+      }
+      if (tabName === 'portafolio' && typeof renderPortafolioSsoStatus === 'function') {
+        renderPortafolioSsoStatus();
       }
       if (tabName === 'tech-analysis') {
         document.body.classList.add('ta-editing');
@@ -10768,7 +11034,7 @@ ${JSON.stringify(list)}`;
       const cli = crmClients[idx];
       if (!cli) return;
       const clientKey = _normCliName(cli.name);
-      const existing = (projectsHistory || []).find(p => p && p.status !== 'Corte Cerrado' && p.status !== 'Cancelado' && _normCliName(p.clientName) === clientKey);
+      const existing = findOpenProjectForClient(clientKey);
       if (existing) {
         switchTab('projects');
         openProjectDetail(existing.id);
@@ -13397,7 +13663,8 @@ function updateDashboardKPIs() { renderDashboard(); }
         seenP[p.id] = 1;
         var h = cloudStrip(p);
         if (snap.p[p.id] !== h) {
-          p._u = now;
+          if (!(Number(p._u) > 0)) p._u = now;
+          else p._u = Math.max(Number(p._u) || 0, now);
           out.projects.push(p); out.sentP[p.id] = h;
         }
       });
@@ -13476,9 +13743,14 @@ function updateDashboardKPIs() { renderDashboard(); }
         var prevPrjMap = {};
         (projectsHistory || []).forEach(function(p) { if (p && p.id) prevPrjMap[p.id] = Number(p._u) || 0; });
         var sc = Array.isArray(s.clients) ? s.clients : [], sq = Array.isArray(s.quotes) ? s.quotes : [], sp = Array.isArray(s.projects) ? s.projects : [], spy = Array.isArray(s.payables) ? s.payables : [], sfn = Array.isArray(s.financeRecords) ? s.financeRecords : [];
+        var localProjectsBeforeMerge = (projectsHistory || []).slice();
+        var snapBeforeMerge = cloudSnapLoad() || { c: {}, q: {}, p: {}, py: {}, fn: {} };
+        if (!snapBeforeMerge.p) snapBeforeMerge.p = {};
+        var prevSnapP = snapBeforeMerge.p;
+        var tombstones = Array.isArray(s.tombstones) ? s.tombstones : [];
         crmClients.splice.apply(crmClients, [0, crmClients.length].concat(sc));
         quotesHistory.splice.apply(quotesHistory, [0, quotesHistory.length].concat(sq));
-        projectsHistory.splice.apply(projectsHistory, [0, projectsHistory.length].concat(sp));
+        projectsHistory.splice.apply(projectsHistory, [0, projectsHistory.length].concat(cloudMergeProjects(sp, localProjectsBeforeMerge, tombstones, prevSnapP)));
         payablesHistory.splice.apply(payablesHistory, [0, payablesHistory.length].concat(spy));
         financeRecords.splice.apply(financeRecords, [0, financeRecords.length].concat(sfn));
         try { seedInitialProjectsIfNeeded(true); } catch (e) {}
@@ -13492,7 +13764,20 @@ function updateDashboardKPIs() { renderDashboard(); }
         var ns = { c: {}, q: {}, p: {}, py: {}, fn: {} };
         crmClients.forEach(function(c) { if (c && c.id) ns.c[c.id] = cloudStrip(c); });
         quotesHistory.forEach(function(q) { if (q && q.number) ns.q[q.number] = cloudStrip(q); });
-        projectsHistory.forEach(function(p) { if (p && p.id) ns.p[p.id] = cloudStrip(p); });
+        var localBeforeMap = {};
+        localProjectsBeforeMerge.forEach(function(p) { if (p && p.id) localBeforeMap[p.id] = p; });
+        var serverRowMap = {};
+        sp.forEach(function(row) { if (row && row.id) serverRowMap[row.id] = row; });
+        projectsHistory.forEach(function(p) {
+          if (!p || !p.id) return;
+          var loc = localBeforeMap[p.id];
+          var row = serverRowMap[p.id];
+          if (row && loc && (Number(loc._u) || 0) > (Number(row._u) || 0)) {
+            ns.p[p.id] = cloudStrip(row);
+          } else {
+            ns.p[p.id] = cloudStrip(p);
+          }
+        });
         payablesHistory.forEach(function(py) { if (py && py.id) ns.py[py.id] = cloudStrip(py); });
         financeRecords.forEach(function(fn) { if (fn && fn.id) ns.fn[fn.id] = cloudStrip(fn); });
         cloudSnapSave(ns);
@@ -15975,7 +16260,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
             headers: { "Content-Type": "application/json" },
             credentials: "same-origin",
             signal: controller.signal,
-            body: JSON.stringify({ action: "login", username: creds.username, password: creds.password, remember: true })
+            body: JSON.stringify({ action: "login", username: creds.username, password: creds.password, remember: false })
           });
           clearTimeout(timeoutId);
           const d = await res.json().catch(() => ({}));
@@ -16006,7 +16291,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         lastLogin: nowStr + (!navigator.onLine ? " (Offline)" : "")
       };
 
-      _sessRemember = true;
+      _sessRemember = false;
       const methodLabel = loginMethod === "pin" ? "🔢 PIN Rápido" : "👆 Huella Digital";
       logSecurityEvent(currentAuthUser.username, currentAuthUser.role, `${methodLabel}` + (!navigator.onLine ? " (Offline)" : ""));
       unlockAppForUser(currentAuthUser, true);
@@ -16716,23 +17001,21 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         if (unlockedScreen) unlockedScreen.style.display = "none";
 
         let savedSecret = safeStorage.getItem("gaso_vault_totp_secret");
+        let hasRemoteTotp = false;
         if (!savedSecret) {
-          // Consultar a D1 si ya existe el secreto persistente en la nube
+          // Consultar a D1 si ya existe el secreto persistente en la nube (nunca se devuelve en claro)
           try {
             const respTotp = await fetch("/vault?action=get_totp", { credentials: "same-origin" });
             if (respTotp.ok) {
               const d = await respTotp.json();
-              if (d && d.ok && d.secret) {
-                savedSecret = d.secret;
-                safeStorage.setItem("gaso_vault_totp_secret", savedSecret);
-              }
+              hasRemoteTotp = !!(d && d.ok && d.hasTotp);
             }
           } catch(e) {
             console.warn("No se pudo verificar TOTP remoto:", e);
           }
         }
 
-        if (!savedSecret && safeStorage.getItem("gaso_vault_bio_enabled") !== "true") {
+        if (!savedSecret && !hasRemoteTotp && safeStorage.getItem("gaso_vault_bio_enabled") !== "true") {
           // No está configurado: mostrar pantalla de vinculación QR
           vaultShowTotpSetup(false);
         } else {
@@ -16833,17 +17116,40 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         return;
       }
 
-      const savedSecret = safeStorage.getItem("gaso_vault_totp_secret");
+      let savedSecret = safeStorage.getItem("gaso_vault_totp_secret");
       if (!savedSecret) {
-        vaultShowTotpSetup(false);
-        return;
-      }
-
-      const isValid = await verifyTotpCode(savedSecret, code);
-      if (!isValid) {
-        showToast("❌ Código de Google Authenticator incorrecto o expirado.");
-        if (inp) { inp.value = ""; inp.focus(); }
-        return;
+        // Nuevo dispositivo: el servidor valida el código y devuelve el secreto para derivar la llave local
+        try {
+          const res = await fetch("/vault", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "verify_totp", code })
+          });
+          const d = await res.json().catch(() => null);
+          if (res.ok && d && d.ok && d.verified && d.secret) {
+            savedSecret = d.secret;
+            safeStorage.setItem("gaso_vault_totp_secret", savedSecret);
+          } else if (d && d.hasTotp === false) {
+            vaultShowTotpSetup(false);
+            return;
+          } else {
+            showToast("❌ Código de Google Authenticator incorrecto o expirado.");
+            if (inp) { inp.value = ""; inp.focus(); }
+            return;
+          }
+        } catch (err) {
+          showToast("No se pudo verificar el código con el servidor.");
+          if (inp) { inp.value = ""; inp.focus(); }
+          return;
+        }
+      } else {
+        const isValid = await verifyTotpCode(savedSecret, code);
+        if (!isValid) {
+          showToast("❌ Código de Google Authenticator incorrecto o expirado.");
+          if (inp) { inp.value = ""; inp.focus(); }
+          return;
+        }
       }
 
       vaultDecryptedKey = await vaultDeriveKeyFromSecret(savedSecret);
@@ -17695,7 +18001,6 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         clearTimeout(_appInactivityTimer);
         _appInactivityTimer = null;
       }
-      if (!isMobileDeviceOrApp()) return;
       if (!document.body.classList.contains("app-authenticated") || _appIsLocked) return;
 
       safeStorage.setItem("gaso_last_active_ts", String(Date.now()));
@@ -17758,7 +18063,6 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
     }
 
     function checkBackgroundElapsedLock() {
-      if (!isMobileDeviceOrApp()) return;
       if (!document.body.classList.contains("app-authenticated") || _appIsLocked) return;
 
       const lastActive = parseInt(safeStorage.getItem("gaso_last_active_ts") || "0", 10);
@@ -17989,25 +18293,23 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
             _sessRemember = !!d.remember;
             applyRolePermissions(currentAuthUser);
 
-            if (!isMobileOrApp) {
-              // En Escritorio: omitir PIN, Huella y bloqueo por cierre de APK
-              unlockAppForUser(currentAuthUser, false);
-              return;
-            }
-
-            // En Móvil / APK: DETECCIÓN DE CIERRE DE APK O EXPIRACIÓN POR INACTIVIDAD (MODO BANCO)
-            let apkSessionAlive = false;
-            try { apkSessionAlive = sessionStorage.getItem("gaso_apk_session_alive") === "true"; } catch(e) {}
+            let tabSessionAlive = false;
+            try { tabSessionAlive = sessionStorage.getItem("gaso_apk_session_alive") === "true"; } catch(e) {}
             const lastActive = parseInt(safeStorage.getItem("gaso_last_active_ts") || "0", 10);
             const minsSetting = safeStorage.getItem("gaso_autolock_inactivity_mins");
             const inactivityMins = minsSetting !== null ? parseInt(minsSetting, 10) : 5;
             const isInactiveExpired = lastActive > 0 && (Date.now() - lastActive >= inactivityMins * 60 * 1000);
 
             const launchPolicy = safeStorage.getItem("gaso_autolock_on_launch") || "always";
-            const shouldExpireOnLaunch = (launchPolicy === "always" || launchPolicy === "mobile_only") && (!apkSessionAlive || isInactiveExpired);
+            const policyApplies = launchPolicy === "always" || (launchPolicy === "mobile_only" && isMobileOrApp);
+            const shouldLockOnLaunch = policyApplies && (!tabSessionAlive || isInactiveExpired);
 
-            if (shouldExpireOnLaunch) {
-              appLockNow(isInactiveExpired ? "inactivity" : "launch");
+            if (shouldLockOnLaunch) {
+              if (isAppMode || isMobileOrApp) {
+                appLockNow(isInactiveExpired ? "inactivity" : "launch");
+              } else {
+                _appIsLocked = true;
+              }
             } else {
               unlockAppForUser(currentAuthUser, false);
             }
@@ -18087,7 +18389,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         if (!navigator.onLine || String(err).includes("fetch")) {
           if (cachedProfile && (userRaw.toLowerCase() === savedUser || (cachedProfile.username && userRaw.toLowerCase() === cachedProfile.username.toLowerCase()))) {
             currentAuthUser = cachedProfile;
-            _sessRemember = true;
+            _sessRemember = false;
             document.getElementById("login-password").value = "";
             logSecurityEvent(currentAuthUser.username, currentAuthUser.role, "✅ Inicio de sesión exitoso (Modo Offline)");
             unlockAppForUser(currentAuthUser, true);
@@ -18158,6 +18460,31 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       }
     }
 
+    async function renderPortafolioSsoStatus() {
+      const box = document.getElementById('portafolio-sso-status');
+      if (!box) return;
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      const roleMap = { SUPERADMIN: 'Admin', VENTAS: 'Editor', COTIZADOR: 'Editor', TECNICO: 'Lector' };
+      const mapped = roleMap[(currentAuthUser && currentAuthUser.role) || ''] || 'Lector';
+      try {
+        const res = await fetch('/portfolio-sso', { credentials: 'include', cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          box.innerHTML = '<div style="color:#fecaca;font-weight:700;">Sesión requerida</div><div style="opacity:0.85;">Inicia sesión para habilitar SSO</div>';
+          return;
+        }
+        const badge = data.ssoReady
+          ? '<span style="color:#86efac;font-weight:800;">● Enlace SSO Activo</span>'
+          : '<span style="color:#fde68a;font-weight:800;">⚠ Falta PORTFOLIO_SSO_SECRET</span>';
+        box.innerHTML =
+          badge +
+          '<div style="margin-top:0.2rem;">Usuario: <strong>' + esc((data.user && data.user.username) || '') + '</strong></div>' +
+          '<div>Permiso destino: <strong>' + esc(mapped) + '</strong></div>';
+      } catch {
+        box.textContent = 'Listo para abrir con SSO (' + mapped + ')';
+      }
+    }
+
     function applyRolePermissions(user) {
       const isSuper = user.role === "SUPERADMIN";
       const isVentas = user.role === "VENTAS";
@@ -18208,7 +18535,11 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         if ((activePane.id === "pane-dashboard" || activePane.id === "pane-payables" || activePane.id === "pane-treasury") && !isSuper) switchTab("cotizador");
         if (activePane.id === "pane-crm" && isCotizador) switchTab("cotizador");
         if (activePane.id === "pane-projects" && isCotizador) switchTab("cotizador");
-        updateHubSubnav(activePane.id.replace('pane-', ''));
+        const curTab = activePane.id.replace('pane-', '');
+        updateHubSubnav(curTab);
+        if (typeof updateSidebarState === 'function') updateSidebarState(curTab);
+      } else if (typeof updateSidebarState === 'function') {
+        updateSidebarState();
       }
     }
 
@@ -27563,7 +27894,7 @@ function techAnalysisPdfTextToDictamen(text) {
     /* MÓDULO DEDICADO: CUENTAS ACTIVAS, NOTAS DE SERVICIO Y COBRANZA IA       */
     /* ======================================================================= */
     let activeProjectId = null;
-    let projectFilterMode = 'all';
+    let projectFilterMode = 'pending';
     let _pendingAIParsedNote = null;
     let _laborModalInsertMode = false;
 
@@ -27650,6 +27981,7 @@ function techAnalysisPdfTextToDictamen(text) {
       } else {
         p.balanceAmount = rawBalance;
       }
+      normalizeProjectCloseState(p);
       return p;
     }
 
@@ -27802,7 +28134,7 @@ function techAnalysisPdfTextToDictamen(text) {
         updateProjectsBadge();
         return;
       }
-      if (fromCloud || !safeStorage.getItem('gaso_projects_history')) {
+      if (!fromCloud && !safeStorage.getItem('gaso_projects_history')) {
         projectsHistory = seeds;
         safeStorage.setItem('gaso_projects_history', JSON.stringify(projectsHistory));
         safeStorage.setItem('gaso_projects_seeded_v1', 'true');
@@ -27925,6 +28257,84 @@ function techAnalysisPdfTextToDictamen(text) {
     }
 
     const EXEC_PROJECT_STATUSES = ['En ejecución / Por cobrar', 'En ejecución / Con saldo', 'Ejecutado / Por cobrar', 'Liquidado'];
+    const ACTIVE_EXEC_STATUSES = ['En ejecución / Por cobrar', 'En ejecución / Con saldo', 'Ejecutado / Por cobrar'];
+    const CLOSED_PROJECT_STATUSES = ['Liquidado', 'Corte Cerrado', 'Cancelado'];
+
+    function findOpenProjectForClient(clientKey) {
+      const key = _normCliName(clientKey || '');
+      if (!key) return null;
+      return (projectsHistory || []).find(function (p) {
+        if (!p || CLOSED_PROJECT_STATUSES.includes(p.status || '')) return false;
+        if ((Number(p.balanceAmount) || 0) <= 0.01 && (Number(p.totalAmount) || 0) > 0.01) return false;
+        return _normCliName(p.clientName || '') === key;
+      }) || null;
+    }
+
+    function normalizeProjectCloseState(p) {
+      if (!p) return p;
+      const st = p.status || '';
+      if (st === 'Corte Cerrado' || st === 'Cancelado') return p;
+      const bal = Number(p.balanceAmount) || 0;
+      const tot = Number(p.totalAmount) || 0;
+      if (bal <= 0.01 && tot > 0.01) {
+        if (p.status !== 'Liquidado') {
+          p.status = 'Liquidado';
+          p._u = Date.now();
+        }
+      } else if (p.status === 'Liquidado' && bal > 0.01) {
+        p.status = 'Ejecutado / Por cobrar';
+        p._u = Date.now();
+      }
+      return p;
+    }
+
+    function cloudMergeProjects(serverRows, localRows, tombstones, prevSnapMap) {
+      const localMap = {};
+      (localRows || []).forEach(function (p) { if (p && p.id) localMap[p.id] = p; });
+      const tombByKey = {};
+      (tombstones || []).forEach(function (t) {
+        if (t && t.kind === 'project' && t.key) tombByKey[t.key] = Number(t.deleted_at) || 0;
+      });
+      const prevSnap = prevSnapMap || {};
+      const serverIds = {};
+      const out = [];
+      const seen = {};
+      function preserveMpPaymentsFromServer(row, loc) {
+        if (!row || !loc) return loc || row;
+        const merged = Object.assign({}, loc);
+        const pay = Array.isArray(merged.payments) ? merged.payments.slice() : [];
+        const haveMp = new Set();
+        pay.forEach(function (py) { if (py && py.mpPaymentId) haveMp.add(py.mpPaymentId); });
+        (row.payments || []).forEach(function (py) {
+          if (py && py.mpPaymentId && !haveMp.has(py.mpPaymentId)) {
+            pay.push(py);
+            haveMp.add(py.mpPaymentId);
+          }
+        });
+        merged.payments = pay;
+        return merged;
+      }
+      (serverRows || []).forEach(function (row) {
+        if (!row || !row.id) return;
+        serverIds[row.id] = 1;
+        const loc = localMap[row.id];
+        const lu = Number(loc && loc._u) || 0;
+        const su = Number(row._u) || 0;
+        const pick = (loc && lu > su) ? preserveMpPaymentsFromServer(row, loc) : row;
+        out.push(recomputeProjectTotals(pick));
+        seen[row.id] = 1;
+      });
+      Object.keys(localMap).forEach(function (id) {
+        if (seen[id]) return;
+        const loc = localMap[id];
+        const lu = Number(loc && loc._u) || 0;
+        const delAt = tombByKey[id];
+        if (delAt && delAt >= lu) return;
+        if (prevSnap[id] != null && !serverIds[id]) return;
+        out.push(recomputeProjectTotals(loc));
+      });
+      return out;
+    }
 
     function isProjectBlank(p) {
       if (!p) return true;
@@ -28081,6 +28491,9 @@ function techAnalysisPdfTextToDictamen(text) {
     function renderProjectsDashboard() {
       updateProjectsBadge();
       populateProjectClientDatalist();
+      document.querySelectorAll('#prj-filter-pills .prj-pill').forEach(function (btn) {
+        btn.classList.toggle('active', btn.dataset.filter === projectFilterMode);
+      });
       const list = (projectsHistory || []).map(p => recomputeProjectTotals(p));
 
       let totalPend = 0, totalExecDue = 0, totalExecCount = 0, totalContracted = 0, totalPaid = 0, totalExpenses = 0, totalNetRev = 0;
@@ -28234,7 +28647,7 @@ function techAnalysisPdfTextToDictamen(text) {
       const sortMode = document.getElementById('prj-sort-select')?.value || 'folio_asc';
 
       let filtered = list.filter(p => {
-        if (projectFilterMode === 'pending' && !(p.status !== 'Cancelado' && p.status !== 'Corte Cerrado' && (p.balanceAmount || 0) > 0.01)) return false;
+        if (projectFilterMode === 'pending' && !(p.status !== 'Cancelado' && p.status !== 'Corte Cerrado' && p.status !== 'Liquidado' && (p.balanceAmount || 0) > 0.01)) return false;
         if (projectFilterMode === 'exec_due' && p.status !== 'Ejecutado / Por cobrar') return false;
         if (projectFilterMode === 'quoted' && p.status !== 'Cotizado') return false;
         if (projectFilterMode === 'shop' && p.source !== 'Tienda Virtual' && !String(p.id || '').startsWith('prj-shop-')) return false;
@@ -28732,7 +29145,11 @@ function techAnalysisPdfTextToDictamen(text) {
       p.concept = (document.getElementById('prj-det-concept').value || '').trim();
       const stEl = document.getElementById('prj-det-status');
       let nextStatus = stEl ? stEl.value : (p.status || 'Cotizado');
-      if (EXEC_PROJECT_STATUSES.includes(nextStatus) && (!p.clientName || isProjectBlank(p))) {
+      if (nextStatus === 'Liquidado' && (Number(p.balanceAmount) || 0) > 0.01) {
+        nextStatus = p.status || 'Ejecutado / Por cobrar';
+        if (stEl) stEl.value = nextStatus;
+        showToast('⚠️ Aún hay saldo pendiente. Usa "+ Registrar Abono" o "Liquidar c/ Rebaja" para cerrar sin error.');
+      } else if (ACTIVE_EXEC_STATUSES.includes(nextStatus) && (!p.clientName || isProjectBlank(p))) {
         nextStatus = 'Cotizado';
         if (stEl) stEl.value = 'Cotizado';
         showToast('⚠️ No puedes dejar un trabajo "En ejecución" en blanco. Asigna Cliente del CRM y agrega al menos 1 partida.');
@@ -31497,6 +31914,12 @@ function techAnalysisPdfTextToDictamen(text) {
 
     function convertQuoteObjToProject(q) {
       if (!q) return null;
+      const existingLinked = findLinkedProjectForQuote(q.number, q.refCotFolio);
+      if (existingLinked) {
+        switchTab('projects');
+        openProjectDetail(existingLinked.id);
+        return existingLinked;
+      }
       const clientName = (q.client && q.client.name ? q.client.name.trim() : '') || 'Cliente';
       const totalLabel = fmtMXN((parseFloat(q.totalAmount) || 0) * (q.currency === 'USD' ? (parseFloat(exchangeRate) || 1) : 1));
       if (!confirm(`¿Aprobar y convertir la cotización ${q.number} (${clientName} · ${totalLabel}) en Proyecto / Cuenta por Cobrar?\n\n• Pasará automáticamente a la pestaña Cuentas con todas sus partidas y montos.\n• Podrás registrar anticipos, abonos, hacer cortes y enviar el link único al cliente.`)) {
@@ -31614,6 +32037,7 @@ function techAnalysisPdfTextToDictamen(text) {
       q.linkedProjectId = newPrj.id;
       q.linkedProjectFolio = newPrj.folioNum;
       q.updatedAt = new Date().toISOString();
+      q._u = Date.now();
       safeStorage.setItem('gaso_quotes_history', JSON.stringify(quotesHistory));
 
       persistProjects(`🚀 Cotización ${q.number} convertida al Proyecto ${folioCode} (Cuentas por Cobrar).`);

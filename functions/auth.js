@@ -134,11 +134,6 @@ async function handleAuthPost(context) {
     return resp(200, { ok: true, remember: false }, { "Set-Cookie": cookie(t, 30 * 60) });
   }
 
-  if (body.action === "reset_lock") {
-    attempts.delete(ip);
-    return resp(200, { ok: true, message: "Bloqueo temporal reiniciado." });
-  }
-
   if (body.action !== "login") {
     return resp(400, { ok: false, message: "Acción inválida" });
   }
@@ -181,7 +176,9 @@ async function handleAuthPost(context) {
   attempts.delete(ip);
 
   const remember = !!body.remember;
-  const ttl = remember ? 7 * 24 * 3600 : 30 * 60;
+  const SESSION_TTL = 30 * 60;
+  const REMEMBER_TTL = 8 * 3600; // 8 h máx. con "Mantener sesión" (antes 7 días)
+  const ttl = remember ? REMEMBER_TTL : SESSION_TTL;
   const token = await sign(
     {
       u: found.username,

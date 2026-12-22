@@ -1,10 +1,19 @@
 import { resp } from "../lib/session.js";
 
+function timingSafeEqualHex(a, b) {
+  const sa = String(a || "").toLowerCase();
+  const sb = String(b || "").toLowerCase();
+  if (!sa.length || sa.length !== sb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < sa.length; i++) diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+  return diff === 0;
+}
+
 /**
  * Validador criptográfico HMAC-SHA256 para x-signature de Mercado Pago Webhook v2
  */
 async function verifyMercadoPagoSignature(request, dataId, webhookSecret) {
-  if (!webhookSecret) return true;
+  if (!webhookSecret) return false;
   const xSig = request.headers.get("x-signature");
   const xReqId = request.headers.get("x-request-id") || "";
   if (!xSig) return false;
@@ -19,6 +28,12 @@ async function verifyMercadoPagoSignature(request, dataId, webhookSecret) {
   const hash = parts.v1;
   if (!ts || !hash) return false;
 
+  // Anti-replay: ts debe estar dentro de ±300 s (MP puede mandarlo en s o ms)
+  const tsNum = Number(ts);
+  if (!isFinite(tsNum) || tsNum <= 0) return false;
+  const tsMs = tsNum > 1e11 ? tsNum : tsNum * 1000;
+  if (Math.abs(Date.now() - tsMs) > 300 * 1000) return false;
+
   const manifest = `id:${dataId || ""};request-id:${xReqId};ts:${ts};`;
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
@@ -30,7 +45,7 @@ async function verifyMercadoPagoSignature(request, dataId, webhookSecret) {
   );
   const sig = await crypto.subtle.sign("HMAC", key, enc.encode(manifest));
   const hex = Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, "0")).join("");
-  return hex.toLowerCase() === hash.toLowerCase();
+  return timingSafeEqualHex(hex, hash);
 }
 
 function round2(n) {
@@ -113,12 +128,21 @@ export async function onRequestPost(context) {
     } catch (e) {}
   }
 
-  // Si existe firma secreta configurada, verificar x-signature
-  if (webhookSecret && id) {
-    const isSigValid = await verifyMercadoPagoSignature(request, id, webhookSecret);
-    if (!isSigValid) {
-      console.warn("Firma de webhook Mercado Pago no coincide o es inválida.");
-      return resp(401, { ok: false, message: "Firma inválida." });
+  // Verificación: firma x-signature si hay secret; si no hay secret, se exige verificación con MP_ACCESS_TOKEN
+  let verifiedByApi = false;
+  if (id) {
+    if (webhookSecret) {
+      const isSigValid = await verifyMercadoPagoSignature(request, id, webhookSecret);
+      if (!isSigValid) {
+        console.warn("Firma de webhook Mercado Pago no coincide o es inválida.");
+        return resp(401, { ok: false, message: "Firma inválida." });
+      }
+    } else {
+      console.warn("[webhook-mp] MP_WEBHOOK_SECRET no configurado: se exige verificación con MP_ACCESS_TOKEN.");
+      if (!accessToken) {
+        console.warn("[webhook-mp] Sin MP_ACCESS_TOKEN: webhook rechazado (no verificable).");
+        return resp(401, { ok: false, message: "Webhook no verificable." });
+      }
     }
   }
 
@@ -129,6 +153,7 @@ export async function onRequestPost(context) {
         headers: { "Authorization": `Bearer ${accessToken}` }
       });
       if (mpRes.ok) {
+        verifiedByApi = true;
         const paymentData = await mpRes.json();
         const status = paymentData.status; // 'approved', 'pending', 'rejected', etc.
         const externalRef = paymentData.external_reference; // Folio de la cotización, ej: COT-2026-001
@@ -163,16 +188,13 @@ export async function onRequestPost(context) {
 
           // 2. Registrar abono automático e idempotente en el proyecto correspondiente (gaso_projects)
           try {
-            const notaMatch = ref.match(/^(?:NOTA-|COT-(?:[A-Z0-9]+-)?\d{4}-|NV-(?:[A-Z0-9]+-)?\d{4}-)(\d+)$/i);
-            const fallbackNum = notaMatch ? parseInt(notaMatch[1], 10) : 0;
             const pRow = await env.DB.prepare(
               `SELECT id, data FROM gaso_projects
                WHERE json_extract(data, '$.folioCode') = ?1
                   OR json_extract(data, '$.refCotFolio') = ?1
                   OR ('NOTA-' || folio_num) = ?1
-                  OR (?2 > 0 AND folio_num = ?2)
                ORDER BY updated_at DESC LIMIT 1`
-            ).bind(ref, fallbackNum).first();
+            ).bind(ref).first();
 
             if (pRow && pRow.data && txAmount > 0) {
               const pObj = JSON.parse(pRow.data);
@@ -216,6 +238,11 @@ export async function onRequestPost(context) {
     } catch (err) {
       console.warn("Error al procesar webhook de Mercado Pago:", err);
     }
+  }
+
+  if (id && !webhookSecret && !verifiedByApi) {
+    console.warn("[webhook-mp] Webhook sin firma y sin verificación por API: descartado.");
+    return resp(401, { ok: false, message: "Webhook no verificado." });
   }
 
   // Mercado Pago requiere responder inmediatamente 200/201 OK para no reintentar

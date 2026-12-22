@@ -19,6 +19,10 @@
 /portal
   Cache-Control: no-store
 
+/portfolio-sso
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+
 /auth
   Cache-Control: no-store
 
