@@ -1,6 +1,7 @@
 import { resp, clientIp } from "../lib/session.js";
 import { ensureClientAccountTables, getClientSession, sanitizeClientRow, normClientKey as normalizeClientKey } from "../lib/client-accounts.js";
 import { decryptVaultSharePayload, ensureVaultShareTables } from "../lib/vault-share-crypto.js";
+import { fetchFacturapiInvoiceFile } from "./facturapi.js";
 
 const pinAttempts = new Map();
 const MAX_PIN_FAILS = 5;
@@ -187,6 +188,40 @@ async function loadClientVaultShares(db, clientKey, hasStrongAuth) {
   }
 }
 
+async function loadClientInvoices(db, clientKey, env) {
+  if (!clientKey) return [];
+  try {
+    const isLiveEnv = String((env && env.FACTURAPI_API_KEY) || "").trim().startsWith("sk_live_");
+    const { results } = await db.prepare(`
+      SELECT id, facturapi_id, uuid, series, folio_number, quote_number, client_name, client_rfc,
+             total, currency, payment_form, payment_method, use_cfdi, status, mode, created_at
+      FROM gaso_invoices
+      WHERE client_key = ?1
+      ORDER BY created_at DESC
+      LIMIT 100
+    `).bind(clientKey).all();
+    return (results || []).filter((inv) => !isLiveEnv || inv.mode === "live").map((inv) => ({
+      id: String(inv.id || ""),
+      uuid: String(inv.uuid || ""),
+      series: String(inv.series || ""),
+      folioNumber: Number(inv.folio_number) || 0,
+      quoteNumber: String(inv.quote_number || ""),
+      clientName: String(inv.client_name || ""),
+      clientRfc: String(inv.client_rfc || ""),
+      total: Number(inv.total) || 0,
+      currency: String(inv.currency || "MXN"),
+      paymentForm: String(inv.payment_form || "03"),
+      paymentMethod: String(inv.payment_method || "PUE"),
+      useCfdi: String(inv.use_cfdi || "G03"),
+      status: String(inv.status || "valid"),
+      mode: String(inv.mode || "test"),
+      createdAt: String(inv.created_at || "")
+    }));
+  } catch (e) {
+    return [];
+  }
+}
+
 async function loadClientAccountSafe(db, clientKey) {
   try {
     await ensureClientAccountTables(db);
@@ -269,11 +304,12 @@ export async function onRequestGet(context) {
       if (!sess) {
         return resp(401, { ok: false, requiresAuth: true, message: "Inicia sesión en tu cuenta o abre tu enlace único." });
       }
-      const [projects, quotes, client, vaultShares] = await Promise.all([
+      const [projects, quotes, client, vaultShares, invoices] = await Promise.all([
         loadClientProjects(db, sess.clientKey),
         loadClientQuotes(db, sess.clientKey),
         loadClientAccountSafe(db, sess.clientKey),
-        loadClientVaultShares(db, sess.clientKey, true)
+        loadClientVaultShares(db, sess.clientKey, true),
+        loadClientInvoices(db, sess.clientKey, context.env)
       ]);
       return resp(200, {
         ok: true,
@@ -284,7 +320,8 @@ export async function onRequestGet(context) {
         client,
         projects,
         quotes,
-        vaultShares
+        vaultShares,
+        invoices
       });
     }
 
@@ -306,11 +343,12 @@ export async function onRequestGet(context) {
     }
 
     // Enlaces abiertos sin NIP nunca exponen contraseñas compartidas (solo sesión Mi Cuenta o enlace con NIP verificado)
-    const [projects, quotes, client, vaultShares] = await Promise.all([
+    const [projects, quotes, client, vaultShares, invoices] = await Promise.all([
       loadClientProjects(db, link.client_key),
       loadClientQuotes(db, link.client_key),
       loadClientAccountSafe(db, link.client_key),
-      loadClientVaultShares(db, link.client_key, hasMatchingSession)
+      loadClientVaultShares(db, link.client_key, hasMatchingSession),
+      loadClientInvoices(db, link.client_key, context.env)
     ]);
     return resp(200, {
       ok: true,
@@ -321,7 +359,8 @@ export async function onRequestGet(context) {
       client,
       projects,
       quotes,
-      vaultShares
+      vaultShares,
+      invoices
     });
   } catch (e) {
     return resp(500, { ok: false, message: "Error al consultar estado de cuenta." });
@@ -398,14 +437,43 @@ export async function onRequestPost(context) {
     }
 
     const loadAllForAuth = async () => {
-      const [projects, quotes, client, vaultShares] = await Promise.all([
+      const [projects, quotes, client, vaultShares, invoices] = await Promise.all([
         loadClientProjects(db, authKey),
         loadClientQuotes(db, authKey),
         loadClientAccountSafe(db, authKey),
-        loadClientVaultShares(db, authKey, hasStrongAuth)
+        loadClientVaultShares(db, authKey, hasStrongAuth),
+        loadClientInvoices(db, authKey, context.env)
       ]);
-      return { projects, quotes, client, vaultShares, mode: authMode, clientName: (client && client.name) || authName };
+      return { projects, quotes, client, vaultShares, invoices, mode: authMode, clientName: (client && client.name) || authName };
     };
+
+    if (action === "download_invoice") {
+      const invoiceId = String(body.invoiceId || "").trim();
+      const format = String(body.format || "pdf").trim().toLowerCase();
+      if (!invoiceId || (format !== "pdf" && format !== "xml")) {
+        return resp(400, { ok: false, message: "Parámetros de descarga inválidos." });
+      }
+      const isLiveEnv = String((context.env && context.env.FACTURAPI_API_KEY) || "").trim().startsWith("sk_live_");
+      const row = await db.prepare(
+        "SELECT id, facturapi_id, series, folio_number, mode FROM gaso_invoices WHERE id = ?1 AND client_key = ?2"
+      ).bind(invoiceId, authKey).first().catch(() => null);
+      if (!row || !row.facturapi_id || (isLiveEnv && row.mode === "test")) {
+        return resp(404, { ok: false, message: "Factura no encontrada para tu cuenta." });
+      }
+      const fRes = await fetchFacturapiInvoiceFile(context.env, row.facturapi_id, format);
+      if (!fRes.ok) {
+        return resp(fRes.status || 502, { ok: false, message: fRes.message || "No se pudo descargar el comprobante." });
+      }
+      const folioTag = String((row.series || "") + (row.folio_number || row.id)).replace(/[^a-zA-Z0-9_-]/g, "") || "CFDI";
+      return new Response(fRes.bytes, {
+        status: 200,
+        headers: {
+          "Content-Type": format === "pdf" ? "application/pdf" : "application/xml; charset=utf-8",
+          "Content-Disposition": `attachment; filename="CFDI_${folioTag}.${format}"`,
+          "Cache-Control": "no-store"
+        }
+      });
+    }
 
     if (action === "reveal_vault_share") {
       if (!hasStrongAuth) {

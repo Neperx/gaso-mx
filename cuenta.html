@@ -278,9 +278,10 @@
       <div class="portal-tabs no-print" id="portal-main-tabs">
         <button type="button" class="portal-tab-btn active" data-ptab="projects" onclick="setPortalMainTab('projects')">📋 Mis Cuentas y Obras (<span id="ptab-cnt-prj">0</span>)</button>
         <button type="button" class="portal-tab-btn" data-ptab="quotes" onclick="setPortalMainTab('quotes')">📄 Mis Cotizaciones (<span id="ptab-cnt-qt">0</span>)</button>
+        <button type="button" class="portal-tab-btn" data-ptab="invoices" onclick="setPortalMainTab('invoices')">🧾 Mis Facturas (<span id="ptab-cnt-inv">0</span>)</button>
         <button type="button" class="portal-tab-btn" data-ptab="shop" onclick="setPortalMainTab('shop')">🛒 Pedidos Tienda (<span id="ptab-cnt-shop">0</span>)</button>
         <button type="button" class="portal-tab-btn" id="ptab-btn-vault" data-ptab="vault" style="display:none;" onclick="setPortalMainTab('vault')">🔐 Accesos y Contraseñas (<span id="ptab-cnt-vault">0</span>)</button>
-        <button type="button" class="portal-tab-btn" data-ptab="profile" onclick="setPortalMainTab('profile')">🧾 Mis Datos / Facturación CFDI</button>
+        <button type="button" class="portal-tab-btn" data-ptab="profile" onclick="setPortalMainTab('profile')">⚙️ Mis Datos / CFDI</button>
       </div>
 
       <div id="ptab-pane-projects">
@@ -304,6 +305,14 @@
           <button type="button" class="btn btn-primary" onclick="openShopFromPortal()">🛒 Comprar en Tienda Virtual</button>
         </div>
         <div id="portal-shop-orders-list"></div>
+      </div>
+
+      <div id="ptab-pane-invoices" style="display:none;">
+        <div class="card no-print" style="background:linear-gradient(135deg,#f8fafc,#f0f9ff); border:1px solid #bae6fd;">
+          <div style="font-weight:900; color:#023e8a; font-size:0.95rem;">🧾 Historial de Facturas CFDI 4.0</div>
+          <div class="muted" style="margin-top:0.2rem;">Consulta tus comprobantes fiscales emitidos por GASO Ingeniería y descarga el <strong>PDF</strong> y <strong>XML</strong> en cualquier momento.</div>
+        </div>
+        <div id="portal-invoices-list"></div>
       </div>
 
       <div id="ptab-pane-vault" style="display:none;">
@@ -603,10 +612,83 @@
       document.querySelectorAll("#portal-main-tabs .portal-tab-btn").forEach(b => {
         b.classList.toggle("active", b.getAttribute("data-ptab") === tab);
       });
-      ["projects", "quotes", "shop", "vault", "profile"].forEach(k => {
+      ["projects", "quotes", "invoices", "shop", "vault", "profile"].forEach(k => {
         const el = document.getElementById("ptab-pane-" + k);
         if (el) el.style.display = k === tab ? "block" : "none";
       });
+    }
+
+    function renderInvoiceCard(inv) {
+      const isCanceled = inv.status === "canceled";
+      const stBg = isCanceled ? "#fee2e2" : "#dcfce7";
+      const stFg = isCanceled ? "#b91c1c" : "#15803d";
+      const stLabel = isCanceled ? "Cancelada" : "Vigente";
+      const folio = (inv.series || "") + (inv.folioNumber || "—");
+      const testTag = inv.mode === "test"
+        ? '<span class="badge" style="background:#fef3c7; color:#92400e;">🧪 Prueba (sin validez fiscal)</span>'
+        : "";
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.65rem; border-bottom:1px solid #e2e8f0; padding-bottom:0.65rem;">
+            <div>
+              <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+                <span style="background:#0f172a; color:#fff; padding:0.2rem 0.65rem; border-radius:7px; font-weight:900;">CFDI ${esc(folio)}</span>
+                <span class="badge" style="background:${stBg}; color:${stFg};">${esc(stLabel)}</span>
+                ${testTag}
+              </div>
+              <div class="muted" style="margin-top:0.3rem;">
+                Fecha: <strong>${esc(String(inv.createdAt || "").slice(0, 16))}</strong>
+                ${inv.quoteNumber ? ` · Ref: <strong>${esc(inv.quoteNumber)}</strong>` : ""}
+                · Pago: <strong>${esc(inv.paymentMethod)} / ${esc(inv.paymentForm)}</strong>
+                · Uso: <strong>${esc(inv.useCfdi)}</strong>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:1.12rem; font-weight:900; color:#023e8a;">${mxn(inv.total)} ${esc(inv.currency || "MXN")}</div>
+              <div class="muted" style="font-family:monospace; font-size:0.74rem;">RFC: ${esc(inv.clientRfc || "—")}</div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; margin-top:0.65rem;">
+            <div style="font-size:0.74rem; color:#475569; word-break:break-all;">
+              <strong>UUID:</strong> <code style="background:#f1f5f9; padding:0.12rem 0.35rem; border-radius:4px;">${esc(inv.uuid || "—")}</code>
+              ${inv.uuid ? `<button type="button" class="btn btn-outline" style="margin-left:0.35rem; padding:0.15rem 0.45rem; font-size:0.7rem;" onclick="copyPortalVaultText(${JSON.stringify(inv.uuid)}, this)">📋 Copiar UUID</button>` : ""}
+            </div>
+            <div class="no-print" style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" style="padding:0.38rem 0.75rem; font-size:0.78rem;" onclick="downloadPortalInvoice('${esc(inv.id)}', 'pdf', '${esc(folio)}', this)">📄 Descargar PDF</button>
+              <button type="button" class="btn btn-outline" style="padding:0.38rem 0.75rem; font-size:0.78rem;" onclick="downloadPortalInvoice('${esc(inv.id)}', 'xml', '${esc(folio)}', this)">📎 Descargar XML</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    async function downloadPortalInvoice(invoiceId, format, folio, btn) {
+      const prev = btn ? btn.textContent : "";
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Descargando..."; }
+      try {
+        const res = await fetch("/portal", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: PORTAL_TOKEN, pin: _verifiedPortalPin, action: "download_invoice", invoiceId, format })
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.message || "No se pudo descargar la factura.");
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `CFDI_${String(folio || invoiceId).replace(/[^a-zA-Z0-9_-]/g, "")}.${format}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      } catch (err) {
+        alert("❌ " + (err.message || "Error al descargar comprobante."));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = prev; }
+      }
     }
 
     const _revealedVaultCache = {};
@@ -846,6 +928,16 @@
         shopEl.innerHTML = shopOrders.length
           ? shopOrders.map(renderNoteCard).join("")
           : `<div class="card muted" style="text-align:center;">Aún no has realizado pedidos en la Tienda Virtual con esta cuenta.</div>`;
+      }
+
+      const invoices = Array.isArray(data.invoices) ? data.invoices : [];
+      const invCnt = document.getElementById("ptab-cnt-inv");
+      const invList = document.getElementById("portal-invoices-list");
+      if (invCnt) invCnt.textContent = String(invoices.length);
+      if (invList) {
+        invList.innerHTML = invoices.length
+          ? invoices.map(renderInvoiceCard).join("")
+          : `<div class="card muted" style="text-align:center;">Aún no tienes facturas CFDI 4.0 emitidas en esta cuenta.</div>`;
       }
 
       const vaultShares = Array.isArray(data.vaultShares) ? data.vaultShares : [];

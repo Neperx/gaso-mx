@@ -50,6 +50,25 @@ export async function testFacturapiConnection(env) {
   }
 }
 
+export async function fetchFacturapiInvoiceFile(env, facturapiId, format) {
+  const apiKey = getFacturapiKey(env);
+  if (!apiKey) return { ok: false, status: 503, message: "FACTURAPI_API_KEY no configurada en Cloudflare Secrets." };
+  const fmt = String(format || "pdf").trim().toLowerCase();
+  if (!facturapiId || (fmt !== "pdf" && fmt !== "xml")) {
+    return { ok: false, status: 400, message: "Formato inválido (usa pdf o xml)." };
+  }
+  const fRes = await fetch(`${FACTURAPI_BASE}/invoices/${encodeURIComponent(facturapiId)}/${fmt}`, {
+    method: "GET",
+    headers: facturapiHeaders(apiKey, { Accept: fmt === "pdf" ? "application/pdf" : "application/xml" })
+  });
+  if (!fRes.ok) {
+    const txt = await fRes.text().catch(() => "");
+    return { ok: false, status: fRes.status, message: "Facturapi no pudo entregar el archivo: " + txt.slice(0, 180) };
+  }
+  const bytes = await fRes.arrayBuffer();
+  return { ok: true, status: 200, bytes, format: fmt };
+}
+
 async function ensureInvoicesTable(db) {
   if (!db) return;
   await db.prepare(`
