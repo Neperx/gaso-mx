@@ -75,6 +75,62 @@ async function handleAction(action, body, opts, env) {
     return json(200, { ok: true, action, result: r.data, modelUsed: r.model, provider: r.provider });
   }
 
+  if (action === "quote_redactor") {
+    const prompt = [
+      "Eres el Ingeniero de Preventa y Redactor Técnico Corporativo de GASO INGENIERÍA (Puebla, México).",
+      "El usuario describirá un trabajo o necesidad técnica para cotizar a un cliente corporativo que exige validación formal bajo 6 criterios obligatorios:",
+      "1. Descripción clara de cada trabajo: qué se hace, para qué sirve y por qué se recomienda.",
+      "2. Lista de materiales/equipos con cantidad, marca sugerida (marcas reales del mercado mexicano como Hikvision, Epcom, Ubiquiti, Panduit, Belden, Charofil, Schneider, Condumex, etc.), precio unitario aproximado realista en la moneda indicada y para qué se usará.",
+      "3. Clasificación explícita de cada partida como INDISPENSABLE u OPCIONAL.",
+      "4. Mano de obra SIEMPRE separada en partidas propias (category='MANO_OBRA') por cada trabajo/frente, nunca mezclada con el costo de materiales.",
+      "5. Fechas estimadas de inicio y entrega.",
+      "6. Garantía formal por escrito.",
+      "DATOS DE LA SOLICITUD (JSON):",
+      sanitizeContextData(ctx, 8000),
+      "REGLAS ESTRICTAS:",
+      "- Redacta en español técnico corporativo mexicano, claro, profesional y convincente para áreas de Compras y Dirección.",
+      "- En 'concept' incluye el prefijo '[INDISPENSABLE]' o '[OPCIONAL]' y el nombre técnico claro.",
+      "- En 'description' explica de forma estructurada y concisa: Qué incluye / Marca o especificación / Para qué sirve y por qué se recomienda.",
+      "- Usa categorías válidas únicamente: 'EQUIPO', 'MATERIAL', 'MANO_OBRA', 'SERVICIO'.",
+      "- Usa unidades válidas únicamente: 'Pza', 'Serv.', 'Lote', 'Mts', 'Jgo', 'Kit'.",
+      "- Proporciona precios unitarios aproximados realistas (número positivo, sin símbolo de moneda) en la moneda solicitada.",
+      "DEVUELVE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:",
+      "{",
+      '  "summary": "Resumen ejecutivo de 1-2 líneas del alcance y beneficio para el cliente",',
+      '  "items": [',
+      '    { "category": "EQUIPO"|"MATERIAL"|"MANO_OBRA"|"SERVICIO", "priority": "INDISPENSABLE"|"OPCIONAL", "concept": "[INDISPENSABLE] ...", "description": "...", "quantity": 1, "unit": "Pza", "unitPrice": 1500 }',
+      "  ],",
+      '  "schedule": "Propuesta de fechas de inicio y entrega (ej. Inicio: 48 horas hábiles tras autorización y anticipo. Tiempo estimado de ejecución y entrega: X días hábiles).",',
+      '  "warranty": "Cláusula de garantía clara (ej. 12 meses en equipos por defecto de fábrica y 6 meses en mano de obra e instalación a partir de la entrega)."',
+      "}"
+    ].join("\n");
+    const r = await llm.askJson(prompt, { ...opts, maxTokens: 2800, temperature: 0.35 }, env);
+    if (!r.ok) return json(r.status || 502, { error: { message: r.message } });
+    return json(200, { ok: true, action, result: r.data, modelUsed: r.model, provider: r.provider });
+  }
+
+  if (action === "quote_item_polish") {
+    const prompt = [
+      "Eres el Ingeniero de Preventa Corporativo de GASO INGENIERÍA (Puebla, México).",
+      "Mejora y profesionaliza la redacción de esta partida manual de cotización para que pase validación de Compras/Dirección.",
+      "DATOS DE LA PARTIDA ACTUAL:",
+      sanitizeContextData(ctx, 4000),
+      "REGLAS:",
+      "- NO cambies ni inventes precios ni cantidades.",
+      "- Conserva el sentido técnico original, agregando claridad sobre: qué es o qué trabajo incluye, marca/especificación si aplica, para qué sirve y por qué se recomienda.",
+      "- Si el concepto ya trae [INDISPENSABLE] u [OPCIONAL], respétalo; si no, incluye el que mejor aplique según el contexto.",
+      "- Mantén el texto conciso (máx 45 palabras en descripción) para que se lea limpio en el PDF de cotización.",
+      "DEVUELVE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:",
+      "{",
+      '  "concept": "Título técnico corporativo mejorado",',
+      '  "description": "Especificación técnica clara: para qué sirve, qué incluye y por qué se recomienda."',
+      "}"
+    ].join("\n");
+    const r = await llm.askJson(prompt, { ...opts, maxTokens: 700, temperature: 0.3 }, env);
+    if (!r.ok) return json(r.status || 502, { error: { message: r.message } });
+    return json(200, { ok: true, action, result: r.data, modelUsed: r.model, provider: r.provider });
+  }
+
   return json(400, { error: { message: "Acción de IA no reconocida: " + action } });
 }
 

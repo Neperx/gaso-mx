@@ -5900,6 +5900,9 @@
               <button type="button" class="btn btn-outline btn-sm" onclick="addNewRow()" style="font-weight:700; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a;">
                 ➕ Concepto Manual
               </button>
+              <button type="button" class="btn btn-sm" onclick="toggleQuoteAiBox()" style="font-weight:700; background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fff; border:1px solid #1e3a8a;" title="Redactar conceptos, materiales, mano de obra por separado, fechas y garantía con IA">
+                ✨ Redactar con IA
+              </button>
               <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('stores')" style="font-size:0.76rem; color:#475569;" title="Ver tabla completa de Tiendas Mayoristas">
                 🏪 Tienda Mayorista ↗
               </button>
@@ -5908,6 +5911,34 @@
               </button>
             </div>
             <span style="font-size: 0.72rem; color: var(--gray-500);">💡 Busca por modelo, marca o descripción entre más de 20,000 productos oficiales de CT, Syscom y Tecnosinergia.</span>
+          </div>
+
+          <!-- ASISTENTE IA REDACTOR CORPORATIVO DE PARTIDAS -->
+          <div id="quote-ai-box" class="no-print" style="display:none; margin-top:0.65rem; background:linear-gradient(135deg,#f8fafc,#eff6ff); border:1px solid #93c5fd; border-radius:10px; padding:0.85rem 1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.45rem; flex-wrap:wrap;">
+              <div style="font-weight:800; font-size:0.86rem; color:#0f172a;">✨ Redactor IA Corporativo — Cumple validación de Compras (6 puntos)</div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleQuoteAiBox()" style="font-size:0.72rem; padding:0.15rem 0.45rem;">✕ Cerrar</button>
+            </div>
+            <div style="font-size:0.74rem; color:#475569; margin-bottom:0.5rem;">
+              Describe brevemente el trabajo o servicio a cotizar. La IA estructurará: <strong>(1)</strong> descripción, para qué sirve y por qué se recomienda, <strong>(2)</strong> materiales con marca/precio aprox., <strong>(3)</strong> indispensable vs opcional, <strong>(4)</strong> mano de obra separada por trabajo, <strong>(5)</strong> fechas de inicio/entrega y <strong>(6)</strong> garantía.
+            </div>
+            <div style="display:flex; gap:0.5rem; align-items:flex-start; flex-wrap:wrap;">
+              <textarea id="quote-ai-prompt" class="form-input" rows="2" placeholder="Ej: Instalar 4 cámaras IP Hikvision 4MP en bodega con tubería conduit, switch PoE, disco duro 2TB y configuración en celulares. Opción de respaldo con UPS." style="flex:1; min-width:260px; font-size:0.82rem; background:#fff; text-transform:none !important;"></textarea>
+              <button type="button" id="quote-ai-gen-btn" class="btn btn-primary btn-sm" onclick="runQuoteAiRedactor()" style="background:#1d4ed8; border-color:#1d4ed8; font-weight:700; padding:0.55rem 0.9rem; white-space:nowrap;">✨ Generar Propuesta</button>
+            </div>
+            <div id="quote-ai-status" style="font-size:0.76rem; color:#1e40af; margin-top:0.4rem; display:none;"></div>
+            <div id="quote-ai-preview" style="display:none; margin-top:0.75rem; background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:0.75rem;">
+              <div id="quote-ai-summary" style="font-size:0.8rem; color:#0f172a; font-weight:700; margin-bottom:0.5rem;"></div>
+              <div id="quote-ai-items-preview" style="display:flex; flex-direction:column; gap:0.4rem; max-height:260px; overflow-y:auto;"></div>
+              <div id="quote-ai-terms-preview" style="margin-top:0.6rem; padding:0.5rem 0.65rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; font-size:0.75rem; color:#334155;"></div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-top:0.65rem; flex-wrap:wrap;">
+                <label style="display:inline-flex; align-items:center; gap:0.35rem; font-size:0.76rem; color:#334155; cursor:pointer;">
+                  <input type="checkbox" id="quote-ai-append-terms" checked>
+                  <span>Agregar fechas de inicio/entrega y garantía a Condiciones Comerciales</span>
+                </label>
+                <button type="button" class="btn btn-primary btn-sm" onclick="applyQuoteAiDraft()" style="background:#15803d; border-color:#15803d; font-weight:700;">✅ Insertar partidas seleccionadas</button>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -6989,6 +7020,15 @@ CLABE: 722969010514249300</textarea>
             <div style="flex:1; min-width:220px; position:relative;">
               <input type="text" id="vault-search-input" class="form-input" placeholder="🔍 Buscar por servicio, cliente, usuario, URL o notas..." oninput="vaultFilterRender()" style="width:100%; padding-left:0.75rem;">
             </div>
+            <div style="min-width:190px;">
+              <select id="vault-filter-owner" class="form-select" onchange="vaultFilterRender()" style="width:100%; font-size:0.83rem;">
+                <option value="all">🛡️ Todos los Propietarios</option>
+                <option value="gaso">🏢 Propio — GASO (Privado)</option>
+                <option value="personal">🔒 Propio — Personal (Privado)</option>
+                <option value="client">👤 Propiedad del Cliente</option>
+                <option value="shared">🌐 Compartidos en Portal</option>
+              </select>
+            </div>
             <div style="min-width:200px;">
               <select id="vault-filter-client" class="form-select" onchange="vaultFilterRender()" style="width:100%; font-size:0.83rem;">
                 <option value="all">👥 Todos los Clientes / General</option>
@@ -7059,9 +7099,22 @@ CLABE: 722969010514249300</textarea>
         <div class="modal-body" style="display:flex; flex-direction:column; gap:0.9rem; max-height:75vh; overflow-y:auto;">
           <input type="hidden" id="vault-item-id">
 
-          <!-- Vinculación con Cliente del CRM y Categoría -->
+          <!-- Propietario, Vinculación con Cliente y Categoría -->
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:0.65rem 0.75rem;">
+            <label style="font-size:0.8rem; font-weight:800; display:block; margin-bottom:0.3rem; color:#0f172a;">🛡️ Propietario de la Credencial (Aislamiento de Seguridad):</label>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; align-items:center;">
+              <select id="vault-item-owner-type" class="form-select" onchange="vaultOnOwnerTypeChange()" style="width:100%; font-weight:700;">
+                <option value="gaso">🏢 Propio — GASO Ingeniería (Privado · Nunca compartible)</option>
+                <option value="personal">🔒 Propio — Personal (Privado · Nunca compartible)</option>
+                <option value="client">👤 Propiedad del Cliente (Compartible solo si autorizas)</option>
+              </select>
+              <div id="vault-owner-privacy-hint" style="font-size:0.74rem; color:#475569; line-height:1.3;">
+                Bloqueado a nivel servidor (HTTP 403) para no exponerse jamás en portales de clientes.
+              </div>
+            </div>
+          </div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
-            <div>
+            <div id="vault-client-select-wrap">
               <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:0.25rem;">👥 Cliente Asociado (CRM):</label>
               <select id="vault-item-client-id" class="form-select" style="width:100%;">
                 <option value="">(Ninguno / Uso Interno Propio)</option>
@@ -7179,6 +7232,53 @@ CLABE: 722969010514249300</textarea>
           </div>
           <div style="display:flex; gap:0.5rem;">
             <button type="button" class="btn btn-primary" onclick="vaultSaveItemFromModal()" style="background:#10b981; border-color:#059669; font-weight:700;">💾 Guardar Ficha</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: COMPARTIR CREDENCIAL CON CLIENTE EN PORTAL AISLADO -->
+    <div class="modal-backdrop no-print" id="modal-vault-share">
+      <div class="modal-box" style="max-width:520px;">
+        <div class="modal-header">
+          <h3 style="margin:0; font-size:1.05rem; color:#0f172a;">🌐 Compartir Acceso en Portal del Cliente</h3>
+          <button class="modal-close" onclick="closeModal('modal-vault-share')">✕</button>
+        </div>
+        <div class="modal-body" style="display:flex; flex-direction:column; gap:0.85rem;">
+          <input type="hidden" id="vault-share-item-id">
+          <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:0.7rem 0.85rem;">
+            <div id="vault-share-title" style="font-weight:800; color:#0c4a6e; font-size:0.92rem;"></div>
+            <div id="vault-share-client" style="font-size:0.78rem; color:#0369a1; margin-top:0.15rem;"></div>
+            <div id="vault-share-status" style="font-size:0.75rem; color:#334155; margin-top:0.35rem;"></div>
+          </div>
+          <div style="font-size:0.76rem; color:#475569; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.6rem 0.75rem;">
+            🛡️ <strong>Aislamiento criptográfico:</strong> Esta credencial se copia y cifra con una clave derivada única para este cliente (AES-256-GCM + AAD). Solo será visible si el cliente inicia sesión con su NIP en <strong>Mi Cuenta</strong> o entra con un enlace protegido con NIP.
+          </div>
+          <div>
+            <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:0.25rem;">⏱️ Vigencia del acceso en el portal:</label>
+            <select id="vault-share-duration" class="form-select" onchange="vaultOnShareDurationChange()" style="width:100%;">
+              <option value="1h">Temporal — 1 hora</option>
+              <option value="24h" selected>Temporal — 24 horas</option>
+              <option value="7d">Temporal — 7 días</option>
+              <option value="30d">Temporal — 30 días</option>
+              <option value="permanent">∞ Permanente (hasta que lo revoques)</option>
+              <option value="custom">📅 Fecha y hora personalizada</option>
+            </select>
+          </div>
+          <div id="vault-share-custom-wrap" style="display:none;">
+            <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:0.2rem;">Expira el:</label>
+            <input type="datetime-local" id="vault-share-custom-dt" class="form-input" style="width:100%;">
+          </div>
+          <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; color:#334155; cursor:pointer;">
+            <input type="checkbox" id="vault-share-include-notes">
+            <span>Incluir también las notas / procedimiento técnico en el portal</span>
+          </label>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-top:0.35rem; flex-wrap:wrap;">
+            <button type="button" id="vault-share-revoke-btn" class="btn btn-danger btn-sm" onclick="vaultRevokeShare()" style="display:none; font-weight:700;">🚫 Revocar Acceso Ahora</button>
+            <div style="display:flex; gap:0.5rem; margin-left:auto;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-vault-share')">Cancelar</button>
+              <button type="button" id="vault-share-save-btn" class="btn btn-primary btn-sm" onclick="vaultSubmitShare()" style="background:#0284c7; border-color:#0284c7; font-weight:700;">🔐 Autorizar en Portal</button>
+            </div>
           </div>
         </div>
       </div>
@@ -10517,7 +10617,10 @@ ${JSON.stringify(list)}`;
           <input type="text" class="item-input row-concept screen-only-field" style="font-weight:700;" placeholder="Concepto / Producto / Mano de Obra / Servicio" value="${escapeHtml(concept)}" oninput="syncPrintMirrors(); calculateTotals()" onchange="autoSatForRow(this.closest('tr'))">
           <textarea class="item-input row-desc screen-only-field" placeholder="Especificación técnica o alcance del servicio" oninput="syncPrintMirrors()" onchange="autoSatForRow(this.closest('tr'))">${escapeHtml(desc)}</textarea>
           <div class="print-mirror"><div class="print-mirror-title">${escapeHtml(concept)}</div><div class="print-mirror-desc">${escapeHtml(desc)}</div></div>
-          <button type="button" class="row-adv-toggle no-print" onclick="this.closest('tr').classList.toggle('row-adv-open')">⚙️ Ajustes de la partida (SAT, margen, IVA)</button>
+          <div class="no-print" style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="row-adv-toggle no-print" onclick="this.closest('tr').classList.toggle('row-adv-open')">⚙️ Ajustes de la partida (SAT, margen, IVA)</button>
+            <button type="button" class="row-adv-toggle no-print" onclick="polishQuoteRowWithAi(this.closest('tr'), this)" style="color:#1d4ed8; border-color:#bfdbfe; background:#eff6ff;" title="Mejorar redacción corporativa de esta partida con IA (no altera precio ni cantidad)">✨ Pulir con IA</button>
+          </div>
         </td>
         <td class="col-unit-price" style="text-align:right;">
           <div class="row-price-editor no-print">
@@ -17394,6 +17497,13 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       }
     }
 
+    function vaultGetOwnerType(item) {
+      const raw = String((item && item.owner_type) || "").trim().toLowerCase();
+      if (raw === "personal" || raw === "client") return raw;
+      if (item && (String(item.client_id || "").trim() || String(item.client_name || "").trim())) return "client";
+      return "gaso";
+    }
+
     async function vaultFilterRender() {
       const tbody = document.getElementById("vault-items-body");
       const emptyState = document.getElementById("vault-empty-state");
@@ -17401,12 +17511,19 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
 
       const q = (document.getElementById("vault-search-input")?.value || "").toLowerCase().trim();
       const clientFilter = document.getElementById("vault-filter-client")?.value || "all";
+      const ownerFilter = document.getElementById("vault-filter-owner")?.value || "all";
 
       const filtered = vaultItems.filter(item => {
+        const ownerType = vaultGetOwnerType(item);
+        const hasActiveShare = !!(item.share && !item.share.expired);
         const matchesCat = (vaultCurrentCategory === "all") || (item.category === vaultCurrentCategory);
+        let matchesOwner = true;
+        if (ownerFilter === "shared") matchesOwner = hasActiveShare;
+        else if (ownerFilter !== "all") matchesOwner = (ownerType === ownerFilter);
+
         let matchesClient = true;
         if (clientFilter === "internal") {
-          matchesClient = !item.client_id;
+          matchesClient = ownerType !== "client";
         } else if (clientFilter !== "all") {
           matchesClient = item.client_id === clientFilter;
         }
@@ -17416,7 +17533,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           (item.client_name && item.client_name.toLowerCase().includes(q)) ||
           (item.username && item.username.toLowerCase().includes(q)) ||
           (item.url && item.url.toLowerCase().includes(q));
-        return matchesCat && matchesClient && matchesText;
+        return matchesCat && matchesOwner && matchesClient && matchesText;
       });
 
       const groupedCont = document.getElementById("vault-view-grouped-container");
@@ -17460,9 +17577,24 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       let html = "";
       for (let i = 0; i < filtered.length; i++) {
         const it = filtered[i];
+        const ownerType = vaultGetOwnerType(it);
         const catBadge = categoryLabels[it.category] || "📌 " + (it.category || "General");
-        const clientLabel = it.client_name ? `👤 ${escapeHtml(it.client_name)}` : "🔒 Interno";
+        const ownerMeta = ownerType === "client"
+          ? { label: `👤 ${escapeHtml(it.client_name || "Cliente")}`, color: "#0284c7" }
+          : ownerType === "personal"
+            ? { label: "🔒 Propio — Personal", color: "#7c3aed" }
+            : { label: "🏢 Propio — GASO", color: "#334155" };
+        const share = it.share || null;
+        const shareActive = !!(share && !share.expired);
+        const sharePill = shareActive
+          ? `<span style="display:inline-flex; align-items:center; gap:0.2rem; background:#dcfce7; color:#166534; border:1px solid #86efac; border-radius:999px; padding:0.05rem 0.45rem; font-size:0.68rem; font-weight:800; margin-left:0.35rem;">${share.expires_at ? "⏱️ Portal Temporal" : "∞ Portal Permanente"}${share.view_count ? ` · ${share.view_count} vistas` : ""}</span>`
+          : (share && share.expired
+            ? `<span style="display:inline-flex; align-items:center; background:#fef3c7; color:#92400e; border:1px solid #fde68a; border-radius:999px; padding:0.05rem 0.45rem; font-size:0.68rem; font-weight:700; margin-left:0.35rem;">⏱️ Expirado</span>`
+            : "");
         const catIcon = catIconMap[it.category] || '🔑';
+        const shareBtnHtml = ownerType === "client" && it.client_name
+          ? `<button type="button" class="btn btn-outline btn-sm" onclick="vaultOpenShareModal('${it.id}')" style="padding:0.2rem 0.45rem; font-size:0.76rem; ${shareActive ? "background:#dcfce7; color:#166534; border-color:#86efac; font-weight:800;" : "color:#0369a1; border-color:#bae6fd;"}" title="${shareActive ? "Administrar o revocar acceso en Mi Cuenta" : "Compartir acceso cifrado en el portal del cliente"}">${shareActive ? "🌐 Portal ✓" : "🌐 Portal"}</button>`
+          : `<span style="font-size:0.7rem; color:#94a3b8; padding:0.2rem 0.35rem;" title="Propio/Privado: bloqueado para compartir en portales">🔒</span>`;
 
         html += `
           <tr style="border-bottom:1px solid var(--gray-100);">
@@ -17470,9 +17602,9 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
               <div style="display:flex; align-items:center; gap:0.4rem;">
                 <span style="font-size:1.1rem;">${catIcon}</span>
                 <div>
-                  <div>${escapeHtml(it.title)}</div>
+                  <div style="display:flex; align-items:center; flex-wrap:wrap;">${escapeHtml(it.title)}${sharePill}</div>
                   <div style="font-size:0.73rem; color:#64748b; font-weight:normal;">
-                    <span style="color:#0284c7; font-weight:600;">${clientLabel}</span>
+                    <span style="color:${ownerMeta.color}; font-weight:700;">${ownerMeta.label}</span>
                     ${it.port ? ` • Puerto: <code>${escapeHtml(it.port)}</code>` : ""}
                     ${it.p2p ? ` • Serial: <code>${escapeHtml(it.p2p)}</code>` : ""}
                   </div>
@@ -17501,7 +17633,8 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
               ${it.url ? (it.url.startsWith("http") ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer" style="color:#0284c7; text-decoration:none; font-size:0.8rem; display:inline-flex; align-items:center; gap:0.2rem;">Abrir ↗</a>` : `<span style="font-family:monospace; font-size:0.78rem; background:#f8fafc; padding:0.15rem 0.3rem; border:1px solid #e2e8f0; border-radius:4px;">${escapeHtml(it.url)}</span>`) : "—"}
             </td>
             <td style="padding:0.75rem 0.85rem; text-align:right;">
-              <div style="display:inline-flex; gap:0.25rem;">
+              <div style="display:inline-flex; gap:0.25rem; align-items:center;">
+                ${shareBtnHtml}
                 <button type="button" class="btn btn-outline btn-sm" onclick="vaultOpenHandover('${it.id}')" style="padding:0.2rem 0.45rem; font-size:0.78rem; color:#0284c7; border-color:#bae6fd;" title="Ficha de Entrega al Cliente">📄 Ficha</button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="vaultEditItem('${it.id}')" style="padding:0.2rem 0.45rem; font-size:0.78rem;" title="Editar">✏️</button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="vaultDeleteItem('${it.id}')" style="padding:0.2rem 0.45rem; font-size:0.78rem; color:#dc2626; border-color:#fca5a5;" title="Eliminar">🗑️</button>
@@ -17875,9 +18008,36 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       }
     }
 
+    function vaultOnOwnerTypeChange() {
+      const ownerSel = document.getElementById("vault-item-owner-type");
+      const clientSel = document.getElementById("vault-item-client-id");
+      const hintEl = document.getElementById("vault-owner-privacy-hint");
+      const wrapEl = document.getElementById("vault-client-select-wrap");
+      if (!ownerSel) return;
+      const owner = ownerSel.value || "gaso";
+      const isClient = owner === "client";
+      if (clientSel) {
+        clientSel.disabled = !isClient;
+        if (!isClient) clientSel.value = "";
+      }
+      if (wrapEl) wrapEl.style.opacity = isClient ? "1" : "0.55";
+      if (hintEl) {
+        hintEl.innerHTML = isClient
+          ? "<strong style='color:#0369a1;'>Privada por defecto.</strong> Solo aparece en el portal del cliente si presionas <em>🌐 Portal</em> y autorizas vigencia."
+          : (owner === "personal"
+            ? "<strong style='color:#7c3aed;'>Personal Privada.</strong> Bloqueada por servidor (HTTP 403): nunca puede compartirse en portales."
+            : "<strong style='color:#334155;'>Interna GASO.</strong> Bloqueada por servidor (HTTP 403): nunca puede compartirse en portales.");
+      }
+    }
+
     function vaultOpenItemModalWithClient(clientId, clientName) {
       vaultOpenItemModal();
+      const ownerSel = document.getElementById("vault-item-owner-type");
       const sel = document.getElementById("vault-item-client-id");
+      if (clientId && ownerSel) {
+        ownerSel.value = "client";
+        vaultOnOwnerTypeChange();
+      }
       if (sel && clientId) {
         sel.value = clientId;
       }
@@ -17889,6 +18049,9 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       document.getElementById("vault-item-id").value = item ? item.id : ("v_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6));
       document.getElementById("vault-item-title").value = item ? item.title : "";
       document.getElementById("vault-item-category").value = item ? (item.category || "cctv_dvr") : "cctv_dvr";
+      const ownerSel = document.getElementById("vault-item-owner-type");
+      if (ownerSel) ownerSel.value = item ? vaultGetOwnerType(item) : "gaso";
+      vaultOnOwnerTypeChange();
       document.getElementById("vault-item-client-id").value = item ? (item.client_id || "") : "";
       document.getElementById("vault-item-url").value = item ? (item.url || "") : "";
       const webUrlEl = document.getElementById("vault-item-weburl");
@@ -17928,9 +18091,17 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       const id = document.getElementById("vault-item-id").value;
       const title = document.getElementById("vault-item-title").value.trim();
       const category = document.getElementById("vault-item-category").value;
-      const clientId = document.getElementById("vault-item-client-id").value;
+      const ownerType = document.getElementById("vault-item-owner-type")?.value || "gaso";
       const clientSelect = document.getElementById("vault-item-client-id");
-      const clientName = (clientSelect && clientSelect.selectedIndex > 0) ? clientSelect.options[clientSelect.selectedIndex].text.replace(/^👤\s*/, "") : "";
+      const clientId = ownerType === "client" ? (clientSelect?.value || "") : "";
+      const clientName = (ownerType === "client" && clientSelect && clientSelect.selectedIndex > 0)
+        ? clientSelect.options[clientSelect.selectedIndex].text.replace(/^👤\s*/, "")
+        : "";
+
+      if (ownerType === "client" && !clientName) {
+        showToast("Selecciona el cliente propietario en el CRM.");
+        return;
+      }
 
       const isTech = (category === "cctv_dvr" || category === "redes_wifi");
       let url = "";
@@ -17955,6 +18126,8 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       try {
         const passEnc = await vaultEncryptText(pass, vaultDecryptedKey);
         const notesEnc = notesHtml ? await vaultEncryptText(notesHtml, vaultDecryptedKey) : "";
+        const existing = vaultItems.find(x => x.id === id);
+        const hasActiveShare = !!(existing && existing.share && !existing.share.expired);
 
         const payload = {
           action: "save",
@@ -17962,6 +18135,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
             id,
             title,
             category,
+            owner_type: ownerType,
             client_id: clientId,
             client_name: clientName,
             url,
@@ -17972,6 +18146,9 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
             notes_encrypted: notesEnc
           }
         };
+        if (ownerType === "client" && hasActiveShare) {
+          payload.sync_share = { password: pass, notes: notesHtml };
+        }
 
         const res = await fetch("/vault", {
           method: "POST",
@@ -17993,6 +18170,291 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         vaultFetchAndRender();
       } catch (err) {
         showToast("Error al guardar: " + err.message);
+      }
+    }
+
+    function vaultOnShareDurationChange() {
+      const dur = document.getElementById("vault-share-duration")?.value || "24h";
+      const wrap = document.getElementById("vault-share-custom-wrap");
+      if (wrap) wrap.style.display = dur === "custom" ? "block" : "none";
+    }
+
+    function vaultOpenShareModal(id) {
+      const it = vaultItems.find(x => x.id === id);
+      if (!it) return;
+      if (vaultGetOwnerType(it) !== "client" || !it.client_name) {
+        showToast("🔒 Solo las credenciales con propietario 'Cliente' pueden compartirse en el portal.");
+        return;
+      }
+      if (!vaultDecryptedKey) { showToast("Desbloquea primero la Caja Fuerte."); return; }
+      document.getElementById("vault-share-item-id").value = it.id;
+      document.getElementById("vault-share-title").textContent = "🔑 " + (it.title || "");
+      document.getElementById("vault-share-client").textContent = "Cliente autorizado: " + it.client_name;
+      const statusEl = document.getElementById("vault-share-status");
+      const revBtn = document.getElementById("vault-share-revoke-btn");
+      const saveBtn = document.getElementById("vault-share-save-btn");
+      const incNotes = document.getElementById("vault-share-include-notes");
+      const durSel = document.getElementById("vault-share-duration");
+
+      const s = it.share || null;
+      const active = !!(s && !s.expired);
+      if (active) {
+        const expText = s.expires_at
+          ? "Temporal hasta " + new Date(s.expires_at).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })
+          : "Permanente";
+        const viewsText = s.view_count ? ` · Visto ${s.view_count} vez/veces` : " · Aún sin revelar por el cliente";
+        if (statusEl) statusEl.innerHTML = `<span style="color:#15803d; font-weight:800;">● ACTIVO</span> (${escapeHtml(expText)}${escapeHtml(viewsText)})`;
+        if (revBtn) revBtn.style.display = "inline-flex";
+        if (saveBtn) saveBtn.textContent = "🔄 Actualizar Vigencia";
+        if (incNotes) incNotes.checked = !!s.include_notes;
+        if (durSel) durSel.value = s.expires_at ? "24h" : "permanent";
+      } else {
+        if (statusEl) statusEl.innerHTML = s && s.expired
+          ? `<span style="color:#b45309; font-weight:700;">● EXPIRADO</span> (Puedes volver a autorizarlo abajo)`
+          : `<span style="color:#64748b;">● Privado (aún no compartido en el portal del cliente)</span>`;
+        if (revBtn) revBtn.style.display = "none";
+        if (saveBtn) saveBtn.textContent = "🔐 Autorizar en Portal";
+        if (incNotes) incNotes.checked = false;
+        if (durSel) durSel.value = "24h";
+      }
+      vaultOnShareDurationChange();
+      openModal("modal-vault-share");
+    }
+
+    async function vaultSubmitShare() {
+      const id = document.getElementById("vault-share-item-id")?.value || "";
+      const it = vaultItems.find(x => x.id === id);
+      if (!it || !vaultDecryptedKey) { showToast("Bóveda bloqueada o registro no encontrado."); return; }
+      const duration = document.getElementById("vault-share-duration")?.value || "24h";
+      const includeNotes = !!(document.getElementById("vault-share-include-notes")?.checked);
+      let customExpiresAt = "";
+      if (duration === "custom") {
+        const rawDt = document.getElementById("vault-share-custom-dt")?.value || "";
+        if (!rawDt) { showToast("Selecciona fecha y hora de expiración."); return; }
+        const d = new Date(rawDt);
+        if (isNaN(d.getTime()) || d.getTime() <= Date.now() + 60000) {
+          showToast("La fecha de expiración debe ser futura.");
+          return;
+        }
+        customExpiresAt = d.toISOString();
+      }
+      const btn = document.getElementById("vault-share-save-btn");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Cifrando..."; }
+      try {
+        const plainPass = await vaultDecryptText(it.password_encrypted, vaultDecryptedKey);
+        const plainNotes = (includeNotes && it.notes_encrypted) ? await vaultDecryptText(it.notes_encrypted, vaultDecryptedKey) : "";
+        const res = await fetch("/vault", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "share_save",
+            vault_id: it.id,
+            password: plainPass,
+            notes: plainNotes,
+            include_notes: includeNotes,
+            duration,
+            expires_at: customExpiresAt
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.message || "No se pudo autorizar el acceso.");
+        closeModal("modal-vault-share");
+        showToast("✅ " + (data.message || "Acceso autorizado en el portal del cliente."));
+        vaultFetchAndRender();
+      } catch (err) {
+        showToast("❌ " + (err.message || "Error al compartir."));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "🔐 Autorizar en Portal"; }
+      }
+    }
+
+    async function vaultRevokeShare() {
+      const id = document.getElementById("vault-share-item-id")?.value || "";
+      if (!id) return;
+      if (!confirm("¿Revocar este acceso ahora? El cliente dejará de ver esta contraseña inmediatamente en su portal.")) return;
+      try {
+        const res = await fetch("/vault", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "share_revoke", vault_id: id })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.message || "No se pudo revocar.");
+        closeModal("modal-vault-share");
+        showToast("🚫 Acceso revocado inmediatamente.");
+        vaultFetchAndRender();
+      } catch (err) {
+        showToast("❌ " + (err.message || "Error al revocar."));
+      }
+    }
+
+    // --- REDACTOR IA CORPORATIVO EN COTIZADOR ---
+    let _quoteAiLastDraft = null;
+
+    function toggleQuoteAiBox() {
+      const box = document.getElementById("quote-ai-box");
+      if (!box) return;
+      const open = box.style.display === "none" || !box.style.display;
+      box.style.display = open ? "block" : "none";
+      if (open) {
+        const inp = document.getElementById("quote-ai-prompt");
+        if (inp) inp.focus();
+      }
+    }
+
+    async function runQuoteAiRedactor() {
+      const promptEl = document.getElementById("quote-ai-prompt");
+      const statusEl = document.getElementById("quote-ai-status");
+      const previewEl = document.getElementById("quote-ai-preview");
+      const btn = document.getElementById("quote-ai-gen-btn");
+      const reqText = (promptEl?.value || "").trim();
+      if (reqText.length < 8) {
+        showToast("Describe brevemente qué trabajo o materiales deseas redactar.");
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Redactando..."; }
+      if (statusEl) { statusEl.style.display = "block"; statusEl.textContent = "🧠 Estructurando propuesta corporativa (6 puntos de validación)..."; }
+      try {
+        const clientName = (document.getElementById("client-name")?.value || "").trim();
+        const currency = (document.getElementById("quote-currency")?.value || "MXN").trim();
+        const res = await fetch("/gemini", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "quote_redactor",
+            context: { request: reqText, clientName, currency }
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok || !data.result) {
+          throw new Error((data.error && data.error.message) || "No se pudo generar la propuesta.");
+        }
+        _quoteAiLastDraft = data.result;
+        const items = Array.isArray(data.result.items) ? data.result.items : [];
+        const sumEl = document.getElementById("quote-ai-summary");
+        const listEl = document.getElementById("quote-ai-items-preview");
+        const termsEl = document.getElementById("quote-ai-terms-preview");
+        if (sumEl) sumEl.textContent = data.result.summary || "Propuesta técnica estructurada:";
+        if (listEl) {
+          listEl.innerHTML = items.map((it, idx) => {
+            const isOpt = String(it.priority || "").toUpperCase() === "OPCIONAL" || String(it.concept || "").toUpperCase().includes("[OPCIONAL]");
+            const pBadge = isOpt
+              ? `<span style="background:#fef3c7; color:#92400e; padding:0.05rem 0.4rem; border-radius:4px; font-size:0.68rem; font-weight:800;">OPCIONAL</span>`
+              : `<span style="background:#dcfce7; color:#166534; padding:0.05rem 0.4rem; border-radius:4px; font-size:0.68rem; font-weight:800;">INDISPENSABLE</span>`;
+            const catTag = `<span style="background:#e2e8f0; color:#334155; padding:0.05rem 0.35rem; border-radius:4px; font-size:0.68rem; font-weight:700;">${escapeHtml(it.category || "SERVICIO")}</span>`;
+            return `
+              <label style="display:flex; gap:0.5rem; align-items:flex-start; border:1px solid #e2e8f0; border-radius:6px; padding:0.45rem 0.6rem; cursor:pointer; background:#f8fafc;">
+                <input type="checkbox" class="qai-item-chk" data-idx="${idx}" checked style="margin-top:0.2rem;">
+                <div style="flex:1;">
+                  <div style="display:flex; gap:0.35rem; align-items:center; flex-wrap:wrap;">
+                    ${pBadge} ${catTag}
+                    <strong style="font-size:0.8rem; color:#0f172a;">${escapeHtml(it.concept || "")}</strong>
+                  </div>
+                  <div style="font-size:0.74rem; color:#475569; margin-top:0.2rem;">${escapeHtml(it.description || "")}</div>
+                  <div style="font-size:0.72rem; color:#0369a1; font-weight:700; margin-top:0.2rem;">Cant: ${escapeHtml(String(it.quantity || 1))} ${escapeHtml(it.unit || "Pza")} · P.U. aprox: $${(Number(it.unitPrice) || 0).toLocaleString("es-MX", { minimumFractionDigits: 2 })} ${escapeHtml(currency)}</div>
+                </div>
+              </label>`;
+          }).join("");
+        }
+        if (termsEl) {
+          termsEl.innerHTML = `
+            <div><strong>📅 Fechas / Entrega:</strong> ${escapeHtml(data.result.schedule || "Por definir con el cliente.")}</div>
+            <div style="margin-top:0.25rem;"><strong>🛡️ Garantía:</strong> ${escapeHtml(data.result.warranty || "Garantía estándar GASO Ingeniería.")}</div>`;
+        }
+        if (previewEl) previewEl.style.display = "block";
+        if (statusEl) statusEl.textContent = `✅ ${items.length} partidas redactadas. Revisa, desmarca lo que no necesites e inserta.`;
+      } catch (err) {
+        if (statusEl) statusEl.textContent = "❌ " + (err.message || "Error al redactar con IA.");
+        showToast("❌ " + (err.message || "Error al redactar con IA."));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "✨ Generar Propuesta"; }
+      }
+    }
+
+    function applyQuoteAiDraft() {
+      if (!_quoteAiLastDraft || !Array.isArray(_quoteAiLastDraft.items)) return;
+      const checks = Array.from(document.querySelectorAll("#quote-ai-items-preview .qai-item-chk:checked"));
+      if (!checks.length) { showToast("Selecciona al menos una partida para insertar."); return; }
+      const validCats = ["EQUIPO", "MANO_OBRA", "SERVICIO", "MATERIAL", "ANEXO"];
+      let inserted = 0;
+      checks.forEach(chk => {
+        const idx = parseInt(chk.getAttribute("data-idx"), 10);
+        const it = _quoteAiLastDraft.items[idx];
+        if (!it) return;
+        const cat = validCats.includes(String(it.category || "").toUpperCase()) ? String(it.category).toUpperCase() : "SERVICIO";
+        addNewRow({
+          itemCategory: cat,
+          concept: String(it.concept || "").trim(),
+          description: String(it.description || "").trim(),
+          quantity: Number(it.quantity) > 0 ? Number(it.quantity) : 1,
+          unit: String(it.unit || "Pza").trim(),
+          unitPrice: Number(it.unitPrice) >= 0 ? Number(it.unitPrice) : 0,
+          priceCurrency: "MXN"
+        });
+        inserted++;
+      });
+      const appendTerms = !!(document.getElementById("quote-ai-append-terms")?.checked);
+      const termsEl = document.getElementById("commercial-terms");
+      if (appendTerms && termsEl && (_quoteAiLastDraft.schedule || _quoteAiLastDraft.warranty)) {
+        const lines = [];
+        if (_quoteAiLastDraft.schedule) lines.push("• Programación y Entrega: " + _quoteAiLastDraft.schedule);
+        if (_quoteAiLastDraft.warranty) lines.push("• Garantía: " + _quoteAiLastDraft.warranty);
+        const cur = (termsEl.value || "").trim();
+        termsEl.value = cur ? (cur + "\n" + lines.join("\n")) : lines.join("\n");
+        if (typeof syncPrintMirrors === "function") syncPrintMirrors();
+      }
+      if (typeof calculateTotals === "function") calculateTotals();
+      showToast(`✅ ${inserted} partidas corporativas insertadas en la cotización.`);
+    }
+
+    async function polishQuoteRowWithAi(tr, btn) {
+      if (!tr) return;
+      const conceptEl = tr.querySelector(".row-concept");
+      const descEl = tr.querySelector(".row-desc");
+      const catEl = tr.querySelector(".row-item-category");
+      const qtyEl = tr.querySelector(".row-qty");
+      const unitEl = tr.querySelector(".row-unit");
+      const priceEl = tr.querySelector(".row-price");
+      const concept = (conceptEl?.value || "").trim();
+      const description = (descEl?.value || "").trim();
+      if (!concept && !description) {
+        showToast("Escribe al menos una idea breve en el concepto antes de pulirlo con IA.");
+        return;
+      }
+      const prevTxt = btn ? btn.textContent : "";
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Puliendo..."; }
+      try {
+        const res = await fetch("/gemini", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "quote_item_polish",
+            context: {
+              concept,
+              description,
+              category: catEl?.value || "SERVICIO",
+              quantity: qtyEl?.value || 1,
+              unit: unitEl?.value || "Pza",
+              unitPrice: priceEl?.value || 0
+            }
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok || !data.result) {
+          throw new Error((data.error && data.error.message) || "No se pudo pulir la redacción.");
+        }
+        if (conceptEl && data.result.concept) conceptEl.value = data.result.concept;
+        if (descEl && data.result.description) descEl.value = data.result.description;
+        if (typeof syncPrintMirrors === "function") syncPrintMirrors();
+        showToast("✨ Redacción corporativa actualizada (sin alterar precio ni cantidad).");
+      } catch (err) {
+        showToast("❌ " + (err.message || "Error al pulir partida."));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = prevTxt || "✨ Pulir con IA"; }
       }
     }
 

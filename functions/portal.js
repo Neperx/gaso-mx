@@ -1,5 +1,6 @@
 import { resp, clientIp } from "../lib/session.js";
 import { ensureClientAccountTables, getClientSession, sanitizeClientRow, normClientKey as normalizeClientKey } from "../lib/client-accounts.js";
+import { decryptVaultSharePayload, ensureVaultShareTables } from "../lib/vault-share-crypto.js";
 
 const pinAttempts = new Map();
 const MAX_PIN_FAILS = 5;
@@ -152,6 +153,40 @@ async function loadClientQuotes(db, clientKey) {
   return list;
 }
 
+async function loadClientVaultShares(db, clientKey, hasStrongAuth) {
+  if (!hasStrongAuth || !clientKey) return [];
+  try {
+    await ensureVaultShareTables(db);
+    const { results } = await db.prepare(`
+      SELECT id, title, category, username, url, port, p2p, include_notes, expires_at, created_at, last_viewed_at, view_count
+      FROM gaso_vault_shares
+      WHERE client_key = ?1 AND revoked = 0
+      ORDER BY created_at DESC
+    `).bind(clientKey).all();
+    const nowMs = Date.now();
+    return (results || []).filter((s) => {
+      if (!s.expires_at) return true;
+      const expMs = Date.parse(s.expires_at);
+      return !Number.isFinite(expMs) || expMs > nowMs;
+    }).map((s) => ({
+      id: String(s.id || ""),
+      title: String(s.title || ""),
+      category: String(s.category || "general"),
+      username: String(s.username || ""),
+      url: String(s.url || ""),
+      port: String(s.port || ""),
+      p2p: String(s.p2p || ""),
+      includeNotes: !!s.include_notes,
+      expiresAt: s.expires_at || null,
+      createdAt: s.created_at || null,
+      lastViewedAt: s.last_viewed_at || null,
+      viewCount: Number(s.view_count) || 0
+    }));
+  } catch (e) {
+    return [];
+  }
+}
+
 async function loadClientAccountSafe(db, clientKey) {
   try {
     await ensureClientAccountTables(db);
@@ -234,10 +269,11 @@ export async function onRequestGet(context) {
       if (!sess) {
         return resp(401, { ok: false, requiresAuth: true, message: "Inicia sesión en tu cuenta o abre tu enlace único." });
       }
-      const [projects, quotes, client] = await Promise.all([
+      const [projects, quotes, client, vaultShares] = await Promise.all([
         loadClientProjects(db, sess.clientKey),
         loadClientQuotes(db, sess.clientKey),
-        loadClientAccountSafe(db, sess.clientKey)
+        loadClientAccountSafe(db, sess.clientKey),
+        loadClientVaultShares(db, sess.clientKey, true)
       ]);
       return resp(200, {
         ok: true,
@@ -247,7 +283,8 @@ export async function onRequestGet(context) {
         clientName: (client && client.name) || sess.clientName,
         client,
         projects,
-        quotes
+        quotes,
+        vaultShares
       });
     }
 
@@ -256,7 +293,8 @@ export async function onRequestGet(context) {
       return resp(404, { ok: false, message: "Este enlace no es válido, ha expirado o fue revocado por GASO Ingeniería." });
     }
 
-    const requiresPin = !!(link.pin_hash && link.pin_hash.length > 0) && !(sess && sess.clientKey === link.client_key);
+    const hasMatchingSession = !!(sess && sess.clientKey === link.client_key);
+    const requiresPin = !!(link.pin_hash && link.pin_hash.length > 0) && !hasMatchingSession;
     if (requiresPin) {
       return resp(200, {
         ok: true,
@@ -267,20 +305,23 @@ export async function onRequestGet(context) {
       });
     }
 
-    const [projects, quotes, client] = await Promise.all([
+    // Enlaces abiertos sin NIP nunca exponen contraseñas compartidas (solo sesión Mi Cuenta o enlace con NIP verificado)
+    const [projects, quotes, client, vaultShares] = await Promise.all([
       loadClientProjects(db, link.client_key),
       loadClientQuotes(db, link.client_key),
-      loadClientAccountSafe(db, link.client_key)
+      loadClientAccountSafe(db, link.client_key),
+      loadClientVaultShares(db, link.client_key, hasMatchingSession)
     ]);
     return resp(200, {
       ok: true,
       locked: false,
       requiresPin: false,
-      mode: sess && sess.clientKey === link.client_key ? "session" : "token",
+      mode: hasMatchingSession ? "session" : "token",
       clientName: link.client_name,
       client,
       projects,
-      quotes
+      quotes,
+      vaultShares
     });
   } catch (e) {
     return resp(500, { ok: false, message: "Error al consultar estado de cuenta." });
@@ -308,13 +349,16 @@ export async function onRequestPost(context) {
     let authKey = "";
     let authName = "";
     let authMode = "token";
+    let hasStrongAuth = false;
 
     if (token) {
       const link = await lookupToken(db, token);
       if (!link) {
         return resp(404, { ok: false, message: "Este enlace no es válido, ha expirado o fue revocado." });
       }
-      if (link.pin_hash && !(sess && sess.clientKey === link.client_key)) {
+      const hasMatchingSession = !!(sess && sess.clientKey === link.client_key);
+      const linkHasPin = !!(link.pin_hash && link.pin_hash.length > 0);
+      if (linkHasPin && !hasMatchingSession) {
         const rlKey = reqIp + ":" + token.slice(0, 12);
         const now = Date.now();
         const rec = pinAttempts.get(rlKey);
@@ -342,23 +386,61 @@ export async function onRequestPost(context) {
       }
       authKey = link.client_key;
       authName = link.client_name;
-      authMode = (sess && sess.clientKey === link.client_key) ? "session" : "token";
+      authMode = hasMatchingSession ? "session" : "token";
+      hasStrongAuth = hasMatchingSession || linkHasPin;
     } else if (sess) {
       authKey = sess.clientKey;
       authName = sess.clientName;
       authMode = "session";
+      hasStrongAuth = true;
     } else {
       return resp(401, { ok: false, requiresAuth: true, message: "Sesión requerida." });
     }
 
     const loadAllForAuth = async () => {
-      const [projects, quotes, client] = await Promise.all([
+      const [projects, quotes, client, vaultShares] = await Promise.all([
         loadClientProjects(db, authKey),
         loadClientQuotes(db, authKey),
-        loadClientAccountSafe(db, authKey)
+        loadClientAccountSafe(db, authKey),
+        loadClientVaultShares(db, authKey, hasStrongAuth)
       ]);
-      return { projects, quotes, client, mode: authMode, clientName: (client && client.name) || authName };
+      return { projects, quotes, client, vaultShares, mode: authMode, clientName: (client && client.name) || authName };
     };
+
+    if (action === "reveal_vault_share") {
+      if (!hasStrongAuth) {
+        return resp(403, { ok: false, message: "Por seguridad, inicia sesión con tu NIP en Mi Cuenta o usa un enlace protegido con NIP para revelar contraseñas." });
+      }
+      const shareId = String(body.shareId || "").trim();
+      if (!shareId) return resp(400, { ok: false, message: "Falta identificar el acceso a revelar." });
+      await ensureVaultShareTables(db);
+      const row = await db.prepare(
+        "SELECT id, client_key, include_notes, payload_encrypted, expires_at, revoked FROM gaso_vault_shares WHERE id = ?1 AND client_key = ?2"
+      ).bind(shareId, authKey).first();
+      if (!row || Number(row.revoked) === 1 || !row.payload_encrypted) {
+        return resp(404, { ok: false, message: "Este acceso fue revocado o ya no está disponible." });
+      }
+      if (row.expires_at) {
+        const expMs = Date.parse(row.expires_at);
+        if (Number.isFinite(expMs) && expMs <= Date.now()) {
+          return resp(410, { ok: false, message: "Este acceso temporal ha expirado. Solicita una nueva autorización a GASO Ingeniería." });
+        }
+      }
+      try {
+        const dec = await decryptVaultSharePayload(context.env.SESSION_SECRET || "", authKey, shareId, row.payload_encrypted);
+        await db.prepare(
+          "UPDATE gaso_vault_shares SET view_count = COALESCE(view_count, 0) + 1, last_viewed_at = CURRENT_TIMESTAMP WHERE id = ?1"
+        ).bind(shareId).run().catch(() => {});
+        return resp(200, {
+          ok: true,
+          shareId,
+          password: String(dec.password || ""),
+          notes: row.include_notes ? String(dec.notes || "") : ""
+        });
+      } catch (eDec) {
+        return resp(500, { ok: false, message: "No se pudo descifrar el acceso. Solicita reenvío a GASO Ingeniería." });
+      }
+    }
 
     if (action === "approve_quote") {
       const quoteNumber = String(body.quoteNumber || "").trim();

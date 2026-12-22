@@ -279,6 +279,7 @@
         <button type="button" class="portal-tab-btn active" data-ptab="projects" onclick="setPortalMainTab('projects')">📋 Mis Cuentas y Obras (<span id="ptab-cnt-prj">0</span>)</button>
         <button type="button" class="portal-tab-btn" data-ptab="quotes" onclick="setPortalMainTab('quotes')">📄 Mis Cotizaciones (<span id="ptab-cnt-qt">0</span>)</button>
         <button type="button" class="portal-tab-btn" data-ptab="shop" onclick="setPortalMainTab('shop')">🛒 Pedidos Tienda (<span id="ptab-cnt-shop">0</span>)</button>
+        <button type="button" class="portal-tab-btn" id="ptab-btn-vault" data-ptab="vault" style="display:none;" onclick="setPortalMainTab('vault')">🔐 Accesos y Contraseñas (<span id="ptab-cnt-vault">0</span>)</button>
         <button type="button" class="portal-tab-btn" data-ptab="profile" onclick="setPortalMainTab('profile')">🧾 Mis Datos / Facturación CFDI</button>
       </div>
 
@@ -303,6 +304,14 @@
           <button type="button" class="btn btn-primary" onclick="openShopFromPortal()">🛒 Comprar en Tienda Virtual</button>
         </div>
         <div id="portal-shop-orders-list"></div>
+      </div>
+
+      <div id="ptab-pane-vault" style="display:none;">
+        <div class="card no-print" style="background:linear-gradient(135deg,#0f172a,#1e293b); color:#f8fafc; border:1px solid #334155;">
+          <div style="font-weight:900; font-size:0.95rem; color:#38bdf8;">🔐 Bóveda de Accesos Autorizados</div>
+          <div style="font-size:0.8rem; color:#cbd5e1; margin-top:0.25rem;">Estas credenciales fueron compartidas de forma aislada y cifrada por GASO Ingeniería exclusivamente para tu cuenta. Las contraseñas permanecen ocultas y se descifran únicamente al presionar <strong>Ver contraseña</strong>.</div>
+        </div>
+        <div id="portal-vault-list"></div>
       </div>
 
       <div id="ptab-pane-profile" style="display:none;">
@@ -594,10 +603,124 @@
       document.querySelectorAll("#portal-main-tabs .portal-tab-btn").forEach(b => {
         b.classList.toggle("active", b.getAttribute("data-ptab") === tab);
       });
-      ["projects", "quotes", "shop", "profile"].forEach(k => {
+      ["projects", "quotes", "shop", "vault", "profile"].forEach(k => {
         const el = document.getElementById("ptab-pane-" + k);
         if (el) el.style.display = k === tab ? "block" : "none";
       });
+    }
+
+    const _revealedVaultCache = {};
+
+    function renderVaultShareCard(s) {
+      const expLabel = s.expiresAt
+        ? `⏱️ Temporal · Vigente hasta ${new Date(s.expiresAt).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}`
+        : "∞ Acceso permanente autorizado";
+      const expBg = s.expiresAt ? "#fef3c7" : "#dcfce7";
+      const expFg = s.expiresAt ? "#92400e" : "#166534";
+      return `
+        <div class="card" id="vault-share-card-${esc(s.id)}">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem; border-bottom:1px solid #e2e8f0; padding-bottom:0.65rem;">
+            <div>
+              <div style="font-weight:900; font-size:0.96rem; color:#0f172a;">🔑 ${esc(s.title)}</div>
+              <div class="muted" style="margin-top:0.2rem;">
+                ${s.url ? (s.url.startsWith("http") ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" style="color:#0284c7; font-weight:700; text-decoration:none;">${esc(s.url)} ↗</a>` : `<span>Host/IP: <code>${esc(s.url)}</code></span>`) : ""}
+                ${s.port ? ` · Puerto: <code>${esc(s.port)}</code>` : ""}
+                ${s.p2p ? ` · Serial/P2P: <code>${esc(s.p2p)}</code>` : ""}
+              </div>
+            </div>
+            <span class="badge" style="background:${expBg}; color:${expFg};">${esc(expLabel)}</span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:0.75rem; margin-top:0.75rem;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.6rem 0.75rem;">
+              <div style="font-size:0.72rem; font-weight:800; color:#64748b; text-transform:uppercase;">Usuario / Cuenta</div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-top:0.2rem;">
+                <code style="font-size:0.88rem; font-weight:700; color:#0f172a; word-break:break-all;">${esc(s.username || "—")}</code>
+                ${s.username ? `<button type="button" class="btn btn-outline" style="padding:0.25rem 0.5rem; font-size:0.74rem;" onclick="copyPortalVaultText(${JSON.stringify(s.username)}, this)">📋 Copiar</button>` : ""}
+              </div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.6rem 0.75rem;">
+              <div style="font-size:0.72rem; font-weight:800; color:#64748b; text-transform:uppercase;">Contraseña</div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-top:0.2rem; flex-wrap:wrap;">
+                <code id="vshare-pass-${esc(s.id)}" style="font-size:0.88rem; font-weight:800; color:#0f172a; letter-spacing:0.08em;">••••••••••••</code>
+                <div style="display:flex; gap:0.35rem;">
+                  <button type="button" id="vshare-btn-${esc(s.id)}" class="btn btn-primary" style="padding:0.25rem 0.55rem; font-size:0.74rem;" onclick="revealPortalVaultShare('${esc(s.id)}')">👁️ Ver contraseña</button>
+                  <button type="button" id="vshare-copy-${esc(s.id)}" class="btn btn-outline" style="display:none; padding:0.25rem 0.5rem; font-size:0.74rem;" onclick="copyRevealedVaultPass('${esc(s.id)}', this)">📋 Copiar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="vshare-notes-${esc(s.id)}" style="display:none; margin-top:0.75rem; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:0.65rem 0.8rem; font-size:0.82rem; color:#1e293b;"></div>
+        </div>`;
+    }
+
+    async function revealPortalVaultShare(shareId) {
+      const passEl = document.getElementById("vshare-pass-" + shareId);
+      const btnEl = document.getElementById("vshare-btn-" + shareId);
+      const copyEl = document.getElementById("vshare-copy-" + shareId);
+      const notesEl = document.getElementById("vshare-notes-" + shareId);
+      if (!passEl || !btnEl) return;
+
+      if (btnEl.dataset.shown === "1") {
+        passEl.textContent = "••••••••••••";
+        passEl.style.letterSpacing = "0.08em";
+        btnEl.textContent = "👁️ Ver contraseña";
+        btnEl.dataset.shown = "0";
+        if (notesEl) notesEl.style.display = "none";
+        return;
+      }
+
+      if (_revealedVaultCache[shareId]) {
+        const c = _revealedVaultCache[shareId];
+        passEl.textContent = c.password || "(vacía)";
+        passEl.style.letterSpacing = "normal";
+        btnEl.textContent = "🙈 Ocultar";
+        btnEl.dataset.shown = "1";
+        if (copyEl) copyEl.style.display = "inline-flex";
+        if (notesEl && c.notes) {
+          notesEl.innerHTML = `<div style="font-weight:800; font-size:0.75rem; color:#92400e; margin-bottom:0.25rem;">📝 Notas técnicas compartidas</div><div>${c.notes}</div>`;
+          notesEl.style.display = "block";
+        }
+        return;
+      }
+
+      btnEl.disabled = true;
+      btnEl.textContent = "⏳ Descifrando...";
+      try {
+        const res = await fetch("/portal", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: PORTAL_TOKEN, pin: _verifiedPortalPin, action: "reveal_vault_share", shareId })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.message || "No se pudo revelar la contraseña.");
+        _revealedVaultCache[shareId] = { password: data.password || "", notes: data.notes || "" };
+        passEl.textContent = data.password || "(vacía)";
+        passEl.style.letterSpacing = "normal";
+        btnEl.textContent = "🙈 Ocultar";
+        btnEl.dataset.shown = "1";
+        if (copyEl) copyEl.style.display = "inline-flex";
+        if (notesEl && data.notes) {
+          notesEl.innerHTML = `<div style="font-weight:800; font-size:0.75rem; color:#92400e; margin-bottom:0.25rem;">📝 Notas técnicas compartidas</div><div>${data.notes}</div>`;
+          notesEl.style.display = "block";
+        }
+      } catch (err) {
+        alert("❌ " + (err.message || "Error al descifrar acceso."));
+        btnEl.textContent = "👁️ Ver contraseña";
+      } finally {
+        btnEl.disabled = false;
+      }
+    }
+
+    function copyPortalVaultText(text, btn) {
+      navigator.clipboard.writeText(String(text || "")).then(() => {
+        if (btn) { const prev = btn.textContent; btn.textContent = "✅ Copiado"; setTimeout(() => { btn.textContent = prev; }, 1600); }
+      }).catch(() => {});
+    }
+
+    function copyRevealedVaultPass(shareId, btn) {
+      const c = _revealedVaultCache[shareId];
+      if (c && c.password) copyPortalVaultText(c.password, btn);
     }
 
     function renderQuoteCard(q) {
@@ -723,6 +846,18 @@
         shopEl.innerHTML = shopOrders.length
           ? shopOrders.map(renderNoteCard).join("")
           : `<div class="card muted" style="text-align:center;">Aún no has realizado pedidos en la Tienda Virtual con esta cuenta.</div>`;
+      }
+
+      const vaultShares = Array.isArray(data.vaultShares) ? data.vaultShares : [];
+      const vBtn = document.getElementById("ptab-btn-vault");
+      const vCnt = document.getElementById("ptab-cnt-vault");
+      const vList = document.getElementById("portal-vault-list");
+      if (vBtn) vBtn.style.display = vaultShares.length > 0 ? "inline-flex" : "none";
+      if (vCnt) vCnt.textContent = String(vaultShares.length);
+      if (vList) {
+        vList.innerHTML = vaultShares.length
+          ? vaultShares.map(renderVaultShareCard).join("")
+          : `<div class="card muted" style="text-align:center;">No hay accesos compartidos activos en este momento.</div>`;
       }
 
       active.filter(p => !p.clientApproval && p.status === "Cotizado").forEach(p => initPortalSigPad(p.id));
