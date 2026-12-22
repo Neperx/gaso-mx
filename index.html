@@ -3649,37 +3649,91 @@
     }
     .hub-subnav.visible { display: flex; }
 
-    /* ====== Navegación Superior Agrupada Desktop (4 Bloques Limpios, 100% Ancho) ====== */
+    /* ====== Navegación Superior Sobria en Tarjetas Desplegables (Desktop) ====== */
     .gaso-top-nav { display: none; }
     @media (min-width: 901px) {
       body.app-authenticated .top-bar .nav-tabs { display: none !important; }
       body.app-authenticated .gaso-top-nav {
         display: flex; align-items: center; gap: 0.35rem; flex: 0 1 auto;
+        padding: 3px; background: rgba(15, 23, 42, 0.58);
+        border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 10px;
       }
     }
     @media (max-width: 900px), print {
       .gaso-top-nav { display: none !important; }
     }
     .gaso-tnav-btn {
-      display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.42rem 0.78rem;
-      border-radius: 8px; border: 1px solid transparent; background: transparent;
-      color: #cbd5e1; font-size: 0.83rem; font-weight: 700; cursor: pointer;
-      white-space: nowrap; transition: all 0.15s ease;
+      display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.4rem 0.8rem;
+      border-radius: 7px; border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(30, 41, 59, 0.65); color: #cbd5e1;
+      font-size: 0.79rem; font-weight: 600; letter-spacing: 0.01em;
+      cursor: pointer; white-space: nowrap; transition: all 0.16s ease;
     }
-    .gaso-tnav-btn:hover { background: rgba(255,255,255,0.09); color: #ffffff; }
-    .gaso-tnav-btn.active {
-      background: rgba(56,189,248,0.18); color: #ffffff; border-color: rgba(56,189,248,0.48);
+    .gaso-tnav-btn svg { width: 14px; height: 14px; flex-shrink: 0; opacity: 0.85; }
+    .gaso-tnav-btn:hover {
+      background: rgba(51, 65, 85, 0.85); color: #f8fafc;
+      border-color: rgba(148, 163, 184, 0.42);
     }
-    .gaso-tnav-caret { font-size: 0.7rem; opacity: 0.78; margin-left: 0.05rem; }
-    .gaso-tnav-dd .gaso-dd-list { left: 0; right: auto; min-width: 235px; }
-    .gaso-tnav-item { justify-content: space-between !important; }
-    .gaso-tnav-item.active { background: #eff6ff !important; color: #0369a1 !important; }
-    .gaso-tnav-item-left { display: inline-flex; align-items: center; gap: 0.5rem; }
+    .gaso-tnav-btn:hover svg { opacity: 1; }
+    .gaso-tnav-btn.active,
+    .gaso-tnav-dd.open > .gaso-tnav-btn {
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      color: #ffffff; border-color: rgba(125, 211, 252, 0.55);
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.32);
+    }
+    .gaso-tnav-btn.active svg,
+    .gaso-tnav-dd.open > .gaso-tnav-btn svg { opacity: 1; }
+    .gaso-tnav-caret {
+      width: 12px !important; height: 12px !important; margin-left: 0.05rem;
+      opacity: 0.72 !important; transition: transform 0.18s ease;
+    }
+    .gaso-tnav-dd.open > .gaso-tnav-btn .gaso-tnav-caret { transform: rotate(180deg); opacity: 1 !important; }
+    .gaso-tnav-dd .gaso-dd-list {
+      left: 0; right: auto; top: calc(100% + 8px); min-width: 272px;
+      background: #0f172a; border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px; padding: 0.45rem;
+      box-shadow: 0 20px 44px -10px rgba(2, 6, 23, 0.65);
+    }
+    .gaso-tnav-dd-head {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
+      color: #64748b; padding: 0.25rem 0.55rem 0.4rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12); margin-bottom: 0.35rem;
+    }
+    .gaso-tnav-dd .gaso-dd-list button.gaso-tnav-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.65rem;
+      width: 100%; padding: 0.55rem 0.6rem; border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.1); background: rgba(30, 41, 59, 0.45);
+      color: #e2e8f0; margin-bottom: 0.28rem; transition: all 0.15s ease;
+      white-space: normal;
+    }
+    .gaso-tnav-dd .gaso-dd-list button.gaso-tnav-item:last-child { margin-bottom: 0; }
+    .gaso-tnav-dd .gaso-dd-list button.gaso-tnav-item:hover {
+      background: rgba(51, 65, 85, 0.78); border-color: rgba(148, 163, 184, 0.32); color: #ffffff;
+    }
+    .gaso-tnav-dd .gaso-dd-list button.gaso-tnav-item.active {
+      background: rgba(2, 132, 199, 0.22) !important;
+      border-color: rgba(56, 189, 248, 0.52) !important; color: #ffffff !important;
+    }
+    .gaso-tnav-item-left { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+    .gaso-tnav-ic {
+      width: 30px; height: 30px; border-radius: 7px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.18);
+      color: #94a3b8;
+    }
+    .gaso-tnav-item:hover .gaso-tnav-ic { color: #e2e8f0; border-color: rgba(148, 163, 184, 0.35); }
+    .gaso-tnav-item.active .gaso-tnav-ic { background: #0284c7; border-color: #38bdf8; color: #ffffff; }
+    .gaso-tnav-ic svg { width: 15px; height: 15px; }
+    .gaso-tnav-txt { display: flex; flex-direction: column; gap: 0.08rem; min-width: 0; }
+    .gaso-tnav-title { font-size: 0.8rem; font-weight: 700; color: inherit; line-height: 1.2; }
+    .gaso-tnav-sub { font-size: 0.69rem; font-weight: 500; color: #94a3b8; line-height: 1.2; }
+    .gaso-tnav-item.active .gaso-tnav-sub { color: #bae6fd; }
     .gaso-tnav-badge {
-      font-size: 0.7rem; font-weight: 800; padding: 0.08rem 0.45rem; border-radius: 999px;
-      background: #e2e8f0; color: #334155; font-variant-numeric: tabular-nums;
+      font-size: 0.69rem; font-weight: 700; padding: 0.12rem 0.48rem; border-radius: 6px;
+      background: rgba(148, 163, 184, 0.16); color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.2); font-variant-numeric: tabular-nums; flex-shrink: 0;
     }
-    .gaso-tnav-item.active .gaso-tnav-badge { background: #0284c7; color: #ffffff; }
+    .gaso-tnav-item.active .gaso-tnav-badge { background: #0284c7; border-color: #38bdf8; color: #ffffff; }
 
     .prj-subtabs-bar {
       display: flex; gap: 0.4rem; flex-wrap: wrap; padding: 0.45rem; margin-bottom: 0.9rem;
@@ -5285,65 +5339,105 @@
         <img src="logo.png" alt="GASO INGENIERÍA" class="nav-logo-img">
       </div>
 
-      <!-- Navegación Superior Agrupada Desktop (4 Grupos Limpios) -->
+      <!-- Navegación Superior Sobria en Tarjetas Desplegables (Desktop) -->
       <nav id="gaso-top-nav" class="gaso-top-nav no-print" aria-label="Navegación principal GASO">
         <button type="button" class="gaso-tnav-btn active" id="tnav-btn-cotizador" data-tnav-tab="cotizador" onclick="closeAllGasoDropdowns(); switchTab('cotizador')">
-          <span>📄</span><span>Cotizador</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Cotizador</span>
         </button>
 
         <div class="gaso-dd gaso-tnav-dd" id="tnav-dd-comercial" data-tnav-group="comercial">
           <button type="button" class="gaso-tnav-btn" id="tnav-grp-comercial" onclick="toggleGasoDropdown('tnav-dd-comercial', event)">
-            <span>💼</span><span>Comercial</span><span class="gaso-tnav-caret">▾</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+            <span>Comercial</span>
+            <svg class="gaso-tnav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div class="gaso-dd-list">
+            <div class="gaso-tnav-dd-head">Área Comercial</div>
             <button type="button" class="gaso-tnav-item" data-tnav-tab="crm" onclick="closeAllGasoDropdowns(); switchTab('crm')">
-              <span class="gaso-tnav-item-left"><span>👥</span><span>Clientes (CRM)</span></span>
+              <span class="gaso-tnav-item-left">
+                <span class="gaso-tnav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+                <span class="gaso-tnav-txt"><span class="gaso-tnav-title">Clientes (CRM)</span><span class="gaso-tnav-sub">Directorio e historial comercial</span></span>
+              </span>
               <span class="gaso-tnav-badge" id="tnav-cnt-crm">0</span>
             </button>
             <button type="button" class="gaso-tnav-item" data-tnav-tab="stores" onclick="closeAllGasoDropdowns(); switchTab('stores')">
-              <span class="gaso-tnav-item-left"><span>🛒</span><span>Tiendas &amp; Catálogos</span></span>
+              <span class="gaso-tnav-item-left">
+                <span class="gaso-tnav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span>
+                <span class="gaso-tnav-txt"><span class="gaso-tnav-title">Tiendas &amp; Catálogos</span><span class="gaso-tnav-sub">CT, Syscom, Tecnosinergia y tienda</span></span>
+              </span>
             </button>
             <button type="button" class="gaso-tnav-item" data-tnav-tab="portafolio" onclick="closeAllGasoDropdowns(); switchTab('portafolio')">
-              <span class="gaso-tnav-item-left"><span>🖥️</span><span>Portafolio &amp; Demos</span></span>
+              <span class="gaso-tnav-item-left">
+                <span class="gaso-tnav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
+                <span class="gaso-tnav-txt"><span class="gaso-tnav-title">Portafolio &amp; Demos</span><span class="gaso-tnav-sub">Presentaciones ejecutivas y SSO</span></span>
+              </span>
             </button>
           </div>
         </div>
 
         <div class="gaso-dd gaso-tnav-dd" id="tnav-dd-finanzas" data-tnav-group="finanzas">
           <button type="button" class="gaso-tnav-btn" id="tnav-grp-finanzas" onclick="toggleGasoDropdown('tnav-dd-finanzas', event)">
-            <span>💰</span><span>Finanzas</span><span class="gaso-tnav-caret">▾</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+            <span>Finanzas</span>
+            <svg class="gaso-tnav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div class="gaso-dd-list">
+            <div class="gaso-tnav-dd-head">Finanzas y Control</div>
             <button type="button" class="gaso-tnav-item" data-tnav-tab="dashboard" onclick="closeAllGasoDropdowns(); switchTab('dashboard')">
-              <span class="gaso-tnav-item-left"><span>📈</span><span>Dashboard</span></span>
+              <span class="gaso-tnav-item-left">
+                <span class="gaso-tnav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+                <span class="gaso-tnav-txt"><span class="gaso-tnav-title">Dashboard</span><span class="gaso-tnav-sub">KPIs globales y resumen operativo</span></span>
+              </span>
             </button>
             <button type="button" class="gaso-tnav-item" data-tnav-tab="projects" onclick="closeAllGasoDropdowns(); switchTab('projects')">
-              <span class="gaso-tnav-item-left"><span>💰</span><span>Cuentas por Cobrar</span></span>
+              <span class="gaso-tnav-item-left">
+                <span class="gaso-tnav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="15" y2="16"/></svg></span>
+                <span class="gaso-tnav-txt"><span class="gaso-tnav-title">Cuentas por Cobrar</span><span class="gaso-tnav-sub">Proyectos, abonos y links de clientes</span></span>
+              </span>
               <span class="gaso-tnav-badge" id="tnav-cnt-projects">0</span>
             </button>
             <button type="button" class="gaso-tnav-item" data-tnav-tab="payables" onclick="closeAllGasoDropdowns(); switchTab('payables')">
-              <span class="gaso-tnav-item-left"><span>💸</span><span>Cuentas por Pagar</span></span>
+              <span class="gaso-tnav-item-left">
+                <span class="gaso-tnav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+                <span class="gaso-tnav-txt"><span class="gaso-tnav-title">Cuentas por Pagar</span><span class="gaso-tnav-sub">Proveedores, compras y egresos</span></span>
+              </span>
               <span class="gaso-tnav-badge" id="tnav-cnt-payables">0</span>
             </button>
             <button type="button" class="gaso-tnav-item" data-tnav-tab="treasury" onclick="closeAllGasoDropdowns(); switchTab('treasury')">
-              <span class="gaso-tnav-item-left"><span>💵</span><span>Flujo &amp; Tesorería</span></span>
+              <span class="gaso-tnav-item-left">
+                <span class="gaso-tnav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span>
+                <span class="gaso-tnav-txt"><span class="gaso-tnav-title">Flujo &amp; Tesorería</span><span class="gaso-tnav-sub">Liquidez diaria, bancos y tarjetas</span></span>
+              </span>
             </button>
           </div>
         </div>
 
         <div class="gaso-dd gaso-tnav-dd" id="tnav-dd-sistema" data-tnav-group="sistema">
           <button type="button" class="gaso-tnav-btn" id="tnav-grp-sistema" onclick="toggleGasoDropdown('tnav-dd-sistema', event)">
-            <span>🔐</span><span>Sistema</span><span class="gaso-tnav-caret">▾</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Sistema</span>
+            <svg class="gaso-tnav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div class="gaso-dd-list">
+            <div class="gaso-tnav-dd-head">Seguridad y Sistema</div>
             <button type="button" class="gaso-tnav-item" data-tnav-tab="vault" onclick="closeAllGasoDropdowns(); switchTab('vault')">
-              <span class="gaso-tnav-item-left"><span>🔐</span><span>Caja Fuerte</span></span>
+              <span class="gaso-tnav-item-left">
+                <span class="gaso-tnav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                <span class="gaso-tnav-txt"><span class="gaso-tnav-title">Caja Fuerte</span><span class="gaso-tnav-sub">Bóveda cifrada con 2FA</span></span>
+              </span>
             </button>
             <button type="button" class="gaso-tnav-item" data-tnav-tab="users" onclick="closeAllGasoDropdowns(); switchTab('users')">
-              <span class="gaso-tnav-item-left"><span>🛡️</span><span>Usuarios &amp; Roles</span></span>
+              <span class="gaso-tnav-item-left">
+                <span class="gaso-tnav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+                <span class="gaso-tnav-txt"><span class="gaso-tnav-title">Usuarios &amp; Roles</span><span class="gaso-tnav-sub">Accesos, permisos y bitácora</span></span>
+              </span>
             </button>
             <button type="button" class="gaso-tnav-item" data-tnav-tab="config" onclick="closeAllGasoDropdowns(); switchTab('config')">
-              <span class="gaso-tnav-item-left"><span>⚙️</span><span>Configuración &amp; APIs</span></span>
+              <span class="gaso-tnav-item-left">
+                <span class="gaso-tnav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+                <span class="gaso-tnav-txt"><span class="gaso-tnav-title">Configuración &amp; APIs</span><span class="gaso-tnav-sub">Datos fiscales, tokens y webhooks</span></span>
+              </span>
             </button>
           </div>
         </div>
