@@ -1585,13 +1585,29 @@
       border-bottom: 3px solid #0284c7;
     }
     .login-card-header img {
-      height: 58px;
+      height: 60px;
       width: auto;
+      max-width: 220px;
+      object-fit: contain;
       background: #ffffff;
-      padding: 6px 12px;
-      border-radius: 8px;
-      margin-bottom: 0.65rem;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+      padding: 8px 16px;
+      border-radius: 12px;
+      margin: 0 auto 0.7rem;
+      display: block;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.28);
+    }
+    .login-bio-gaso-logo {
+      display: block;
+      height: 52px;
+      width: auto;
+      max-width: 210px;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 1px solid #bae6fd;
+      box-shadow: 0 6px 18px rgba(2,132,199,0.18);
+      margin: 0 auto 0.8rem;
     }
     .login-card-body {
       padding: 1.5rem 1.75rem;
@@ -3636,7 +3652,7 @@
     /* ====== Fase 2: Sidebar Lateral Desktop (4 Bloques) + Sub-pestañas CxC ====== */
     .gaso-sidebar { display: none; }
     #btn-gaso-sb-toggle { display: none; }
-    @media (min-width: 1024px) {
+    @media (min-width: 901px) {
       body.app-authenticated #btn-gaso-sb-toggle {
         display: inline-flex; align-items: center; justify-content: center;
         width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.35);
@@ -4056,6 +4072,9 @@
       right: 0;
       top: calc(100% + 5px);
       min-width: 225px;
+      max-width: min(320px, calc(100vw - 16px));
+      max-height: 70vh;
+      overflow-y: auto;
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
@@ -4110,9 +4129,14 @@
     .top-bar-inner .toolbar-actions { margin-left: auto; flex: 0 1 auto !important; width: auto !important; flex-wrap: nowrap !important; gap: 0.35rem; }
     .top-bar-inner .toolbar-actions .btn { flex: 0 0 auto !important; min-height: 38px; font-size: 0.8rem !important; padding: 0.35rem 0.65rem !important; }
     .actions-menu { position: static; }
-    .actions-menu-list { position: fixed; left: 0.75rem; right: 0.75rem; bottom: 1rem; top: auto; min-width: 0; padding: 0.5rem; border-radius: 16px; box-shadow: 0 -10px 40px rgba(15,23,42,0.35); z-index: 400; }
-    .actions-menu.open::before { content: ""; position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 399; }
-    .actions-menu-list button { min-height: 52px; font-size: 1rem; padding: 0.75rem 1rem; }
+    .actions-menu-list { position: fixed; left: 0.75rem; right: 0.75rem; bottom: calc(env(safe-area-inset-bottom, 0px) + 4.35rem); top: auto; min-width: 0; max-height: 70vh; overflow-y: auto; padding: 0.5rem; border-radius: 16px; box-shadow: 0 -10px 40px rgba(15,23,42,0.35); z-index: 1200; }
+    .actions-menu.open::before { content: ""; position: fixed; inset: 0; background: rgba(15,23,42,0.48); backdrop-filter: blur(2px); z-index: 1199; }
+    .actions-menu-list button { min-height: 48px; font-size: 0.96rem; padding: 0.7rem 0.95rem; white-space: normal; }
+    .gaso-dd { position: static; }
+    .gaso-dd.open { z-index: 1200; }
+    .gaso-dd.open::before { content: ""; position: fixed; inset: 0; background: rgba(15,23,42,0.48); backdrop-filter: blur(2px); z-index: 1199; }
+    .gaso-dd.open .gaso-dd-list { position: fixed !important; left: 0.75rem !important; right: 0.75rem !important; top: auto !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 4.35rem) !important; min-width: 0 !important; max-width: none !important; width: auto !important; max-height: 68vh; overflow-y: auto; padding: 0.5rem; border-radius: 16px; box-shadow: 0 -12px 36px rgba(15,23,42,0.35); z-index: 1200 !important; animation: slideUpSheet 0.18s ease-out; }
+    .gaso-dd-list button { min-height: 46px; font-size: 0.92rem; padding: 0.65rem 0.9rem; white-space: normal; line-height: 1.25; }
     
     /* Bottom Navigation Dock Nativo */
     .bottom-nav-dock {
@@ -4165,7 +4189,7 @@
       inset: 0;
       background: rgba(15, 23, 42, 0.6);
       backdrop-filter: blur(2px);
-      z-index: 250;
+      z-index: 1150;
       display: none;
     }
     .mobile-more-backdrop.open { display: block !important; }
@@ -4173,12 +4197,14 @@
       position: fixed;
       left: 0.75rem;
       right: 0.75rem;
-      bottom: 72px;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 4.35rem);
+      max-height: 72vh;
+      overflow-y: auto;
       background: #ffffff;
       border-radius: 16px;
       padding: 0.85rem 1rem;
       box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-      z-index: 251;
+      z-index: 1151;
       display: none;
       border: 1px solid #cbd5e1;
     }
@@ -5190,7 +5216,7 @@
 
         <!-- Acceso Biométrico por Huella / Rostro (Solo Móvil / APK) -->
         <div id="login-bio-area" class="mobile-only-ui" style="display:none; background:#f0f9ff; border:2px solid #0284c7; border-radius:12px; padding:1.35rem 1.25rem; margin-bottom:1.25rem; text-align:center;">
-          <img src="logo.png" alt="GASO INGENIERÍA" class="login-bio-gaso-logo" width="88" height="88" style="display:block; margin:0 auto 0.65rem; object-fit:contain; border-radius:14px; box-shadow:0 6px 20px rgba(2,132,199,0.22);">
+          <img src="logo.png" alt="GASO INGENIERÍA" class="login-bio-gaso-logo">
           <div style="font-size:1.1rem; font-weight:800; color:#0369a1; margin-bottom:0.25rem;">Acceso con Huella Digital / Biometría</div>
           <div style="font-size:0.78rem; color:#64748b; margin-bottom:1.15rem;">Usa el sensor biométrico de tu teléfono para ingresar al instante</div>
           <button type="button" class="btn btn-primary" onclick="appLoginWithBiometrics()" style="width:100%; background:#0284c7; border-color:#0284c7; font-weight:800; font-size:1rem; padding:0.8rem; display:flex; align-items:center; justify-content:center; gap:0.5rem; box-shadow:0 4px 14px rgba(2,132,199,0.35);">
@@ -5208,7 +5234,7 @@
 
         <!-- Acceso Rápido con PIN de 4 Dígitos (Solo Móvil / APK) -->
         <div id="login-pin-area" class="mobile-only-ui" style="display:none; background:#f0fdf4; border:2px solid #16a34a; border-radius:12px; padding:1.25rem; margin-bottom:1.25rem; text-align:center;">
-          <div style="font-size:2.4rem; margin-bottom:0.35rem;">🔢</div>
+          <img src="logo.png" alt="GASO INGENIERÍA" class="login-bio-gaso-logo" style="border-color:#bbf7d0; box-shadow:0 6px 18px rgba(22,163,74,0.16);">
           <div style="font-size:1.05rem; font-weight:800; color:#15803d; margin-bottom:0.25rem;">Acceso Rápido con PIN</div>
           <div style="font-size:0.76rem; color:#64748b; margin-bottom:0.9rem;">Teclea tus 4 dígitos para ingresar al instante (Protección Bancaria)</div>
           <form onsubmit="handlePinLoginSubmit(event)" style="margin:0;">
@@ -6019,13 +6045,10 @@ CLABE: 722969010514249300</textarea>
                   <button type="button" onclick="closeAllGasoDropdowns(); openDocTracerModal('', 'audit')" style="color:#023e8a;">🔍 Auditoría de trazabilidad</button>
                   <button type="button" onclick="closeAllGasoDropdowns(); openLaborCatalogModal()">⚡ Tabulador Mano de Obra</button>
                   <div class="gaso-dd-sep"></div>
-                  <button type="button" onclick="closeAllGasoDropdowns(); cleanStrictlyBlankRecords()" style="color:#dc2626;">🧹 Limpiar registros en blanco</button>
+                  <button type="button" id="dd-prj-clean-blanks" onclick="closeAllGasoDropdowns(); cleanStrictlyBlankRecords()" style="color:#dc2626;">🧹 Limpiar registros en blanco</button>
                   <button type="button" onclick="closeAllGasoDropdowns(); openResetProjectsControlModal()" style="color:#475569;">🔄 Reiniciar Control / Folios</button>
                 </div>
               </div>
-              <button type="button" id="btn-prj-clean-blanks" class="btn btn-outline btn-sm hide-for-tecnico" onclick="cleanStrictlyBlankRecords()" style="display:none; color:#b91c1c; border-color:#fca5a5; background:#fef2f2; font-weight:800;" title="Eliminar cotizaciones y cuentas 100% en blanco ($0.00 / 0 partidas)">
-                🧹 Limpiar vacíos
-              </button>
               <button type="button" class="btn btn-primary hide-for-tecnico" onclick="createNewProjectAccount()" style="background:#023e8a; border-color:#023e8a; font-weight:800;">
                 + Nueva Cuenta / Proyecto
               </button>
@@ -6743,8 +6766,8 @@ CLABE: 722969010514249300</textarea>
 
         <!-- PANTALLA 1: BLOQUEADA (SEGUNDA VERIFICACIÓN GOOGLE AUTHENTICATOR / TOTP) -->
         <div id="vault-locked-screen" style="max-width:480px; margin:3rem auto; padding:2rem; background:#fff; border:1px solid var(--gray-200); border-radius:12px; box-shadow:0 10px 25px -5px rgba(0,0,0,0.1); text-align:center;">
-          <div style="width:68px; height:68px; background:#ecfdf5; border:2px solid #10b981; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1.25rem; font-size:2rem;">
-            🛡️
+          <div style="display:inline-flex; align-items:center; justify-content:center; background:#ffffff; border:1px solid #cbd5e1; border-radius:14px; padding:0.65rem 1.25rem; margin:0 auto 1rem; box-shadow:0 6px 16px rgba(15,23,42,0.08);">
+            <img src="logo.png" alt="GASO INGENIERÍA" style="height:46px; width:auto; max-width:190px; object-fit:contain; display:block;">
           </div>
           <h2 style="font-size:1.35rem; margin:0 0 0.4rem; color:#0f172a;">Caja Fuerte Protegida</h2>
           <p style="font-size:0.83rem; color:var(--gray-500); margin:0 0 1.5rem; line-height:1.4;">
@@ -6755,7 +6778,7 @@ CLABE: 722969010514249300</textarea>
           <div id="vault-totp-login-view">
             <!-- DESBLOQUEO RÁPIDO CON HUELLA DIGITAL (SOLO MÓVIL) -->
             <div id="vault-bio-unlock-card" class="mobile-only-ui" style="display:none; background:#f0f9ff; border:2px solid #0284c7; border-radius:12px; padding:1.25rem; margin-bottom:1.4rem; text-align:center;">
-              <div style="font-size:2.4rem; margin-bottom:0.35rem;">👆</div>
+              <img src="logo.png" alt="GASO INGENIERÍA" class="login-bio-gaso-logo">
               <h3 style="font-size:1.05rem; font-weight:800; color:#0369a1; margin:0 0 0.35rem;">Desbloquear con Huella Digital</h3>
               <p style="font-size:0.8rem; color:#475569; margin:0 0 1rem; line-height:1.35;">Toca el sensor de tu teléfono para abrir la Caja Fuerte sin escribir códigos.</p>
               <button type="button" class="btn btn-primary" onclick="vaultUnlockWithBiometrics()" style="width:100%; background:#0284c7; border-color:#0284c7; font-weight:800; font-size:1rem; padding:0.7rem; display:flex; align-items:center; justify-content:center; gap:0.5rem; box-shadow:0 4px 12px rgba(2,132,199,0.3);">
@@ -7876,7 +7899,7 @@ CLABE: 722969010514249300</textarea>
       <button type="button" class="mobile-more-btn" id="bnav-more-portafolio" onclick="closeMobileMoreMenu(); switchTab('portafolio')" style="color:#065f46; background:#ecfdf5; font-weight:800;">
         🚀 Portafolio &amp; Demos (SSO)
       </button>
-      <button type="button" class="mobile-more-btn" onclick="closeMobileMoreMenu(); switchTab('users')">
+      <button type="button" class="mobile-more-btn" id="bnav-more-users" onclick="closeMobileMoreMenu(); switchTab('users')">
         🛡️ Seguridad y Usuarios
       </button>
       <button type="button" class="mobile-more-btn" id="bnav-more-config" onclick="closeMobileMoreMenu(); switchTab('config')">
@@ -9440,7 +9463,8 @@ CLABE: 722969010514249300</textarea>
     document.addEventListener('click', e => {
       const m = document.getElementById('actions-menu');
       if (m && (!m.contains(e.target) || e.target === m)) closeActionsMenu();
-      if (!e.target.closest('.gaso-dd')) closeAllGasoDropdowns();
+      const dd = e.target.closest('.gaso-dd');
+      if (!dd || e.target === dd) closeAllGasoDropdowns();
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeActionsMenu(); closeAllGasoDropdowns(); } });
 
@@ -9450,11 +9474,39 @@ CLABE: 722969010514249300</textarea>
       if (!target) return;
       const willOpen = !target.classList.contains('open');
       closeAllGasoDropdowns();
-      if (willOpen) target.classList.add('open');
+      if (!willOpen) return;
+      target.classList.add('open');
+      if (window.innerWidth > 900) {
+        const list = target.querySelector('.gaso-dd-list');
+        if (list) {
+          list.style.left = '';
+          list.style.right = '';
+          list.style.top = '';
+          list.style.bottom = '';
+          let r = list.getBoundingClientRect();
+          if (r.left < 8) {
+            list.style.left = '0';
+            list.style.right = 'auto';
+            r = list.getBoundingClientRect();
+            if (r.right > window.innerWidth - 8) {
+              list.style.left = Math.max(8 - r.left, -r.left + 8) + 'px';
+            }
+          }
+          r = list.getBoundingClientRect();
+          if (r.bottom > window.innerHeight - 12 && r.top > r.height) {
+            list.style.top = 'auto';
+            list.style.bottom = 'calc(100% + 5px)';
+          }
+        }
+      }
     }
 
     function closeAllGasoDropdowns() {
-      document.querySelectorAll('.gaso-dd.open').forEach(el => el.classList.remove('open'));
+      document.querySelectorAll('.gaso-dd.open').forEach(el => {
+        el.classList.remove('open');
+        const list = el.querySelector('.gaso-dd-list');
+        if (list) { list.style.left = ''; list.style.right = ''; list.style.top = ''; list.style.bottom = ''; }
+      });
     }
 
     function updateHubSubnav(tabName) {
@@ -18510,10 +18562,16 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       if (bnavPrj) bnavPrj.style.display = ((!isSuper && isVentas) || isTecnico) ? "flex" : "none";
       const bnavCrm = document.getElementById("bnav-btn-crm");
       if (bnavCrm) bnavCrm.style.display = (!isSuper && isVentas) ? "flex" : "none";
+      const bnavMorePrj = document.getElementById("bnav-more-projects");
+      if (bnavMorePrj) bnavMorePrj.style.display = isSuper ? "flex" : "none";
       const bnavPay = document.getElementById("bnav-more-payables");
-      if (bnavPay) bnavPay.style.display = isSuper ? "block" : "none";
+      if (bnavPay) bnavPay.style.display = isSuper ? "flex" : "none";
       const bnavTre = document.getElementById("bnav-more-treasury");
-      if (bnavTre) bnavTre.style.display = isSuper ? "block" : "none";
+      if (bnavTre) bnavTre.style.display = isSuper ? "flex" : "none";
+      const bnavUsers = document.getElementById("bnav-more-users");
+      if (bnavUsers) bnavUsers.style.display = isSuper ? "flex" : "none";
+      const bnavCfg = document.getElementById("bnav-more-config");
+      if (bnavCfg) bnavCfg.style.display = isSuper ? "flex" : "none";
 
       // Lock issuer fiscal/banking fields if not SUPERADMIN
       const issuerIds = ["company-name", "company-tagline", "company-rfc", "company-phone", "company-address", "company-email", "company-professional", "banking-details"];
@@ -28601,14 +28659,9 @@ function techAnalysisPdfTextToDictamen(text) {
 
         const blankAudit = collectBlankAndSupersededAudit();
         const strictBlankCount = blankAudit.blankProjects.length + blankAudit.blankQuotes.length;
-        const topCleanBtn = document.getElementById('btn-prj-clean-blanks');
-        if (topCleanBtn) {
-          if (strictBlankCount > 0) {
-            topCleanBtn.style.display = 'inline-flex';
-            topCleanBtn.textContent = `🧹 Limpiar vacíos (${strictBlankCount})`;
-          } else {
-            topCleanBtn.style.display = 'none';
-          }
+        const ddCleanBtn = document.getElementById('dd-prj-clean-blanks');
+        if (ddCleanBtn) {
+          ddCleanBtn.textContent = strictBlankCount > 0 ? `🧹 Limpiar registros en blanco (${strictBlankCount})` : '🧹 Limpiar registros en blanco';
         }
         if (strictBlankCount > 0 || blankAudit.noClientProjects.length > 0) {
           const msgs = [];
