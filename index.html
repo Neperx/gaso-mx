@@ -7353,21 +7353,23 @@ CLABE: 722969010514249300</textarea>
               <span>Enviar PDF y XML automáticamente por correo al cliente al timbrar</span>
             </label>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-top:0.25rem; flex-wrap:wrap;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="openFacturapiListModal()">📋 Ver historial de facturas</button>
-              <div style="display:flex; gap:0.5rem;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="openFacturapiListModal()">📋 Ver historial</button>
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
                 <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-facturapi-stamp')">Cancelar</button>
-                <button type="button" id="fapi-stamp-submit-btn" class="btn btn-primary btn-sm" onclick="submitFacturapiStamp()" style="background:#0f172a; border-color:#0f172a; font-weight:800;">🧾 Timbrar CFDI 4.0</button>
+                <button type="button" id="fapi-draft-submit-btn" class="btn btn-outline btn-sm" onclick="submitFacturapiStamp(true)" style="background:#fef3c7; border-color:#f59e0b; color:#92400e; font-weight:800;" title="Genera PDF borrador sin timbrar ante el SAT (ideal para revisión de Gobierno/Corporativos)">📝 Prefactura (PDF)</button>
+                <button type="button" id="fapi-stamp-submit-btn" class="btn btn-primary btn-sm" onclick="submitFacturapiStamp(false)" style="background:#0f172a; border-color:#0f172a; font-weight:800;">🧾 Timbrar CFDI 4.0</button>
               </div>
             </div>
           </div>
           <div id="fapi-stamp-success-view" style="display:none; text-align:center; padding:0.5rem 0;">
-            <div style="font-size:2.1rem; margin-bottom:0.35rem;">✅</div>
-            <div style="font-weight:900; font-size:1.05rem; color:#15803d;">¡Factura CFDI 4.0 timbrada!</div>
+            <div id="fapi-ok-icon" style="font-size:2.1rem; margin-bottom:0.35rem;">✅</div>
+            <div id="fapi-ok-title" style="font-weight:900; font-size:1.05rem; color:#15803d;">¡Factura CFDI 4.0 timbrada!</div>
             <div id="fapi-success-meta" style="margin:0.65rem 0; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:0.75rem; text-align:left; font-size:0.8rem;"></div>
             <div style="display:flex; justify-content:center; gap:0.5rem; flex-wrap:wrap; margin-top:0.75rem;">
               <button type="button" id="fapi-ok-pdf-btn" class="btn btn-primary btn-sm" style="background:#0284c7; border-color:#0284c7;">📄 Descargar PDF</button>
               <button type="button" id="fapi-ok-xml-btn" class="btn btn-outline btn-sm">📎 Descargar XML</button>
               <button type="button" id="fapi-ok-mail-btn" class="btn btn-outline btn-sm">✉️ Enviar correo</button>
+              <button type="button" id="fapi-ok-stamp-draft-btn" class="btn btn-primary btn-sm" style="display:none; background:#0f172a; border-color:#0f172a; font-weight:800;">🧾 Timbrar borrador ahora</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-facturapi-stamp'); openFacturapiListModal();">📋 Ver historial</button>
             </div>
           </div>
@@ -18766,7 +18768,8 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       }
     }
 
-    async function submitFacturapiStamp() {
+    async function submitFacturapiStamp(asDraft = false) {
+      const isDraft = asDraft === true;
       const q = _fapiStampSource;
       if (!q) return;
       const name = (document.getElementById("fapi-rec-name")?.value || "").trim();
@@ -18775,10 +18778,17 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       const regimen = (document.getElementById("fapi-rec-regimen")?.value || "").trim();
       const usoCfdi = (document.getElementById("fapi-rec-uso")?.value || "").trim();
       const email = (document.getElementById("fapi-rec-email")?.value || "").trim();
-      const sendEmail = !!(document.getElementById("fapi-send-email-chk")?.checked);
+      const sendEmail = !isDraft && !!(document.getElementById("fapi-send-email-chk")?.checked);
 
       if (!name || !rfc || !/^\d{5}$/.test(cp) || !regimen || !usoCfdi) {
         showToast("Completa Razón Social, RFC, C.P. fiscal (5 dígitos), Régimen y Uso CFDI.");
+        return;
+      }
+
+      const payMethod = String(q.metodoPago || "PUE").trim().toUpperCase();
+      const payForm = String(q.formaPago || "03").trim();
+      if (!isDraft && payMethod === "PUE" && payForm === "99") {
+        showToast("En método PUE la forma de pago no puede ser 99 (Por definir). Cambia la forma de pago o usa PPD en el Cotizador.");
         return;
       }
 
@@ -18804,12 +18814,14 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       }));
 
       if (!items.length) {
-        showToast("No hay partidas con cantidad y precio mayor a $0 para timbrar.");
+        showToast("No hay partidas con cantidad y precio mayor a $0 para facturar.");
         return;
       }
 
       const btn = document.getElementById("fapi-stamp-submit-btn");
-      if (btn) { btn.disabled = true; btn.textContent = "⏳ Timbrando en Facturapi..."; }
+      const draftBtn = document.getElementById("fapi-draft-submit-btn");
+      if (btn) { btn.disabled = true; if (!isDraft) btn.textContent = "⏳ Timbrando en Facturapi..."; }
+      if (draftBtn) { draftBtn.disabled = true; if (isDraft) draftBtn.textContent = "⏳ Generando prefactura..."; }
       try {
         const res = await fetch("/facturapi", {
           method: "POST",
@@ -18817,12 +18829,14 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action: "create_invoice",
+            draft: isDraft,
             send_email: sendEmail,
             receptor: { name, rfc, cp, regimen, usoCfdi, email },
             comprobante: {
               quote_number: q.number || "",
-              payment_form: q.formaPago || "03",
-              payment_method: q.metodoPago || "PUE",
+              payment_form: payForm,
+              payment_method: payMethod,
+              conditions: String(q.condPago || "").trim(),
               currency: q.currency || "MXN",
               exchange_rate: parseFloat(st.exchangeRate) || 0,
               tax_rate: taxRate,
@@ -18837,13 +18851,14 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.ok || !data.invoice) {
-          throw new Error(data.message || "Facturapi rechazó el timbrado.");
+          throw new Error(data.message || (isDraft ? "No se pudo generar la prefactura." : "Facturapi rechazó el timbrado."));
         }
         const inv = data.invoice;
         _fapiLastStamped = inv;
+        const createdDraft = inv.status === "draft" || isDraft;
 
-        // Marcar cotización en historial si corresponde
-        if (_fapiStampHistoryIdx !== null && quotesHistory[_fapiStampHistoryIdx]) {
+        // Marcar cotización en historial solo cuando está timbrada
+        if (!createdDraft && _fapiStampHistoryIdx !== null && quotesHistory[_fapiStampHistoryIdx]) {
           quotesHistory[_fapiStampHistoryIdx].invoice = {
             date: new Date().toISOString().slice(0, 10),
             uuid: inv.uuid || "",
@@ -18853,31 +18868,58 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           if (typeof dashPersist === "function") dashPersist();
         }
 
+        const okIcon = document.getElementById("fapi-ok-icon");
+        const okTitle = document.getElementById("fapi-ok-title");
+        if (okIcon) okIcon.textContent = createdDraft ? "📝" : "✅";
+        if (okTitle) {
+          okTitle.textContent = createdDraft ? "Prefactura (Borrador sin validez fiscal)" : "¡Factura CFDI 4.0 timbrada!";
+          okTitle.style.color = createdDraft ? "#92400e" : "#15803d";
+        }
+
         const metaEl = document.getElementById("fapi-success-meta");
         if (metaEl) {
           metaEl.innerHTML = `
-            <div><strong>Modo:</strong> ${inv.mode === "live" ? "🟢 PRODUCCIÓN (LIVE)" : "🧪 PRUEBAS (TEST)"}</div>
-            <div><strong>Serie / Folio:</strong> ${escapeHtml((inv.series || "") + (inv.folio_number || ""))}</div>
-            <div><strong>UUID Fiscal:</strong> <code style="word-break:break-all;">${escapeHtml(inv.uuid || "—")}</code></div>
+            <div><strong>Estado:</strong> ${createdDraft ? "📝 BORRADOR / PREFACTURA (no enviado al SAT)" : (inv.mode === "live" ? "🟢 PRODUCCIÓN (LIVE)" : "🧪 PRUEBAS (TEST)")}</div>
+            <div><strong>Serie / Folio:</strong> ${escapeHtml((inv.series || "") + (inv.folio_number || (createdDraft ? "Borrador" : "")))}</div>
+            ${createdDraft ? "" : `<div><strong>UUID Fiscal:</strong> <code style=\"word-break:break-all;\">${escapeHtml(inv.uuid || "—")}</code></div>`}
             <div><strong>Receptor:</strong> ${escapeHtml(inv.client_name)} (${escapeHtml(inv.client_rfc)})</div>
             <div><strong>Total:</strong> $${(Number(inv.total) || 0).toLocaleString("es-MX", { minimumFractionDigits: 2 })} ${escapeHtml(inv.currency || "MXN")}</div>
+            ${createdDraft ? `<div style="color:#92400e; font-size:0.74rem; margin-top:0.25rem;">Descarga el PDF para revisión de tu cliente/gobierno. Cuando te den visto bueno, puedes timbrar este mismo borrador en 1 clic desde aquí o desde el historial.</div>` : ""}
             ${data.emailSent ? `<div style="color:#15803d; font-weight:700; margin-top:0.25rem;">✉️ PDF y XML enviados automáticamente a ${escapeHtml(inv.client_email)}</div>` : ""}`;
         }
 
         const pdfBtn = document.getElementById("fapi-ok-pdf-btn");
         const xmlBtn = document.getElementById("fapi-ok-xml-btn");
         const mailBtn = document.getElementById("fapi-ok-mail-btn");
-        if (pdfBtn) pdfBtn.onclick = () => downloadFacturapiFile(inv.facturapi_id, "pdf");
-        if (xmlBtn) xmlBtn.onclick = () => downloadFacturapiFile(inv.facturapi_id, "xml");
-        if (mailBtn) mailBtn.onclick = () => emailFacturapiInvoice(inv.facturapi_id, inv.client_email || email);
+        const stampDraftBtn = document.getElementById("fapi-ok-stamp-draft-btn");
+        if (pdfBtn) {
+          pdfBtn.textContent = createdDraft ? "📄 Descargar PDF Prefactura" : "📄 Descargar PDF";
+          pdfBtn.onclick = () => downloadFacturapiFile(inv.facturapi_id, "pdf");
+        }
+        if (xmlBtn) {
+          xmlBtn.style.display = createdDraft ? "none" : "inline-flex";
+          xmlBtn.onclick = () => downloadFacturapiFile(inv.facturapi_id, "xml");
+        }
+        if (mailBtn) {
+          mailBtn.style.display = createdDraft ? "none" : "inline-flex";
+          mailBtn.onclick = () => emailFacturapiInvoice(inv.facturapi_id, inv.client_email || email);
+        }
+        if (stampDraftBtn) {
+          stampDraftBtn.style.display = createdDraft ? "inline-flex" : "none";
+          stampDraftBtn.onclick = async () => {
+            const ok = await stampFacturapiDraft(inv.facturapi_id, inv.client_email || email);
+            if (ok) { closeModal("modal-facturapi-stamp"); openFacturapiListModal(); }
+          };
+        }
 
         document.getElementById("fapi-stamp-form-view").style.display = "none";
         document.getElementById("fapi-stamp-success-view").style.display = "block";
-        showToast("✅ Factura timbrada correctamente en Facturapi.");
+        showToast(createdDraft ? "📝 Prefactura (borrador) lista para descargar PDF." : "✅ Factura timbrada correctamente en Facturapi.");
       } catch (err) {
-        showToast("❌ " + (err.message || "Error al timbrar CFDI."));
+        showToast("❌ " + (err.message || "Error al procesar CFDI."));
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = "🧾 Timbrar CFDI 4.0"; }
+        if (draftBtn) { draftBtn.disabled = false; draftBtn.textContent = "📝 Prefactura (PDF)"; }
       }
     }
 
@@ -18903,17 +18945,20 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           return;
         }
         tbody.innerHTML = list.map(inv => {
+          const isDraftRow = inv.status === "draft";
           const isCanceled = inv.status === "canceled";
-          const stBadge = isCanceled
-            ? '<span style="background:#fee2e2; color:#991b1b; padding:0.1rem 0.45rem; border-radius:999px; font-size:0.7rem; font-weight:800;">Cancelada</span>'
-            : '<span style="background:#dcfce7; color:#166534; padding:0.1rem 0.45rem; border-radius:999px; font-size:0.7rem; font-weight:800;">Vigente</span>';
+          const stBadge = isDraftRow
+            ? '<span style="background:#fef3c7; color:#92400e; padding:0.1rem 0.45rem; border-radius:999px; font-size:0.7rem; font-weight:800;">Prefactura</span>'
+            : (isCanceled
+              ? '<span style="background:#fee2e2; color:#991b1b; padding:0.1rem 0.45rem; border-radius:999px; font-size:0.7rem; font-weight:800;">Cancelada</span>'
+              : '<span style="background:#dcfce7; color:#166534; padding:0.1rem 0.45rem; border-radius:999px; font-size:0.7rem; font-weight:800;">Vigente</span>');
           const modeTag = inv.mode === "live"
             ? '<span style="background:#dbeafe; color:#1e40af; padding:0.05rem 0.35rem; border-radius:4px; font-size:0.66rem; font-weight:800;">LIVE</span>'
             : '<span style="background:#fef3c7; color:#92400e; padding:0.05rem 0.35rem; border-radius:4px; font-size:0.66rem; font-weight:800;">TEST</span>';
           return `
             <tr style="border-bottom:1px solid #f1f5f9;">
               <td style="padding:0.55rem 0.65rem;">
-                <div style="font-weight:800; color:#0f172a;">${escapeHtml((inv.series || "") + (inv.folio_number || "—"))} ${modeTag}</div>
+                <div style="font-weight:800; color:#0f172a;">${escapeHtml((inv.series || "") + (inv.folio_number || (isDraftRow ? "Borrador" : "—")))} ${modeTag}</div>
                 <div style="font-size:0.7rem; color:#64748b;">${escapeHtml(String(inv.created_at || "").slice(0, 16))}</div>
               </td>
               <td style="padding:0.55rem 0.65rem;">
@@ -18922,7 +18967,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
               </td>
               <td style="padding:0.55rem 0.65rem;">
                 <div style="font-size:0.74rem; font-weight:700; color:#0369a1;">${escapeHtml(inv.quote_number || "Directa")}</div>
-                <div style="font-size:0.68rem; font-family:monospace; color:#64748b;">${escapeHtml((inv.uuid || "").slice(0, 18))}${inv.uuid ? "…" : ""}</div>
+                <div style="font-size:0.68rem; font-family:monospace; color:#64748b;">${isDraftRow ? "Sin timbrar (borrador)" : escapeHtml((inv.uuid || "").slice(0, 18)) + (inv.uuid ? "…" : "")}</div>
               </td>
               <td style="padding:0.55rem 0.65rem; text-align:right; font-weight:800; color:#0f172a;">
                 $${(Number(inv.total) || 0).toLocaleString("es-MX", { minimumFractionDigits: 2 })} ${escapeHtml(inv.currency || "MXN")}
@@ -18931,9 +18976,13 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
               <td style="padding:0.55rem 0.65rem; text-align:right;">
                 <div style="display:inline-flex; gap:0.25rem; flex-wrap:wrap; justify-content:flex-end;">
                   <button type="button" class="btn btn-outline btn-sm" style="padding:0.15rem 0.4rem; font-size:0.72rem;" onclick="downloadFacturapiFile('${escapeHtml(inv.facturapi_id)}', 'pdf')">PDF</button>
-                  <button type="button" class="btn btn-outline btn-sm" style="padding:0.15rem 0.4rem; font-size:0.72rem;" onclick="downloadFacturapiFile('${escapeHtml(inv.facturapi_id)}', 'xml')">XML</button>
-                  <button type="button" class="btn btn-outline btn-sm" style="padding:0.15rem 0.4rem; font-size:0.72rem;" onclick="emailFacturapiInvoice('${escapeHtml(inv.facturapi_id)}', '${escapeHtml(inv.client_email || "")}')">✉️</button>
-                  ${!isCanceled ? `<button type="button" class="btn btn-outline btn-sm" style="padding:0.15rem 0.4rem; font-size:0.72rem; color:#dc2626; border-color:#fca5a5;" onclick="cancelFacturapiInvoice('${escapeHtml(inv.facturapi_id)}')">Cancelar</button>` : ""}
+                  ${isDraftRow
+                    ? `<button type="button" class="btn btn-primary btn-sm" style="padding:0.15rem 0.45rem; font-size:0.72rem; background:#0f172a; border-color:#0f172a;" onclick="stampFacturapiDraft('${escapeHtml(inv.facturapi_id)}', '${escapeHtml(inv.client_email || "")}')">🧾 Timbrar</button>
+                       <button type="button" class="btn btn-outline btn-sm" style="padding:0.15rem 0.4rem; font-size:0.72rem; color:#dc2626; border-color:#fca5a5;" onclick="deleteFacturapiDraft('${escapeHtml(inv.facturapi_id)}')">Eliminar</button>`
+                    : `<button type="button" class="btn btn-outline btn-sm" style="padding:0.15rem 0.4rem; font-size:0.72rem;" onclick="downloadFacturapiFile('${escapeHtml(inv.facturapi_id)}', 'xml')">XML</button>
+                       <button type="button" class="btn btn-outline btn-sm" style="padding:0.15rem 0.4rem; font-size:0.72rem;" onclick="emailFacturapiInvoice('${escapeHtml(inv.facturapi_id)}', '${escapeHtml(inv.client_email || "")}')">✉️</button>
+                       ${!isCanceled ? `<button type="button" class="btn btn-outline btn-sm" style="padding:0.15rem 0.4rem; font-size:0.72rem; color:#dc2626; border-color:#fca5a5;" onclick="cancelFacturapiInvoice('${escapeHtml(inv.facturapi_id)}')">Cancelar</button>` : ""}`
+                  }
                 </div>
               </td>
             </tr>`;
@@ -18990,6 +19039,52 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         loadFacturapiInvoicesList();
       } catch (err) {
         showToast("❌ " + (err.message || "Error al cancelar."));
+      }
+    }
+
+    async function stampFacturapiDraft(facturapiId, defaultEmail = "") {
+      if (!facturapiId) return false;
+      if (!confirm("¿Confirmas timbrar oficialmente este borrador ante el SAT en Facturapi?")) return false;
+      showToast("⏳ Timbrando borrador en Facturapi...");
+      try {
+        const res = await fetch("/facturapi", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "stamp_draft",
+            facturapi_id: facturapiId,
+            email: defaultEmail || "",
+            send_email: !!(defaultEmail && defaultEmail.includes("@"))
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.message || "No se pudo timbrar el borrador.");
+        showToast("✅ Borrador timbrado oficialmente (UUID: " + String(data.invoice?.uuid || "").slice(0, 12) + "…).");
+        loadFacturapiInvoicesList();
+        return true;
+      } catch (err) {
+        showToast("❌ " + (err.message || "Error al timbrar borrador."));
+        return false;
+      }
+    }
+
+    async function deleteFacturapiDraft(facturapiId) {
+      if (!facturapiId) return;
+      if (!confirm("¿Eliminar esta prefactura (borrador)? No afecta al SAT.")) return;
+      try {
+        const res = await fetch("/facturapi", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "delete_draft", facturapi_id: facturapiId })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.message || "No se pudo eliminar el borrador.");
+        showToast("🗑️ Prefactura (borrador) eliminada.");
+        loadFacturapiInvoicesList();
+      } catch (err) {
+        showToast("❌ " + (err.message || "Error al eliminar borrador."));
       }
     }
 

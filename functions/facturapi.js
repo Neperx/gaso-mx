@@ -264,8 +264,9 @@ export async function onRequestPost(context) {
 
   await ensureInvoicesTable(env.DB);
 
-  // 2. Timbrar factura CFDI 4.0
+  // 2. Timbrar factura CFDI 4.0 o crear Prefactura (Borrador status="draft")
   if (action === "create_invoice") {
+    const isDraft = body.draft === true;
     const rec = body.receptor && typeof body.receptor === "object" ? body.receptor : {};
     const comp = body.comprobante && typeof body.comprobante === "object" ? body.comprobante : {};
     const rawItems = Array.isArray(body.items) ? body.items : [];
@@ -305,6 +306,9 @@ export async function onRequestPost(context) {
     const paymentForm = paymentMethod === "PPD"
       ? "99"
       : (String(comp.payment_form || "03").trim() || "03");
+    if (!isDraft && paymentMethod === "PUE" && paymentForm === "99") {
+      return resp(400, { ok: false, message: "En método PUE la forma de pago no puede ser 99 (Por definir). Cambia la forma de pago o usa PPD." });
+    }
     const currency = String(comp.currency || "MXN").trim().toUpperCase() === "USD" ? "USD" : "MXN";
     const exchangeRate = Number(comp.exchange_rate) || 0;
     const taxRatePct = comp.tax_rate != null ? Number(comp.tax_rate) : 16;
@@ -404,6 +408,9 @@ export async function onRequestPost(context) {
     if (series) invoicePayload.series = series;
     const quoteNumber = String(comp.quote_number || "").trim();
     if (quoteNumber) invoicePayload.external_id = quoteNumber;
+    const conditions = String(comp.conditions || "").trim();
+    if (conditions) invoicePayload.conditions = conditions.slice(0, 1000);
+    if (isDraft) invoicePayload.status = "draft";
 
     try {
       const fRes = await fetch(`${FACTURAPI_BASE}/invoices`, {
@@ -455,16 +462,16 @@ export async function onRequestPost(context) {
         paymentForm,
         paymentMethod,
         useCfdi,
-        String(fData.status || "valid"),
+        String(fData.status || (isDraft ? "draft" : "valid")),
         String(fData.cancellation_status || ""),
         mode,
         String(fData.verification_url || ""),
         createdBy
       ).run();
 
-      // Si el usuario marcó enviar correo automáticamente y hay correo, disparar envío en Facturapi
+      // Si el usuario marcó enviar correo automáticamente y NO es borrador, disparar envío en Facturapi
       let emailSent = false;
-      if (body.send_email === true && email && fData.id) {
+      if (!isDraft && body.send_email === true && email && fData.id) {
         const mailRes = await fetch(`${FACTURAPI_BASE}/invoices/${encodeURIComponent(fData.id)}/email`, {
           method: "POST",
           headers: facturapiHeaders(apiKey, { "Content-Type": "application/json" }),
@@ -492,7 +499,8 @@ export async function onRequestPost(context) {
           payment_form: paymentForm,
           payment_method: paymentMethod,
           use_cfdi: useCfdi,
-          status: String(fData.status || "valid"),
+          status: String(fData.status || (isDraft ? "draft" : "valid")),
+          is_ready_to_stamp: fData.is_ready_to_stamp !== false,
           mode,
           verification_url: String(fData.verification_url || "")
         }
@@ -563,6 +571,95 @@ export async function onRequestPost(context) {
       });
     } catch (e) {
       return resp(502, { ok: false, message: "Error al cancelar en Facturapi: " + e.message });
+    }
+  }
+
+  // 5. Timbrar un borrador / prefactura existente (POST /v2/invoices/:id/stamp)
+  if (action === "stamp_draft") {
+    const facturapiId = String(body.facturapi_id || "").trim();
+    if (!facturapiId) return resp(400, { ok: false, message: "Falta facturapi_id del borrador a timbrar." });
+    try {
+      const fRes = await fetch(`${FACTURAPI_BASE}/invoices/${encodeURIComponent(facturapiId)}/stamp`, {
+        method: "POST",
+        headers: facturapiHeaders(apiKey, { "Content-Type": "application/json" })
+      });
+      const fData = await fRes.json().catch(() => ({}));
+      if (!fRes.ok) {
+        return resp(fRes.status, {
+          ok: false,
+          mode,
+          message: fData.message || `Facturapi rechazó el timbrado del borrador (HTTP ${fRes.status}).`
+        });
+      }
+      await env.DB.prepare(`
+        UPDATE gaso_invoices
+        SET uuid = ?1, series = ?2, folio_number = ?3, total = ?4, status = ?5,
+            verification_url = ?6, updated_at = CURRENT_TIMESTAMP
+        WHERE facturapi_id = ?7
+      `).bind(
+        String(fData.uuid || ""),
+        String(fData.series || ""),
+        Number(fData.folio_number) || 0,
+        Number(fData.total) || 0,
+        String(fData.status || "valid"),
+        String(fData.verification_url || ""),
+        facturapiId
+      ).run().catch(() => {});
+
+      let emailSent = false;
+      const targetEmail = String(body.email || (fData.customer && fData.customer.email) || "").trim();
+      if (body.send_email === true && targetEmail) {
+        const mailRes = await fetch(`${FACTURAPI_BASE}/invoices/${encodeURIComponent(facturapiId)}/email`, {
+          method: "POST",
+          headers: facturapiHeaders(apiKey, { "Content-Type": "application/json" }),
+          body: JSON.stringify({ email: targetEmail })
+        }).catch(() => null);
+        emailSent = !!(mailRes && mailRes.ok);
+      }
+
+      return resp(200, {
+        ok: true,
+        mode,
+        emailSent,
+        invoice: {
+          facturapi_id: String(fData.id || facturapiId),
+          uuid: String(fData.uuid || ""),
+          series: String(fData.series || ""),
+          folio_number: Number(fData.folio_number) || 0,
+          total: Number(fData.total) || 0,
+          currency: String(fData.currency || "MXN"),
+          client_name: String((fData.customer && fData.customer.legal_name) || ""),
+          client_rfc: String((fData.customer && fData.customer.tax_id) || ""),
+          client_email: targetEmail,
+          status: String(fData.status || "valid"),
+          mode,
+          verification_url: String(fData.verification_url || "")
+        }
+      });
+    } catch (e) {
+      return resp(502, { ok: false, mode, message: "Error al timbrar borrador en Facturapi: " + e.message });
+    }
+  }
+
+  // 6. Eliminar un borrador / prefactura (DELETE /v2/invoices/:id sin motivo SAT)
+  if (action === "delete_draft") {
+    const facturapiId = String(body.facturapi_id || "").trim();
+    if (!facturapiId) return resp(400, { ok: false, message: "Falta facturapi_id del borrador a eliminar." });
+    try {
+      const fRes = await fetch(`${FACTURAPI_BASE}/invoices/${encodeURIComponent(facturapiId)}`, {
+        method: "DELETE",
+        headers: facturapiHeaders(apiKey)
+      });
+      const fData = await fRes.json().catch(() => ({}));
+      if (!fRes.ok && fRes.status !== 404) {
+        return resp(fRes.status, { ok: false, message: fData.message || "No se pudo eliminar el borrador en Facturapi." });
+      }
+      await env.DB.prepare(
+        "DELETE FROM gaso_invoices WHERE facturapi_id = ?1 AND status = 'draft'"
+      ).bind(facturapiId).run().catch(() => {});
+      return resp(200, { ok: true, message: "Prefactura (borrador) eliminada." });
+    } catch (e) {
+      return resp(502, { ok: false, message: "Error al eliminar borrador en Facturapi: " + e.message });
     }
   }
 

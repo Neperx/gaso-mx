@@ -196,7 +196,7 @@ async function loadClientInvoices(db, clientKey, env) {
       SELECT id, facturapi_id, uuid, series, folio_number, quote_number, client_name, client_rfc,
              total, currency, payment_form, payment_method, use_cfdi, status, mode, created_at
       FROM gaso_invoices
-      WHERE client_key = ?1
+      WHERE client_key = ?1 AND status != 'draft'
       ORDER BY created_at DESC
       LIMIT 100
     `).bind(clientKey).all();
@@ -455,7 +455,7 @@ export async function onRequestPost(context) {
       }
       const isLiveEnv = String((context.env && context.env.FACTURAPI_API_KEY) || "").trim().startsWith("sk_live_");
       const row = await db.prepare(
-        "SELECT id, facturapi_id, series, folio_number, mode FROM gaso_invoices WHERE id = ?1 AND client_key = ?2"
+        "SELECT id, facturapi_id, series, folio_number, mode FROM gaso_invoices WHERE id = ?1 AND client_key = ?2 AND status != 'draft'"
       ).bind(invoiceId, authKey).first().catch(() => null);
       if (!row || !row.facturapi_id || (isLiveEnv && row.mode === "test")) {
         return resp(404, { ok: false, message: "Factura no encontrada para tu cuenta." });
