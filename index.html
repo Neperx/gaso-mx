@@ -1558,7 +1558,7 @@
     #auth-login-overlay {
       position: fixed;
       inset: 0;
-      z-index: 9999;
+      z-index: 99999 !important;
       background: radial-gradient(circle at top right, #1e3a8a 0%, #0f172a 55%, #020617 100%);
       display: flex;
       align-items: center;
@@ -1997,8 +1997,14 @@
     body:not(.app-authenticated) > #bottom-nav-dock,
     body:not(.app-authenticated) > #mobile-more-sheet,
     body:not(.app-authenticated) > #mobile-more-backdrop,
-    body:not(.app-authenticated) > #floating-ai-btn {
+    body:not(.app-authenticated) > #floating-ai-btn,
+    body:not(.app-authenticated) .modal-backdrop,
+    body:not(.app-authenticated) .gaso-dd-backdrop,
+    body:not(.app-authenticated) .gaso-dd-menu,
+    body:not(.app-authenticated) #bio-enroll-prompt-banner {
       display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
     }
     #auth-login-overlay.hidden-gate {
       display: none !important;
@@ -19307,6 +19313,18 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       document.body.classList.remove("app-authenticated");
       document.body.classList.remove("role-is-tecnico");
       overlay.classList.remove("hidden-gate");
+
+      // Cerrar cualquier modal/menú abierto y limpiar campos sensibles del DOM al bloquear
+      try {
+        document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+        if (typeof closeAllGasoDropdowns === "function") closeAllGasoDropdowns();
+        ["crm-ca-pin", "crm-ca-phone", "crm-ca-email", "crm-ca-invite-txt", "vault-item-password", "vault-item-notes", "vs-pin"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && "value" in el) el.value = "";
+        });
+        const invWrap = document.getElementById("crm-ca-invite-wrap");
+        if (invWrap) invWrap.style.display = "none";
+      } catch (e) {}
 
       // Cerrar caja fuerte si estaba abierta
       if (typeof vaultLockNow === "function") {
