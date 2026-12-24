@@ -110,6 +110,14 @@ function sanitizeProjectForClient(p) {
 
 function sanitizeQuoteForClient(q) {
   if (!q || q.status === "cancelled" || q.status === "draft") return null;
+  const phases = (Array.isArray(q.phases) ? q.phases : [])
+    .filter((ph) => ph && String(ph.id || "").trim())
+    .map((ph, idx) => ({
+      id: String(ph.id || `F${idx + 1}`).trim().slice(0, 16),
+      num: Number(ph.num) || (idx + 1),
+      title: String(ph.title || `Fase ${idx + 1}`).trim().slice(0, 80),
+      color: /^#[0-9a-fA-F]{6}$/.test(String(ph.color || "").trim()) ? String(ph.color).trim() : "#059669"
+    }));
   const items = (Array.isArray(q.items) ? q.items : []).map((it, idx) => ({
     n: idx + 1,
     concept: String(it.concept || it.title || `Concepto ${idx + 1}`),
@@ -117,8 +125,12 @@ function sanitizeQuoteForClient(q) {
     quantity: Number(it.quantity) || 1,
     unit: String(it.unit || "Pza"),
     price: Number(it.price) || 0,
-    total: Number(it.total) || ((Number(it.quantity) || 1) * (Number(it.price) || 0))
+    total: Number(it.total) || ((Number(it.quantity) || 1) * (Number(it.price) || 0)),
+    phaseId: String(it.phaseId || "").trim(),
+    itemCategory: String(it.itemCategory || "EQUIPO"),
+    applyIva: it.applyIva !== false
   }));
+  const qSt = (q.settings && typeof q.settings === "object") ? q.settings : {};
   return {
     number: String(q.number || ""),
     refCotFolio: String(q.refCotFolio || ""),
@@ -126,13 +138,23 @@ function sanitizeQuoteForClient(q) {
     expiryDate: String(q.expiryDate || ""),
     status: String(q.status || "sent"),
     currency: String(q.currency || "MXN"),
+    billingWithInvoice: q.billingWithInvoice !== false,
+    taxRate: (qSt.taxRate !== undefined && qSt.taxRate !== "") ? (Number(qSt.taxRate) || 0) : 16,
+    discountPct: (qSt.discountPct !== undefined && qSt.discountPct !== "") ? (Number(qSt.discountPct) || 0) : (Number(q.discountPct) || 0),
     subtotalAmount: Number(q.subtotalAmount) || 0,
     ivaAmount: Number(q.ivaAmount) || 0,
     resicoAmount: Number(q.resicoAmount) || 0,
     totalAmount: Number(q.totalAmount) || 0,
     linkedProjectId: String(q.linkedProjectId || ""),
+    phases,
     clientApproval: q.clientApproval && typeof q.clientApproval === "object"
-      ? { approvedAt: String(q.clientApproval.approvedAt || ""), signerName: String(q.clientApproval.signerName || "") }
+      ? {
+          approvedAt: String(q.clientApproval.approvedAt || ""),
+          signerName: String(q.clientApproval.signerName || ""),
+          approvedScope: String(q.clientApproval.approvedScope || "all"),
+          approvedPhaseIds: Array.isArray(q.clientApproval.approvedPhaseIds) ? q.clientApproval.approvedPhaseIds.map((x) => String(x || "")).filter(Boolean) : [],
+          approvedAmount: Number(q.clientApproval.approvedAmount) || 0
+        }
       : null,
     items
   };
@@ -523,8 +545,24 @@ export async function onRequestPost(context) {
       if (normalizeClientKey(qObj.client && qObj.client.name) !== authKey) {
         return resp(403, { ok: false, message: "No autorizado para esta cotización." });
       }
+      const qPhases = Array.isArray(qObj.phases) ? qObj.phases : [];
+      const validPhaseIds = new Set(qPhases.map((p) => String(p && p.id || "").trim()).filter(Boolean));
+      const reqPhaseIds = Array.isArray(body.approvedPhaseIds)
+        ? body.approvedPhaseIds.map((x) => String(x || "").trim()).filter((id) => validPhaseIds.has(id))
+        : [];
+      const approvedScope = (body.approvedScope === "phases" && reqPhaseIds.length > 0 && reqPhaseIds.length < validPhaseIds.size)
+        ? "phases"
+        : "all";
+      const approvedAmount = Number(body.approvedAmount) > 0 ? Math.round(Number(body.approvedAmount) * 100) / 100 : (Number(qObj.totalAmount) || 0);
       if (qObj.status === "sent" || qObj.status === "draft") qObj.status = "approved";
-      qObj.clientApproval = { approvedAt: new Date().toISOString(), signerName, ip: reqIp };
+      qObj.clientApproval = {
+        approvedAt: new Date().toISOString(),
+        signerName,
+        ip: reqIp,
+        approvedScope,
+        approvedPhaseIds: approvedScope === "phases" ? reqPhaseIds : Array.from(validPhaseIds),
+        approvedAmount
+      };
       qObj._u = Math.max(Number(qObj._u) || 0, Date.now());
       await db.prepare("UPDATE gaso_quotes SET status = ?1, data = ?2, updated_at = CURRENT_TIMESTAMP WHERE number = ?3")
         .bind(qObj.status, JSON.stringify(qObj), qRow.number).run();

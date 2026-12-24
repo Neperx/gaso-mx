@@ -5382,6 +5382,11 @@
           </div>
         </div>
 
+        <button type="button" class="gaso-tnav-btn" id="tnav-btn-tools" data-tnav-tab="tools" onclick="closeAllGasoDropdowns(); switchTab('tools')" title="Calculadoras técnicas: Disco Duro CCTV, PoE/Redes y Energía/UPS">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <span>Herramientas</span>
+        </button>
+
         <div class="gaso-dd gaso-tnav-dd" id="tnav-dd-finanzas" data-tnav-group="finanzas">
           <button type="button" class="gaso-tnav-btn" id="tnav-grp-finanzas" onclick="toggleGasoDropdown('tnav-dd-finanzas', event)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
@@ -5490,6 +5495,11 @@
         <button class="nav-tab-btn" id="tab-btn-users" onclick="switchTab('users')" style="border:1px solid rgba(251, 191, 36, 0.4); color:#fde68a;" title="Administración de Usuarios y Seguridad (Exclusivo Superusuario)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           Seguridad<span id="users-badge-count" style="display:none;">1</span>
+        </button>
+
+        <button class="nav-tab-btn" id="tab-btn-tools" onclick="switchTab('tools')" style="border:1px solid rgba(56, 189, 248, 0.48); color:#7dd3fc;" title="Herramientas Técnicas: Calculadora Disco Duro CCTV, PoE/Redes y Energía/UPS">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          Herramientas
         </button>
 
         <button class="nav-tab-btn" id="tab-btn-portafolio" onclick="switchTab('portafolio')" style="border:1px solid rgba(34, 197, 94, 0.48); color:#86efac;" title="Portafolio Ejecutivo, Presentaciones PDF/HTML y Demo S&amp;E RUBBER (Acceso SSO directo)">
@@ -5878,6 +5888,20 @@
             <span style="background:#fef3c7; border:1px solid #f59e0b; padding:1px 6px; border-radius:4px; font-weight:800;">📐 MXN = venta · USD = distribuidor → TC → +margen → IVA</span>
             <datalist id="sat-common-codes"></datalist>
           </div>
+          <!-- PLAN POR FASES DINÁMICAS (1, 2, 3... N) -->
+          <div id="quote-phases-panel" class="no-print" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:7px; padding:0.45rem 0.7rem; margin-bottom:0.4rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+              <div style="display:flex; align-items:center; gap:0.45rem; font-size:0.75rem; color:#0f172a; font-weight:800;">
+                <span>🎯 Plan por Fases / Prioridad (1, 2, 3… N):</span>
+                <span id="quote-phases-hint" style="font-weight:500; color:#64748b;">Agrega fases con color para agrupar y priorizar en PDF y Portal del Cliente</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="addQuotePhase()" style="font-size:0.72rem; padding:0.18rem 0.55rem; font-weight:800; border-color:#0284c7; color:#0369a1; background:#ffffff;">➕ Agregar Fase</button>
+                <button type="button" id="btn-sort-by-phases" class="btn btn-outline btn-sm" onclick="sortQuoteRowsByPhase()" style="display:none; font-size:0.72rem; padding:0.18rem 0.55rem; font-weight:700; border-color:#cbd5e1; color:#334155; background:#ffffff;" title="Ordena las filas de la tabla agrupándolas por Fase 1, Fase 2... N">↕️ Agrupar tabla por fases</button>
+              </div>
+            </div>
+            <div id="quote-phases-list" style="display:none; margin-top:0.45rem; gap:0.45rem; flex-wrap:wrap;"></div>
+          </div>
           <div class="items-table-scroll-wrap">
             <table class="items-table" id="items-table">
               <thead>
@@ -5903,6 +5927,7 @@
               </tbody>
             </table>
           </div>
+          <div id="quote-phases-print-summary" style="display:none; margin-top:0.55rem; border:1px solid #cbd5e1; border-radius:6px; padding:0.5rem 0.65rem; background:#f8fafc;"></div>
           <div id="visual-stamps-preview" class="visual-stamps-container"></div>
           <div class="no-print" id="section-breakdown-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; background:#eff6ff; border:1px solid #bfdbfe; border-radius:5px; padding:0.32rem 0.75rem; margin-top:0.3rem; font-size:0.74rem; color:#1e3a8a;">
             <span>📊 <strong>Separación por Identificador en PDF:</strong></span>
@@ -8204,6 +8229,207 @@ CLABE: 722969010514249300</textarea>
       </div>
     </div>
 
+    <!-- ========================================================= -->
+    <!-- PANE: HERRAMIENTAS TÉCNICAS (CCTV · REDES/PoE · ENERGÍA) -->
+    <!-- ========================================================= -->
+    <div id="pane-tools" class="tab-pane no-print">
+      <div style="max-width:1180px; margin:0 auto; padding:1rem 1rem 3.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem; background:linear-gradient(135deg,#0f172a,#023e8a); color:#fff; padding:1rem 1.25rem; border-radius:14px;">
+          <div>
+            <h2 style="margin:0; font-size:1.25rem; font-weight:900;">🛠️ Herramientas Técnicas GASO Ingeniería</h2>
+            <div style="font-size:0.82rem; color:#bae6fd; margin-top:0.2rem;">Calculadoras rápidas para cotizar en llamada o en sitio: Almacenamiento CCTV, Presupuesto PoE/Redes y Respaldo Eléctrico UPS.</div>
+          </div>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="tool-sub-btn-cctv" onclick="switchGasoToolTab('cctv')" style="background:#ffffff; color:#023e8a; font-weight:800; border:none;">📹 Disco Duro CCTV</button>
+            <button type="button" class="btn btn-sm" id="tool-sub-btn-poe" onclick="switchGasoToolTab('poe')" style="background:rgba(255,255,255,0.14); color:#fff; font-weight:700; border:1px solid rgba(255,255,255,0.3);">🌐 Redes &amp; PoE</button>
+            <button type="button" class="btn btn-sm" id="tool-sub-btn-power" onclick="switchGasoToolTab('power')" style="background:rgba(255,255,255,0.14); color:#fff; font-weight:700; border:1px solid rgba(255,255,255,0.3);">⚡ Energía &amp; UPS</button>
+          </div>
+        </div>
+
+        <!-- SUB-TOOL 1: CCTV HARD DRIVE CALCULATOR -->
+        <div id="gaso-tool-cctv" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:1rem;">
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:1rem 1.15rem;">
+            <h3 style="margin:0 0 0.75rem; font-size:1rem; color:#0f172a;">📹 Parámetros del Sistema DVR / NVR</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+              <div style="grid-column:1 / -1;">
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">¿Qué deseas calcular?</label>
+                <select id="tc-cctv-mode" class="form-select" onchange="calcCctvStorage()" style="width:100%; font-weight:700;">
+                  <option value="days">⏱️ Tengo un disco (ej. 1 TB) → ¿Cuántos días graba?</option>
+                  <option value="tb">💾 Quiero X días de respaldo → ¿Cuántos TB necesito?</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">N.º de Cámaras</label>
+                <input type="number" id="tc-cctv-cams" class="form-input" min="1" max="128" value="4" oninput="calcCctvStorage()" style="width:100%; font-weight:800;">
+              </div>
+              <div>
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Resolución</label>
+                <select id="tc-cctv-res" class="form-select" onchange="calcCctvStorage()" style="width:100%;">
+                  <option value="720p">720p (1 MP)</option>
+                  <option value="1080p" selected>1080p (2 MP Full HD)</option>
+                  <option value="3mp">3 MP</option>
+                  <option value="4mp">4 MP (2K)</option>
+                  <option value="5mp">5 MP</option>
+                  <option value="8mp">8 MP (4K UHD)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Compresión de Video</label>
+                <select id="tc-cctv-codec" class="form-select" onchange="calcCctvStorage()" style="width:100%;">
+                  <option value="h265plus" selected>H.265+ / Smart265 (Ahorro máximo)</option>
+                  <option value="h265">H.265 (Estándar actual)</option>
+                  <option value="h264plus">H.264+</option>
+                  <option value="h264">H.264 (Equipos antiguos)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Cuadros / seg (FPS)</label>
+                <select id="tc-cctv-fps" class="form-select" onchange="calcCctvStorage()" style="width:100%;">
+                  <option value="10">10 FPS (Ahorro)</option>
+                  <option value="15" selected>15 FPS (Estándar CCTV)</option>
+                  <option value="20">20 FPS (Fluido)</option>
+                  <option value="25">25 / 30 FPS (Tiempo real)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Grabación al día (Horas)</label>
+                <select id="tc-cctv-hours" class="form-select" onchange="calcCctvStorage()" style="width:100%;">
+                  <option value="24" selected>24 hrs (Continuo 24/7)</option>
+                  <option value="14">14 hrs (Movimiento intenso)</option>
+                  <option value="10">10 hrs (Movimiento oficina/tienda)</option>
+                  <option value="6">6 hrs (Movimiento residencial bajo)</option>
+                </select>
+              </div>
+              <div id="tc-cctv-disk-wrap">
+                <label style="font-size:0.76rem; font-weight:700; color:#023e8a; display:block; margin-bottom:0.2rem;">Capacidad del Disco (TB)</label>
+                <select id="tc-cctv-tb" class="form-select" onchange="calcCctvStorage()" style="width:100%; font-weight:800; border-color:#0284c7;">
+                  <option value="0.5">500 GB (0.5 TB)</option>
+                  <option value="1" selected>1 TB</option>
+                  <option value="2">2 TB</option>
+                  <option value="4">4 TB</option>
+                  <option value="6">6 TB</option>
+                  <option value="8">8 TB</option>
+                  <option value="10">10 TB</option>
+                  <option value="12">12 TB</option>
+                  <option value="16">16 TB</option>
+                </select>
+              </div>
+              <div id="tc-cctv-days-wrap" style="display:none;">
+                <label style="font-size:0.76rem; font-weight:700; color:#023e8a; display:block; margin-bottom:0.2rem;">Días de Respaldo Deseados</label>
+                <input type="number" id="tc-cctv-target-days" class="form-input" min="1" max="365" value="30" oninput="calcCctvStorage()" style="width:100%; font-weight:800; border-color:#0284c7;">
+              </div>
+            </div>
+            <div style="margin-top:0.75rem; font-size:0.74rem; color:#64748b; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.55rem 0.7rem;">
+              💡 El cálculo descuenta ~7% de capacidad real por formato de disco (1 TB nominal ≈ 931 GB útiles) y usa bitrates reales de campo (Hikvision / Dahua / HiLook).
+            </div>
+          </div>
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:1rem 1.15rem; display:flex; flex-direction:column; gap:0.75rem;">
+            <div id="tc-cctv-result-hero" style="background:linear-gradient(135deg,#ecfdf5,#eff6ff); border:1.5px solid #93c5fd; border-radius:12px; padding:0.95rem 1rem;"></div>
+            <div id="tc-cctv-compare-table"></div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:auto;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyGasoToolSummary('cctv')" style="flex:1; font-weight:800; border-color:#16a34a; color:#15803d;">📋 Copiar resumen WhatsApp</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="addGasoToolItemToQuote('cctv')" style="flex:1; font-weight:800; background:#023e8a; border-color:#023e8a;">➕ Agregar Disco a Cotización</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TOOL 2: REDES & PoE -->
+        <div id="gaso-tool-poe" style="display:none; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:1rem;">
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:1rem 1.15rem;">
+            <h3 style="margin:0 0 0.75rem; font-size:1rem; color:#0f172a;">🌐 Presupuesto PoE y Cableado UTP</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+              <div>
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Cantidad de Equipos PoE</label>
+                <input type="number" id="tc-poe-count" class="form-input" min="1" max="96" value="8" oninput="calcPoeNetwork()" style="width:100%; font-weight:800;">
+              </div>
+              <div>
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Tipo de Equipo / Consumo</label>
+                <select id="tc-poe-watts" class="form-select" onchange="calcPoeNetwork()" style="width:100%;">
+                  <option value="6" selected>Cámara IP fija IR (~6W real)</option>
+                  <option value="10">Cámara IP ColorVu / AcuSense (~10W)</option>
+                  <option value="13">Access Point Wi-Fi 6 / Ruijie (~13W)</option>
+                  <option value="15.4">Estándar 802.3af máx. (15.4W)</option>
+                  <option value="24">Cámara PTZ PoE+ (~24W)</option>
+                  <option value="30">Estándar 802.3at PoE+ máx. (30W)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Distancia promedio por nodo (m)</label>
+                <input type="number" id="tc-poe-dist" class="form-input" min="5" max="250" value="35" oninput="calcPoeNetwork()" style="width:100%; font-weight:800;">
+              </div>
+              <div>
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Holgura / Desperdicio (%)</label>
+                <input type="number" id="tc-poe-slack" class="form-input" min="0" max="40" value="15" oninput="calcPoeNetwork()" style="width:100%; font-weight:800;">
+              </div>
+            </div>
+            <div style="margin-top:0.75rem; font-size:0.74rem; color:#64748b; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.55rem 0.7rem;">
+              ⚠️ Si la tirada supera <strong>90–100 metros</strong> en Ethernet estándar, se requiere modo Extend PoE (10 Mbps), extensor PoE o enlace de fibra/punto a punto. Usa siempre cable <strong>100% cobre</strong> para PoE.
+            </div>
+          </div>
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:1rem 1.15rem; display:flex; flex-direction:column; gap:0.75rem;">
+            <div id="tc-poe-result-hero" style="background:linear-gradient(135deg,#eff6ff,#f5f3ff); border:1.5px solid #a5b4fc; border-radius:12px; padding:0.95rem 1rem;"></div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:auto;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyGasoToolSummary('poe')" style="flex:1; font-weight:800; border-color:#16a34a; color:#15803d;">📋 Copiar resumen WhatsApp</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="addGasoToolItemToQuote('poe')" style="flex:1; font-weight:800; background:#023e8a; border-color:#023e8a;">➕ Agregar Switch/Cable a Cotización</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TOOL 3: ENERGÍA ELÉCTRICA & UPS -->
+        <div id="gaso-tool-power" style="display:none; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:1rem;">
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:1rem 1.15rem;">
+            <h3 style="margin:0 0 0.75rem; font-size:1rem; color:#0f172a;">⚡ Respaldo UPS y Carga Eléctrica</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem;">
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block;">DVRs / NVRs (~35W c/u)</label>
+                <input type="number" id="tc-pwr-dvr" class="form-input" min="0" max="20" value="1" oninput="calcPowerUps()" style="width:100%;">
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block;">Cámaras (~7W c/u)</label>
+                <input type="number" id="tc-pwr-cams" class="form-input" min="0" max="128" value="8" oninput="calcPowerUps()" style="width:100%;">
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block;">Switches / Módems (~18W)</label>
+                <input type="number" id="tc-pwr-net" class="form-input" min="0" max="20" value="2" oninput="calcPowerUps()" style="width:100%;">
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block;">PCs / Monitores (~140W)</label>
+                <input type="number" id="tc-pwr-pc" class="form-input" min="0" max="20" value="0" oninput="calcPowerUps()" style="width:100%;">
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block;">Carga extra manual (Watts)</label>
+                <input type="number" id="tc-pwr-extra" class="form-input" min="0" max="20000" value="0" oninput="calcPowerUps()" style="width:100%;">
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block;">Voltaje de línea</label>
+                <select id="tc-pwr-volts" class="form-select" onchange="calcPowerUps()" style="width:100%;">
+                  <option value="127" selected>127 V (Monofásico MX)</option>
+                  <option value="220">220 V (Bifásico MX)</option>
+                </select>
+              </div>
+              <div style="grid-column:1 / -1;">
+                <label style="font-size:0.76rem; font-weight:700; color:#023e8a; display:block; margin-bottom:0.2rem;">Capacidad de UPS / No-Break a evaluar</label>
+                <select id="tc-pwr-ups" class="form-select" onchange="calcPowerUps()" style="width:100%; font-weight:800; border-color:#0284c7;">
+                  <option value="600|360|1|7">600 VA / 360 W (1 bat. 12V 7Ah)</option>
+                  <option value="1000|600|2|7" selected>1000 VA / 600 W (2 bat. 12V 7Ah)</option>
+                  <option value="1500|900|2|9">1500 VA / 900 W (2 bat. 12V 9Ah)</option>
+                  <option value="2000|1200|2|9">2000 VA / 1200 W (2 bat. 12V 9Ah)</option>
+                  <option value="3000|2400|6|9">3000 VA / 2400 W Online (6 bat. 12V 9Ah)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:1rem 1.15rem; display:flex; flex-direction:column; gap:0.75rem;">
+            <div id="tc-pwr-result-hero" style="background:linear-gradient(135deg,#fffbeb,#fef3c7); border:1.5px solid #fcd34d; border-radius:12px; padding:0.95rem 1rem;"></div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:auto;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyGasoToolSummary('power')" style="flex:1; font-weight:800; border-color:#16a34a; color:#15803d;">📋 Copiar resumen WhatsApp</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="addGasoToolItemToQuote('power')" style="flex:1; font-weight:800; background:#023e8a; border-color:#023e8a;">➕ Agregar UPS a Cotización</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
 
   <!-- BARRA DE NAVEGACIÓN INFERIOR (BOTTOM NAV DOCK) PARA MÓVIL (PWA / SMARTPHONE) -->
   <nav class="bottom-nav-dock mobile-only-ui no-print" id="bottom-nav-dock" aria-label="Navegación móvil principal">
@@ -8265,6 +8491,9 @@ CLABE: 722969010514249300</textarea>
       </button>
       <button type="button" class="mobile-more-btn" id="btn-mobile-more-pin" onclick="handleMobileMorePinClick()" style="color:#15803d; font-weight:700;">
         🔢 Configurar PIN Rápido (4 Dígitos)
+      </button>
+      <button type="button" class="mobile-more-btn" id="bnav-more-tools" onclick="closeMobileMoreMenu(); switchTab('tools')" style="color:#0369a1; background:#e0f2fe; font-weight:800;">
+        🛠️ Herramientas Técnicas (CCTV · PoE · UPS)
       </button>
       <button type="button" class="mobile-more-btn" id="bnav-more-portafolio" onclick="closeMobileMoreMenu(); switchTab('portafolio')" style="color:#065f46; background:#ecfdf5; font-weight:800;">
         🚀 Portafolio &amp; Demos (SSO)
@@ -10071,6 +10300,9 @@ CLABE: 722969010514249300</textarea>
       if (tabName === 'portafolio' && typeof renderPortafolioSsoStatus === 'function') {
         renderPortafolioSsoStatus();
       }
+      if (tabName === 'tools' && typeof initGasoToolsView === 'function') {
+        initGasoToolsView();
+      }
       if (tabName === 'tech-analysis') {
         document.body.classList.add('ta-editing');
         techAnalysisMountPane();
@@ -10709,6 +10941,251 @@ ${JSON.stringify(list)}`;
       try { markQuoteDirty(); } catch (e) {}
     }
 
+    /* ========================================================= */
+    /* PLAN POR FASES DINÁMICAS (1, 2, 3... N) CON COLORES       */
+    /* ========================================================= */
+    const QUOTE_PHASE_PALETTE = [
+      '#059669', '#2563eb', '#d97706', '#7c3aed',
+      '#0891b2', '#e11d48', '#4f46e5', '#ea580c'
+    ];
+    let currentQuotePhases = [];
+
+    function hexToRgbaSafe(hex, alpha) {
+      const m = /^#?([0-9a-fA-F]{6})$/.exec(String(hex || '').trim());
+      if (!m) return 'rgba(2, 62, 138, ' + alpha + ')';
+      const n = parseInt(m[1], 16);
+      return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alpha + ')';
+    }
+
+    function getQuotePhaseById(phaseId) {
+      if (!phaseId) return null;
+      return currentQuotePhases.find(p => p && p.id === phaseId) || null;
+    }
+
+    function getQuotePhasesSnapshot() {
+      return currentQuotePhases.map((p, idx) => ({
+        id: String(p.id || ('F' + (idx + 1))),
+        num: idx + 1,
+        title: String(p.title || ('Fase ' + (idx + 1))).trim(),
+        color: /^#[0-9a-fA-F]{6}$/.test(String(p.color || '')) ? p.color : QUOTE_PHASE_PALETTE[idx % QUOTE_PHASE_PALETTE.length]
+      }));
+    }
+
+    function phaseOptionsHtml(selectedId) {
+      let html = '<option value="">Sin fase</option>';
+      currentQuotePhases.forEach((p, idx) => {
+        const sel = p.id === selectedId ? ' selected' : '';
+        html += '<option value="' + escapeHtml(p.id) + '"' + sel + '>Fase ' + (idx + 1) + (p.title ? ' · ' + escapeHtml(p.title.slice(0, 22)) : '') + '</option>';
+      });
+      return html;
+    }
+
+    function addQuotePhase(preset) {
+      const nextNum = currentQuotePhases.length + 1;
+      const usedIds = new Set(currentQuotePhases.map(p => p.id));
+      let id = (preset && preset.id) ? String(preset.id) : ('F' + nextNum);
+      let suffix = nextNum;
+      while (usedIds.has(id)) { suffix++; id = 'F' + suffix; }
+      const defaultTitles = ['Arranque / Prioridad', 'Continuidad', 'Expansión / Opcional'];
+      const title = (preset && preset.title) ? String(preset.title) : (defaultTitles[nextNum - 1] || ('Etapa ' + nextNum));
+      const color = (preset && /^#[0-9a-fA-F]{6}$/.test(String(preset.color || ''))) ? preset.color : QUOTE_PHASE_PALETTE[(nextNum - 1) % QUOTE_PHASE_PALETTE.length];
+      currentQuotePhases.push({ id, num: nextNum, title, color });
+      renderQuotePhasesBar();
+      refreshAllRowPhaseSelects();
+      calculateTotals();
+      try { markQuoteDirty(); } catch (e) {}
+    }
+
+    function removeQuotePhase(phaseId) {
+      currentQuotePhases = currentQuotePhases.filter(p => p.id !== phaseId);
+      currentQuotePhases.forEach((p, idx) => { p.num = idx + 1; });
+      document.querySelectorAll('#items-body tr').forEach(tr => {
+        const sel = tr.querySelector('.row-phase-select');
+        if (sel && sel.value === phaseId) sel.value = '';
+      });
+      renderQuotePhasesBar();
+      refreshAllRowPhaseSelects();
+      calculateTotals();
+      try { markQuoteDirty(); } catch (e) {}
+    }
+
+    function updateQuotePhaseField(phaseId, field, value) {
+      const ph = getQuotePhaseById(phaseId);
+      if (!ph) return;
+      if (field === 'title') ph.title = String(value || '').slice(0, 80);
+      if (field === 'color' && /^#[0-9a-fA-F]{6}$/.test(String(value || ''))) ph.color = value;
+      refreshAllRowPhaseSelects();
+      calculateTotals();
+      try { markQuoteDirty(); } catch (e) {}
+    }
+
+    function restoreQuotePhases(phasesArr) {
+      currentQuotePhases = (Array.isArray(phasesArr) ? phasesArr : [])
+        .filter(p => p && p.id)
+        .map((p, idx) => ({
+          id: String(p.id),
+          num: idx + 1,
+          title: String(p.title || ('Fase ' + (idx + 1))),
+          color: /^#[0-9a-fA-F]{6}$/.test(String(p.color || '')) ? p.color : QUOTE_PHASE_PALETTE[idx % QUOTE_PHASE_PALETTE.length]
+        }));
+      renderQuotePhasesBar();
+    }
+
+    function renderQuotePhasesBar() {
+      const listEl = document.getElementById('quote-phases-list');
+      const hintEl = document.getElementById('quote-phases-hint');
+      const sortBtn = document.getElementById('btn-sort-by-phases');
+      if (!listEl) return;
+      if (!currentQuotePhases.length) {
+        listEl.style.display = 'none';
+        listEl.innerHTML = '';
+        if (hintEl) hintEl.style.display = '';
+        if (sortBtn) sortBtn.style.display = 'none';
+        return;
+      }
+      if (hintEl) hintEl.style.display = 'none';
+      if (sortBtn) sortBtn.style.display = '';
+      listEl.style.display = 'flex';
+      listEl.innerHTML = currentQuotePhases.map((p, idx) => `
+        <div data-phase-card="${escapeHtml(p.id)}" style="display:inline-flex; align-items:center; gap:0.35rem; background:#ffffff; border:1px solid #cbd5e1; border-left:4px solid ${p.color}; border-radius:7px; padding:0.25rem 0.45rem; font-size:0.73rem;">
+          <input type="color" value="${p.color}" onchange="updateQuotePhaseField('${escapeHtml(p.id)}','color',this.value)" title="Cambiar color de Fase ${idx + 1}" style="width:20px; height:20px; border:none; padding:0; background:none; cursor:pointer;">
+          <span style="background:${p.color}; color:#fff; font-weight:900; font-size:0.66rem; padding:0.08rem 0.4rem; border-radius:999px; white-space:nowrap;">F${idx + 1}</span>
+          <input type="text" value="${escapeHtml(p.title)}" oninput="updateQuotePhaseField('${escapeHtml(p.id)}','title',this.value)" placeholder="Objetivo Fase ${idx + 1}" style="border:1px solid #e2e8f0; border-radius:4px; padding:0.12rem 0.35rem; font-size:0.72rem; width:130px; font-weight:700; color:#0f172a; text-transform:none !important;">
+          <span class="phase-card-tot" data-phase-tot="${escapeHtml(p.id)}" style="font-family:monospace; font-weight:800; color:${p.color}; white-space:nowrap;">$0.00</span>
+          <button type="button" onclick="removeQuotePhase('${escapeHtml(p.id)}')" title="Quitar Fase ${idx + 1}" style="border:none; background:none; color:#94a3b8; cursor:pointer; font-weight:800; padding:0 2px;">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function applyRowPhaseVisual(tr) {
+      if (!tr) return;
+      const sel = tr.querySelector('.row-phase-select');
+      const badge = tr.querySelector('.row-phase-badge');
+      const phaseId = sel ? sel.value : '';
+      const ph = getQuotePhaseById(phaseId);
+      tr.dataset.phaseId = ph ? ph.id : '';
+      if (ph) {
+        const idx = currentQuotePhases.findIndex(p => p.id === ph.id) + 1;
+        tr.style.boxShadow = 'inset 5px 0 0 ' + ph.color;
+        if (badge) {
+          badge.style.display = 'inline-block';
+          badge.style.background = ph.color;
+          badge.style.color = '#ffffff';
+          badge.textContent = 'FASE ' + idx + (ph.title ? ' · ' + ph.title : '');
+        }
+      } else {
+        tr.style.boxShadow = '';
+        if (badge) {
+          badge.style.display = 'none';
+          badge.textContent = '';
+        }
+      }
+    }
+
+    function refreshAllRowPhaseSelects() {
+      const hasPhases = currentQuotePhases.length > 0;
+      document.querySelectorAll('#items-body tr').forEach(tr => {
+        const sel = tr.querySelector('.row-phase-select');
+        if (!sel) return;
+        const prev = sel.value || tr.dataset.phaseId || '';
+        sel.innerHTML = phaseOptionsHtml(prev);
+        sel.value = getQuotePhaseById(prev) ? prev : '';
+        sel.style.display = hasPhases ? 'inline-block' : 'none';
+        applyRowPhaseVisual(tr);
+      });
+    }
+
+    function onRowPhaseChange(sel) {
+      const tr = sel ? sel.closest('tr') : null;
+      applyRowPhaseVisual(tr);
+      calculateTotals();
+      try { markQuoteDirty(); } catch (e) {}
+    }
+
+    function sortQuoteRowsByPhase() {
+      const tbody = document.getElementById('items-body');
+      if (!tbody || !currentQuotePhases.length) return;
+      const orderMap = {};
+      currentQuotePhases.forEach((p, i) => { orderMap[p.id] = i; });
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      rows.sort((a, b) => {
+        const pa = a.dataset.phaseId || '';
+        const pb = b.dataset.phaseId || '';
+        const oa = Object.prototype.hasOwnProperty.call(orderMap, pa) ? orderMap[pa] : 9999;
+        const ob = Object.prototype.hasOwnProperty.call(orderMap, pb) ? orderMap[pb] : 9999;
+        return oa - ob;
+      });
+      rows.forEach(r => tbody.appendChild(r));
+      calculateTotals();
+      try { markQuoteDirty(); } catch (e) {}
+      showToast('Partidas agrupadas por fase.');
+    }
+
+    function updateQuotePhasesSummaries(phaseBucketsMeta) {
+      const printBox = document.getElementById('quote-phases-print-summary');
+      if (!currentQuotePhases.length) {
+        if (printBox) { printBox.style.display = 'none'; printBox.innerHTML = ''; }
+        return;
+      }
+      const rows = Array.from(document.querySelectorAll('#items-body tr'));
+      const taxRate = parseFloat(document.getElementById('tax-preset')?.value) || 0;
+      const isResico = !!document.getElementById('resico-mode-toggle')?.checked;
+      const billingToggle = document.getElementById('billing-mode-toggle');
+      const globalInvoiceEnabled = billingToggle ? billingToggle.checked : true;
+      const discountPct = Math.max(0, Math.min(99, parseFloat(document.getElementById('discount-pct')?.value) || 0));
+      const enableRetIva = !!document.getElementById('enable-ret-iva')?.checked;
+      const resicoPct = parseFloat(document.getElementById('ret-isr-resico-pct')?.value) || 1.25;
+      const retIvaPct = parseFloat(document.getElementById('ret-iva-pct')?.value) || 10.6667;
+
+      const summaryCards = [];
+      currentQuotePhases.forEach((ph, idx) => {
+        const phRows = [];
+        let itemCount = 0;
+        rows.forEach(tr => {
+          const sel = tr.querySelector('.row-phase-select');
+          if (!sel || sel.value !== ph.id) return;
+          const cat = tr.querySelector('.row-item-category')?.value || 'EQUIPO';
+          if (cat === 'ANEXO') return;
+          itemCount++;
+          const qty = parseFloat(tr.querySelector('.row-qty')?.value) || 0;
+          const price = rowSellUnitPrice(tr);
+          const ivaOn = globalInvoiceEnabled && (tr.querySelector('.row-apply-iva') ? tr.querySelector('.row-apply-iva').checked : true);
+          phRows.push({ qty, price, ivaOn });
+        });
+        const T = computeTotals(phRows, {
+          discountPct, taxRate, resicoRet: currentClientType === 'moral' && isResico,
+          resicoPct, retIvaOn: enableRetIva, retIvaPct
+        });
+        const isSin = !globalInvoiceEnabled || taxRate === 0 || !phRows.some(r => r.ivaOn);
+        const netTot = isSin ? T.subtotalAfterDiscount : T.grand;
+        const totEl = document.querySelector('[data-phase-tot="' + CSS.escape(ph.id) + '"]');
+        if (totEl) totEl.textContent = formatCurrency(netTot) + ' (' + itemCount + ')';
+        if (itemCount > 0) {
+          summaryCards.push({ ph, idx: idx + 1, itemCount, sub: T.subtotal, iva: isSin ? 0 : T.iva, total: netTot });
+        }
+      });
+
+      if (printBox) {
+        if (!summaryCards.length) {
+          printBox.style.display = 'none';
+          printBox.innerHTML = '';
+        } else {
+          printBox.style.display = 'block';
+          printBox.innerHTML = '<div style="font-size:0.74rem; font-weight:800; color:#023e8a; margin-bottom:0.35rem; text-transform:uppercase;">Plan de Implementación e Inversión por Fases</div>' +
+            '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:0.4rem;">' +
+            summaryCards.map(s => `
+              <div style="border:1px solid #cbd5e1; border-left:4px solid ${s.ph.color}; border-radius:5px; padding:0.35rem 0.5rem; background:#ffffff;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.3rem;">
+                  <span style="background:${s.ph.color}; color:#fff; font-size:0.64rem; font-weight:900; padding:0.06rem 0.38rem; border-radius:999px;">FASE ${s.idx}</span>
+                  <span style="font-size:0.66rem; color:#64748b;">${s.itemCount} part.</span>
+                </div>
+                <div style="font-size:0.73rem; font-weight:700; color:#0f172a; margin-top:0.15rem;">${escapeHtml(s.ph.title)}</div>
+                <div style="font-size:0.82rem; font-weight:900; color:${s.ph.color}; margin-top:0.12rem;">${formatCurrency(s.total)}</div>
+              </div>`).join('') + '</div>';
+        }
+      }
+    }
+
     function addNewRow(data = null) {
       const tbody = document.getElementById('items-body');
       const tr = document.createElement('tr');
@@ -10779,6 +11256,10 @@ ${JSON.stringify(list)}`;
           <div class="row-unit-hint no-print"></div>
         </td>
         <td class="item-desc-cell col-desc">
+          <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap; margin-bottom:2px;">
+            <span class="row-phase-badge" style="display:none; font-size:0.64rem; font-weight:900; padding:0.08rem 0.45rem; border-radius:999px; letter-spacing:0.02em;"></span>
+            <select class="row-phase-select no-print" onchange="onRowPhaseChange(this)" style="display:${currentQuotePhases.length ? 'inline-block' : 'none'}; font-size:0.68rem; font-weight:700; padding:0.08rem 0.35rem; border:1px solid #cbd5e1; border-radius:5px; background:#f8fafc; color:#0f172a;" title="Asignar partida a una fase">${phaseOptionsHtml(data && data.phaseId ? String(data.phaseId) : '')}</select>
+          </div>
           <input type="text" class="item-input row-concept screen-only-field" style="font-weight:700;" placeholder="Concepto / Producto / Mano de Obra / Servicio" value="${escapeHtml(concept)}" oninput="syncPrintMirrors(); calculateTotals()" onchange="autoSatForRow(this.closest('tr'))">
           <textarea class="item-input row-desc screen-only-field" placeholder="Especificación técnica o alcance del servicio" oninput="syncPrintMirrors()" onchange="autoSatForRow(this.closest('tr'))">${escapeHtml(desc)}</textarea>
           <div class="print-mirror"><div class="print-mirror-title">${escapeHtml(concept)}</div><div class="print-mirror-desc">${escapeHtml(desc)}</div></div>
@@ -10811,6 +11292,11 @@ ${JSON.stringify(list)}`;
       `;
 
       tbody.appendChild(tr);
+      if (data && data.phaseId) {
+        const pSel = tr.querySelector('.row-phase-select');
+        if (pSel) pSel.value = String(data.phaseId);
+      }
+      applyRowPhaseVisual(tr);
       try { tr.querySelectorAll('input, textarea').forEach(enforceUppercaseField); } catch (e) {}
       syncPrintMirrors();
       calculateTotals();
@@ -10849,6 +11335,8 @@ ${JSON.stringify(list)}`;
     }
 
     function clearAllQuoteRows() {
+      currentQuotePhases = [];
+      renderQuotePhasesBar();
       const tbody = document.getElementById('items-body');
       tbody.innerHTML = '';
       addNewRow();
@@ -11115,6 +11603,7 @@ ${JSON.stringify(list)}`;
         updateSalesNoteStamps(false);
       }
 
+      if (typeof updateQuotePhasesSummaries === 'function') updateQuotePhasesSummaries();
       syncPrintMirrors();
       updateQRStamp();
       if (typeof updateQuoteToProjectButtonState === 'function') updateQuoteToProjectButtonState();
@@ -14750,6 +15239,7 @@ function updateDashboardKPIs() { renderDashboard(); }
           : (parseFloat(tr.querySelector('.row-base-cost') ? tr.querySelector('.row-base-cost').value : 0) || 0);
         items.push({
           itemCategory: tr.querySelector('.row-item-category') ? tr.querySelector('.row-item-category').value : 'EQUIPO',
+          phaseId: tr.querySelector('.row-phase-select') ? String(tr.querySelector('.row-phase-select').value || '').trim() : '',
           satCode: tr.querySelector('.row-sat') ? tr.querySelector('.row-sat').value : '43211500',
           sku: tr.querySelector('.row-sku') ? tr.querySelector('.row-sku').value : '',
           marginPct: rowMarginPct(tr),
@@ -14818,6 +15308,7 @@ function updateDashboardKPIs() { renderDashboard(); }
             satCode: toGasoUpper(it.satCode || '')
           });
         }),
+        phases: getQuotePhasesSnapshot(),
         techAnalysisHtml: currentTechAnalysisHtml || '',
         techAnalysisUpdatedAt: currentTechAnalysisUpdatedAt || '',
         techAnalysisPageSize: techAnalysisPageSize || 'letter',
@@ -14877,6 +15368,7 @@ function updateDashboardKPIs() { renderDashboard(); }
         document.getElementById('billing-mode-toggle').checked = Boolean(q.billingWithInvoice);
       }
 
+      restoreQuotePhases(Array.isArray(q.phases) ? q.phases : []);
       const tbody = document.getElementById('items-body');
       tbody.innerHTML = '';
       if (Array.isArray(q.items) && q.items.length > 0) {
@@ -21382,10 +21874,16 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       // 3. ITEMS TABLE SECTION (GROUPED BY IDENTIFIER WHEN MULTIPLE CATEGORIES EXIST)
       // =========================================================================
       const domRows = Array.from(document.querySelectorAll("#items-body tr"));
+      const activePhasesPdf = getQuotePhasesSnapshot();
+      const phaseMapPdf = {};
+      activePhasesPdf.forEach(p => { phaseMapPdf[p.id] = p; });
       const rawItems = domRows.map(tr => {
         const qty = parseFloat(tr.querySelector(".row-qty") ? tr.querySelector(".row-qty").value : 1) || 0;
         const catSel = tr.querySelector(".row-item-category");
         const itemCat = catSel ? catSel.value : "EQUIPO";
+        const phSel = tr.querySelector(".row-phase-select");
+        const phaseId = phSel && phaseMapPdf[phSel.value] ? phSel.value : "";
+        const applyIva = tr.querySelector(".row-apply-iva") ? tr.querySelector(".row-apply-iva").checked : true;
         const concept = (tr.querySelector(".row-concept") ? tr.querySelector(".row-concept").value : "").trim();
         const desc = (tr.querySelector(".row-desc") ? tr.querySelector(".row-desc").value : "").trim();
         const price = rowSellUnitPrice(tr);
@@ -21393,6 +21891,8 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           qty,
           unit: tr.querySelector(".row-unit") ? tr.querySelector(".row-unit").value : "",
           itemCat,
+          phaseId,
+          applyIva,
           concept: concept || "Concepto / Partida Comercial",
           desc,
           price,
@@ -21403,9 +21903,10 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       // Cotizados: EQUIPO / MATERIAL / MANO_OBRA / SERVICIO. ANEXO → hojas aparte sin precio.
       const annexItems = rawItems.filter(i => i.itemCat === "ANEXO");
       const pricedItems = rawItems.filter(i => i.itemCat !== "ANEXO");
+      const usePhaseGroupingPdf = activePhasesPdf.length > 0 && pricedItems.some(i => i.phaseId && phaseMapPdf[i.phaseId]);
       const catOrder = ["EQUIPO", "MATERIAL", "MANO_OBRA", "SERVICIO"];
       const distinctCats = Array.from(new Set(pricedItems.map(i => i.itemCat)));
-      const showSectionHeaders = distinctCats.length > 1 || (distinctCats.length === 1 && distinctCats[0] !== "EQUIPO");
+      const showSectionHeaders = usePhaseGroupingPdf || distinctCats.length > 1 || (distinctCats.length === 1 && distinctCats[0] !== "EQUIPO");
 
       const wCant = 120;
       const wUnit = 240;
@@ -21476,30 +21977,69 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       }
 
       let globalRowIndex = 0;
-      catOrder.forEach(catKey => {
-        const groupItems = pricedItems.filter(it => it.itemCat === catKey);
+      const pdfRenderGroups = [];
+      if (usePhaseGroupingPdf) {
+        activePhasesPdf.forEach((ph, idx) => {
+          const grp = pricedItems.filter(it => it.phaseId === ph.id);
+          if (grp.length) {
+            pdfRenderGroups.push({
+              title: `FASE ${idx + 1} · ${(ph.title || ('Etapa ' + (idx + 1))).toUpperCase()}`,
+              color: ph.color,
+              bgTint: hexToRgbaSafe(ph.color, 0.11),
+              items: grp,
+              phaseNum: idx + 1,
+              phaseTitle: ph.title || ('Fase ' + (idx + 1))
+            });
+          }
+        });
+        const unGrp = pricedItems.filter(it => !it.phaseId || !phaseMapPdf[it.phaseId]);
+        if (unGrp.length) {
+          pdfRenderGroups.push({
+            title: "PARTIDAS GENERALES",
+            color: "#64748b",
+            bgTint: "#f1f5f9",
+            items: unGrp,
+            phaseNum: 0,
+            phaseTitle: "Partidas Generales"
+          });
+        }
+      } else {
+        catOrder.forEach(catKey => {
+          const grp = pricedItems.filter(it => it.itemCat === catKey);
+          if (grp.length) {
+            const secMeta = ITEM_CATEGORY_META[catKey] || ITEM_CATEGORY_META.EQUIPO;
+            pdfRenderGroups.push({ title: secMeta.sectionTitle, color: "#023e8a", bgTint: "#e2e8f0", items: grp, phaseNum: 0 });
+          }
+        });
+      }
+
+      pdfRenderGroups.forEach(group => {
+        const groupItems = group.items;
         if (groupItems.length === 0) return;
 
         if (showSectionHeaders) {
-          const secMeta = ITEM_CATEGORY_META[catKey] || ITEM_CATEGORY_META.EQUIPO;
           const groupSum = groupItems.reduce((acc, x) => acc + x.total, 0);
-          const secBarH = 34;
+          const secBarH = 36;
           if (curY + secBarH > maxTableBottomY) startContinuationPage();
-          ctx.fillStyle = "#e2e8f0";
+          ctx.fillStyle = group.bgTint || "#e2e8f0";
           ctx.fillRect(M, curY, contentW, secBarH);
           ctx.strokeStyle = "#cbd5e1";
           ctx.lineWidth = 1.2;
           ctx.strokeRect(M, curY, contentW, secBarH);
+          if (usePhaseGroupingPdf) {
+            ctx.fillStyle = group.color || "#023e8a";
+            ctx.fillRect(M, curY, 8, secBarH);
+          }
 
           ctx.textAlign = "left";
-          ctx.font = "800 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
-          ctx.fillStyle = "#0f172a";
-          fillTextClipped(secMeta.sectionTitle, M + 16, curY + 23, contentW - 280);
+          ctx.font = "800 15.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+          ctx.fillStyle = usePhaseGroupingPdf ? (group.color || "#0f172a") : "#0f172a";
+          fillTextClipped(group.title, M + (usePhaseGroupingPdf ? 20 : 16), curY + 24, contentW - 310);
 
           ctx.textAlign = "right";
           ctx.font = "800 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
-          ctx.fillStyle = "#023e8a";
-          ctx.fillText(`Subtotal Sección: ${formatCurrency(groupSum)}`, M + contentW - 16, curY + 23);
+          ctx.fillStyle = usePhaseGroupingPdf ? (group.color || "#023e8a") : "#023e8a";
+          ctx.fillText(`${usePhaseGroupingPdf ? 'Subtotal Fase' : 'Subtotal Sección'}: ${formatCurrency(groupSum)}`, M + contentW - 16, curY + 24);
           ctx.textAlign = "left";
           curY += secBarH;
         }
@@ -21535,6 +22075,10 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
             ctx.strokeStyle = "#cbd5e1";
             ctx.lineWidth = 1.2;
             ctx.strokeRect(M, curY, contentW, chunkH);
+            if (usePhaseGroupingPdf) {
+              ctx.fillStyle = group.color || "#023e8a";
+              ctx.fillRect(M, curY, 6, chunkH);
+            }
 
             if (firstChunk) {
               ctx.textAlign = "center";
@@ -21575,6 +22119,47 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           }
         });
       });
+
+      // Cuadro Resumen de Inversión por Fases en PDF
+      if (usePhaseGroupingPdf && pdfRenderGroups.length > 0) {
+        const sumBoxH = 44 + pdfRenderGroups.length * 30 + 12;
+        if (curY + sumBoxH + 16 > maxTableBottomY) {
+          startContinuationPage("GASO INGENIERÍA — resumen de fases · " + qFolio, false);
+        }
+        curY += 14;
+        roundRect(M, curY, contentW, sumBoxH, 8, "#f8fafc", "#cbd5e1", 1.5);
+        ctx.font = "800 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+        ctx.fillStyle = "#023e8a";
+        ctx.textAlign = "left";
+        ctx.fillText("RESUMEN DE INVERSIÓN POR FASES", M + 16, curY + 26);
+        let py = curY + 48;
+        const dPctPdf = Math.max(0, Math.min(99, parseFloat(document.getElementById("discount-pct")?.value) || 0));
+        const isResPdf = !!document.getElementById("resico-mode-toggle")?.checked;
+        const rPctPdf = parseFloat(document.getElementById("ret-isr-resico-pct")?.value) || 1.25;
+        const riOnPdf = !!document.getElementById("enable-ret-iva")?.checked;
+        const riPctPdf = parseFloat(document.getElementById("ret-iva-pct")?.value) || 10.6667;
+        pdfRenderGroups.forEach(g => {
+          const gRows = g.items.map(it => ({ qty: it.qty, price: it.price, ivaOn: globalInvoiceEnabled && it.applyIva !== false }));
+          const gT = computeTotals(gRows, { discountPct: dPctPdf, taxRate, resicoRet: currentClientType === "moral" && isResPdf, resicoPct: rPctPdf, retIvaOn: riOnPdf, retIvaPct: riPctPdf });
+          const gNet = isSinFactura ? gT.subtotalAfterDiscount : gT.grand;
+          ctx.fillStyle = g.color || "#023e8a";
+          ctx.fillRect(M + 16, py - 14, 12, 16);
+          ctx.font = "700 14.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+          ctx.fillStyle = "#0f172a";
+          ctx.textAlign = "left";
+          fillTextClipped(`${g.title} (${g.items.length} part.)`, M + 36, py, contentW - 420);
+          ctx.textAlign = "right";
+          ctx.font = "600 14px -apple-system, sans-serif";
+          ctx.fillStyle = "#475569";
+          ctx.fillText(`Sub: ${formatCurrency(gT.subtotal)}`, M + contentW - 210, py);
+          ctx.font = "800 15px -apple-system, sans-serif";
+          ctx.fillStyle = g.color || "#023e8a";
+          ctx.fillText(`Total: ${formatCurrency(gNet)}`, M + contentW - 16, py);
+          ctx.textAlign = "left";
+          py += 30;
+        });
+        curY += sumBoxH + 8;
+      }
 
       // =========================================================================
       // CIERRE: totales / IVA / términos SOLO en la última hoja, anclados abajo.
@@ -28911,6 +29496,32 @@ function techAnalysisPdfTextToDictamen(text) {
           span.textContent = String(val).trim();
           if (el.parentNode) el.parentNode.replaceChild(span, el);
         });
+        // Si hay fases activas, agrupar visualmente las filas del clon con encabezados de color por fase
+        const clonePhases = getQuotePhasesSnapshot();
+        const cloneTbody = clone.querySelector('#items-body');
+        if (clonePhases.length > 0 && cloneTbody) {
+          const cRows = Array.from(cloneTbody.querySelectorAll('tr'));
+          const phMap = {};
+          clonePhases.forEach(p => { phMap[p.id] = p; });
+          if (cRows.some(r => r.dataset && r.dataset.phaseId && phMap[r.dataset.phaseId])) {
+            cloneTbody.innerHTML = '';
+            clonePhases.forEach(function (ph, idx) {
+              const grp = cRows.filter(r => r.dataset && r.dataset.phaseId === ph.id);
+              if (!grp.length) return;
+              const hdr = document.createElement('tr');
+              hdr.innerHTML = '<td colspan="4" style="background:' + hexToRgbaSafe(ph.color, 0.12) + '; border-left:5px solid ' + ph.color + '; padding:6px 10px; font-weight:800; color:' + ph.color + '; font-size:9pt;">FASE ' + (idx + 1) + ' · ' + escapeHtml(ph.title || ('Etapa ' + (idx + 1))) + '</td>';
+              cloneTbody.appendChild(hdr);
+              grp.forEach(r => cloneTbody.appendChild(r));
+            });
+            const unGrp = cRows.filter(r => !r.dataset || !r.dataset.phaseId || !phMap[r.dataset.phaseId]);
+            if (unGrp.length) {
+              const hdr = document.createElement('tr');
+              hdr.innerHTML = '<td colspan="4" style="background:#f1f5f9; border-left:5px solid #64748b; padding:6px 10px; font-weight:800; color:#334155; font-size:9pt;">PARTIDAS GENERALES</td>';
+              cloneTbody.appendChild(hdr);
+              unGrp.forEach(r => cloneTbody.appendChild(r));
+            }
+          }
+        }
         Array.from(clone.querySelectorAll('.no-print, .screen-only-field, .internal-control-th, .internal-control-td, button')).forEach(function (el) {
           try { el.remove(); } catch (e) {}
         });
@@ -33626,7 +34237,26 @@ function techAnalysisPdfTextToDictamen(text) {
       const discFactor = discountPct > 0 ? Math.max(0, 1 - discountPct / 100) : 1;
       const taxRate = (qSt.taxRate !== undefined && qSt.taxRate !== '') ? (parseFloat(qSt.taxRate) || 0) : 16;
       const resicoPct = (qSt.resicoPct !== undefined && qSt.resicoPct !== '') ? (parseFloat(qSt.resicoPct) || 0) : 1.25;
-      const rawItems = Array.isArray(q.items) ? q.items : [];
+      let rawItems = Array.isArray(q.items) ? q.items : [];
+      let phaseTagSuffix = '';
+      const qPhases = Array.isArray(q.phases) ? q.phases : [];
+      if (qPhases.length > 0 && rawItems.some(it => it && it.phaseId)) {
+        const appr = q.clientApproval && q.clientApproval.approvedScope === 'phases' && Array.isArray(q.clientApproval.approvedPhaseIds) && q.clientApproval.approvedPhaseIds.length > 0
+          ? q.clientApproval.approvedPhaseIds : null;
+        const defaultPick = appr ? appr.map(id => { const p = qPhases.find(x => x.id === id); return p ? p.num : ''; }).filter(Boolean).join(',') : 'TODAS';
+        const phListTxt = qPhases.map((p, i) => `  ${i + 1}) Fase ${i + 1}: ${p.title || ('Etapa ' + (i + 1))}`).join('\n');
+        const pick = prompt(`Esta cotización tiene ${qPhases.length} fases:\n${phListTxt}\n\nEscribe el número de fase(s) a convertir (ej. 1 o 1,2) o deja TODAS para el proyecto completo:`, defaultPick);
+        if (pick === null) return null;
+        const cleanPick = String(pick || '').trim().toUpperCase();
+        if (cleanPick && cleanPick !== 'TODAS' && cleanPick !== 'ALL') {
+          const nums = cleanPick.split(/[,\s]+/).map(n => parseInt(n, 10)).filter(n => Number.isFinite(n) && n >= 1 && n <= qPhases.length);
+          if (nums.length > 0) {
+            const selIds = new Set(nums.map(n => qPhases[n - 1].id));
+            rawItems = rawItems.filter(it => it && selIds.has(it.phaseId));
+            phaseTagSuffix = ' [' + nums.map(n => 'Fase ' + n).join(' + ') + ']';
+          }
+        }
+      }
       const prjItems = rawItems
         .filter(it => it && (it.concept || it.description || parseFloat(it.price) > 0))
         .map((it, i) => {
@@ -33694,7 +34324,7 @@ function techAnalysisPdfTextToDictamen(text) {
 
       const conceptTitles = prjItems.filter(it => it.unitPrice > 0 || it.title).slice(0, 3).map(it => it.title);
       const conceptSummary = (conceptTitles.length ? conceptTitles.join(' + ') : `Proyecto aprobado (${q.number})`)
-        + (prjItems.length > 3 ? ` (+${prjItems.length - 3} partidas)` : '');
+        + (prjItems.length > 3 ? ` (+${prjItems.length - 3} partidas)` : '') + phaseTagSuffix;
 
       const estimatedBaseCost = round2(rawItems.reduce((sum, it) => {
         const c = parseFloat(it && it.baseCost) || 0;
@@ -35146,6 +35776,252 @@ function techAnalysisPdfTextToDictamen(text) {
       const phone = typeof formatMexicanWhatsAppPhone === 'function' ? formatMexicanWhatsAppPhone(rawPhone) : '';
       const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(txt)}` : `https://wa.me/?text=${encodeURIComponent(txt)}`;
       window.open(url, '_blank', 'noopener');
+    }
+
+    /* ========================================================= */
+    /* HERRAMIENTAS TÉCNICAS GASO (CCTV · REDES/PoE · ENERGÍA)   */
+    /* ========================================================= */
+    const _gasoToolsState = { cctv: null, poe: null, power: null };
+
+    function initGasoToolsView() {
+      calcCctvStorage();
+      calcPoeNetwork();
+      calcPowerUps();
+    }
+
+    function switchGasoToolTab(sub) {
+      ['cctv', 'poe', 'power'].forEach(k => {
+        const panel = document.getElementById('gaso-tool-' + k);
+        const btn = document.getElementById('tool-sub-btn-' + k);
+        const active = k === sub;
+        if (panel) panel.style.display = active ? 'grid' : 'none';
+        if (btn) {
+          btn.style.background = active ? '#ffffff' : 'rgba(255,255,255,0.14)';
+          btn.style.color = active ? '#023e8a' : '#ffffff';
+          btn.style.fontWeight = active ? '800' : '700';
+          btn.style.border = active ? 'none' : '1px solid rgba(255,255,255,0.3)';
+        }
+      });
+      initGasoToolsView();
+    }
+
+    function calcCctvStorage() {
+      const mode = document.getElementById('tc-cctv-mode')?.value || 'days';
+      const cams = Math.max(1, parseInt(document.getElementById('tc-cctv-cams')?.value, 10) || 4);
+      const res = document.getElementById('tc-cctv-res')?.value || '1080p';
+      const codec = document.getElementById('tc-cctv-codec')?.value || 'h265plus';
+      const fps = parseFloat(document.getElementById('tc-cctv-fps')?.value) || 15;
+      const hours = parseFloat(document.getElementById('tc-cctv-hours')?.value) || 24;
+      const diskTb = parseFloat(document.getElementById('tc-cctv-tb')?.value) || 1;
+      const targetDays = Math.max(1, parseInt(document.getElementById('tc-cctv-target-days')?.value, 10) || 30);
+
+      const diskWrap = document.getElementById('tc-cctv-disk-wrap');
+      const daysWrap = document.getElementById('tc-cctv-days-wrap');
+      if (diskWrap) diskWrap.style.display = mode === 'days' ? '' : 'none';
+      if (daysWrap) daysWrap.style.display = mode === 'tb' ? '' : 'none';
+
+      // Bitrates base reales en Kbps por cámara a 15 FPS en H.265
+      const baseKbps15H265 = { '720p': 650, '1080p': 1150, '3mp': 1600, '4mp': 2100, '5mp': 2600, '8mp': 4200 };
+      const codecFactor = { 'h265plus': 0.65, 'h265': 1.0, 'h264plus': 1.25, 'h264': 1.85 };
+      const resLabels = { '720p': '720p (1MP)', '1080p': '1080p (2MP)', '3mp': '3MP', '4mp': '4MP (2K)', '5mp': '5MP', '8mp': '8MP (4K)' };
+      const codecLabels = { 'h265plus': 'H.265+', 'h265': 'H.265', 'h264plus': 'H.264+', 'h264': 'H.264' };
+
+      const fpsFactor = fps / 15;
+      const kbpsPerCam = (baseKbps15H265[res] || 1150) * (codecFactor[codec] || 1.0) * fpsFactor;
+      const totalMbps = (kbpsPerCam * cams) / 1000;
+      // 1 Kbps * 3600s / 8 / 1024 / 1024 = GB/hora
+      const gbPerHourTotal = (kbpsPerCam * cams * 3600) / (8 * 1024 * 1024);
+      const gbPerDay = gbPerHourTotal * hours;
+
+      // 1 TB nominal ≈ 931 GB útiles (descontando formato y overhead de DVR/NVR)
+      const usableGbOfDisk = diskTb * 931;
+      const estDays = gbPerDay > 0 ? (usableGbOfDisk / gbPerDay) : 0;
+
+      const reqGb = gbPerDay * targetDays;
+      const reqTbRaw = reqGb / 931;
+      const commercialSizes = [1, 2, 4, 6, 8, 10, 12, 16];
+      const recTb = mode === 'days'
+        ? (diskTb < 1 ? 1 : diskTb)
+        : (commercialSizes.find(s => s >= reqTbRaw) || Math.ceil(reqTbRaw));
+
+      const hero = document.getElementById('tc-cctv-result-hero');
+      const cmpEl = document.getElementById('tc-cctv-compare-table');
+      if (hero) {
+        if (mode === 'days') {
+          const daysRounded = Math.floor(estDays);
+          const extraHrs = Math.round((estDays - daysRounded) * 24);
+          hero.innerHTML = `
+            <div style="font-size:0.74rem; font-weight:800; color:#0369a1; text-transform:uppercase;">Duración estimada con disco de ${diskTb < 1 ? '500 GB' : diskTb + ' TB'}</div>
+            <div style="font-size:2rem; font-weight:900; color:#065f46; line-height:1.1; margin:0.25rem 0;">≈ ${estDays >= 1 ? (daysRounded + ' días' + (extraHrs > 0 && daysRounded < 45 ? ' ' + extraHrs + 'h' : '')) : (Math.round(estDays * 24) + ' horas')}</div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.75rem; font-size:0.78rem; color:#334155; margin-top:0.35rem;">
+              <span>📦 Consumo: <strong>${gbPerDay.toFixed(1)} GB/día</strong></span>
+              <span>📡 Ancho de banda: <strong>${totalMbps.toFixed(1)} Mbps</strong></span>
+              <span>💾 Útil real: <strong>${Math.round(usableGbOfDisk)} GB</strong></span>
+            </div>`;
+        } else {
+          hero.innerHTML = `
+            <div style="font-size:0.74rem; font-weight:800; color:#0369a1; text-transform:uppercase;">Disco duro recomendado para ${targetDays} días</div>
+            <div style="font-size:2rem; font-weight:900; color:#023e8a; line-height:1.1; margin:0.25rem 0;">${recTb} TB <span style="font-size:0.95rem; font-weight:700; color:#475569;">(WD Purple / SkyHawk)</span></div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.75rem; font-size:0.78rem; color:#334155; margin-top:0.35rem;">
+              <span>📐 Requerido exacto: <strong>${reqTbRaw.toFixed(2)} TB</strong></span>
+              <span>📦 Consumo: <strong>${gbPerDay.toFixed(1)} GB/día</strong></span>
+              <span>📡 Ancho de banda: <strong>${totalMbps.toFixed(1)} Mbps</strong></span>
+            </div>`;
+        }
+      }
+
+      if (cmpEl) {
+        const sizes = [1, 2, 4, 6, 8];
+        cmpEl.innerHTML = `
+          <div style="font-size:0.74rem; font-weight:800; color:#334155; margin-bottom:0.35rem;">📊 Comparativa rápida para responder al cliente:</div>
+          <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:0.35rem; text-align:center;">
+            ${sizes.map(tb => {
+              const d = gbPerDay > 0 ? Math.floor((tb * 931) / gbPerDay) : 0;
+              const isSel = (mode === 'days' && tb === diskTb) || (mode === 'tb' && tb === recTb);
+              return `<div style="border:1.5px solid ${isSel ? '#0284c7' : '#e2e8f0'}; background:${isSel ? '#eff6ff' : '#f8fafc'}; border-radius:8px; padding:0.4rem 0.25rem;">
+                <div style="font-size:0.72rem; font-weight:800; color:#0f172a;">${tb} TB</div>
+                <div style="font-size:0.86rem; font-weight:900; color:${isSel ? '#023e8a' : '#059669'};">${d} d</div>
+              </div>`;
+            }).join('')}
+          </div>`;
+      }
+
+      _gasoToolsState.cctv = {
+        recTb,
+        summaryText: `📹 *Cálculo de Almacenamiento CCTV — GASO Ingeniería*\n` +
+          `• Sistema: ${cams} cámara(s) ${resLabels[res] || res} · ${codecLabels[codec] || codec} · ${fps} FPS · ${hours}h/día\n` +
+          `• Consumo diario: ${gbPerDay.toFixed(1)} GB/día (Ancho de banda: ${totalMbps.toFixed(1)} Mbps)\n` +
+          (mode === 'days'
+            ? `• Con disco de *${diskTb < 1 ? '500 GB' : diskTb + ' TB'}*: duración aproximada de *${Math.floor(estDays)} días*.\n`
+            : `• Para *${targetDays} días* de respaldo: se recomienda disco duro especializado de *${recTb} TB* (WD Purple / Seagate SkyHawk).\n`) +
+          `• Comparativa rápida: 1TB ≈ ${Math.floor(931 / gbPerDay)}d | 2TB ≈ ${Math.floor(1862 / gbPerDay)}d | 4TB ≈ ${Math.floor(3724 / gbPerDay)}d`,
+        quoteConcept: `DISCO DURO ESPECIALIZADO VIDEOVIGILANCIA ${recTb} TB SATA 3.5" (WD PURPLE / SEAGATE SKYHAWK)`,
+        quoteDesc: `Almacenamiento 24/7 para ${cams} cámaras ${resLabels[res] || res} (${codecLabels[codec] || codec}, ${hours}h/día · respaldo aprox. ${Math.floor((recTb * 931) / gbPerDay)} días).`
+      };
+    }
+
+    function calcPoeNetwork() {
+      const count = Math.max(1, parseInt(document.getElementById('tc-poe-count')?.value, 10) || 8);
+      const wattsEach = parseFloat(document.getElementById('tc-poe-watts')?.value) || 6;
+      const dist = Math.max(1, parseFloat(document.getElementById('tc-poe-dist')?.value) || 35);
+      const slack = Math.max(0, parseFloat(document.getElementById('tc-poe-slack')?.value) || 15);
+
+      const realWatts = count * wattsEach;
+      const recWatts = Math.ceil(realWatts * 1.25);
+      const switchPorts = count <= 4 ? 4 : (count <= 8 ? 8 : (count <= 16 ? 16 : 24));
+      const totalMeters = Math.ceil(count * dist * (1 + slack / 100));
+      const boxes305 = Math.ceil(totalMeters / 305);
+      const distWarn = dist > 90;
+
+      const hero = document.getElementById('tc-poe-result-hero');
+      if (hero) {
+        hero.innerHTML = `
+          <div style="font-size:0.74rem; font-weight:800; color:#4338ca; text-transform:uppercase;">Presupuesto PoE &amp; Cableado Recomendado</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem; margin-top:0.45rem;">
+            <div style="background:#fff; border:1px solid #c7d2fe; border-radius:8px; padding:0.55rem 0.7rem;">
+              <div style="font-size:0.7rem; color:#64748b; font-weight:700;">Switch PoE Sugerido</div>
+              <div style="font-size:1.15rem; font-weight:900; color:#023e8a;">${switchPorts} Puertos PoE</div>
+              <div style="font-size:0.74rem; color:#475569;">Mín. <strong>${recWatts} W</strong> (carga real ${realWatts.toFixed(0)} W + 25%)</div>
+            </div>
+            <div style="background:#fff; border:1px solid #c7d2fe; border-radius:8px; padding:0.55rem 0.7rem;">
+              <div style="font-size:0.7rem; color:#64748b; font-weight:700;">Cable UTP 100% Cobre</div>
+              <div style="font-size:1.15rem; font-weight:900; color:#059669;">${totalMeters} m (${boxes305} ${boxes305 === 1 ? 'bobina' : 'bobinas'})</div>
+              <div style="font-size:0.74rem; color:#475569;">Bobinas de 305 m · incluye ${slack}% holgura</div>
+            </div>
+          </div>
+          ${distWarn ? `<div style="margin-top:0.55rem; background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; border-radius:7px; padding:0.45rem 0.65rem; font-size:0.75rem; font-weight:700;">⚠️ Distancia promedio (${dist} m) cercana o superior al límite Ethernet de 100 m. Considera modo Extend PoE, repetidor PoE o fibra óptica.</div>` : ''}`;
+      }
+
+      _gasoToolsState.poe = {
+        switchPorts, recWatts, totalMeters, boxes305,
+        summaryText: `🌐 *Cálculo de Red PoE y Cableado — GASO Ingeniería*\n` +
+          `• Equipos: ${count} nodos PoE (~${wattsEach}W c/u)\n` +
+          `• Presupuesto PoE: ${realWatts.toFixed(0)}W reales → Switch sugerido de *${switchPorts} puertos PoE (mín. ${recWatts}W)*\n` +
+          `• Cableado UTP 100% cobre: *${totalMeters} metros* (${boxes305} bobina(s) de 305m, con ${slack}% holgura)`,
+        quoteConcept: `SWITCH POE ${switchPorts} PUERTOS (PRESUPUESTO MIN. ${recWatts}W) + ${boxes305} BOBINA(S) CABLE UTP CAT6 100% COBRE`,
+        quoteDesc: `Dimensionado para ${count} equipos PoE (${realWatts.toFixed(0)}W reales, margen +25%) y aprox. ${totalMeters}m de tirada total.`
+      };
+    }
+
+    function calcPowerUps() {
+      const dvrs = Math.max(0, parseInt(document.getElementById('tc-pwr-dvr')?.value, 10) || 0);
+      const cams = Math.max(0, parseInt(document.getElementById('tc-pwr-cams')?.value, 10) || 0);
+      const nets = Math.max(0, parseInt(document.getElementById('tc-pwr-net')?.value, 10) || 0);
+      const pcs = Math.max(0, parseInt(document.getElementById('tc-pwr-pc')?.value, 10) || 0);
+      const extraW = Math.max(0, parseFloat(document.getElementById('tc-pwr-extra')?.value) || 0);
+      const volts = parseFloat(document.getElementById('tc-pwr-volts')?.value) || 127;
+      const upsRaw = (document.getElementById('tc-pwr-ups')?.value || '1000|600|2|7').split('|');
+      const upsVa = parseFloat(upsRaw[0]) || 1000;
+      const upsMaxW = parseFloat(upsRaw[1]) || 600;
+      const batCount = parseFloat(upsRaw[2]) || 2;
+      const batAh = parseFloat(upsRaw[3]) || 7;
+
+      const totalW = Math.round(dvrs * 35 + cams * 7 + nets * 18 + pcs * 140 + extraW);
+      const reqVa = Math.ceil((totalW / 0.65) * 1.2);
+      const loadPct = upsMaxW > 0 ? Math.round((totalW / upsMaxW) * 100) : 0;
+      // Energía útil batería (12V * Ah * nBats * eficiencia 0.80 * factor Peukert ~0.75)
+      const usableWh = 12 * batAh * batCount * 0.80 * 0.72;
+      const estMins = totalW > 0 ? Math.max(1, Math.round((usableWh / totalW) * 60)) : 0;
+      const amps = volts > 0 ? (totalW / (volts * 0.9)) : 0;
+      const breaker = amps <= 12 ? '15 A' : (amps <= 16 ? '20 A' : (amps <= 24 ? '30 A' : '40 A'));
+      const awg = amps <= 12 ? '14 AWG' : (amps <= 16 ? '12 AWG' : (amps <= 24 ? '10 AWG' : '8 AWG'));
+      const overloaded = loadPct > 85;
+
+      const hero = document.getElementById('tc-pwr-result-hero');
+      if (hero) {
+        hero.innerHTML = `
+          <div style="font-size:0.74rem; font-weight:800; color:#92400e; text-transform:uppercase;">Respaldo UPS ${upsVa} VA (${upsMaxW} W) &amp; Circuito Eléctrico</div>
+          <div style="font-size:1.75rem; font-weight:900; color:${overloaded ? '#b91c1c' : '#065f46'}; margin:0.2rem 0;">
+            ${totalW > 0 ? (overloaded ? `⚠️ Sobrecarga (${loadPct}%)` : `≈ ${estMins >= 60 ? (Math.floor(estMins / 60) + 'h ' + (estMins % 60) + ' min') : (estMins + ' minutos')}`) : '0 W'}
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-top:0.45rem; font-size:0.76rem; color:#334155;">
+            <div style="background:#fff; border:1px solid #fde68a; border-radius:7px; padding:0.45rem 0.6rem;">
+              <div>⚡ Carga total: <strong>${totalW} W</strong> (${loadPct}% del UPS)</div>
+              <div>🔋 UPS mínimo: <strong>${reqVa} VA</strong></div>
+            </div>
+            <div style="background:#fff; border:1px solid #fde68a; border-radius:7px; padding:0.45rem 0.6rem;">
+              <div>🔌 Corriente (${volts}V): <strong>${amps.toFixed(2)} A</strong></div>
+              <div>🧰 Pastilla / Cable: <strong>${breaker} · ${awg}</strong></div>
+            </div>
+          </div>
+          <div style="font-size:0.7rem; color:#78350f; margin-top:0.45rem;">* Autonomía estimada con baterías nuevas al 100%. Validar calibre y caída de tensión en sitio conforme a NOM-001-SEDE.</div>`;
+      }
+
+      _gasoToolsState.power = {
+        upsVa, upsMaxW, totalW, estMins,
+        summaryText: `⚡ *Cálculo de Respaldo Eléctrico UPS — GASO Ingeniería*\n` +
+          `• Carga conectada: *${totalW} W* (Corriente aprox. ${amps.toFixed(2)}A @ ${volts}V)\n` +
+          `• UPS evaluado: *${upsVa} VA / ${upsMaxW} W* (Carga al ${loadPct}%)\n` +
+          `• Autonomía estimada ante corte de luz: *≈ ${estMins} minutos*\n` +
+          `• Referencia de circuito: Interruptor ${breaker}, calibre ${awg} THHW-LS (sujeto a revisión en sitio).`,
+        quoteConcept: `NO-BREAK / UPS ${upsVa} VA (${upsMaxW} W) CON REGULADOR Y RESPALDO DE BATERIA`,
+        quoteDesc: `Respaldo eléctrico estimado de ~${estMins} min para carga de ${totalW}W (CCTV/Red/Equipos críticos).`
+      };
+    }
+
+    function copyGasoToolSummary(kind) {
+      const st = _gasoToolsState[kind];
+      if (!st || !st.summaryText) return;
+      if (typeof copyTextWithFallback === 'function') {
+        copyTextWithFallback(st.summaryText, '📋 Resumen técnico copiado para WhatsApp.');
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(st.summaryText).then(() => showToast('📋 Resumen técnico copiado.'));
+      }
+    }
+
+    function addGasoToolItemToQuote(kind) {
+      const st = _gasoToolsState[kind];
+      if (!st || !st.quoteConcept) return;
+      addNewRow({
+        itemCategory: 'EQUIPO',
+        concept: st.quoteConcept,
+        description: st.quoteDesc || '',
+        quantity: 1,
+        unit: 'H87 - Pieza',
+        price: 0
+      });
+      switchTab('cotizador');
+      showToast('➕ Partida técnica agregada al Cotizador. Ajusta el precio o busca el modelo en Catálogo.');
     }
     </script>
 </body>
