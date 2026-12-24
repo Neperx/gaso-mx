@@ -192,15 +192,16 @@ async function loadClientInvoices(db, clientKey, env) {
   if (!clientKey) return [];
   try {
     const isLiveEnv = String((env && env.FACTURAPI_API_KEY) || "").trim().startsWith("sk_live_");
+    const expectedMode = isLiveEnv ? "live" : "test";
     const { results } = await db.prepare(`
       SELECT id, facturapi_id, uuid, series, folio_number, quote_number, client_name, client_rfc,
              total, currency, payment_form, payment_method, use_cfdi, status, mode, created_at
       FROM gaso_invoices
-      WHERE client_key = ?1 AND status != 'draft'
+      WHERE client_key = ?1 AND status != 'draft' AND mode = ?2
       ORDER BY created_at DESC
       LIMIT 100
-    `).bind(clientKey).all();
-    return (results || []).filter((inv) => !isLiveEnv || inv.mode === "live").map((inv) => ({
+    `).bind(clientKey, expectedMode).all();
+    return (results || []).map((inv) => ({
       id: String(inv.id || ""),
       uuid: String(inv.uuid || ""),
       series: String(inv.series || ""),
@@ -454,10 +455,11 @@ export async function onRequestPost(context) {
         return resp(400, { ok: false, message: "Parámetros de descarga inválidos." });
       }
       const isLiveEnv = String((context.env && context.env.FACTURAPI_API_KEY) || "").trim().startsWith("sk_live_");
+      const expectedMode = isLiveEnv ? "live" : "test";
       const row = await db.prepare(
-        "SELECT id, facturapi_id, series, folio_number, mode FROM gaso_invoices WHERE id = ?1 AND client_key = ?2 AND status != 'draft'"
-      ).bind(invoiceId, authKey).first().catch(() => null);
-      if (!row || !row.facturapi_id || (isLiveEnv && row.mode === "test")) {
+        "SELECT id, facturapi_id, series, folio_number, mode FROM gaso_invoices WHERE id = ?1 AND client_key = ?2 AND status != 'draft' AND mode = ?3"
+      ).bind(invoiceId, authKey, expectedMode).first().catch(() => null);
+      if (!row || !row.facturapi_id) {
         return resp(404, { ok: false, message: "Factura no encontrada para tu cuenta." });
       }
       const fRes = await fetchFacturapiInvoiceFile(context.env, row.facturapi_id, format);

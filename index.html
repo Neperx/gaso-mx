@@ -10995,11 +10995,11 @@ ${JSON.stringify(list)}`;
             hint.textContent = '';
           }
         }
-        rowsData.push({ qty, price, ivaOn: rowHasIva });
         const _uh = tr.querySelector('.row-unit-hint'), _us = tr.querySelector('.row-unit');
         if (_uh && _us) _uh.textContent = _us.value.indexOf(' - ') > -1 ? _us.value.split(' - ').slice(1).join(' - ') : _us.value;
         // Anexo / leyenda: no entra a totales comerciales
         if (itemCat !== 'ANEXO') {
+          rowsData.push({ qty, price, ivaOn: rowHasIva });
           subtotal += total;
           if (itemCat === 'MANO_OBRA' || itemCat === 'SERVICIO') sumManoObraServ += total;
           else sumEquiposMat += total;
@@ -11026,7 +11026,7 @@ ${JSON.stringify(list)}`;
       if (elAvgM) elAvgM.textContent = avgMarginPct.toFixed(1) + '%';
 
       // Totales (descuento, IVA y retenciones) calculados por concepto
-      const discountPct = parseFloat(document.getElementById('discount-pct').value) || 0;
+      const discountPct = Math.max(0, Math.min(99, parseFloat(document.getElementById('discount-pct').value) || 0));
       const enableRetIva = document.getElementById('enable-ret-iva').checked;
       const T = computeTotals(rowsData, {
         discountPct, taxRate, resicoRet: currentClientType === 'moral' && isResico,
@@ -13820,12 +13820,12 @@ function updateDashboardKPIs() { renderDashboard(); }
       const st = q.settings || {};
       const taxRate = st.taxRate !== undefined && st.taxRate !== '' ? parseFloat(st.taxRate) : 16;
       const withInvoice = q.billingWithInvoice !== false;
-      const discountPct = parseFloat(st.discountPct) || 0;
+      const discountPct = Math.max(0, Math.min(99, parseFloat(st.discountPct) || 0));
       const moral = q.clientType === 'moral';
       const resico = st.resico === undefined ? true : !!st.resico;
       const resicoPct = parseFloat(st.resicoPct) || 1.25;
       const retIvaOn = !!st.retIva, retIvaPct = parseFloat(st.retIvaPct) || 10.6667;
-      const its = (q.items || []).filter(i => (parseFloat(i.quantity) || 0) > 0);
+      const its = (q.items || []).filter(i => i.itemCategory !== 'ANEXO' && (parseFloat(i.quantity) || 0) > 0);
       const T = computeTotals(its.map(i => ({ qty: i.quantity, price: i.price, ivaOn: withInvoice && i.applyIva !== false })),
         { discountPct, taxRate, resicoRet: moral && resico, resicoPct, retIvaOn, retIvaPct });
       const conceptos = its.map((i, n) => {
@@ -13849,6 +13849,12 @@ function updateDashboardKPIs() { renderDashboard(); }
       });
       if (!q.formaPago && !q.metodoPago) warnings.push('Cotización anterior a esta versión: confirma la forma y el método de pago.');
       if (q.currency === 'USD' && !(parseFloat(st.exchangeRate) > 0)) warnings.push('Moneda USD sin tipo de cambio guardado.');
+      if (/,?\s*\b(S\.?\s*A\.?\s*DE\s*C\.?\s*V\.?|S\.?\s*DE\s*R\.?\s*L\.?\s*DE\s*C\.?\s*V\.?|S\.?\s*A\.?\s*P\.?\s*I\.?\s*DE\s*C\.?\s*V\.?|S\.?\s*A\.?\s*S\.?\s*DE\s*C\.?\s*V\.?|S\.?\s*C\.?|A\.?\s*C\.?)\.?$/i.test(String(c.legalName || c.name || '').trim())) {
+        warnings.push('La Razón Social incluye régimen societario (ej. S.A. DE C.V.): en CFDI 4.0 se limpiará automáticamente al timbrar.');
+      }
+      if ((q.currency || 'MXN') === 'MXN' && String(q.formaPago || '') === '01' && total > 2000) {
+        warnings.push('Pago en Efectivo (01) mayor a $2,000 MXN: recuerda que el Art. 27 LISR limita su deducibilidad fiscal.');
+      }
       const saved = parseFloat(q.totalAmount) || 0;
       if (Math.abs(saved - total) > 0.05) warnings.push('El total calculado ($' + total.toFixed(2) + ') difiere del total guardado en la cotización ($' + saved.toFixed(2) + '). Revísalo antes de facturar.');
       return {
@@ -18793,16 +18799,22 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       }
 
       const st = q.settings || {};
+      const fxRate = parseFloat(st.exchangeRate) || 0;
+      if ((q.currency || "MXN") === "USD" && !(fxRate > 0)) {
+        showToast("Para facturar en USD debes capturar un tipo de cambio mayor a 0 en el Cotizador.");
+        return;
+      }
       const taxRate = st.taxRate !== undefined && st.taxRate !== "" ? parseFloat(st.taxRate) : 16;
       const moral = q.clientType === "moral";
       const resico = st.resico === undefined ? true : !!st.resico;
       const resicoPct = parseFloat(st.resicoPct) || 1.25;
       const retIvaOn = !!st.retIva;
       const retIvaPct = parseFloat(st.retIvaPct) || 10.6667;
-      const discountPct = parseFloat(st.discountPct) || 0;
+      const discountPct = Math.max(0, Math.min(99, parseFloat(st.discountPct) || 0));
       const withInvoice = q.billingWithInvoice !== false;
+      const commercialName = String((q.client && q.client.name) || name).trim();
 
-      const items = (q.items || []).filter(i => (Number(i.quantity) || 0) > 0 && (Number(i.price) || 0) > 0).map(i => ({
+      const items = (q.items || []).filter(i => i.itemCategory !== "ANEXO" && (Number(i.quantity) || 0) > 0 && (Number(i.price) || 0) > 0).map(i => ({
         concept: i.concept || "",
         description: i.description || "",
         satCode: i.satCode || "43211500",
@@ -18831,19 +18843,19 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
             action: "create_invoice",
             draft: isDraft,
             send_email: sendEmail,
-            receptor: { name, rfc, cp, regimen, usoCfdi, email },
+            receptor: { name, commercial_name: commercialName, rfc, cp, regimen, usoCfdi, email },
             comprobante: {
               quote_number: q.number || "",
               payment_form: payForm,
               payment_method: payMethod,
               conditions: String(q.condPago || "").trim(),
               currency: q.currency || "MXN",
-              exchange_rate: parseFloat(st.exchangeRate) || 0,
+              exchange_rate: fxRate,
               tax_rate: taxRate,
               discount_pct: discountPct,
               apply_resico_ret: moral && resico,
               resico_pct: resicoPct,
-              apply_ret_iva: retIvaOn,
+              apply_ret_iva: retIvaOn && moral && resico,
               ret_iva_pct: retIvaPct
             },
             items
@@ -18857,15 +18869,22 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         _fapiLastStamped = inv;
         const createdDraft = inv.status === "draft" || isDraft;
 
-        // Marcar cotización en historial solo cuando está timbrada
-        if (!createdDraft && _fapiStampHistoryIdx !== null && quotesHistory[_fapiStampHistoryIdx]) {
-          quotesHistory[_fapiStampHistoryIdx].invoice = {
-            date: new Date().toISOString().slice(0, 10),
-            uuid: inv.uuid || "",
-            facturapi_id: inv.facturapi_id || "",
-            mode: inv.mode || "test"
-          };
-          if (typeof dashPersist === "function") dashPersist();
+        // Marcar cotización en historial solo cuando está timbrada (por índice o fallback por folio)
+        if (!createdDraft) {
+          let targetIdx = (_fapiStampHistoryIdx !== null && quotesHistory[_fapiStampHistoryIdx]) ? _fapiStampHistoryIdx : -1;
+          if (targetIdx < 0 && q.number) {
+            const qNum = String(q.number).trim().toUpperCase();
+            targetIdx = (quotesHistory || []).findIndex(h => h && String(h.number || "").trim().toUpperCase() === qNum);
+          }
+          if (targetIdx >= 0 && quotesHistory[targetIdx]) {
+            quotesHistory[targetIdx].invoice = {
+              date: new Date().toISOString().slice(0, 10),
+              uuid: inv.uuid || "",
+              facturapi_id: inv.facturapi_id || "",
+              mode: inv.mode || "test"
+            };
+            if (typeof dashPersist === "function") dashPersist();
+          }
         }
 
         const okIcon = document.getElementById("fapi-ok-icon");
@@ -18885,6 +18904,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
             <div><strong>Receptor:</strong> ${escapeHtml(inv.client_name)} (${escapeHtml(inv.client_rfc)})</div>
             <div><strong>Total:</strong> $${(Number(inv.total) || 0).toLocaleString("es-MX", { minimumFractionDigits: 2 })} ${escapeHtml(inv.currency || "MXN")}</div>
             ${createdDraft ? `<div style="color:#92400e; font-size:0.74rem; margin-top:0.25rem;">Descarga el PDF para revisión de tu cliente/gobierno. Cuando te den visto bueno, puedes timbrar este mismo borrador en 1 clic desde aquí o desde el historial.</div>` : ""}
+            ${data.d1Warning ? `<div style="color:#b45309; font-weight:700; font-size:0.74rem; margin-top:0.25rem;">⚠️ Timbrada correctamente en Facturapi, pero hubo un aviso al guardar copia en base local. Descarga tu PDF/XML de respaldo.</div>` : ""}
             ${data.emailSent ? `<div style="color:#15803d; font-weight:700; margin-top:0.25rem;">✉️ PDF y XML enviados automáticamente a ${escapeHtml(inv.client_email)}</div>` : ""}`;
         }
 
@@ -19060,7 +19080,21 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.ok) throw new Error(data.message || "No se pudo timbrar el borrador.");
-        showToast("✅ Borrador timbrado oficialmente (UUID: " + String(data.invoice?.uuid || "").slice(0, 12) + "…).");
+        const stampedInv = data.invoice || {};
+        if (stampedInv.quote_number && Array.isArray(quotesHistory)) {
+          const qNum = String(stampedInv.quote_number).trim().toUpperCase();
+          const qIdx = quotesHistory.findIndex(h => h && String(h.number || "").trim().toUpperCase() === qNum);
+          if (qIdx >= 0 && quotesHistory[qIdx]) {
+            quotesHistory[qIdx].invoice = {
+              date: new Date().toISOString().slice(0, 10),
+              uuid: stampedInv.uuid || "",
+              facturapi_id: stampedInv.facturapi_id || facturapiId,
+              mode: stampedInv.mode || "test"
+            };
+            if (typeof dashPersist === "function") dashPersist();
+          }
+        }
+        showToast("✅ Borrador timbrado oficialmente (UUID: " + String(stampedInv.uuid || "").slice(0, 12) + "…).");
         loadFacturapiInvoicesList();
         return true;
       } catch (err) {
@@ -29253,10 +29287,12 @@ function techAnalysisPdfTextToDictamen(text) {
       taxableSub = round2(taxableSub);
       const taxRatePct = (p.taxRate !== undefined && p.taxRate !== null && p.taxRate !== '') ? (parseFloat(p.taxRate) || 0) : 16;
       const resicoPct = (p.resicoPct !== undefined && p.resicoPct !== null && p.resicoPct !== '') ? (parseFloat(p.resicoPct) || 0) : 1.25;
+      const retIvaPct = (p.retIvaPct !== undefined && p.retIvaPct !== null && p.retIvaPct !== '') ? (parseFloat(p.retIvaPct) || 0) : 10.6667;
       const iva = p.useIva ? round2(taxableSub * (taxRatePct / 100)) : 0;
       const resico = (p.useIva && p.useResico) ? round2(taxableSub * (resicoPct / 100)) : 0;
+      const retIva = (p.useIva && p.useResico && p.useRetIva) ? round2(taxableSub * (retIvaPct / 100)) : 0;
       const prevBal = round2(parseFloat(p.prevBalanceAmount) || 0);
-      const grossTotal = round2(sub + iva - resico + prevBal);
+      const grossTotal = round2(sub + iva - resico - retIva + prevBal);
       const disc = Math.max(0, round2(parseFloat(p.discountAmount) || 0));
       const total = round2(Math.max(0, grossTotal - disc));
       let paid = 0;
@@ -29270,13 +29306,14 @@ function techAnalysisPdfTextToDictamen(text) {
       p.taxableSubtotalAmount = taxableSub;
       p.ivaAmount = iva;
       p.resicoAmount = resico;
+      p.retIvaAmount = retIva;
       p.prevBalanceAmount = prevBal;
       p.discountAmount = disc;
       p.grossTotalBeforeDiscount = grossTotal;
       p.totalAmount = total;
       p.paidAmount = paid;
       p.expensesTotal = expTotal;
-      p.netRevenue = round2(Math.max(0, sub + prevBal - resico - disc));
+      p.netRevenue = round2(Math.max(0, sub + prevBal - resico - retIva - disc));
       p.netProfit = round2(p.netRevenue - expTotal);
       p.cashFlow = round2(paid - expTotal);
       if (p.status === 'Corte Cerrado') {
@@ -33266,6 +33303,8 @@ function techAnalysisPdfTextToDictamen(text) {
       const useIva = !!(q.billingWithInvoice !== false && rawItems.some(it => it.applyIva !== false));
       const resicoOn = qSt.resico !== undefined ? !!qSt.resico : (q.resicoRet !== undefined ? !!q.resicoRet : true);
       const useResico = !!(useIva && q.clientType === 'moral' && resicoOn);
+      const useRetIva = !!(useResico && qSt.retIva);
+      const retIvaPct = (qSt.retIvaPct !== undefined && qSt.retIvaPct !== '') ? (parseFloat(qSt.retIvaPct) || 0) : 10.6667;
       const today = new Date().toISOString().slice(0, 10);
       const parsedFolio = parseQuoteFolioParts(q.number) || parseQuoteFolioParts(q.refCotFolio);
       const folioCode = (q.number && String(q.number).trim()) || computeNextFolio();
@@ -33279,8 +33318,10 @@ function techAnalysisPdfTextToDictamen(text) {
         payments: [],
         useIva,
         useResico,
+        useRetIva,
         taxRate,
-        resicoPct
+        resicoPct,
+        retIvaPct
       });
 
       if (q.stamps && q.stamps.paid && draftPrj.totalAmount > 0) {
@@ -33336,8 +33377,10 @@ function techAnalysisPdfTextToDictamen(text) {
         clientType: q.clientType || 'fisica',
         useIva,
         useResico,
+        useRetIva,
         taxRate,
         resicoPct,
+        retIvaPct,
         items: prjItems,
         payments,
         expenses: initialExpenses,
@@ -33454,11 +33497,14 @@ function techAnalysisPdfTextToDictamen(text) {
       p.items = (p.items || []).concat(prjItems);
       p.refCotFolio = q.number;
       p.linkedQuoteNumbers = Array.from(new Set([...(p.linkedQuoteNumbers || []), q.number, q.refCotFolio].filter(Boolean)));
+      p.clientType = q.clientType || p.clientType || 'fisica';
       p.useIva = !!(q.billingWithInvoice !== false && rawItems.some(it => it.applyIva !== false));
       const resicoOn = qSt.resico !== undefined ? !!qSt.resico : (q.resicoRet !== undefined ? !!q.resicoRet : true);
       p.useResico = !!(p.useIva && q.clientType === 'moral' && resicoOn);
+      p.useRetIva = !!(p.useResico && qSt.retIva);
       if (qSt.taxRate !== undefined && qSt.taxRate !== '') p.taxRate = parseFloat(qSt.taxRate) || 0;
       if (qSt.resicoPct !== undefined && qSt.resicoPct !== '') p.resicoPct = parseFloat(qSt.resicoPct) || 0;
+      if (qSt.retIvaPct !== undefined && qSt.retIvaPct !== '') p.retIvaPct = parseFloat(qSt.retIvaPct) || 0;
       const titles = prjItems.filter(it => it.unitPrice > 0 || it.title).slice(0, 3).map(it => it.title);
       if (!p.concept || p.concept === 'Servicios Técnicos Integrales') p.concept = titles.join(' + ');
       p._u = Date.now();

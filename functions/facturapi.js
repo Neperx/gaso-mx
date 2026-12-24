@@ -186,13 +186,13 @@ export async function onRequestGet(context) {
     let results = [];
     if (quoteFilter) {
       const r = await env.DB.prepare(
-        "SELECT * FROM gaso_invoices WHERE quote_number = ?1 ORDER BY created_at DESC LIMIT 50"
-      ).bind(quoteFilter).all();
+        "SELECT * FROM gaso_invoices WHERE quote_number = ?1 AND mode = ?2 ORDER BY created_at DESC LIMIT 50"
+      ).bind(quoteFilter, mode).all();
       results = r.results || [];
     } else {
       const r = await env.DB.prepare(
-        "SELECT * FROM gaso_invoices ORDER BY created_at DESC LIMIT 100"
-      ).all();
+        "SELECT * FROM gaso_invoices WHERE mode = ?1 ORDER BY created_at DESC LIMIT 100"
+      ).bind(mode).all();
       results = r.results || [];
     }
     return resp(200, {
@@ -273,14 +273,18 @@ export async function onRequestPost(context) {
 
     const rfc = String(rec.rfc || "").trim().toUpperCase();
     const rawName = String(rec.name || rec.legal_name || "").trim().toUpperCase();
-    const isGenericRfc = rfc === "XAXX010101000";
+    const isGenericRfc = rfc === "XAXX010101000" || rfc === "XEXX010101000";
     const normalizedNoAccent = rawName.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
-    const isPublicGeneral = isGenericRfc && (
+    const isPublicGeneral = rfc === "XAXX010101000" && (
       !rawName ||
       normalizedNoAccent === "PUBLICO EN GENERAL" ||
       normalizedNoAccent.includes("VENTA AL PUBLICO EN GENERAL")
     );
-    const legalName = isPublicGeneral ? "PUBLICO EN GENERAL" : rawName;
+    const cleanedLegalName = rawName
+      .replace(/,?\s*\b(S\.?\s*A\.?\s*DE\s*C\.?\s*V\.?|S\.?\s*DE\s*R\.?\s*L\.?\s*DE\s*C\.?\s*V\.?|S\.?\s*A\.?\s*P\.?\s*I\.?\s*DE\s*C\.?\s*V\.?|S\.?\s*A\.?\s*S\.?\s*DE\s*C\.?\s*V\.?|S\.?\s*C\.?|A\.?\s*C\.?|S\.?\s*A\.?)\.?$/i, "")
+      .replace(/[,\s]+$/, "")
+      .trim();
+    const legalName = isPublicGeneral ? "PUBLICO EN GENERAL" : (cleanedLegalName || rawName);
     const zip = String(rec.cp || rec.zip || "").trim();
     const taxSystem = isGenericRfc ? "616" : String(rec.regimen || rec.tax_system || "").trim();
     const useCfdi = isGenericRfc ? "S01" : String(rec.usoCfdi || rec.use || "G03").trim().toUpperCase();
@@ -296,27 +300,38 @@ export async function onRequestPost(context) {
     if (!/^\d{3}$/.test(taxSystem)) {
       return resp(400, { ok: false, message: "Selecciona el Régimen Fiscal del receptor (clave de 3 dígitos)." });
     }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return resp(400, { ok: false, message: "El correo electrónico del receptor no tiene un formato válido." });
+    }
     if (!rawItems.length) {
       return resp(400, { ok: false, message: "Agrega al menos una partida con cantidad y precio mayor a 0." });
     }
 
+    const VALID_PAYMENT_FORMS = new Set(["01","02","03","04","05","06","08","12","13","14","15","17","23","24","25","26","27","28","29","30","31","99"]);
     const paymentMethod = isPublicGeneral
       ? "PUE"
       : (String(comp.payment_method || "PUE").trim().toUpperCase() === "PPD" ? "PPD" : "PUE");
     const paymentForm = paymentMethod === "PPD"
       ? "99"
       : (String(comp.payment_form || "03").trim() || "03");
+    if (!VALID_PAYMENT_FORMS.has(paymentForm)) {
+      return resp(400, { ok: false, message: `Forma de pago SAT inválida (${paymentForm}).` });
+    }
     if (!isDraft && paymentMethod === "PUE" && paymentForm === "99") {
       return resp(400, { ok: false, message: "En método PUE la forma de pago no puede ser 99 (Por definir). Cambia la forma de pago o usa PPD." });
     }
     const currency = String(comp.currency || "MXN").trim().toUpperCase() === "USD" ? "USD" : "MXN";
     const exchangeRate = Number(comp.exchange_rate) || 0;
-    const taxRatePct = comp.tax_rate != null ? Number(comp.tax_rate) : 16;
+    if (currency === "USD" && !(exchangeRate > 0)) {
+      return resp(400, { ok: false, message: "Para facturar en USD debes indicar un tipo de cambio mayor a 0." });
+    }
+    const taxRatePct = Math.max(0, Math.min(100, comp.tax_rate != null ? Number(comp.tax_rate) : 16));
     const discountPct = Math.max(0, Math.min(99, Number(comp.discount_pct) || 0));
-    const applyResicoRet = !!comp.apply_resico_ret && !isGenericRfc;
-    const resicoPct = Number(comp.resico_pct) || 1.25;
+    const emisorRegimen = String(env.EMISOR_REGIMEN || "626").trim();
+    const applyResicoRet = !!comp.apply_resico_ret && !isGenericRfc && emisorRegimen === "626";
+    const resicoPct = Math.max(0, Math.min(100, Number(comp.resico_pct) || 1.25));
     const applyRetIva = !!comp.apply_ret_iva && !isGenericRfc;
-    const retIvaPct = Number(comp.ret_iva_pct) || 10.6667;
+    const retIvaPct = Math.max(0, Math.min(100, Number(comp.ret_iva_pct) || 10.6667));
 
     const items = [];
     for (let i = 0; i < rawItems.length; i++) {
@@ -338,12 +353,12 @@ export async function onRequestPost(context) {
       const taxes = [];
       if (applyIva) {
         taxes.push({ type: "IVA", rate: round2(taxRatePct) / 100 });
-      }
-      if (applyResicoRet && resicoPct > 0) {
-        taxes.push({ type: "ISR", rate: resicoPct / 100, withholding: true });
-      }
-      if (applyRetIva && retIvaPct > 0) {
-        taxes.push({ type: "IVA", rate: retIvaPct / 100, withholding: true });
+        if (applyResicoRet && resicoPct > 0) {
+          taxes.push({ type: "ISR", rate: resicoPct / 100, withholding: true });
+        }
+        if (applyRetIva && retIvaPct > 0) {
+          taxes.push({ type: "IVA", rate: retIvaPct / 100, withholding: true });
+        }
       }
 
       const lineSubtotal = round2(qty * unitPrice);
@@ -394,9 +409,11 @@ export async function onRequestPost(context) {
       }).formatToParts(new Date());
       const mxYear = Number((mxParts.find(p => p.type === "year") || {}).value) || new Date().getUTCFullYear();
       const mxMonth = (mxParts.find(p => p.type === "month") || {}).value || String(new Date().getUTCMonth() + 1).padStart(2, "0");
+      const VALID_PERIODICITY = new Set(["day", "week", "fortnight", "month", "two_months"]);
       const gIn = comp.global && typeof comp.global === "object" ? comp.global : {};
+      const rawPeriodicity = String(gIn.periodicity || "day").trim();
       invoicePayload.global = {
-        periodicity: String(gIn.periodicity || "day").trim() || "day",
+        periodicity: VALID_PERIODICITY.has(rawPeriodicity) ? rawPeriodicity : "day",
         months: String(gIn.months || mxMonth).trim().padStart(2, "0"),
         year: Number(gIn.year) || mxYear
       };
@@ -411,6 +428,22 @@ export async function onRequestPost(context) {
     const conditions = String(comp.conditions || "").trim();
     if (conditions) invoicePayload.conditions = conditions.slice(0, 1000);
     if (isDraft) invoicePayload.status = "draft";
+
+    // Guardia anti-doble timbrado por cotización en el mismo entorno (test/live)
+    if (!isDraft && quoteNumber && body.force_duplicate !== true) {
+      const existing = await env.DB.prepare(
+        "SELECT id, series, folio_number, uuid FROM gaso_invoices WHERE quote_number = ?1 AND status = 'valid' AND mode = ?2 LIMIT 1"
+      ).bind(quoteNumber, mode).first().catch(() => null);
+      if (existing) {
+        const exFolio = `${existing.series || ""}${existing.folio_number || ""}` || existing.id;
+        return resp(409, {
+          ok: false,
+          mode,
+          existing,
+          message: `La cotización ${quoteNumber} ya tiene una factura vigente (${exFolio} · UUID ${String(existing.uuid || "").slice(0, 12)}…). Cancela la anterior antes de timbrar otra.`
+        });
+      }
+    }
 
     try {
       const fRes = await fetch(`${FACTURAPI_BASE}/invoices`, {
@@ -429,45 +462,50 @@ export async function onRequestPost(context) {
       }
 
       const invId = "inv_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
-      const clientKey = normClientKey(rec.name || legalName);
+      const clientKey = normClientKey(rec.commercial_name || rec.name || legalName);
       const projectId = String(comp.project_id || "").trim();
       const createdBy = String((auth.session && (auth.session.u || auth.session.n)) || "ADMIN");
 
-      await env.DB.prepare(`
-        INSERT INTO gaso_invoices (
-          id, facturapi_id, uuid, series, folio_number, quote_number, project_id,
-          client_key, client_name, client_rfc, client_email, total, currency,
-          payment_form, payment_method, use_cfdi, status, cancellation_status,
-          mode, verification_url, created_by, created_at, updated_at
-        ) VALUES (
-          ?1, ?2, ?3, ?4, ?5, ?6, ?7,
-          ?8, ?9, ?10, ?11, ?12, ?13,
-          ?14, ?15, ?16, ?17, ?18,
-          ?19, ?20, ?21, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
-        )
-      `).bind(
-        invId,
-        String(fData.id || ""),
-        String(fData.uuid || ""),
-        String(fData.series || ""),
-        Number(fData.folio_number) || 0,
-        quoteNumber,
-        projectId,
-        clientKey,
-        legalName,
-        rfc,
-        email,
-        Number(fData.total) || 0,
-        String(fData.currency || currency),
-        paymentForm,
-        paymentMethod,
-        useCfdi,
-        String(fData.status || (isDraft ? "draft" : "valid")),
-        String(fData.cancellation_status || ""),
-        mode,
-        String(fData.verification_url || ""),
-        createdBy
-      ).run();
+      let d1Warning = false;
+      try {
+        await env.DB.prepare(`
+          INSERT INTO gaso_invoices (
+            id, facturapi_id, uuid, series, folio_number, quote_number, project_id,
+            client_key, client_name, client_rfc, client_email, total, currency,
+            payment_form, payment_method, use_cfdi, status, cancellation_status,
+            mode, verification_url, created_by, created_at, updated_at
+          ) VALUES (
+            ?1, ?2, ?3, ?4, ?5, ?6, ?7,
+            ?8, ?9, ?10, ?11, ?12, ?13,
+            ?14, ?15, ?16, ?17, ?18,
+            ?19, ?20, ?21, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+          )
+        `).bind(
+          invId,
+          String(fData.id || ""),
+          String(fData.uuid || ""),
+          String(fData.series || ""),
+          Number(fData.folio_number) || 0,
+          quoteNumber,
+          projectId,
+          clientKey,
+          legalName,
+          rfc,
+          email,
+          Number(fData.total) || 0,
+          String(fData.currency || currency),
+          paymentForm,
+          paymentMethod,
+          useCfdi,
+          String(fData.status || (isDraft ? "draft" : "valid")),
+          String(fData.cancellation_status || ""),
+          mode,
+          String(fData.verification_url || ""),
+          createdBy
+        ).run();
+      } catch (dbErr) {
+        d1Warning = true;
+      }
 
       // Si el usuario marcó enviar correo automáticamente y NO es borrador, disparar envío en Facturapi
       let emailSent = false;
@@ -484,6 +522,7 @@ export async function onRequestPost(context) {
         ok: true,
         mode,
         emailSent,
+        d1Warning,
         invoice: {
           id: invId,
           facturapi_id: String(fData.id || ""),
@@ -542,8 +581,15 @@ export async function onRequestPost(context) {
     if (!["01", "02", "03", "04"].includes(motive)) {
       return resp(400, { ok: false, message: "Motivo SAT inválido (usa 01, 02, 03 o 04)." });
     }
-    if (motive === "01" && !substitution) {
-      return resp(400, { ok: false, message: "El motivo 01 requiere el UUID o ID de la factura sustituta." });
+    if (motive === "01") {
+      if (!substitution) {
+        return resp(400, { ok: false, message: "El motivo 01 requiere el UUID o ID de la factura sustituta." });
+      }
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(substitution);
+      const isFapiId = /^[0-9a-f]{24}$/i.test(substitution);
+      if (!isUuid && !isFapiId) {
+        return resp(400, { ok: false, message: "La factura sustituta debe ser un UUID fiscal válido (36 caracteres) o un ID de Facturapi (24 caracteres hex)." });
+      }
     }
     try {
       const qs = new URLSearchParams({ motive });
@@ -626,6 +672,7 @@ export async function onRequestPost(context) {
           uuid: String(fData.uuid || ""),
           series: String(fData.series || ""),
           folio_number: Number(fData.folio_number) || 0,
+          quote_number: String(fData.external_id || ""),
           total: Number(fData.total) || 0,
           currency: String(fData.currency || "MXN"),
           client_name: String((fData.customer && fData.customer.legal_name) || ""),
