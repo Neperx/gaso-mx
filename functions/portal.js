@@ -505,6 +505,7 @@ export async function onRequestPost(context) {
           ok: true,
           shareId,
           password: String(dec.password || ""),
+          extraCreds: Array.isArray(dec.extra_creds) ? dec.extra_creds : [],
           notes: row.include_notes ? String(dec.notes || "") : ""
         });
       } catch (eDec) {

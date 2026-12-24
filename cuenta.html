@@ -731,7 +731,38 @@
               </div>
             </div>
           </div>
+          <div id="vshare-extra-${esc(s.id)}" style="display:none; margin-top:0.75rem;"></div>
           <div id="vshare-notes-${esc(s.id)}" style="display:none; margin-top:0.75rem; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:0.65rem 0.8rem; font-size:0.82rem; color:#1e293b;"></div>
+        </div>`;
+    }
+
+    function renderPortalExtraCredsHtml(list) {
+      if (!Array.isArray(list) || !list.length) return "";
+      const rows = list.map((c) => `
+        <tr style="border-top:1px solid #e2e8f0;">
+          <td style="padding:0.45rem 0.6rem; font-weight:700; color:#334155;">${esc(c.label || "Acceso")}</td>
+          <td style="padding:0.45rem 0.6rem; font-family:monospace;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.35rem;">
+              <span style="word-break:break-all;">${esc(c.username || "—")}</span>
+              ${c.username ? `<button type="button" class="btn btn-outline" style="padding:0.15rem 0.4rem; font-size:0.7rem;" onclick='copyPortalVaultText(${JSON.stringify(String(c.username))}, this)'>📋</button>` : ""}
+            </div>
+          </td>
+          <td style="padding:0.45rem 0.6rem; font-family:monospace; font-weight:800;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.35rem;">
+              <span style="word-break:break-all;">${esc(c.password || "—")}</span>
+              ${c.password ? `<button type="button" class="btn btn-outline" style="padding:0.15rem 0.4rem; font-size:0.7rem;" onclick='copyPortalVaultText(${JSON.stringify(String(c.password))}, this)'>📋</button>` : ""}
+            </div>
+          </td>
+        </tr>`).join("");
+      return `
+        <div style="border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; background:#fff;">
+          <div style="background:#f1f5f9; padding:0.4rem 0.65rem; font-size:0.74rem; font-weight:800; color:#334155; text-transform:uppercase;">🔑 Accesos / Redes adicionales (${list.length})</div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; font-size:0.8rem;">
+              <thead><tr style="background:#f8fafc; color:#64748b; text-align:left; font-size:0.72rem;"><th style="padding:0.4rem 0.6rem;">Red / Módulo</th><th style="padding:0.4rem 0.6rem;">Usuario / SSID</th><th style="padding:0.4rem 0.6rem;">Contraseña</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
         </div>`;
     }
 
@@ -739,6 +770,7 @@
       const passEl = document.getElementById("vshare-pass-" + shareId);
       const btnEl = document.getElementById("vshare-btn-" + shareId);
       const copyEl = document.getElementById("vshare-copy-" + shareId);
+      const extraEl = document.getElementById("vshare-extra-" + shareId);
       const notesEl = document.getElementById("vshare-notes-" + shareId);
       if (!passEl || !btnEl) return;
 
@@ -747,6 +779,7 @@
         passEl.style.letterSpacing = "0.08em";
         btnEl.textContent = "👁️ Ver contraseña";
         btnEl.dataset.shown = "0";
+        if (extraEl) extraEl.style.display = "none";
         if (notesEl) notesEl.style.display = "none";
         return;
       }
@@ -758,6 +791,10 @@
         btnEl.textContent = "🙈 Ocultar";
         btnEl.dataset.shown = "1";
         if (copyEl) copyEl.style.display = "inline-flex";
+        if (extraEl && Array.isArray(c.extraCreds) && c.extraCreds.length) {
+          extraEl.innerHTML = renderPortalExtraCredsHtml(c.extraCreds);
+          extraEl.style.display = "block";
+        }
         if (notesEl && c.notes) {
           notesEl.innerHTML = `<div style="font-weight:800; font-size:0.75rem; color:#92400e; margin-bottom:0.25rem;">📝 Notas técnicas compartidas</div><div>${c.notes}</div>`;
           notesEl.style.display = "block";
@@ -776,12 +813,17 @@
         });
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.message || "No se pudo revelar la contraseña.");
-        _revealedVaultCache[shareId] = { password: data.password || "", notes: data.notes || "" };
+        const extraCreds = Array.isArray(data.extraCreds) ? data.extraCreds : [];
+        _revealedVaultCache[shareId] = { password: data.password || "", extraCreds, notes: data.notes || "" };
         passEl.textContent = data.password || "(vacía)";
         passEl.style.letterSpacing = "normal";
         btnEl.textContent = "🙈 Ocultar";
         btnEl.dataset.shown = "1";
         if (copyEl) copyEl.style.display = "inline-flex";
+        if (extraEl && extraCreds.length) {
+          extraEl.innerHTML = renderPortalExtraCredsHtml(extraCreds);
+          extraEl.style.display = "block";
+        }
         if (notesEl && data.notes) {
           notesEl.innerHTML = `<div style="font-weight:800; font-size:0.75rem; color:#92400e; margin-bottom:0.25rem;">📝 Notas técnicas compartidas</div><div>${data.notes}</div>`;
           notesEl.style.display = "block";

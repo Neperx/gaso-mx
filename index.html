@@ -7217,6 +7217,29 @@ CLABE: 722969010514249300</textarea>
             </div>
           </div>
 
+          <!-- ACCESOS / REDES / CUENTAS ADICIONALES DENTRO DEL MISMO EQUIPO O SITIO -->
+          <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:0.7rem 0.75rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.45rem;">
+              <div>
+                <div style="font-size:0.8rem; font-weight:800; color:#0f172a;">🔑 Accesos / Redes / Cuentas Adicionales</div>
+                <div style="font-size:0.71rem; color:#64748b;">Agrega más redes Wi-Fi, usuarios, cámaras, checador o cuentas cloud sin meterlos en notas.</div>
+              </div>
+              <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="vaultTogglePasteNotesBox()" style="font-size:0.72rem; padding:0.2rem 0.5rem; border-color:#0284c7; color:#0284c7; font-weight:700;">📋 Pegar desde Notas</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="vaultAddExtraCredRow()" style="font-size:0.72rem; padding:0.2rem 0.55rem; background:#0284c7; border-color:#0284c7; font-weight:700;">+ Agregar acceso</button>
+              </div>
+            </div>
+            <div id="vault-paste-notes-box" style="display:none; background:#fff; border:1px dashed #38bdf8; border-radius:6px; padding:0.55rem; margin-bottom:0.55rem;">
+              <div style="font-size:0.72rem; color:#0369a1; font-weight:700; margin-bottom:0.3rem;">Pega aquí tu bloque de notas (ej. Red / Usuario / Correo / Contraseña) y lo convertimos en filas:</div>
+              <textarea id="vault-paste-notes-text" class="form-input no-uppercase" rows="4" placeholder="Red:CP-Almacen&#10;Contraseña:MiClave123&#10;Checador&#10;Usuario:admin&#10;Password:Clave456" style="width:100%; font-family:monospace; font-size:0.78rem; text-transform:none !important;"></textarea>
+              <div style="display:flex; justify-content:flex-end; gap:0.35rem; margin-top:0.35rem;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="vaultTogglePasteNotesBox(false)" style="font-size:0.72rem;">Cerrar</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="vaultParseNotesToCreds()" style="font-size:0.72rem; background:#0284c7; border-color:#0284c7; font-weight:700;">✨ Convertir en filas</button>
+              </div>
+            </div>
+            <div id="vault-extra-creds-list" style="display:flex; flex-direction:column; gap:0.4rem;"></div>
+          </div>
+
           <!-- EDITOR DE TEXTO ENRIQUECIDO PARA NOTAS, PROCEDIMIENTOS Y CONTRATOS -->
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
@@ -17800,7 +17823,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
               <div style="display:flex; align-items:center; gap:0.4rem;">
                 <span style="font-size:1.1rem;">${catIcon}</span>
                 <div>
-                  <div style="display:flex; align-items:center; flex-wrap:wrap;">${escapeHtml(it.title)}${sharePill}</div>
+                  <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.25rem;">${escapeHtml(it.title)}${it.extra_creds_encrypted ? `<span style="display:inline-flex; align-items:center; background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; border-radius:999px; padding:0.05rem 0.4rem; font-size:0.67rem; font-weight:800;">🔑 +Accesos</span>` : ""}${sharePill}</div>
                   <div style="font-size:0.73rem; color:#64748b; font-weight:normal;">
                     <span style="color:${ownerMeta.color}; font-weight:700;">${ownerMeta.label}</span>
                     ${it.port ? ` • Puerto: <code>${escapeHtml(it.port)}</code>` : ""}
@@ -17877,9 +17900,12 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
                     <span style="font-size:0.72rem; color:#64748b;">${items.length} cuenta${items.length === 1 ? '' : 's'} guardada${items.length === 1 ? '' : 's'}</span>
                   </div>
                 </div>
-                <button type="button" class="btn btn-sm btn-outline" onclick="vaultOpenItemModalWithClient('${escapeHtml(items[0]?.client_id || '')}', '${escapeHtml(grpName)}')" style="font-size:0.75rem; background:#fff;">
-                  + Agregar contraseña a este cliente
-                </button>
+                <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+                  ${!isInternal ? `<button type="button" class="btn btn-sm btn-primary" onclick='vaultOpenClientFullHandover(${JSON.stringify(grpName)})' style="font-size:0.75rem; background:#0284c7; border-color:#0284c7; font-weight:700;">📄 Ficha Completa del Cliente</button>` : ""}
+                  <button type="button" class="btn btn-sm btn-outline" onclick="vaultOpenItemModalWithClient('${escapeHtml(items[0]?.client_id || '')}', '${escapeHtml(grpName)}')" style="font-size:0.75rem; background:#fff;">
+                    + Agregar contraseña a este cliente
+                  </button>
+                </div>
               </div>
 
               <div style="padding:0.5rem 1rem;">
@@ -17904,9 +17930,10 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
             gHtml += `
               <tr style="border-bottom:1px solid #f1f5f9;">
                 <td style="padding:0.55rem 0.5rem; font-weight:700; color:#1e293b;">
-                  <div style="display:flex; align-items:center; gap:0.35rem;">
+                  <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
                     <span>${catIcon}</span>
                     <span>${escapeHtml(it.title)}</span>
+                    ${it.extra_creds_encrypted ? `<span style="font-size:0.66rem; background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; border-radius:999px; padding:0.02rem 0.35rem; font-weight:800;">🔑 +Accesos</span>` : ""}
                     ${it.port ? `<span style="font-size:0.7rem; color:#64748b; font-weight:normal;">(:${escapeHtml(it.port)})</span>` : ""}
                   </div>
                 </td>
@@ -18241,6 +18268,148 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       }
     }
 
+    const VAULT_CRED_TYPES = [
+      { id: "wifi", label: "📶 Wi-Fi" },
+      { id: "cctv", label: "📹 CCTV / Cámaras" },
+      { id: "checador", label: "🕒 Checador" },
+      { id: "cloud", label: "☁️ Cloud / App" },
+      { id: "email", label: "✉️ Correo" },
+      { id: "network", label: "🌐 Router / Red" },
+      { id: "other", label: "🔑 Otro" }
+    ];
+
+    function vaultCredTypeLabel(typeId) {
+      const found = VAULT_CRED_TYPES.find(t => t.id === typeId);
+      return found ? found.label : "🔑 Otro";
+    }
+
+    async function vaultDecryptExtraCreds(item) {
+      if (!item || !item.extra_creds_encrypted || !vaultDecryptedKey) return [];
+      try {
+        const raw = await vaultDecryptText(item.extra_creds_encrypted, vaultDecryptedKey);
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr.filter(c => c && (c.label || c.username || c.password)) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function vaultGenerateRandomPassString() {
+      const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*_-";
+      let pass = "";
+      const randValues = new Uint32Array(14);
+      window.crypto.getRandomValues(randValues);
+      for (let i = 0; i < 14; i++) pass += chars[randValues[i] % chars.length];
+      return pass;
+    }
+
+    function vaultAddExtraCredRow(data = {}) {
+      const list = document.getElementById("vault-extra-creds-list");
+      if (!list) return;
+      const row = document.createElement("div");
+      row.className = "vault-extra-cred-row";
+      row.style.cssText = "display:grid; grid-template-columns:125px 1.1fr 1.1fr 1.2fr auto; gap:0.35rem; align-items:center; background:#fff; border:1px solid #e2e8f0; border-radius:6px; padding:0.4rem;";
+      const typeOpts = VAULT_CRED_TYPES.map(t => `<option value="${t.id}" ${(data.type || "wifi") === t.id ? "selected" : ""}>${t.label}</option>`).join("");
+      row.innerHTML = `
+        <select class="form-select v-xc-type" style="font-size:0.75rem; padding:0.28rem 0.35rem;">${typeOpts}</select>
+        <input type="text" class="form-input no-uppercase v-xc-label" placeholder="Etiqueta / Red (ej. CP-Almacen)" value="${escapeHtml(data.label || "")}" style="font-size:0.78rem; padding:0.3rem 0.45rem; text-transform:none !important;" autocomplete="off" autocapitalize="none">
+        <input type="text" class="form-input no-uppercase v-xc-user" placeholder="Usuario / SSID / Correo" value="${escapeHtml(data.username || "")}" style="font-size:0.78rem; font-family:monospace; padding:0.3rem 0.45rem; text-transform:none !important;" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <div style="display:flex; gap:0.2rem; align-items:center;">
+          <input type="text" class="form-input no-uppercase v-xc-pass" placeholder="Contraseña" value="${escapeHtml(data.password || "")}" style="width:100%; font-size:0.78rem; font-family:monospace; padding:0.3rem 0.45rem; text-transform:none !important;" autocomplete="new-password" autocapitalize="none" spellcheck="false">
+          <button type="button" class="btn btn-outline btn-sm" title="Generar clave" onclick="this.previousElementSibling.value=vaultGenerateRandomPassString()" style="padding:0.22rem 0.32rem; font-size:0.7rem;">⚡</button>
+          <button type="button" class="btn btn-outline btn-sm" title="Copiar clave" onclick="navigator.clipboard.writeText(this.previousElementSibling.previousElementSibling.value||''); showToast('📋 Contraseña copiada');" style="padding:0.22rem 0.32rem; font-size:0.7rem;">📋</button>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" title="Quitar fila" onclick="this.closest('.vault-extra-cred-row').remove()" style="padding:0.22rem 0.4rem; font-size:0.72rem; color:#dc2626; border-color:#fca5a5;">✕</button>
+      `;
+      list.appendChild(row);
+    }
+
+    function vaultCollectExtraCreds() {
+      const rows = document.querySelectorAll("#vault-extra-creds-list .vault-extra-cred-row");
+      const out = [];
+      rows.forEach(r => {
+        const type = r.querySelector(".v-xc-type")?.value || "other";
+        const label = (r.querySelector(".v-xc-label")?.value || "").trim();
+        const username = (r.querySelector(".v-xc-user")?.value || "").trim();
+        const password = (r.querySelector(".v-xc-pass")?.value || "").trim();
+        if (label || username || password) { out.push({ type, label: label || username || "Acceso", username, password }); }
+      });
+      return out;
+    }
+
+    function vaultTogglePasteNotesBox(forceState) {
+      const box = document.getElementById("vault-paste-notes-box");
+      if (!box) return;
+      const show = typeof forceState === "boolean" ? forceState : (box.style.display === "none");
+      box.style.display = show ? "block" : "none";
+      if (show) { const ta = document.getElementById("vault-paste-notes-text"); if (ta) ta.focus(); }
+    }
+
+    function vaultGuessCredType(text) {
+      const s = String(text || "").toLowerCase();
+      if (/wi-?fi|ssid|red\b|5g|2\.4g|grandstream|ruijie|ubiquiti|mikrotik|router/.test(s)) return "wifi";
+      if (/c[aá]mara|dvr|nvr|cctv|hik|dahua|ezviz/.test(s)) return "cctv";
+      if (/checador|zkteco|biometr/.test(s)) return "checador";
+      if (/cloud|ezcloud|hik-?connect|dmss|app/.test(s)) return "cloud";
+      if (/correo|mail|gmail|outlook|@/.test(s)) return "email";
+      return "other";
+    }
+
+    function vaultParseNotesToCreds() {
+      const ta = document.getElementById("vault-paste-notes-text");
+      const raw = (ta ? ta.value : "").trim();
+      if (!raw) { showToast("Pega primero las líneas de contraseñas."); return; }
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+      let cur = null;
+      const flush = () => { if (cur && (cur.username || cur.password)) parsed.push(cur); cur = null; };
+      const ensure = (lbl) => { if (!cur) cur = { type: vaultGuessCredType(lbl), label: lbl || "", username: "", password: "" }; };
+
+      for (let i = 0; i < lines.length; i++) {
+        const ln = lines[i];
+        const mRed = ln.match(/^(?:red|ssid|wifi|wi-fi)\s*[:\-]?\s*(.+)$/i);
+        const mUser = ln.match(/^(?:usuario|user|cuenta|correo|email|mail)\s*[:\-]?\s*(.*)$/i);
+        const mPass = ln.match(/^(?:contrase[ñn]a|password|pass|clave|pin)\s*[:\-]?\s*(.*)$/i);
+
+        if (mRed) {
+          if (cur && (cur.username || cur.password)) flush();
+          const val = mRed[1].trim();
+          cur = { type: "wifi", label: "Red " + val, username: val, password: "" };
+        } else if (mUser) {
+          const val = mUser[1].trim() || (lines[i + 1] && !/^(?:contrase[ñn]a|password|pass|clave)/i.test(lines[i + 1]) ? lines[++i].trim() : "");
+          if (cur && cur.username && cur.password) flush();
+          ensure(ln.toLowerCase().startsWith("correo") ? "Correo" : "Acceso");
+          if (!cur.username) cur.username = val;
+          if (!cur.label) cur.label = val;
+          cur.type = vaultGuessCredType(cur.label + " " + cur.username);
+        } else if (mPass) {
+          const val = mPass[1].trim() || (lines[i + 1] ? lines[++i].trim() : "");
+          ensure("Acceso");
+          cur.password = val;
+          flush();
+        } else if (cur && !cur.username && (ln.includes("@") || /^admin$/i.test(ln))) {
+          cur.username = ln;
+          if (cur.type === "other") cur.type = vaultGuessCredType(cur.label + " " + ln);
+        } else if (cur && cur.username && !cur.password) {
+          cur.password = ln;
+          flush();
+        } else {
+          if (cur && (cur.username || cur.password)) flush();
+          cur = { type: vaultGuessCredType(ln), label: ln.replace(/:$/, ""), username: "", password: "" };
+        }
+      }
+      flush();
+
+      if (!parsed.length) {
+        showToast("No se detectaron pares usuario/contraseña. Revisa el formato.");
+        return;
+      }
+      parsed.forEach(p => vaultAddExtraCredRow(p));
+      if (ta) ta.value = "";
+      vaultTogglePasteNotesBox(false);
+      showToast(`✅ Se agregaron ${parsed.length} acceso(s) desde tus notas.`);
+    }
+
     function vaultOpenItemModal(item = null) {
       vaultPopulateClientFilters();
 
@@ -18260,6 +18429,10 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       document.getElementById("vault-item-user").value = item ? (item.username || "") : "";
       document.getElementById("vault-item-pass").value = "";
 
+      const extraList = document.getElementById("vault-extra-creds-list");
+      if (extraList) extraList.innerHTML = "";
+      vaultTogglePasteNotesBox(false);
+
       const ed = document.getElementById("vault-rich-editor");
       if (ed) ed.innerHTML = "";
 
@@ -18273,6 +18446,11 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         if (item.notes_encrypted) {
           vaultDecryptText(item.notes_encrypted, vaultDecryptedKey).then(n => {
             if (ed) ed.innerHTML = n;
+          });
+        }
+        if (item.extra_creds_encrypted) {
+          vaultDecryptExtraCreds(item).then(arr => {
+            arr.forEach(c => vaultAddExtraCredRow(c));
           });
         }
       }
@@ -18322,8 +18500,10 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       if (!vaultDecryptedKey) { showToast("Bóveda bloqueada."); return; }
 
       try {
+        const extraCreds = vaultCollectExtraCreds();
         const passEnc = await vaultEncryptText(pass, vaultDecryptedKey);
         const notesEnc = notesHtml ? await vaultEncryptText(notesHtml, vaultDecryptedKey) : "";
+        const extraCredsEnc = extraCreds.length ? await vaultEncryptText(JSON.stringify(extraCreds), vaultDecryptedKey) : "";
         const existing = vaultItems.find(x => x.id === id);
         const hasActiveShare = !!(existing && existing.share && !existing.share.expired);
 
@@ -18341,11 +18521,12 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
             p2p,
             username,
             password_encrypted: passEnc,
-            notes_encrypted: notesEnc
+            notes_encrypted: notesEnc,
+            extra_creds_encrypted: extraCredsEnc
           }
         };
         if (ownerType === "client" && hasActiveShare) {
-          payload.sync_share = { password: pass, notes: notesHtml };
+          payload.sync_share = { password: pass, extra_creds: extraCreds, notes: notesHtml };
         }
 
         const res = await fetch("/vault", {
@@ -18440,6 +18621,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       if (btn) { btn.disabled = true; btn.textContent = "⏳ Cifrando..."; }
       try {
         const plainPass = await vaultDecryptText(it.password_encrypted, vaultDecryptedKey);
+        const extraCreds = await vaultDecryptExtraCreds(it);
         const plainNotes = (includeNotes && it.notes_encrypted) ? await vaultDecryptText(it.notes_encrypted, vaultDecryptedKey) : "";
         const res = await fetch("/vault", {
           method: "POST",
@@ -18449,6 +18631,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
             action: "share_save",
             vault_id: it.id,
             password: plainPass,
+            extra_creds: extraCreds,
             notes: plainNotes,
             include_notes: includeNotes,
             duration,
@@ -19157,20 +19340,46 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       vaultFilterRender();
     }
 
-    // --- FICHA DE ENTREGA TÉCNICA (IMPRESIÓN Y WHATSAPP) ---
+    // --- FICHA DE ENTREGA TÉCNICA (IMPRESIÓN Y WHATSAPP — INDIVIDUAL Y COMPLETA POR CLIENTE) ---
     let vaultActiveHandoverItem = null;
     let vaultActiveHandoverPass = "";
+    let vaultActiveHandoverExtra = [];
+    let vaultActiveHandoverBundle = null;
 
     async function vaultOpenHandover(id) {
       const it = vaultItems.find(x => x.id === id);
       if (!it || !vaultDecryptedKey) return;
 
+      vaultActiveHandoverBundle = null;
       vaultActiveHandoverItem = it;
       vaultActiveHandoverPass = await vaultDecryptText(it.password_encrypted, vaultDecryptedKey);
+      vaultActiveHandoverExtra = await vaultDecryptExtraCreds(it);
       const notesHtml = it.notes_encrypted ? await vaultDecryptText(it.notes_encrypted, vaultDecryptedKey) : "";
 
       const body = document.getElementById("vault-handover-body");
       if (!body) return;
+
+      const extraTableHtml = vaultActiveHandoverExtra.length ? `
+        <div style="margin-bottom:1rem;">
+          <div style="font-weight:700; font-size:0.82rem; margin-bottom:0.35rem; color:#0369a1;">🔑 Accesos / Redes Adicionales (${vaultActiveHandoverExtra.length}):</div>
+          <table style="width:100%; border-collapse:collapse; font-size:0.81rem; border:1px solid #cbd5e1;">
+            <thead>
+              <tr style="background:#f1f5f9; text-align:left; font-size:0.74rem; color:#475569;">
+                <th style="padding:0.4rem 0.55rem; border-bottom:1px solid #cbd5e1;">Módulo / Red</th>
+                <th style="padding:0.4rem 0.55rem; border-bottom:1px solid #cbd5e1;">Usuario / SSID</th>
+                <th style="padding:0.4rem 0.55rem; border-bottom:1px solid #cbd5e1;">Contraseña</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${vaultActiveHandoverExtra.map(c => `
+                <tr style="border-bottom:1px solid #e2e8f0;">
+                  <td style="padding:0.4rem 0.55rem; font-weight:700; color:#1e293b;">${escapeHtml(c.label || vaultCredTypeLabel(c.type))}</td>
+                  <td style="padding:0.4rem 0.55rem; font-family:monospace;">${escapeHtml(c.username || "—")}</td>
+                  <td style="padding:0.4rem 0.55rem; font-family:monospace; font-weight:700; color:#0f172a;">${escapeHtml(c.password || "—")}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>` : "";
 
       body.innerHTML = `
         <div id="vault-printable-sheet" style="font-family:sans-serif; color:#0f172a; line-height:1.4;">
@@ -19197,7 +19406,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
 
           <table style="width:100%; border-collapse:collapse; margin-bottom:1rem; font-size:0.83rem;">
             <tr style="border-bottom:1px solid #e2e8f0;">
-              <td style="padding:0.4rem 0.6rem; font-weight:700; width:35%; background:#f1f5f9;">Usuario / Cuenta:</td>
+              <td style="padding:0.4rem 0.6rem; font-weight:700; width:35%; background:#f1f5f9;">Usuario / Cuenta Principal:</td>
               <td style="padding:0.4rem 0.6rem; font-family:monospace;">${escapeHtml(it.username || "admin")}</td>
             </tr>
             <tr style="border-bottom:1px solid #e2e8f0;">
@@ -19221,6 +19430,8 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
             </tr>` : ""}
           </table>
 
+          ${extraTableHtml}
+
           ${notesHtml ? `
           <div style="margin-bottom:1rem;">
             <div style="font-weight:700; font-size:0.82rem; margin-bottom:0.35rem; color:#334155;">Detalles y Procedimiento:</div>
@@ -19235,6 +19446,88 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         </div>
       `;
 
+      openModal("modal-vault-handover");
+    }
+
+    async function vaultOpenClientFullHandover(clientName) {
+      if (!clientName || !vaultDecryptedKey) { showToast("Desbloquea primero la Bóveda."); return; }
+      const items = vaultItems.filter(x => x && x.client_name === clientName);
+      if (!items.length) { showToast("No hay credenciales registradas para este cliente."); return; }
+
+      const entries = [];
+      for (const it of items) {
+        const pass = await vaultDecryptText(it.password_encrypted, vaultDecryptedKey);
+        const extra = await vaultDecryptExtraCreds(it);
+        const notes = it.notes_encrypted ? await vaultDecryptText(it.notes_encrypted, vaultDecryptedKey) : "";
+        entries.push({ it, pass, extra, notes });
+      }
+
+      vaultActiveHandoverItem = null;
+      vaultActiveHandoverPass = "";
+      vaultActiveHandoverExtra = [];
+      vaultActiveHandoverBundle = { clientName, entries };
+
+      const body = document.getElementById("vault-handover-body");
+      if (!body) return;
+
+      const blocksHtml = entries.map(({ it, pass, extra, notes }) => {
+        const metaBits = [
+          it.url ? `IP/URL: <code>${escapeHtml(it.url)}</code>` : "",
+          it.port ? `Puerto: <code>${escapeHtml(it.port)}</code>` : "",
+          it.p2p ? `Serial/P2P: <code>${escapeHtml(it.p2p)}</code>` : ""
+        ].filter(Boolean).join(" · ");
+        const allRows = [
+          { label: "Principal", username: it.username || "admin", password: pass },
+          ...extra
+        ];
+        return `
+          <div style="border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; margin-bottom:0.85rem; page-break-inside:avoid;">
+            <div style="background:#f0f9ff; padding:0.5rem 0.7rem; border-bottom:1px solid #bae6fd;">
+              <div style="font-weight:800; font-size:0.86rem; color:#0369a1;">🔑 ${escapeHtml(it.title)}</div>
+              ${metaBits ? `<div style="font-size:0.73rem; color:#475569; margin-top:0.15rem;">${metaBits}</div>` : ""}
+            </div>
+            <table style="width:100%; border-collapse:collapse; font-size:0.8rem;">
+              <thead>
+                <tr style="background:#f8fafc; text-align:left; font-size:0.72rem; color:#64748b;">
+                  <th style="padding:0.35rem 0.55rem; border-bottom:1px solid #e2e8f0; width:32%;">Módulo / Red</th>
+                  <th style="padding:0.35rem 0.55rem; border-bottom:1px solid #e2e8f0; width:34%;">Usuario / SSID</th>
+                  <th style="padding:0.35rem 0.55rem; border-bottom:1px solid #e2e8f0; width:34%;">Contraseña</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${allRows.map(r => `
+                  <tr style="border-bottom:1px solid #f1f5f9;">
+                    <td style="padding:0.35rem 0.55rem; font-weight:700; color:#1e293b;">${escapeHtml(r.label || "Acceso")}</td>
+                    <td style="padding:0.35rem 0.55rem; font-family:monospace;">${escapeHtml(r.username || "—")}</td>
+                    <td style="padding:0.35rem 0.55rem; font-family:monospace; font-weight:700;">${escapeHtml(r.password || "—")}</td>
+                  </tr>`).join("")}
+              </tbody>
+            </table>
+            ${notes ? `<div style="padding:0.45rem 0.65rem; background:#fffbeb; border-top:1px solid #fde68a; font-size:0.75rem; color:#334155;">${notes}</div>` : ""}
+          </div>`;
+      }).join("");
+
+      body.innerHTML = `
+        <div id="vault-printable-sheet" style="font-family:sans-serif; color:#0f172a; line-height:1.4;">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0284c7; padding-bottom:0.75rem; margin-bottom:1rem;">
+            <div>
+              <h2 style="margin:0; font-size:1.25rem; color:#0284c7; font-weight:800;">GASO INGENIERÍA</h2>
+              <div style="font-size:0.78rem; color:#64748b;">Seguridad Electrónica, CCTV, Redes & TI</div>
+            </div>
+            <div style="text-align:right; font-size:0.75rem; color:#64748b;">
+              <strong>Ficha de Entrega Técnica Completa</strong><br>
+              Fecha: ${new Date().toLocaleDateString("es-MX")}
+            </div>
+          </div>
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.75rem 0.85rem; margin-bottom:1rem; font-size:0.84rem;">
+            <strong>Cliente:</strong> ${escapeHtml(clientName)} · <span style="color:#64748b;">${entries.length} módulo(s) / servicio(s)</span>
+          </div>
+          ${blocksHtml}
+          <div style="border-top:1px dashed #cbd5e1; padding-top:0.75rem; font-size:0.72rem; color:#64748b; line-height:1.4;">
+            🛡️ <strong>Aviso de Confidencialidad:</strong> Guarde esta ficha en un lugar seguro. GASO Ingeniería entrega este sistema configurado y operativo. Se recomienda no compartir contraseñas con personal no autorizado.
+          </div>
+        </div>
+      `;
       openModal("modal-vault-handover");
     }
 
@@ -19258,8 +19551,31 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
     }
 
     function vaultShareWhatsApp() {
+      if (vaultActiveHandoverBundle) {
+        const { clientName, entries } = vaultActiveHandoverBundle;
+        let msg = `*GASO INGENIERÍA — Ficha de Entrega Técnica Completa* 🛠️\n\n👤 *Cliente:* ${clientName}\n━━━━━━━━━━━━━━━━━━━━\n`;
+        entries.forEach(({ it, pass, extra }) => {
+          msg += `\n📌 *${it.title}*\n`;
+          if (it.url) msg += `🌐 IP/URL: ${it.url}\n`;
+          if (it.port) msg += `⚙️ Puertos: ${it.port}\n`;
+          if (it.p2p) msg += `📲 Serial/P2P: ${it.p2p}\n`;
+          msg += `• Principal → Usuario: ${it.username || "admin"} | Clave: ${pass}\n`;
+          (extra || []).forEach(c => {
+            msg += `• ${c.label || "Acceso"} → ${c.username ? `Usuario: ${c.username} | ` : ""}Clave: ${c.password || "—"}\n`;
+          });
+        });
+        msg += `\n━━━━━━━━━━━━━━━━━━━━\n_Sistema entregado y verificado por GASO Ingeniería._`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+        return;
+      }
       if (!vaultActiveHandoverItem) return;
       const it = vaultActiveHandoverItem;
+      let extraTxt = "";
+      if (vaultActiveHandoverExtra && vaultActiveHandoverExtra.length) {
+        extraTxt = "\n*Accesos / Redes adicionales:*\n" + vaultActiveHandoverExtra.map(c =>
+          `• ${c.label || "Acceso"} → ${c.username ? `Usuario: ${c.username} | ` : ""}Clave: ${c.password || "—"}`
+        ).join("\n") + "\n";
+      }
       const msg = `*GASO INGENIERÍA — Ficha de Entrega Técnica* 🛠️\n\n` +
         `👤 *Cliente:* ${it.client_name || "Cliente"}\n` +
         `📹 *Equipo/Servicio:* ${it.title}\n` +
@@ -19269,6 +19585,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         (it.url ? `🌐 *IP/URL:* ${it.url}\n` : "") +
         (it.port ? `⚙️ *Puertos:* ${it.port}\n` : "") +
         (it.p2p ? `📲 *Serial/P2P:* ${it.p2p}\n` : "") +
+        extraTxt +
         `━━━━━━━━━━━━━━━━━━━━\n` +
         `_Sistema entregado y verificado por GASO Ingeniería._`;
 
