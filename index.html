@@ -5505,6 +5505,10 @@
 
       <!-- Quick Action Controls (Symmetric & Clean) -->
       <div class="toolbar-actions" style="gap:0.4rem;">
+        <div class="hide-for-tecnico" style="display:inline-flex; align-items:center; gap:0.15rem; background:rgba(15,23,42,0.38); border:1px solid rgba(147,197,253,0.6); border-radius:7px; padding:0.12rem 0.35rem;">
+          <input type="search" id="top-quick-folio-search" placeholder="🔎 Folio (ej. 060)..." aria-label="Buscar cotización por número o cliente" onkeydown="if(event.key==='Enter'){ event.preventDefault(); quickSearchQuoteFolio(); }" style="width:148px; background:transparent; border:none; outline:none; color:#f8fafc; font-size:0.78rem; font-weight:600; padding:0.16rem 0.2rem;" />
+          <button type="button" onclick="quickSearchQuoteFolio()" title="Buscar cotización por folio o cliente" style="background:none; border:none; color:#93c5fd; cursor:pointer; font-size:0.82rem; font-weight:800; padding:0 0.2rem;">↵</button>
+        </div>
         <button type="button" id="top-doc-tracer-btn" class="btn btn-outline btn-sm hide-for-tecnico" onclick="openDocTracerModal()" style="border-color:#93c5fd; color:#eff6ff; background:rgba(30,58,138,0.55); font-weight:700;" title="Buscador Global y Auditoría de Trazabilidad (Cotizaciones, Notas de Venta y Proyectos)">
           🗂️ Documentos
         </button>
@@ -28858,6 +28862,8 @@ function techAnalysisPdfTextToDictamen(text) {
       try {
         const paper = document.querySelector('.quote-paper');
         if (!paper) { showToast('No hay cotización en pantalla.'); return; }
+        // Blindaje: persistir siempre en historial y D1 antes de emitir PDF
+        try { if (typeof saveCurrentQuote === 'function') saveCurrentQuote({ silent: true, auto: false }); } catch (e) {}
         if (btn) { btn.disabled = true; btn.textContent = '⏳ Generando…'; }
 
         host = document.createElement('div');
@@ -28947,6 +28953,8 @@ function techAnalysisPdfTextToDictamen(text) {
       const _expect = /^(XAXX|XEXX)010101000$/.test(_rfcV) ? '' : (_rfcV.length === 12 ? 'moral' : (_rfcV.length === 13 ? 'fisica' : ''));
       if (_expect && _expect !== currentClientType &&
           !confirm('El RFC del cliente corresponde a Persona ' + (_expect === 'moral' ? 'Moral' : 'Física') + ', pero la cotización está como Persona ' + (currentClientType === 'moral' ? 'Moral' : 'Física') + '. Las retenciones no coincidirían.\n\n¿Descargar el PDF de todos modos?')) return;
+      // Blindaje: persistir siempre en historial y D1 antes de emitir PDF
+      try { if (typeof saveCurrentQuote === 'function') saveCurrentQuote({ silent: true, auto: false }); } catch (e) {}
       const btn = document.getElementById("btn-export-pdf");
       if (btn) {
         btn.disabled = true;
@@ -33843,6 +33851,26 @@ function techAnalysisPdfTextToDictamen(text) {
     }
 
     let _docTracerTab = 'quotes';
+    function quickSearchQuoteFolio() {
+      const el = document.getElementById('top-quick-folio-search');
+      const raw = (el ? el.value : '').trim();
+      if (!raw) { openDocTracerModal('', 'quotes'); return; }
+      const up = raw.toUpperCase();
+      const list = Array.isArray(quotesHistory) ? quotesHistory : [];
+      let exactIdx = list.findIndex(q => q && (String(q.number || '').trim().toUpperCase() === up || String(q.refCotFolio || '').trim().toUpperCase() === up));
+      if (exactIdx < 0 && /^\d{1,5}$/.test(raw)) {
+        const padded = raw.padStart(3, '0');
+        const suffixMatches = list.map((q, i) => ({ q, i })).filter(({ q }) => q && (String(q.number || '').toUpperCase().endsWith('-' + padded) || String(q.refCotFolio || '').toUpperCase().endsWith('-' + padded)));
+        if (suffixMatches.length === 1) exactIdx = suffixMatches[0].i;
+      }
+      if (exactIdx >= 0 && typeof loadQuoteFromHistory === 'function') {
+        if (el) el.value = '';
+        loadQuoteFromHistory(exactIdx);
+        showToast('📄 Abierta ' + (list[exactIdx].number || raw));
+        return;
+      }
+      openDocTracerModal(raw, 'quotes');
+    }
     function openDocTracerModal(initialQuery, tabMode) {
       _docTracerTab = tabMode || 'quotes';
       const inp = document.getElementById('doc-tracer-search');
