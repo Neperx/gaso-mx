@@ -9634,8 +9634,9 @@ CLABE: 722969010514249300</textarea>
         } else {
           try {
             const res = await fetch('/auth', { credentials: 'same-origin', cache: 'no-store' });
-            const d = await res.json().catch(() => ({}));
-            if (!d || !d.authenticated) { showToast('Tu sesión caducó. Inicia sesión de nuevo.'); logoutSession(); }
+            if (!res.ok) return;
+            const d = await res.json().catch(() => null);
+            if (d && d.ok === true && d.authenticated === false) { showToast('Tu sesión de 8 horas caducó. Inicia sesión de nuevo.'); logoutSession(); }
           } catch (e) {}
         }
       }, 4 * 60 * 1000);
@@ -16748,7 +16749,9 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       let cachedProfile = null;
       try { cachedProfile = JSON.parse(safeStorage.getItem(cachedProfileKey) || "null"); } catch(e) {}
 
+      const wantRemember = !!(document.getElementById("login-remember") && document.getElementById("login-remember").checked);
       let serverUser = null;
+      let serverRemember = wantRemember;
       if (navigator.onLine) {
         try {
           const controller = new AbortController();
@@ -16758,11 +16761,12 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
             headers: { "Content-Type": "application/json" },
             credentials: "same-origin",
             signal: controller.signal,
-            body: JSON.stringify({ action: "login", username: creds.username, password: creds.password, remember: false })
+            body: JSON.stringify({ action: "login", username: creds.username, password: creds.password, remember: wantRemember })
           });
           clearTimeout(timeoutId);
           const d = await res.json().catch(() => ({}));
           if (res.ok && d && d.ok && d.user) {
+            serverRemember = !!d.remember;
             serverUser = {
               id: "srv_" + d.user.username,
               fullName: d.user.fullName,
@@ -16789,7 +16793,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         lastLogin: nowStr + (!navigator.onLine ? " (Offline)" : "")
       };
 
-      _sessRemember = false;
+      _sessRemember = serverRemember;
       const methodLabel = loginMethod === "pin" ? "🔢 PIN Rápido" : "👆 Huella Digital";
       logSecurityEvent(currentAuthUser.username, currentAuthUser.role, `${methodLabel}` + (!navigator.onLine ? " (Offline)" : ""));
       unlockAppForUser(currentAuthUser, true);
@@ -19628,6 +19632,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
     let _appIsLocked = false;
     let _appInactivityTimer = null;
     let _appLastHiddenTimestamp = 0;
+    let _loginGraceUntil = 0;
     let _inactivityListenersInitialized = false;
     let _bgListenersInitialized = false;
 
@@ -19639,6 +19644,9 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       if (!document.body.classList.contains("app-authenticated") || _appIsLocked) return;
 
       safeStorage.setItem("gaso_last_active_ts", String(Date.now()));
+
+      // Si el usuario marcó "Mantener sesión iniciada (hasta 8 h)", respetar la sesión de 8 h sin bloqueo a los 5 min
+      if (_sessRemember) return;
 
       const minsSetting = safeStorage.getItem("gaso_autolock_inactivity_mins");
       const mins = minsSetting !== null ? parseInt(minsSetting, 10) : 5;
@@ -19699,9 +19707,16 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
 
     function checkBackgroundElapsedLock() {
       if (!document.body.classList.contains("app-authenticated") || _appIsLocked) return;
+      const now = Date.now();
+      // Ventana de gracia tras iniciar sesión o si "Mantener sesión (8 h)" está activo: no expulsar al cambiar de pestaña
+      if (_sessRemember || now < _loginGraceUntil) {
+        _appLastHiddenTimestamp = 0;
+        safeStorage.removeItem("gaso_last_hidden_ts");
+        safeStorage.setItem("gaso_last_active_ts", String(now));
+        return;
+      }
 
       const lastActive = parseInt(safeStorage.getItem("gaso_last_active_ts") || "0", 10);
-      const now = Date.now();
       const minsSetting = safeStorage.getItem("gaso_autolock_inactivity_mins");
       const mins = minsSetting !== null ? parseInt(minsSetting, 10) : 5;
       const maxMs = (mins > 0 ? mins : 5) * 60 * 1000;
@@ -19930,9 +19945,11 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       renderUsersAndLogs();
       if (typeof updateAppBiometricUI === "function") updateAppBiometricUI();
 
-      fetch("/auth", { credentials: "same-origin" })
+      fetch("/auth", { credentials: "same-origin", cache: "no-store" })
         .then(r => r.json())
         .then(d => {
+          // Evitar doble login: si el usuario ya inició sesión manualmente mientras llegaba /auth, no sobreescribir
+          if (document.body.classList.contains("app-authenticated") && currentAuthUser) return;
           const isMobileOrApp = isMobileDeviceOrApp();
           if (d && d.authenticated && d.user) {
             currentAuthUser = { id: "srv_" + d.user.username, fullName: d.user.fullName, username: d.user.username,
@@ -19949,7 +19966,8 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
 
             const launchPolicy = safeStorage.getItem("gaso_autolock_on_launch") || "always";
             const policyApplies = launchPolicy === "always" || (launchPolicy === "mobile_only" && isMobileOrApp);
-            const shouldLockOnLaunch = policyApplies && (!tabSessionAlive || isInactiveExpired);
+            // Si el usuario tiene sesión activa de 8 horas (remember), entrar directo sin pedir doble login
+            const shouldLockOnLaunch = !_sessRemember && policyApplies && (!tabSessionAlive || isInactiveExpired);
 
             if (shouldLockOnLaunch) {
               if (isAppMode || isMobileOrApp) {
@@ -19967,6 +19985,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
             }
           }
         }).catch(() => {
+          if (document.body.classList.contains("app-authenticated") && currentAuthUser) return;
           // Fuera de línea / Error de red:
           if (isMobileDeviceOrApp()) {
             appLockNow("launch");
@@ -20071,9 +20090,14 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
     }
 
     function unlockAppForUser(user, showWelcomeToast = true) {
+      const now = Date.now();
       _appIsLocked = false;
+      _lastActivity = now;
+      _appLastHiddenTimestamp = 0;
+      _loginGraceUntil = now + 15000;
       try { sessionStorage.setItem("gaso_apk_session_alive", "true"); } catch(e) {}
-      safeStorage.setItem("gaso_last_active_ts", String(Date.now()));
+      safeStorage.removeItem("gaso_last_hidden_ts");
+      safeStorage.setItem("gaso_last_active_ts", String(now));
       document.body.classList.add("app-authenticated");
       _postLoginBootstrap();
       const overlay = document.getElementById("auth-login-overlay");
