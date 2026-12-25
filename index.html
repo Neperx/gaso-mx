@@ -8284,9 +8284,20 @@ CLABE: 722969010514249300</textarea>
                   <option value="tb">💾 Quiero X días de respaldo → ¿Cuántos TB necesito?</option>
                 </select>
               </div>
+              <div style="grid-column:1 / -1;">
+                <label style="font-size:0.76rem; font-weight:700; color:#023e8a; display:block; margin-bottom:0.2rem;">Marca / Códec Nativo del Grabador</label>
+                <select id="tc-cctv-brand" class="form-select" onchange="calcCctvStorage()" style="width:100%; font-weight:700; border-color:#0284c7;">
+                  <option value="hikvision_plus" selected>Hikvision Nativo — H.265+ (Ahorro ~35%)</option>
+                  <option value="dahua_xvr_ai">Dahua Nativo XVR / HDCVI — AI Coding CBR (Ahorro ~45%)</option>
+                  <option value="dahua_ipc_smart">Dahua Nativo IP (NVR) — Smart H.265+ / AI Coding (~28%)</option>
+                  <option value="uniview_u265">Uniview Nativo (UNV) — Ultra 265 / U-Code (~38%)</option>
+                  <option value="generic_h265">Estándar / ONVIF Profile T — H.265 puro</option>
+                  <option value="generic_h264">Equipos antiguos / ONVIF Profile S — H.264 puro</option>
+                </select>
+              </div>
               <div>
-                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">N.º de Cámaras</label>
-                <input type="number" id="tc-cctv-cams" class="form-input" min="1" max="128" value="4" oninput="calcCctvStorage()" style="width:100%; font-weight:800;">
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Cámaras Nativas</label>
+                <input type="number" id="tc-cctv-cams" class="form-input" min="0" max="128" value="4" oninput="calcCctvStorage()" style="width:100%; font-weight:800;">
               </div>
               <div>
                 <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Resolución</label>
@@ -8300,12 +8311,11 @@ CLABE: 722969010514249300</textarea>
                 </select>
               </div>
               <div>
-                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Compresión de Video</label>
-                <select id="tc-cctv-codec" class="form-select" onchange="calcCctvStorage()" style="width:100%;">
-                  <option value="h265plus" selected>H.265+ / Smart265 (Ahorro máximo)</option>
-                  <option value="h265">H.265 (Estándar actual)</option>
-                  <option value="h264plus">H.264+</option>
-                  <option value="h264">H.264 (Equipos antiguos)</option>
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Complejidad de Escena</label>
+                <select id="tc-cctv-scene" class="form-select" onchange="calcCctvStorage()" style="width:100%;">
+                  <option value="0.70">Baja / Estática (bodega, pasillo)</option>
+                  <option value="1.00" selected>Media / Normal (oficina, comercio)</option>
+                  <option value="1.45">Alta / Exterior (calle, tráfico, IR)</option>
                 </select>
               </div>
               <div>
@@ -8326,7 +8336,14 @@ CLABE: 722969010514249300</textarea>
                   <option value="6">6 hrs (Movimiento residencial bajo)</option>
                 </select>
               </div>
-              <div id="tc-cctv-disk-wrap">
+              <div>
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Audio en Cámaras</label>
+                <select id="tc-cctv-audio" class="form-select" onchange="calcCctvStorage()" style="width:100%;">
+                  <option value="0" selected>Sin audio (0 Kbps)</option>
+                  <option value="96">Con micrófono (+96 Kbps/cám)</option>
+                </select>
+              </div>
+              <div id="tc-cctv-disk-wrap" style="grid-column:1 / -1;">
                 <label style="font-size:0.76rem; font-weight:700; color:#023e8a; display:block; margin-bottom:0.2rem;">Capacidad del Disco (TB)</label>
                 <select id="tc-cctv-tb" class="form-select" onchange="calcCctvStorage()" style="width:100%; font-weight:800; border-color:#0284c7;">
                   <option value="0.5">500 GB (0.5 TB)</option>
@@ -8340,13 +8357,39 @@ CLABE: 722969010514249300</textarea>
                   <option value="16">16 TB</option>
                 </select>
               </div>
-              <div id="tc-cctv-days-wrap" style="display:none;">
+              <div id="tc-cctv-days-wrap" style="display:none; grid-column:1 / -1;">
                 <label style="font-size:0.76rem; font-weight:700; color:#023e8a; display:block; margin-bottom:0.2rem;">Días de Respaldo Deseados</label>
                 <input type="number" id="tc-cctv-target-days" class="form-input" min="1" max="365" value="30" oninput="calcCctvStorage()" style="width:100%; font-weight:800; border-color:#0284c7;">
               </div>
             </div>
-            <div style="margin-top:0.75rem; font-size:0.74rem; color:#64748b; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.55rem 0.7rem;">
-              💡 El cálculo descuenta ~7% de capacidad real por formato de disco (1 TB nominal ≈ 931 GB útiles) y usa bitrates reales de campo (Hikvision / Dahua / HiLook).
+
+            <!-- BLOQUE OPCIONAL: CÁMARAS DE OTRA MARCA POR ONVIF -->
+            <div style="margin-top:0.75rem; background:#fffbeb; border:1px solid #fcd34d; border-radius:9px; padding:0.65rem 0.75rem;">
+              <div style="font-size:0.76rem; font-weight:800; color:#92400e; margin-bottom:0.45rem;">🔀 Cámaras de otra marca por ONVIF (opcional — modo mixto)</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.5rem;">
+                <div>
+                  <label style="font-size:0.71rem; font-weight:700; color:#78350f; display:block;">Cant. ONVIF</label>
+                  <input type="number" id="tc-cctv-onvif-cams" class="form-input" min="0" max="128" value="0" oninput="calcCctvStorage()" style="width:100%; font-weight:800;">
+                </div>
+                <div>
+                  <label style="font-size:0.71rem; font-weight:700; color:#78350f; display:block;">Códec ONVIF</label>
+                  <select id="tc-cctv-onvif-codec" class="form-select" onchange="calcCctvStorage()" style="width:100%; font-size:0.76rem;">
+                    <option value="h265" selected>H.265 (Profile T)</option>
+                    <option value="h264">H.264 (Profile S)</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size:0.71rem; font-weight:700; color:#78350f; display:block;">Horas ONVIF</label>
+                  <select id="tc-cctv-onvif-hours" class="form-select" onchange="calcCctvStorage()" style="width:100%; font-size:0.76rem;">
+                    <option value="24" selected>24h (Sin IA)</option>
+                    <option value="same">Igual nativas</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:0.65rem; font-size:0.73rem; color:#64748b; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.5rem 0.7rem;">
+              💡 Descuenta <strong>~7%</strong> por formato binario (1 TB = 931 GB) + <strong>8%</strong> de indexado/miniaturas/sub-stream (≈ <strong>856 GB útiles reales/TB</strong>).
             </div>
           </div>
           <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:1rem 1.15rem; display:flex; flex-direction:column; gap:0.75rem;">
@@ -36190,76 +36233,116 @@ function techAnalysisPdfTextToDictamen(text) {
 
     function calcCctvStorage() {
       const mode = document.getElementById('tc-cctv-mode')?.value || 'days';
-      const cams = Math.max(1, parseInt(document.getElementById('tc-cctv-cams')?.value, 10) || 4);
+      const brand = document.getElementById('tc-cctv-brand')?.value || 'hikvision_plus';
+      const nativeCams = Math.max(0, parseInt(document.getElementById('tc-cctv-cams')?.value, 10) || 0);
       const res = document.getElementById('tc-cctv-res')?.value || '1080p';
-      const codec = document.getElementById('tc-cctv-codec')?.value || 'h265plus';
+      const sceneFactor = parseFloat(document.getElementById('tc-cctv-scene')?.value) || 1.0;
       const fps = parseFloat(document.getElementById('tc-cctv-fps')?.value) || 15;
       const hours = parseFloat(document.getElementById('tc-cctv-hours')?.value) || 24;
+      const audioKbps = parseFloat(document.getElementById('tc-cctv-audio')?.value) || 0;
       const diskTb = parseFloat(document.getElementById('tc-cctv-tb')?.value) || 1;
       const targetDays = Math.max(1, parseInt(document.getElementById('tc-cctv-target-days')?.value, 10) || 30);
+
+      const onvifCams = Math.max(0, parseInt(document.getElementById('tc-cctv-onvif-cams')?.value, 10) || 0);
+      const onvifCodec = document.getElementById('tc-cctv-onvif-codec')?.value || 'h265';
+      const onvifHoursMode = document.getElementById('tc-cctv-onvif-hours')?.value || '24';
+      const onvifHours = onvifHoursMode === 'same' ? hours : 24;
 
       const diskWrap = document.getElementById('tc-cctv-disk-wrap');
       const daysWrap = document.getElementById('tc-cctv-days-wrap');
       if (diskWrap) diskWrap.style.display = mode === 'days' ? '' : 'none';
       if (daysWrap) daysWrap.style.display = mode === 'tb' ? '' : 'none';
 
-      // Bitrates base reales en Kbps por cámara a 15 FPS en H.265
+      // Bitrates base reales en Kbps por cámara a 15 FPS en H.265 estándar (escena media)
       const baseKbps15H265 = { '720p': 650, '1080p': 1150, '3mp': 1600, '4mp': 2100, '5mp': 2600, '8mp': 4200 };
-      const codecFactor = { 'h265plus': 0.65, 'h265': 1.0, 'h264plus': 1.25, 'h264': 1.85 };
+      const brandProfiles = {
+        hikvision_plus: { label: 'Hikvision H.265+', factor: 0.65 },
+        dahua_xvr_ai: { label: 'Dahua XVR AI Coding', factor: 0.55 },
+        dahua_ipc_smart: { label: 'Dahua IP Smart H.265+', factor: 0.72 },
+        uniview_u265: { label: 'Uniview Ultra 265', factor: 0.62 },
+        generic_h265: { label: 'H.265 estándar / ONVIF T', factor: 1.0 },
+        generic_h264: { label: 'H.264 / ONVIF S', factor: 1.85 }
+      };
       const resLabels = { '720p': '720p (1MP)', '1080p': '1080p (2MP)', '3mp': '3MP', '4mp': '4MP (2K)', '5mp': '5MP', '8mp': '8MP (4K)' };
-      const codecLabels = { 'h265plus': 'H.265+', 'h265': 'H.265', 'h264plus': 'H.264+', 'h264': 'H.264' };
+      const sceneLabels = { '0.7': 'Baja/Estática', '1': 'Media', '1.45': 'Alta/Exterior' };
 
+      const bp = brandProfiles[brand] || brandProfiles.hikvision_plus;
       const fpsFactor = fps / 15;
-      const kbpsPerCam = (baseKbps15H265[res] || 1150) * (codecFactor[codec] || 1.0) * fpsFactor;
-      const totalMbps = (kbpsPerCam * cams) / 1000;
-      // 1 Kbps * 3600s / 8 / 1024 / 1024 = GB/hora
-      const gbPerHourTotal = (kbpsPerCam * cams * 3600) / (8 * 1024 * 1024);
-      const gbPerDay = gbPerHourTotal * hours;
+      const baseResKbps = baseKbps15H265[res] || 1150;
 
-      // 1 TB nominal ≈ 931 GB útiles (descontando formato y overhead de DVR/NVR)
-      const usableGbOfDisk = diskTb * 931;
+      // Cámaras nativas
+      const nativeKbpsEach = baseResKbps * bp.factor * fpsFactor * sceneFactor + audioKbps;
+      const nativeGbDay = nativeCams > 0 ? ((nativeKbpsEach * nativeCams * 3600) / (8 * 1024 * 1024)) * hours : 0;
+
+      // Cámaras ONVIF (pierden códec inteligente propietario)
+      const onvifFactor = onvifCodec === 'h264' ? 1.85 : 1.0;
+      const onvifKbpsEach = baseResKbps * onvifFactor * fpsFactor * sceneFactor + audioKbps;
+      const onvifGbDay = onvifCams > 0 ? ((onvifKbpsEach * onvifCams * 3600) / (8 * 1024 * 1024)) * onvifHours : 0;
+
+      const totalCams = nativeCams + onvifCams;
+      const totalMbps = ((nativeKbpsEach * nativeCams) + (onvifKbpsEach * onvifCams)) / 1000;
+      const gbPerDay = nativeGbDay + onvifGbDay;
+
+      // Overhead real: ~7% binario (931 GB/TB) + 8% indexado/miniaturas/sub-stream ≈ 856 GB útiles/TB
+      const usableGbPerTb = 856;
+      const usableGbOfDisk = diskTb * usableGbPerTb;
       const estDays = gbPerDay > 0 ? (usableGbOfDisk / gbPerDay) : 0;
 
       const reqGb = gbPerDay * targetDays;
-      const reqTbRaw = reqGb / 931;
+      const reqTbRaw = reqGb / usableGbPerTb;
       const commercialSizes = [1, 2, 4, 6, 8, 10, 12, 16];
       const recTb = mode === 'days'
         ? (diskTb < 1 ? 1 : diskTb)
         : (commercialSizes.find(s => s >= reqTbRaw) || Math.ceil(reqTbRaw));
 
+      // Comparativa si todas las cámaras fueran nativas (para mostrar el costo oculto del ONVIF)
+      let onvifImpactHtml = '';
+      if (onvifCams > 0 && totalCams > 0) {
+        const allNativeGbDay = ((nativeKbpsEach * totalCams * 3600) / (8 * 1024 * 1024)) * hours;
+        const extraPct = allNativeGbDay > 0 ? Math.round(((gbPerDay - allNativeGbDay) / allNativeGbDay) * 100) : 0;
+        if (extraPct > 0) {
+          const daysAllNative = allNativeGbDay > 0 ? Math.floor(usableGbOfDisk / allNativeGbDay) : 0;
+          onvifImpactHtml = `<div style="margin-top:0.55rem; background:#fffbeb; border:1px solid #fcd34d; color:#92400e; border-radius:7px; padding:0.45rem 0.65rem; font-size:0.74rem; font-weight:700;">
+            🔀 Impacto ONVIF (${onvifCams} cám. ${onvifCodec.toUpperCase()} · ${onvifHours}h/d): consume <strong>+${extraPct}% más disco</strong> que un sistema 100% ${bp.label}${mode === 'days' ? ` (100% nativo daría ~${daysAllNative} días)` : ''}.
+          </div>`;
+        }
+      }
+
       const hero = document.getElementById('tc-cctv-result-hero');
       const cmpEl = document.getElementById('tc-cctv-compare-table');
       if (hero) {
-        if (mode === 'days') {
+        if (totalCams === 0) {
+          hero.innerHTML = `<div style="font-size:0.85rem; font-weight:800; color:#b91c1c;">Ingresa al menos 1 cámara (nativa u ONVIF) para calcular.</div>`;
+        } else if (mode === 'days') {
           const daysRounded = Math.floor(estDays);
           const extraHrs = Math.round((estDays - daysRounded) * 24);
           hero.innerHTML = `
-            <div style="font-size:0.74rem; font-weight:800; color:#0369a1; text-transform:uppercase;">Duración estimada con disco de ${diskTb < 1 ? '500 GB' : diskTb + ' TB'}</div>
+            <div style="font-size:0.74rem; font-weight:800; color:#0369a1; text-transform:uppercase;">Duración estimada (${bp.label}${onvifCams > 0 ? ' + ' + onvifCams + ' ONVIF' : ''}) · Disco ${diskTb < 1 ? '500 GB' : diskTb + ' TB'}</div>
             <div style="font-size:2rem; font-weight:900; color:#065f46; line-height:1.1; margin:0.25rem 0;">≈ ${estDays >= 1 ? (daysRounded + ' días' + (extraHrs > 0 && daysRounded < 45 ? ' ' + extraHrs + 'h' : '')) : (Math.round(estDays * 24) + ' horas')}</div>
             <div style="display:flex; flex-wrap:wrap; gap:0.75rem; font-size:0.78rem; color:#334155; margin-top:0.35rem;">
               <span>📦 Consumo: <strong>${gbPerDay.toFixed(1)} GB/día</strong></span>
               <span>📡 Ancho de banda: <strong>${totalMbps.toFixed(1)} Mbps</strong></span>
               <span>💾 Útil real: <strong>${Math.round(usableGbOfDisk)} GB</strong></span>
-            </div>`;
+            </div>${onvifImpactHtml}`;
         } else {
           hero.innerHTML = `
-            <div style="font-size:0.74rem; font-weight:800; color:#0369a1; text-transform:uppercase;">Disco duro recomendado para ${targetDays} días</div>
+            <div style="font-size:0.74rem; font-weight:800; color:#0369a1; text-transform:uppercase;">Disco duro recomendado para ${targetDays} días (${bp.label}${onvifCams > 0 ? ' + ' + onvifCams + ' ONVIF' : ''})</div>
             <div style="font-size:2rem; font-weight:900; color:#023e8a; line-height:1.1; margin:0.25rem 0;">${recTb} TB <span style="font-size:0.95rem; font-weight:700; color:#475569;">(WD Purple / SkyHawk)</span></div>
             <div style="display:flex; flex-wrap:wrap; gap:0.75rem; font-size:0.78rem; color:#334155; margin-top:0.35rem;">
               <span>📐 Requerido exacto: <strong>${reqTbRaw.toFixed(2)} TB</strong></span>
               <span>📦 Consumo: <strong>${gbPerDay.toFixed(1)} GB/día</strong></span>
               <span>📡 Ancho de banda: <strong>${totalMbps.toFixed(1)} Mbps</strong></span>
-            </div>`;
+            </div>${onvifImpactHtml}`;
         }
       }
 
       if (cmpEl) {
         const sizes = [1, 2, 4, 6, 8];
         cmpEl.innerHTML = `
-          <div style="font-size:0.74rem; font-weight:800; color:#334155; margin-bottom:0.35rem;">📊 Comparativa rápida para responder al cliente:</div>
+          <div style="font-size:0.74rem; font-weight:800; color:#334155; margin-bottom:0.35rem;">📊 Comparativa rápida (incluye overhead real ~856 GB/TB):</div>
           <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:0.35rem; text-align:center;">
             ${sizes.map(tb => {
-              const d = gbPerDay > 0 ? Math.floor((tb * 931) / gbPerDay) : 0;
+              const d = gbPerDay > 0 ? Math.floor((tb * usableGbPerTb) / gbPerDay) : 0;
               const isSel = (mode === 'days' && tb === diskTb) || (mode === 'tb' && tb === recTb);
               return `<div style="border:1.5px solid ${isSel ? '#0284c7' : '#e2e8f0'}; background:${isSel ? '#eff6ff' : '#f8fafc'}; border-radius:8px; padding:0.4rem 0.25rem;">
                 <div style="font-size:0.72rem; font-weight:800; color:#0f172a;">${tb} TB</div>
@@ -36269,17 +36352,22 @@ function techAnalysisPdfTextToDictamen(text) {
           </div>`;
       }
 
+      const sceneLbl = sceneLabels[String(sceneFactor)] || 'Media';
+      const mixTxt = onvifCams > 0 ? ` + ${onvifCams} cámara(s) ONVIF (${onvifCodec.toUpperCase()}, ${onvifHours}h/día)` : '';
       _gasoToolsState.cctv = {
         recTb,
         summaryText: `📹 *Cálculo de Almacenamiento CCTV — GASO Ingeniería*\n` +
-          `• Sistema: ${cams} cámara(s) ${resLabels[res] || res} · ${codecLabels[codec] || codec} · ${fps} FPS · ${hours}h/día\n` +
-          `• Consumo diario: ${gbPerDay.toFixed(1)} GB/día (Ancho de banda: ${totalMbps.toFixed(1)} Mbps)\n` +
+          `• Plataforma: *${bp.label}* · ${nativeCams} cámara(s) nativas (${hours}h/día)${mixTxt}\n` +
+          `• Video: ${resLabels[res] || res} · ${fps} FPS · Escena ${sceneLbl}${audioKbps > 0 ? ' · Con Audio' : ''}\n` +
+          `• Consumo diario: *${gbPerDay.toFixed(1)} GB/día* (Ancho de banda: ${totalMbps.toFixed(1)} Mbps · base útil 856 GB/TB)\n` +
           (mode === 'days'
             ? `• Con disco de *${diskTb < 1 ? '500 GB' : diskTb + ' TB'}*: duración aproximada de *${Math.floor(estDays)} días*.\n`
             : `• Para *${targetDays} días* de respaldo: se recomienda disco duro especializado de *${recTb} TB* (WD Purple / Seagate SkyHawk).\n`) +
-          `• Comparativa rápida: 1TB ≈ ${Math.floor(931 / gbPerDay)}d | 2TB ≈ ${Math.floor(1862 / gbPerDay)}d | 4TB ≈ ${Math.floor(3724 / gbPerDay)}d`,
+          `• Comparativa rápida: 1TB ≈ ${gbPerDay > 0 ? Math.floor(usableGbPerTb / gbPerDay) : 0}d | 2TB ≈ ${gbPerDay > 0 ? Math.floor((2 * usableGbPerTb) / gbPerDay) : 0}d | 4TB ≈ ${gbPerDay > 0 ? Math.floor((4 * usableGbPerTb) / gbPerDay) : 0}d`,
         quoteConcept: `DISCO DURO ESPECIALIZADO VIDEOVIGILANCIA ${recTb} TB SATA 3.5" (WD PURPLE / SEAGATE SKYHAWK)`,
-        quoteDesc: `Almacenamiento 24/7 para ${cams} cámaras ${resLabels[res] || res} (${codecLabels[codec] || codec}, ${hours}h/día · respaldo aprox. ${Math.floor((recTb * 931) / gbPerDay)} días).`
+        quoteDesc: `Calculado para ${bp.label}: ${nativeCams} cám. nativas${mixTxt}, ${resLabels[res] || res}, escena ${sceneLbl} (respaldo aprox. ${gbPerDay > 0 ? Math.floor((recTb * usableGbPerTb) / gbPerDay) : 0} días).`,
+        quoteQty: 1,
+        quoteUnit: 'H87 - Pieza'
       };
     }
 
