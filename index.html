@@ -6362,6 +6362,7 @@ CLABE: 722969010514249300</textarea>
                   <button type="button" class="hide-for-tecnico" id="btn-prj-export-pdf" onclick="closeAllGasoDropdowns(); exportProjectPDF()" style="color:#023e8a;">📥 Estado de Cuenta (PDF)</button>
                   <button type="button" id="btn-prj-workorder-pdf" onclick="closeAllGasoDropdowns(); exportProjectWorkOrderPDF()" style="color:#15803d;">🛠️ Orden de Trabajo (PDF sin precios)</button>
                   <button type="button" id="btn-prj-memory-pdf" onclick="closeAllGasoDropdowns(); exportEngineeringMemoryPDF(activeProjectId)" style="color:#1e3a8a; font-weight:800;">📄 Memoria Técnica As-Built (PDF)</button>
+                  <button type="button" id="btn-prj-memory-ai-word" onclick="closeAllGasoDropdowns(); openTechAnalysisFromActiveProject()" style="color:#0f766e; font-weight:800;">✨ Memoria Técnica IA (Editor Word)</button>
                   <button type="button" id="btn-prj-labels-pdf" onclick="closeAllGasoDropdowns(); exportCroquisCableLabelsPDF(activeProjectId)" style="color:#b45309; font-weight:800;">🏷️ Etiquetas de Cableado + QR (PDF)</button>
                   <div class="gaso-dd-sep hide-for-tecnico"></div>
                   <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); convertProjectToCotizador('quote')" style="color:#1d4ed8;">📄 Abrir en Cotizador (COT)</button>
@@ -6389,6 +6390,9 @@ CLABE: 722969010514249300</textarea>
 
           <!-- FASE 4: Paquete de Ingeniería As-Built (Croquis + Unifilar + Memoria Técnica PDF) -->
           <div id="prj-det-eng-pack-card" class="prj-card" style="display:none; background:#f0f9ff; border:1.5px solid #0284c7; padding:0.75rem 1rem;"></div>
+
+          <!-- Cotizaciones adicionales vinculadas al proyecto (folio natural) -->
+          <div id="prj-det-linked-quotes-card" class="prj-card hide-for-tecnico" style="display:none; background:#f8fafc; border:1.5px solid #cbd5e1; padding:0.75rem 1rem;"></div>
 
           <!-- Banner de Avisos de Pago / Transferencias reportadas por el Cliente -->
           <div id="prj-det-reported-payments-banner" class="prj-card hide-for-tecnico" style="display:none; background:#fffbeb; border:1.5px solid #f59e0b; padding:0.75rem 1rem;"></div>
@@ -8193,6 +8197,7 @@ CLABE: 722969010514249300</textarea>
             <div class="ta-workspace-actions">
               <button type="button" class="btn btn-outline btn-sm" id="btn-tech-analysis-fs" onclick="techAnalysisToggleFullscreen()" title="Pantalla completa">⛶ Pantalla completa</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="techAnalysisNewDocument()" title="Empezar documento en blanco">➕ Nuevo</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-ta-ai-toggle" onclick="toggleTechAnalysisAiDrawer()" title="Generar Memoria Técnica o Análisis de Levantamiento con IA desde la cotización, proyecto y fotos" style="background:linear-gradient(135deg,#0f766e,#0284c7); border:none; color:#ffffff; font-weight:800;">✨ Redactar con IA</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="openTechAnalysisTemplatesModal()" title="Insertar o crear desde plantilla profesional (Propuesta Ejecutiva, Dictamen, Alcance, Póliza)" style="color:#023e8a; border-color:#93c5fd; background:#eff6ff; font-weight:700;">📑 Plantillas</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="insertTechAnalysisCoverPage()" title="Agregar o actualizar portada institucional en la Hoja 1 sin borrar el contenido actual" style="color:#023e8a; border-color:#7dd3fc; background:#f0f9ff; font-weight:700;">🖼️ Portada</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="techAnalysisDiscardChanges()" title="Borrar el contenido del análisis (sin salir)" style="color:#b91c1c; border-color:#fca5a5;">🗑 Descartar</button>
@@ -8201,6 +8206,58 @@ CLABE: 722969010514249300</textarea>
               <button type="button" class="btn btn-outline" id="btn-tech-analysis-pdf-img" onclick="exportTechAnalysisPDFImage()" title="PDF visual exacto en Canvas (conserva dibujos, diagramas de flujo, barras Gantt y cajas)">🖼️ PDF Canvas</button>
               <button type="button" class="btn btn-outline" id="btn-tech-analysis-pdf" onclick="exportTechAnalysisPDF()" title="PDF vectorial con texto seleccionable">📥 PDF Texto</button>
               <button type="button" class="btn btn-primary" onclick="saveTechAnalysisFromModal()" style="background:#0284c7; border-color:#0369a1; font-weight:700;">💾 Guardar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL COLAPSABLE: GENERADOR DE DOCUMENTACIÓN TÉCNICA CON IA (MEMORIA + LEVANTAMIENTO VISIÓN IA) -->
+        <div id="ta-ai-drawer" style="display:none; background:linear-gradient(135deg,#f0fdfa,#eff6ff); border-bottom:2px solid #0284c7; padding:0.75rem 1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.55rem;">
+            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+              <strong style="font-size:0.86rem; color:#0f766e;">✨ Copiloto de Documentación Técnica IA</strong>
+              <span id="ta-ai-context-badge" style="font-size:0.72rem; font-weight:700; background:#ffffff; color:#0369a1; border:1px solid #bae6fd; padding:0.15rem 0.55rem; border-radius:999px;">Detectando fuente…</span>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleTechAnalysisAiDrawer(false)" style="font-size:0.72rem; padding:0.15rem 0.5rem;">✕ Ocultar</button>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.55rem; align-items:start;">
+            <div>
+              <label style="font-size:0.72rem; font-weight:800; color:#334155; display:block; margin-bottom:0.2rem;">Tipo de redacción IA</label>
+              <select id="ta-ai-mode" class="form-select" style="width:100%; font-size:0.8rem; font-weight:700;" onchange="onTechAnalysisAiModeChange()">
+                <option value="memory">📋 Memoria Técnica Completa (Cotización / Proyecto / As-Built)</option>
+                <option value="survey">🔍 Análisis / Dictamen de Levantamiento (Notas + Fotos IA)</option>
+                <option value="section">✍️ Ampliar / Insertar Apartado Técnico (sin borrar lo actual)</option>
+              </select>
+              <div style="display:flex; flex-direction:column; gap:0.25rem; margin-top:0.45rem; font-size:0.73rem; color:#334155;">
+                <label style="display:flex; align-items:center; gap:0.35rem; cursor:pointer;"><input type="checkbox" id="ta-ai-inc-linked" checked onchange="refreshTechAnalysisAiContextBadge()"> Incluir cotizaciones vinculadas del proyecto</label>
+                <label style="display:flex; align-items:center; gap:0.35rem; cursor:pointer;"><input type="checkbox" id="ta-ai-inc-eng" checked onchange="refreshTechAnalysisAiContextBadge()"> Incluir Croquis / Unifilar / As-Built (IP/Serie/Modelo)</label>
+                <label style="display:flex; align-items:center; gap:0.35rem; cursor:pointer;"><input type="checkbox" id="ta-ai-no-prices" checked onchange="refreshTechAnalysisAiContextBadge()"> Omitir precios (solo especificación técnica)</label>
+              </div>
+            </div>
+            <div>
+              <label style="font-size:0.72rem; font-weight:800; color:#334155; display:block; margin-bottom:0.2rem;">Notas del ingeniero / hallazgos en sitio (opcional)</label>
+              <textarea id="ta-ai-notes" class="form-input" rows="3" placeholder="Ej. Nave industrial 20x12m, rack en oficina planta alta, se requiere tubería EMT galvanizada, respaldo UPS 30 min, o describe el apartado que quieres agregar..." style="width:100%; font-size:0.78rem; resize:vertical;"></textarea>
+              <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap; margin-top:0.4rem;">
+                <label class="btn btn-outline btn-sm" style="cursor:pointer; font-size:0.73rem; font-weight:700; background:#ffffff; border-color:#0f766e; color:#0f766e;">
+                  📷 Subir fotos levantamiento (máx. 4)
+                  <input type="file" id="ta-ai-photos" accept="image/*" multiple style="display:none;" onchange="handleTechAnalysisAiPhotos(this)">
+                </label>
+                <button type="button" id="btn-ta-ai-clear-photos" class="btn btn-outline btn-sm" onclick="clearTechAnalysisAiPhotos()" style="display:none; font-size:0.71rem; color:#b91c1c; border-color:#fca5a5;">✕ Quitar fotos</button>
+                <span id="ta-ai-photos-preview" style="display:inline-flex; gap:0.3rem; align-items:center; flex-wrap:wrap;"></span>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:0.45rem; justify-content:space-between;">
+              <div>
+                <label style="font-size:0.72rem; font-weight:800; color:#334155; display:block; margin-bottom:0.2rem;">Dónde colocar el resultado</label>
+                <select id="ta-ai-insert-mode" class="form-select" style="width:100%; font-size:0.78rem; font-weight:700;">
+                  <option value="replace">Reemplazar contenido del editor</option>
+                  <option value="append">Insertar al final (conservar lo actual)</option>
+                </select>
+              </div>
+              <div style="display:flex; gap:0.4rem; align-items:center;">
+                <button type="button" id="btn-ta-ai-run" class="btn btn-primary" onclick="runTechAnalysisAiGenerator()" style="flex:1; background:#023e8a; border-color:#023e8a; font-weight:900; padding:0.55rem 0.9rem; font-size:0.82rem;">✨ Generar Documento con IA</button>
+                <button type="button" id="btn-ta-ai-undo" class="btn btn-outline btn-sm" onclick="undoLastTechAnalysisAi()" style="display:none; font-size:0.74rem; font-weight:700; color:#92400e; border-color:#fcd34d; background:#fffbeb; padding:0.52rem 0.6rem;" title="Restaurar el documento anterior a la última generación IA">↩️ Deshacer IA</button>
+              </div>
+              <div id="ta-ai-status" style="font-size:0.72rem; color:#475569;">Usa los datos reales del folio y/o proyecto sin inventar marcas ni precios.</div>
             </div>
           </div>
         </div>
@@ -15828,6 +15885,21 @@ function updateDashboardKPIs() { renderDashboard(); }
           data.techAnalysisDocType = quotesHistory[existingIdx].techAnalysisDocType;
         }
         if (data.techAnalysisDocType) techAnalysisDocType = data.techAnalysisDocType;
+        // Auto-vincular cotización nueva creada desde un Proyecto (con su folio natural)
+        if (typeof _pendingLinkProjectId !== 'undefined' && _pendingLinkProjectId) {
+          const targetPrj = (projectsHistory || []).find(p => p && p.id === _pendingLinkProjectId);
+          if (targetPrj) {
+            data.linkedProjectId = targetPrj.id;
+            data.linkedProjectFolio = targetPrj.folio || '';
+            if (!Array.isArray(targetPrj.linkedQuoteNumbers)) targetPrj.linkedQuoteNumbers = [];
+            if (!targetPrj.linkedQuoteNumbers.includes(data.number)) {
+              targetPrj.linkedQuoteNumbers.push(data.number);
+              targetPrj._u = Date.now();
+              try { safeStorage.setItem('gaso_projects_history', JSON.stringify(projectsHistory)); } catch (e) {}
+            }
+          }
+          _pendingLinkProjectId = '';
+        }
         // Mantener trazabilidad viva con proyectos si la COT se convirtió a Nota de Venta (NV)
         if (data.status === 'sales_note' && data.refCotFolio) {
           (projectsHistory || []).forEach(p => {
@@ -32238,6 +32310,7 @@ function techAnalysisPdfTextToDictamen(text) {
       renderProjectTasks();
       renderReportedPaymentsBanner(p);
       if (typeof renderProjectEngineeringPackBanner === 'function') renderProjectEngineeringPackBanner(p);
+      if (typeof renderProjectLinkedQuotesCard === 'function') renderProjectLinkedQuotesCard(p);
       renderProjectFinancialSummary();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -40025,6 +40098,516 @@ function techAnalysisPdfTextToDictamen(text) {
         if (hint) hint.textContent = '⚠️ ' + msg;
         showToast('⚠️ ' + msg);
       } finally {
+        if (btn) { btn.disabled = false; if (btn.dataset.prev) btn.textContent = btn.dataset.prev; }
+      }
+    }
+
+    // =========================================================================
+    // COTIZACIONES VINCULADAS EN PROYECTOS (FOLIO NATURAL) + DOCS IA EN WORD
+    // =========================================================================
+    let _pendingLinkProjectId = '';
+    let _taAiActiveProjectId = '';
+    let _taAiPhotos = [];
+
+    function _findQuoteObjByFolio(folio) {
+      const f = String(folio || '').trim();
+      if (!f) return null;
+      return (quotesHistory || []).find(q => q && (q.number === f || q.refCotFolio === f)) || null;
+    }
+
+    function renderProjectLinkedQuotesCard(p) {
+      const box = document.getElementById('prj-det-linked-quotes-card');
+      if (!box) return;
+      if (!p) { box.style.display = 'none'; box.innerHTML = ''; return; }
+      box.style.display = 'block';
+
+      const linkedNums = Array.isArray(p.linkedQuoteNumbers) ? Array.from(new Set(p.linkedQuoteNumbers.filter(Boolean))) : [];
+      const mergedMap = (p.mergedLinkedQuotes && typeof p.mergedLinkedQuotes === 'object') ? p.mergedLinkedQuotes : {};
+      const srcFolio = String(p.refCotFolio || '').trim();
+
+      const cliNorm = String(p.clientName || '').trim().toLowerCase();
+      const existingSet = new Set(linkedNums.concat(srcFolio ? [srcFolio] : []));
+      const candidates = (quotesHistory || []).filter(q => q && q.number && !existingSet.has(q.number));
+      candidates.sort((a, b) => {
+        const aSame = cliNorm && String(a.client?.name || '').trim().toLowerCase() === cliNorm ? 1 : 0;
+        const bSame = cliNorm && String(b.client?.name || '').trim().toLowerCase() === cliNorm ? 1 : 0;
+        if (aSame !== bSame) return bSame - aSame;
+        return String(b.date || '').localeCompare(String(a.date || ''));
+      });
+
+      const optHtml = candidates.slice(0, 80).map(q => {
+        const same = cliNorm && String(q.client?.name || '').trim().toLowerCase() === cliNorm;
+        const tot = Number(q.totalAmount || q.grandTotal || 0);
+        const lbl = `${same ? '★ ' : ''}${q.number} · ${String(q.client?.name || 'Cliente').slice(0, 28)} · $${tot.toLocaleString('es-MX', { maximumFractionDigits: 0 })}`;
+        return `<option value="${escPrj(q.number)}">${escPrj(lbl)}</option>`;
+      }).join('');
+
+      const rowsHtml = linkedNums.map(num => {
+        const q = _findQuoteObjByFolio(num);
+        const isMerged = !!mergedMap[num];
+        const tot = q ? Number(q.totalAmount || q.grandTotal || 0) : 0;
+        const itemsN = q && Array.isArray(q.items) ? q.items.filter(it => it && it.itemCategory !== 'ANEXO').length : 0;
+        const stLabel = q ? (q.status || 'draft') : 'sin archivo local';
+        return `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.45rem; padding:0.42rem 0.6rem; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; margin-top:0.35rem;">`
+          + `<div style="font-size:0.76rem; color:#0f172a;">`
+          + `<strong style="color:#023e8a; font-family:monospace;">${escPrj(num)}</strong>`
+          + (q ? ` · ${itemsN} part. · <strong>$${tot.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${escPrj(q.currency || 'MXN')}</strong> · <span style="color:#64748b;">${escPrj(q.date || '')} (${escPrj(stLabel)})</span>` : ` · <span style="color:#64748b;">(${escPrj(stLabel)})</span>`)
+          + (isMerged ? ` <span style="background:#dcfce7; color:#15803d; font-size:0.66rem; font-weight:800; padding:1px 6px; border-radius:999px;">✓ Integrada al saldo</span>` : '')
+          + `</div>`
+          + `<div style="display:flex; gap:0.3rem; flex-wrap:wrap;">`
+          + (q ? `<button type="button" class="btn btn-outline btn-sm" onclick="openLinkedQuoteInCotizador('${escPrj(num)}')" style="font-size:0.71rem; padding:0.18rem 0.45rem;">👁️ Abrir</button>` : '')
+          + (q && !isMerged ? `<button type="button" class="btn btn-outline btn-sm" onclick="mergeLinkedQuoteIntoActiveProject('${escPrj(num)}')" style="font-size:0.71rem; padding:0.18rem 0.45rem; color:#15803d; border-color:#86efac; background:#f0fdf4; font-weight:800;">📥 Integrar partidas</button>` : '')
+          + `<button type="button" class="btn btn-outline btn-sm" onclick="unlinkQuoteFromActiveProject('${escPrj(num)}')" style="font-size:0.71rem; padding:0.18rem 0.45rem; color:#b91c1c; border-color:#fca5a5;">✕</button>`
+          + `</div></div>`;
+      }).join('');
+
+      box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">`
+        + `<div style="font-size:0.8rem; color:#0f172a;"><strong>🔗 Cotizaciones Vinculadas al Proyecto</strong>` + (srcFolio ? ` <span style="color:#64748b; font-size:0.73rem;">(Origen: <strong>${escPrj(srcFolio)}</strong> · Adicionales: <strong>${linkedNums.length}</strong>)</span>` : ` <span style="color:#64748b; font-size:0.73rem;">(${linkedNums.length} vinculadas)</span>`) + `</div>`
+        + `<div style="display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center;">`
+        + `<button type="button" class="btn btn-outline btn-sm" onclick="createLinkedQuoteForActiveProject()" style="font-size:0.73rem; font-weight:800; color:#023e8a; border-color:#93c5fd; background:#eff6ff;">➕ Nueva cotización ligada</button>`
+        + (candidates.length ? `<select id="prj-link-quote-sel" class="form-select" style="width:auto; max-width:260px; font-size:0.73rem; padding:0.2rem 0.4rem;"><option value="">— Vincular cotización existente —</option>${optHtml}</select><button type="button" class="btn btn-outline btn-sm" onclick="linkExistingQuoteToActiveProject()" style="font-size:0.73rem; font-weight:700;">🔗 Vincular</button>` : '')
+        + `</div></div>`
+        + (rowsHtml ? `<div style="margin-top:0.4rem;">${rowsHtml}</div>` : `<div style="font-size:0.73rem; color:#64748b; margin-top:0.3rem;">Agrega cotizaciones adicionales con su folio consecutivo natural para llevar todo en el mismo expediente y consolidarlas en la Memoria Técnica IA.</div>`);
+    }
+
+    function createLinkedQuoteForActiveProject() {
+      const p = getActiveProject();
+      if (!p) return;
+      _pendingLinkProjectId = p.id;
+      if (typeof startNewQuote === 'function') startNewQuote();
+      const setV = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
+      setV('client-name', p.clientName || '');
+      setV('client-phone', p.clientPhone || '');
+      const crmMatch = typeof findCRMClientForProject === 'function' ? findCRMClientForProject({ clientName: p.clientName }).cli : null;
+      if (crmMatch) {
+        setV('client-rfc', crmMatch.rfc || '');
+        setV('client-email', crmMatch.email || '');
+        setV('client-address', crmMatch.address || '');
+        setV('client-contact', crmMatch.contact || '');
+      }
+      switchTab('cotizador');
+      showToast(`🔗 Nueva cotización lista (folio natural) ligada al proyecto ${p.folio || p.clientName}. Al guardarla quedará vinculada automáticamente.`);
+    }
+
+    function linkExistingQuoteToActiveProject() {
+      const p = getActiveProject();
+      const sel = document.getElementById('prj-link-quote-sel');
+      const folio = sel ? String(sel.value || '').trim() : '';
+      if (!p || !folio) { showToast('Selecciona una cotización para vincular.'); return; }
+      if (!Array.isArray(p.linkedQuoteNumbers)) p.linkedQuoteNumbers = [];
+      if (!p.linkedQuoteNumbers.includes(folio)) p.linkedQuoteNumbers.push(folio);
+      const q = _findQuoteObjByFolio(folio);
+      if (q) {
+        q.linkedProjectId = p.id;
+        q.linkedProjectFolio = p.folio || '';
+        q._u = Date.now();
+        try { safeStorage.setItem('gaso_quotes_history', JSON.stringify(quotesHistory)); } catch (e) {}
+      }
+      p._u = Date.now();
+      if (typeof saveActiveProjectNow === 'function') saveActiveProjectNow(false);
+      renderProjectLinkedQuotesCard(p);
+      showToast(`🔗 Cotización ${folio} vinculada al proyecto.`);
+    }
+
+    function unlinkQuoteFromActiveProject(folio) {
+      const p = getActiveProject();
+      if (!p || !folio) return;
+      p.linkedQuoteNumbers = (Array.isArray(p.linkedQuoteNumbers) ? p.linkedQuoteNumbers : []).filter(n => n !== folio);
+      p._u = Date.now();
+      if (typeof saveActiveProjectNow === 'function') saveActiveProjectNow(false);
+      renderProjectLinkedQuotesCard(p);
+      showToast(`Cotización ${folio} desvinculada del proyecto.`);
+    }
+
+    function openLinkedQuoteInCotizador(folio) {
+      const idx = (quotesHistory || []).findIndex(q => q && (q.number === folio || q.refCotFolio === folio));
+      if (idx < 0) { showToast('No se encontró la cotización en el historial local.'); return; }
+      loadQuoteFromHistory(idx);
+      switchTab('cotizador');
+    }
+
+    function mergeLinkedQuoteIntoActiveProject(folio) {
+      const p = getActiveProject();
+      const q = _findQuoteObjByFolio(folio);
+      if (!p || !q) { showToast('No se encontró la cotización para integrar.'); return; }
+      if (!p.mergedLinkedQuotes || typeof p.mergedLinkedQuotes !== 'object') p.mergedLinkedQuotes = {};
+      if (p.mergedLinkedQuotes[folio]) { showToast(`La cotización ${folio} ya fue integrada previamente.`); return; }
+      const qItems = (Array.isArray(q.items) ? q.items : []).filter(it => it && it.itemCategory !== 'ANEXO');
+      if (!qItems.length) { showToast('La cotización no tiene partidas para integrar.'); return; }
+      if (!confirm(`¿Integrar ${qItems.length} partida(s) de ${folio} al Estado de Cuenta de este proyecto?`)) return;
+      if (!Array.isArray(p.items)) p.items = [];
+      qItems.forEach(it => {
+        const qty = Number(it.quantity) || 1;
+        const price = Number(it.price) || 0;
+        const total = Number(it.total) || (qty * price);
+        p.items.push({
+          concept: `[${folio}] ${String(it.concept || 'Partida adicional').trim()}`,
+          description: String(it.description || '').trim(),
+          quantity: qty,
+          unit: it.unit || 'H87 - Pieza',
+          price: price,
+          total: total,
+          baseCost: Number(it.baseCost) || 0,
+          sku: it.sku || '',
+          itemCategory: it.itemCategory || 'EQUIPO'
+        });
+      });
+      p.mergedLinkedQuotes[folio] = new Date().toISOString();
+      p._u = Date.now();
+      renderProjectItems();
+      renderProjectFinancialSummary();
+      renderProjectLinkedQuotesCard(p);
+      if (typeof saveActiveProjectNow === 'function') saveActiveProjectNow(false);
+      showToast(`📥 ${qItems.length} partidas de ${folio} integradas al proyecto.`);
+    }
+
+    function openTechAnalysisFromActiveProject() {
+      const p = getActiveProject();
+      if (!p) return;
+      _taAiActiveProjectId = p.id;
+      const targetFolio = String(p.refCotFolio || (Array.isArray(p.linkedQuoteNumbers) && p.linkedQuoteNumbers[0]) || '').trim();
+      if (targetFolio) techAnalysisLinkedFolio = targetFolio;
+      openTechAnalysisPage();
+      setTimeout(() => {
+        toggleTechAnalysisAiDrawer(true);
+        refreshTechAnalysisAiContextBadge();
+      }, 150);
+    }
+
+    function toggleTechAnalysisAiDrawer(forceOpen) {
+      const drawer = document.getElementById('ta-ai-drawer');
+      if (!drawer) return;
+      const open = (typeof forceOpen === 'boolean') ? forceOpen : (drawer.style.display === 'none' || !drawer.style.display);
+      drawer.style.display = open ? 'block' : 'none';
+      if (open) {
+        onTechAnalysisAiModeChange();
+        refreshTechAnalysisAiContextBadge();
+      }
+      try { techAnalysisSyncTopOffset(); } catch (e) {}
+    }
+
+    function onTechAnalysisAiModeChange() {
+      const mode = document.getElementById('ta-ai-mode')?.value || 'memory';
+      const insSel = document.getElementById('ta-ai-insert-mode');
+      if (insSel && mode === 'section') insSel.value = 'append';
+    }
+
+    let _taAiLastBackupHtml = null;
+    let _taAiRunning = false;
+
+    async function handleTechAnalysisAiPhotos(input) {
+      const files = Array.from((input && input.files) || []).slice(0, 4);
+      if (!files.length) return;
+      _taAiPhotos = [];
+      const prev = document.getElementById('ta-ai-photos-preview');
+      const clrBtn = document.getElementById('btn-ta-ai-clear-photos');
+      for (const f of files) {
+        const raw = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => res(''); fr.readAsDataURL(f); });
+        if (!raw) continue;
+        const comp = await techAnalysisCompressImage(raw, 960, 0.72);
+        _taAiPhotos.push({ name: f.name, dataUrl: comp });
+      }
+      if (prev) {
+        prev.innerHTML = _taAiPhotos.map(ph => `<img src="${ph.dataUrl}" title="${escapeHtml(ph.name)}" style="width:34px; height:34px; object-fit:cover; border-radius:5px; border:1px solid #0284c7;">`).join('');
+      }
+      if (clrBtn) clrBtn.style.display = _taAiPhotos.length ? 'inline-flex' : 'none';
+      if (input) input.value = '';
+      refreshTechAnalysisAiContextBadge();
+    }
+
+    function clearTechAnalysisAiPhotos() {
+      _taAiPhotos = [];
+      const prev = document.getElementById('ta-ai-photos-preview');
+      const clrBtn = document.getElementById('btn-ta-ai-clear-photos');
+      if (prev) prev.innerHTML = '';
+      if (clrBtn) clrBtn.style.display = 'none';
+      refreshTechAnalysisAiContextBadge();
+    }
+
+    function undoLastTechAnalysisAi() {
+      if (_taAiLastBackupHtml == null) {
+        showToast('No hay una versión anterior para restaurar.');
+        return;
+      }
+      const prevHtml = _taAiLastBackupHtml;
+      _taAiLastBackupHtml = null;
+      const undoBtn = document.getElementById('btn-ta-ai-undo');
+      if (undoBtn) undoBtn.style.display = 'none';
+      const stack = document.getElementById('tech-analysis-stack');
+      if (stack) stack.innerHTML = '';
+      currentTechAnalysisHtml = prevHtml;
+      _techAnalysisRelayouting = false;
+      techAnalysisRenderRealPages();
+      if (typeof techAnalysisRefreshLetterhead === 'function') techAnalysisRefreshLetterhead();
+      showToast('↩️ Se restauró el documento anterior a la generación IA.');
+    }
+
+    function _taAiExtractAndNormalizeHtml(rawText) {
+      let txt = String(rawText || '').trim();
+      if (!txt) return '';
+      const fenced = txt.match(/```(?:html)?\s*([\s\S]*?)```/i);
+      if (fenced && fenced[1]) txt = fenced[1].trim();
+      else txt = txt.replace(/^```(?:html)?\s*/i, '').replace(/```\s*$/i, '').trim();
+      if (!/<(h[1-4]|p|table|ul|ol|div)\b/i.test(txt)) {
+        const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const inlineFmt = s => esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        const lines = txt.split(/\r?\n/);
+        const out = [];
+        let inUl = false;
+        const closeUl = () => { if (inUl) { out.push('</ul>'); inUl = false; } };
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) { closeUl(); continue; }
+          if (/^###\s+/.test(line)) { closeUl(); out.push('<h3>' + inlineFmt(line.replace(/^###\s+/, '')) + '</h3>'); }
+          else if (/^##?\s+/.test(line)) { closeUl(); out.push('<h2>' + inlineFmt(line.replace(/^##?\s+/, '')) + '</h2>'); }
+          else if (/^[-*]\s+/.test(line)) {
+            if (!inUl) { out.push('<ul>'); inUl = true; }
+            out.push('<li>' + inlineFmt(line.replace(/^[-*]\s+/, '')) + '</li>');
+          } else {
+            closeUl();
+            out.push('<p>' + inlineFmt(line) + '</p>');
+          }
+        }
+        closeUl();
+        txt = out.join('\n');
+      }
+      return txt;
+    }
+
+    function _collectTechAnalysisAiContext() {
+      const folio = String(techAnalysisLinkedFolio || (document.getElementById('tech-analysis-folio-select')?.value) || (document.getElementById('quote-number')?.value) || '').trim();
+      let quoteObj = folio ? _findQuoteObjByFolio(folio) : null;
+      if (!quoteObj && typeof collectCurrentQuoteData === 'function') {
+        try { quoteObj = collectCurrentQuoteData(); } catch (e) {}
+      }
+      let prjObj = _taAiActiveProjectId ? (projectsHistory || []).find(p => p && p.id === _taAiActiveProjectId) : null;
+      if (!prjObj && quoteObj) {
+        prjObj = (projectsHistory || []).find(p => p && (p.id === quoteObj.linkedProjectId || (p.refCotFolio && p.refCotFolio === quoteObj.number) || (Array.isArray(p.linkedQuoteNumbers) && p.linkedQuoteNumbers.includes(quoteObj.number)))) || null;
+      }
+      const incLinked = !!document.getElementById('ta-ai-inc-linked')?.checked;
+      const incEng = !!document.getElementById('ta-ai-inc-eng')?.checked;
+      const noPrices = !!document.getElementById('ta-ai-no-prices')?.checked;
+
+      const allItems = [];
+      let subtotalAntesIva = 0;
+      const pushItems = (list, srcTag) => {
+        (Array.isArray(list) ? list : []).forEach(it => {
+          if (!it || it.itemCategory === 'ANEXO') return;
+          const qty = Number(it.quantity) || 1;
+          const unitPrice = Number(it.price) || 0;
+          const lineTotal = Number.isFinite(Number(it.total)) && Number(it.total) > 0 ? Number(it.total) : (qty * unitPrice);
+          subtotalAntesIva += lineTotal;
+          const row = {
+            origen: srcTag,
+            categoria: it.itemCategory || 'EQUIPO',
+            sku: String(it.sku || '').slice(0, 60),
+            concepto: String(it.concept || '').slice(0, 140),
+            especificacion: String(it.description || '').slice(0, 220),
+            cantidad: qty,
+            unidad: it.unit || 'Pieza'
+          };
+          if (!noPrices) { row.precioUnitarioAntesIva = unitPrice; row.importeAntesIva = lineTotal; }
+          allItems.push(row);
+        });
+      };
+
+      let usedProjectItems = false;
+      if (quoteObj && Array.isArray(quoteObj.items) && quoteObj.items.length) {
+        pushItems(quoteObj.items, quoteObj.number || 'Cotización principal');
+      } else if (prjObj && Array.isArray(prjObj.items) && prjObj.items.length) {
+        usedProjectItems = true;
+        pushItems(prjObj.items, prjObj.folio || 'Proyecto');
+      }
+
+      const linkedFoliosUsed = [];
+      const mergedMap = (prjObj && prjObj.mergedLinkedQuotes && typeof prjObj.mergedLinkedQuotes === 'object') ? prjObj.mergedLinkedQuotes : {};
+      if (incLinked && prjObj && Array.isArray(prjObj.linkedQuoteNumbers)) {
+        prjObj.linkedQuoteNumbers.forEach(num => {
+          if (quoteObj && num === quoteObj.number) return;
+          if (usedProjectItems && mergedMap[num]) return;
+          const lq = _findQuoteObjByFolio(num);
+          if (lq && Array.isArray(lq.items)) {
+            linkedFoliosUsed.push(num);
+            pushItems(lq.items, 'Adicional ' + num);
+          }
+        });
+      }
+
+      let engPack = null;
+      if (incEng) {
+        if (prjObj && prjObj.engineeringPack) engPack = prjObj.engineeringPack;
+        else if (quoteObj && quoteObj.engineeringPack) engPack = quoteObj.engineeringPack;
+        else if (typeof _crq !== 'undefined' && _crq.nodes && _crq.nodes.length && typeof buildCroquisEngineeringPack === 'function') engPack = buildCroquisEngineeringPack();
+      }
+
+      const asBuiltAssets = (engPack && Array.isArray(engPack.nodes)) ? engPack.nodes.slice(0, 60).map(n => ({
+        etiqueta: n.label, tipo: n.type, x_m: n.x, y_m: n.y, altura_z_m: n.z,
+        modelo: n.model || '', serie: n.serial || '', ip_o_voltaje: n.ip || '', puerto_o_circuito: n.port || ''
+      })) : [];
+
+      const moneda = (quoteObj && quoteObj.currency) || (document.getElementById('currency-select')?.value) || 'MXN';
+      const ivaRate = (quoteObj && Number.isFinite(Number(quoteObj.ivaRate))) ? Number(quoteObj.ivaRate) : 16;
+      const resumenFiscal = noPrices ? null : {
+        moneda,
+        preciosAntesDeIva: true,
+        subtotalAntesIva: Math.round(subtotalAntesIva * 100) / 100,
+        ivaPorcentaje: ivaRate,
+        ivaImporte: Math.round(subtotalAntesIva * (ivaRate / 100) * 100) / 100,
+        totalConIva: Math.round(subtotalAntesIva * (1 + ivaRate / 100) * 100) / 100
+      };
+
+      const maxItems = 65;
+      const itemsTrimmed = allItems.slice(0, maxItems);
+      const partidasOmitidasPorLimite = Math.max(0, allItems.length - itemsTrimmed.length);
+
+      return {
+        folio: (quoteObj && quoteObj.number) || (prjObj && prjObj.folio) || folio || 'Sin folio',
+        cliente: (quoteObj && quoteObj.client && quoteObj.client.name) || (prjObj && prjObj.clientName) || (document.getElementById('client-name')?.value) || 'Cliente',
+        proyectoFolio: prjObj ? (prjObj.folio || '') : '',
+        fases: (quoteObj && Array.isArray(quoteObj.phases)) ? quoteObj.phases.map(ph => `Fase ${ph.num}: ${ph.title}`) : [],
+        linkedFoliosUsed,
+        totalPartidasReales: allItems.length,
+        partidasOmitidasPorLimite,
+        items: itemsTrimmed,
+        resumenFiscal,
+        bomCroquis: engPack ? (engPack.bom || null) : null,
+        espacioCroquis: engPack ? { ancho_m: engPack.worldW, largo_m: engPack.worldH, altura_m: engPack.ceilH } : null,
+        asBuiltAssets,
+        evidenciasCount: prjObj && Array.isArray(prjObj.evidences) ? prjObj.evidences.length : 0,
+        noPrices
+      };
+    }
+
+    function refreshTechAnalysisAiContextBadge() {
+      const badge = document.getElementById('ta-ai-context-badge');
+      if (!badge) return;
+      const ctx = _collectTechAnalysisAiContext();
+      const parts = [`Folio: ${ctx.folio}`, `${ctx.totalPartidasReales} partida(s)`];
+      if (ctx.linkedFoliosUsed.length) parts.push(`+${ctx.linkedFoliosUsed.length} cot. vinculada(s)`);
+      if (ctx.asBuiltAssets.length) parts.push(`Croquis/As-Built (${ctx.asBuiltAssets.length} nodos)`);
+      if (_taAiPhotos.length) parts.push(`${_taAiPhotos.length} foto(s) Visión IA`);
+      badge.textContent = parts.join(' · ');
+    }
+
+    async function runTechAnalysisAiGenerator() {
+      if (_taAiRunning) return;
+      const btn = document.getElementById('btn-ta-ai-run');
+      const statusEl = document.getElementById('ta-ai-status');
+      const mode = document.getElementById('ta-ai-mode')?.value || 'memory';
+      const insertMode = document.getElementById('ta-ai-insert-mode')?.value || 'replace';
+      const notes = (document.getElementById('ta-ai-notes')?.value || '').trim().slice(0, 3000);
+      const ctx = _collectTechAnalysisAiContext();
+
+      if (mode === 'survey' && !notes && !_taAiPhotos.length && !ctx.items.length) {
+        showToast('⚠️ Escribe notas del levantamiento o sube al menos 1 foto para generar el análisis.');
+        return;
+      }
+      if (mode === 'memory' && !ctx.items.length && !ctx.asBuiltAssets.length && !notes) {
+        showToast('⚠️ Vincula una cotización con partidas, un Croquis o escribe notas base.');
+        return;
+      }
+
+      const currentBefore = techAnalysisCollectHtml();
+      const existingLen = techAnalysisHtmlSubstance(currentBefore);
+      if (insertMode === 'replace' && existingLen > 120) {
+        if (!confirm('¿Reemplazar el contenido actual del editor con el documento generado por la IA?\n\nPodrás restaurar el documento anterior en 1 clic con "↩️ Deshacer IA" o Ctrl+Z.')) {
+          return;
+        }
+      }
+
+      _taAiRunning = true;
+      if (btn) { btn.disabled = true; btn.dataset.prev = btn.textContent; btn.textContent = '⏳ Redactando documento técnico…'; }
+      if (statusEl) statusEl.textContent = 'Consultando IA de ingeniería GASO…';
+
+      const sysPrompt = 'Eres el Director de Ingeniería de GASO Ingeniería (Puebla, México), especialista en CCTV (IEC 62676 DORI), Redes/Cableado Estructurado (ANSI/TIA-568), Control de Acceso, Servidores/TI y Electricidad (NOM-001-SEDE-2012, NOM-029-STPS). '
+        + 'Devuelve ÚNICAMENTE un fragmento HTML limpio (sin <html>, <head>, <body>, <style>, <script> ni bloques de código markdown). '
+        + 'Usa únicamente etiquetas semánticas compatibles con editor Word: <h2>, <h3>, <p>, <ul>, <ol>, <li>, <strong>, <table><thead><tr><th>...</th></tr></thead><tbody><tr><td>...</td></tr></tbody></table>. '
+        + 'REGLAS ESTRICTAS DE PRECISIÓN: '
+        + '1) Redacta en español mexicano formal, técnico, conciso y directo (sin relleno). '
+        + '2) NUNCA inventes precios, cantidades, marcas, modelos, SKUs, IPs ni números de serie que no vengan en el JSON; si un dato As-Built (IP/serie/puerto) viene vacío, pon "Por asignar en puesta en marcha". '
+        + '3) Cita ÚNICAMENTE las normas (NOM-001-SEDE, TIA-568, DORI, NOM-029-STPS) que realmente apliquen a los equipos del proyecto. '
+        + '4) Si se incluyen precios (noPrices=false), indica explícitamente que los precios son ANTES DE IVA y refleja exactamente los totales de resumenFiscal (Subtotal antes de IVA, IVA y Total con IVA) sin alterar montos.';
+
+      let ctxJson = JSON.stringify(ctx);
+      if (ctxJson.length > 14000) ctxJson = ctxJson.slice(0, 14000) + '... [contexto truncado por límite]';
+
+      let userPrompt = '';
+      if (mode === 'memory') {
+        userPrompt = `Redacta una MEMORIA TÉCNICA PROFESIONAL COMPLETA para el cliente "${ctx.cliente}" (Folio: ${ctx.folio}${ctx.proyectoFolio ? ', Proyecto: ' + ctx.proyectoFolio : ''}).\n`
+          + `Incluye en este orden:\n`
+          + `1. Objetivo y Alcance General del Proyecto (mencionando fases o cotizaciones adicionales vinculadas si existen).\n`
+          + `2. Relación Técnica de Equipos y Materiales (en <table> limpia con columnas: Origen/Fase, Cant., Unidad, Equipo / Modelo / SKU y Función Técnica${ctx.noPrices ? ' — SIN PRECIOS' : ', incluyendo Precio Unitario e Importe ANTES DE IVA y al pie el desglose exacto de resumenFiscal'}).\n`
+          + `3. Arquitectura, Criterios de Ingeniería y Cumplimiento Normativo (aplicando solo las normas pertinentes a los equipos reales y el Croquis/BOM).\n`
+          + (ctx.asBuiltAssets.length ? `4. Inventario As-Built y Distribución Física (<table> con Etiqueta, Tipo, Coordenadas/Altura Z, Modelo, Serie, IP/Voltaje y Puerto/Circuito).\n` : '')
+          + `5. Protocolo de Pruebas, Puesta en Marcha, Garantías y Plan de Mantenimiento Preventivo.\n`
+          + (notes ? `\nIndicaciones adicionales del ingeniero:\n${notes}\n` : '')
+          + `\nDATOS REALES DEL PROYECTO (JSON):\n${ctxJson}`;
+      } else if (mode === 'survey') {
+        userPrompt = `Redacta un ANÁLISIS Y DICTAMEN TÉCNICO DE LEVANTAMIENTO EN SITIO para "${ctx.cliente}" (Ref.: ${ctx.folio}).\n`
+          + `Incluye:\n`
+          + `1. Resumen Ejecutivo de la Visita Técnica.\n`
+          + `2. Hallazgos en Sitio y Diagnóstico de Infraestructura Actual (analizando las notas y, si hay imágenes adjuntas, describiendo objetivamente lo observable en las fotos sin suponer lo que no se ve).\n`
+          + `3. Riesgos Identificados y Brechas Normativas (solo normas aplicables al sitio y especialidad).\n`
+          + `4. Solución Técnica Recomendada y Lista Preliminar de Equipos/Materiales (en <table> sin precios).\n`
+          + `5. Alcances, Exclusiones de Obra Civil y Siguientes Pasos.\n`
+          + (notes ? `\nNotas del levantamiento en campo:\n${notes}\n` : '')
+          + `\nContexto adicional disponible (JSON):\n${ctxJson}`;
+      } else {
+        userPrompt = `Redacta únicamente el apartado técnico solicitado para insertar en la Memoria Técnica de "${ctx.cliente}" (${ctx.folio}):\n`
+          + `Solicitud del ingeniero: ${notes || 'Anexo de mantenimiento preventivo semestral y garantías.'}\n`
+          + `Contexto del proyecto (JSON):\n${ctxJson}`;
+      }
+
+      const images = _taAiPhotos.map(ph => ({ mimeType: 'image/jpeg', data: ph.dataUrl }));
+
+      try {
+        const data = await fetchGeminiWithWarmRetry({
+          system: sysPrompt,
+          prompt: userPrompt,
+          images: images.length ? images : undefined,
+          json: false,
+          maxTokens: 3200,
+          temperature: 0.2
+        });
+        const cand = data && data.candidates && data.candidates[0];
+        const finishReason = String((cand && cand.finishReason) || '').toUpperCase();
+        const rawText = String(cand?.content?.parts?.map(p => p && p.text ? p.text : '').join('') || '').trim();
+        const normalizedHtml = _taAiExtractAndNormalizeHtml(rawText);
+        if (!normalizedHtml) throw new Error('La IA devolvió una respuesta vacía.');
+        const cleanHtml = typeof techAnalysisSanitizeHtml === 'function' ? techAnalysisSanitizeHtml(normalizedHtml) : normalizedHtml;
+        if (techAnalysisHtmlSubstance(cleanHtml) < 20) {
+          throw new Error('La respuesta de la IA no contiene contenido técnico utilizable.');
+        }
+
+        _taAiLastBackupHtml = currentBefore;
+        const undoBtn = document.getElementById('btn-ta-ai-undo');
+        if (undoBtn) undoBtn.style.display = 'inline-flex';
+        if (typeof techAnalysisPushHistory === 'function') { try { techAnalysisPushHistory(true); } catch (e) {} }
+
+        if (insertMode === 'append' && existingLen > 10) {
+          techAnalysisInsertHtml('<p><br></p>' + cleanHtml + '<p><br></p>');
+        } else {
+          const stack = document.getElementById('tech-analysis-stack');
+          if (stack) stack.innerHTML = '';
+          currentTechAnalysisHtml = cleanHtml;
+          _techAnalysisRelayouting = false;
+          techAnalysisRenderRealPages();
+          if (typeof techAnalysisRefreshLetterhead === 'function') techAnalysisRefreshLetterhead();
+        }
+        setTimeout(() => {
+          try { techAnalysisFitSelectedOrAllTables(); } catch (e) {}
+          try { techAnalysisRenderRealPages(); } catch (e) {}
+          try { if (typeof techAnalysisPushHistory === 'function') techAnalysisPushHistory(true); } catch (e) {}
+        }, 90);
+        const truncWarn = finishReason === 'MAX_TOKENS' ? ' · ⚠️ Llegó al límite de extensión (usa "Ampliar Apartado" si falta cierre).' : '';
+        if (statusEl) statusEl.textContent = `✅ Documento redactado con IA (${ctx.totalPartidasReales} partidas${ctx.linkedFoliosUsed.length ? ' + ' + ctx.linkedFoliosUsed.length + ' vinculadas' : ''})${truncWarn}`;
+        showToast(finishReason === 'MAX_TOKENS' ? '✨ Documento generado (límite de extensión alcanzado; revisa el cierre).' : '✨ Documento técnico generado e insertado en el editor Word.');
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : 'No se pudo generar el documento con IA.';
+        if (statusEl) statusEl.textContent = '⚠️ ' + msg;
+        showToast('⚠️ ' + msg);
+      } finally {
+        _taAiRunning = false;
         if (btn) { btn.disabled = false; if (btn.dataset.prev) btn.textContent = btn.dataset.prev; }
       }
     }

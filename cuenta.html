@@ -1107,13 +1107,18 @@
       }).filter(b => b.items.length > 0);
       const unassignedItems = allItems.filter(it => !it || !it.phaseId || !phaseMap[it.phaseId]);
 
+      const qTaxPct = (q.billingWithInvoice === false) ? 0 : (Number(q.taxRate) || 16);
       const roadmapHtml = `
         <div style="margin-top:0.75rem;">
-          <div style="font-size:0.76rem; font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:0.45rem;">🎯 Plan de Implementación por Fases (${phaseBuckets.length} etapas)</div>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:0.55rem;">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0.35rem; margin-bottom:0.45rem;">
+            <div style="font-size:0.76rem; font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.03em;">🎯 Plan de Implementación por Fases (${phaseBuckets.length} etapas)</div>
+            <div style="font-size:0.7rem; font-weight:700; color:#475569;">${qTaxPct > 0 ? `Precios unitarios antes de IVA · Desglose con IVA (${qTaxPct}%)` : 'Importes expresados antes de IVA (sin factura)'}</div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(215px, 1fr)); gap:0.55rem;">
             ${phaseBuckets.map(b => {
               const isAct = activeFilter === b.ph.id;
               const isAppr = q.clientApproval && Array.isArray(q.clientApproval.approvedPhaseIds) && q.clientApproval.approvedPhaseIds.includes(b.ph.id);
+              const hasIva = b.calc.iva > 0;
               return `
                 <div onclick="setPortalQuotePhaseFilter('${esc(q.number)}', '${isAct ? 'ALL' : esc(b.ph.id)}')" style="cursor:pointer; border-radius:10px; padding:0.65rem 0.75rem; border:1.5px solid ${isAct ? b.ph.color : '#e2e8f0'}; border-left:5px solid ${b.ph.color}; background:${isAct ? portalHexAlpha(b.ph.color, 0.1) : '#ffffff'}; transition:all 0.15s;">
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:0.35rem;">
@@ -1121,7 +1126,14 @@
                     ${isAppr ? `<span style="font-size:0.68rem; font-weight:800; color:#15803d;">✅ Aprobada</span>` : `<span style="font-size:0.7rem; color:#64748b;">${b.items.length} part.</span>`}
                   </div>
                   <div style="font-weight:800; font-size:0.84rem; color:#0f172a; margin-top:0.3rem;">${esc(b.ph.title)}</div>
-                  <div style="font-weight:900; font-size:0.95rem; color:${b.ph.color}; margin-top:0.2rem;">${mxn(b.calc.total)} <span style="font-size:0.7rem; font-weight:700; color:#64748b;">${curCode}${q.billingWithInvoice !== false ? ' c/IVA' : ''}</span></div>
+                  <div style="margin-top:0.32rem; padding-top:0.25rem; border-top:1px dashed #e2e8f0; font-size:0.72rem; color:#475569; line-height:1.4;">
+                    <div style="display:flex; justify-content:space-between; gap:0.3rem;"><span>Subtotal (antes de IVA):</span><strong>${mxn(b.calc.sub)}</strong></div>
+                    ${hasIva ? `<div style="display:flex; justify-content:space-between; gap:0.3rem;"><span>(+) IVA ${qTaxPct}%:</span><strong>${mxn(b.calc.iva)}</strong></div>` : ''}
+                  </div>
+                  <div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:0.25rem; padding-top:0.22rem; border-top:1px solid #e2e8f0;">
+                    <span style="font-size:0.7rem; font-weight:800; color:#334155;">${hasIva ? 'Total c/IVA:' : 'Total (antes IVA):'}</span>
+                    <span style="font-weight:900; font-size:0.94rem; color:${b.ph.color};">${mxn(b.calc.total)} <span style="font-size:0.68rem; font-weight:700; color:#64748b;">${curCode}</span></span>
+                  </div>
                 </div>`;
             }).join("")}
           </div>
@@ -1145,7 +1157,7 @@
                   <span style="background:${b.ph.color}; color:#fff; font-size:0.68rem; font-weight:900; padding:0.12rem 0.5rem; border-radius:999px;">FASE ${b.ph.num}</span>
                   <strong style="color:#0f172a; font-size:0.84rem;">${esc(b.ph.title)}</strong>
                 </div>
-                <strong style="color:${b.ph.color}; font-size:0.82rem;">Subtotal: ${mxn(b.calc.sub)} · Total: ${mxn(b.calc.total)} ${curCode}</strong>
+                <strong style="color:${b.ph.color}; font-size:0.78rem;">${b.calc.iva > 0 ? `Subtotal (antes de IVA): ${mxn(b.calc.sub)} · +IVA (${qTaxPct}%): ${mxn(b.calc.iva)} · Total c/IVA: ${mxn(b.calc.total)} ${curCode}` : `Subtotal (antes de IVA): ${mxn(b.calc.total)} ${curCode}`}</strong>
               </div>
             </td>
           </tr>`;
@@ -1162,7 +1174,7 @@
       if (unassignedItems.length > 0 && activeFilter === "ALL") {
         const uCalc = calcPortalItemsTotal(q, unassignedItems);
         groupedRowsHtml += `
-          <tr style="background:#f1f5f9;"><td colspan="4" style="border-left:5px solid #64748b; padding:0.45rem 0.65rem; font-weight:800; color:#334155;">Partidas Generales · ${mxn(uCalc.total)} ${curCode}</td></tr>`;
+          <tr style="background:#f1f5f9;"><td colspan="4" style="border-left:5px solid #64748b; padding:0.45rem 0.65rem; font-weight:800; color:#334155; font-size:0.8rem;">Partidas Generales · ${uCalc.iva > 0 ? `Subtotal (antes de IVA): ${mxn(uCalc.sub)} · +IVA: ${mxn(uCalc.iva)} · Total c/IVA: ${mxn(uCalc.total)} ${curCode}` : `Subtotal (antes de IVA): ${mxn(uCalc.total)} ${curCode}`}</td></tr>`;
         unassignedItems.forEach(it => {
           groupedRowsHtml += `
             <tr>
@@ -1191,14 +1203,15 @@
                 <label style="display:inline-flex; align-items:center; gap:0.35rem; cursor:pointer; background:#fff; border:1.5px solid ${selSet.has(b.ph.id) ? b.ph.color : '#cbd5e1'}; border-radius:8px; padding:0.32rem 0.6rem; font-size:0.78rem; font-weight:700; color:#0f172a;">
                   <input type="checkbox" ${selSet.has(b.ph.id) ? 'checked' : ''} onchange="togglePortalQuotePhaseSel('${esc(q.number)}', '${esc(b.ph.id)}', this.checked)">
                   <span style="width:9px; height:9px; border-radius:50%; background:${b.ph.color}; display:inline-block;"></span>
-                  <span>Fase ${b.ph.num} (${mxn(b.calc.total)})</span>
+                  <span>Fase ${b.ph.num} (${mxn(b.calc.sub)} s/IVA${b.calc.iva > 0 ? ` · ${mxn(b.calc.total)} c/IVA` : ''})</span>
                 </label>`).join("")}
             </div>
+            ${selIds.length > 0 && selIds.length < phaseBuckets.length ? `<div style="font-size:0.75rem; color:#334155; background:#fff; border:1px dashed #cbd5e1; border-radius:7px; padding:0.4rem 0.65rem; margin-bottom:0.55rem;">Resumen de tu selección (${esc(selNames)}): <strong>Subtotal (antes de IVA): ${mxn(selCalc.sub)} ${curCode}</strong>${selCalc.iva > 0 ? ` · (+) IVA (${qTaxPct}%): <strong>${mxn(selCalc.iva)} ${curCode}</strong> · Total c/IVA: <strong style="color:#023e8a;">${mxn(selCalc.total)} ${curCode}</strong>` : ` · Total (antes de IVA): <strong style="color:#023e8a;">${mxn(selCalc.total)} ${curCode}</strong>`}</div>` : ''}
             <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
               ${selIds.length > 0 && selIds.length < phaseBuckets.length ? `
-                <button type="button" class="btn btn-green" style="padding:0.45rem 0.85rem; font-size:0.8rem;" onclick="approveClientQuote('${esc(q.number)}', 'phases', ${esc(JSON.stringify(selIds))}, ${selCalc.total}, '${esc(selNames)}')">🚀 Aprobar ${esc(selNames)} (${mxn(selCalc.total)} ${curCode})</button>
-              ` : (firstBucket && selIds.length === 0 ? `<button type="button" class="btn btn-green" style="padding:0.45rem 0.85rem; font-size:0.8rem;" onclick="approveClientQuote('${esc(q.number)}', 'phases', ['${esc(firstBucket.ph.id)}'], ${firstBucket.calc.total}, 'Fase ${firstBucket.ph.num}')">🚀 Aprobar Arranque · Fase ${firstBucket.ph.num} (${mxn(firstBucket.calc.total)})</button>` : "")}
-              <button type="button" class="btn btn-primary" style="padding:0.45rem 0.85rem; font-size:0.8rem; background:#023e8a; border-color:#023e8a; color:#fff;" onclick="approveClientQuote('${esc(q.number)}', 'all', [], ${Number(q.totalAmount) || 0}, 'Proyecto Completo')">✅ Aprobar Proyecto Completo (${mxn(q.totalAmount)} ${curCode})</button>
+                <button type="button" class="btn btn-green" style="padding:0.45rem 0.85rem; font-size:0.8rem;" onclick="approveClientQuote('${esc(q.number)}', 'phases', ${esc(JSON.stringify(selIds))}, ${selCalc.total}, '${esc(selNames)}')">🚀 Aprobar ${esc(selNames)} (${mxn(selCalc.total)} ${curCode} ${selCalc.iva > 0 ? 'c/IVA' : 'antes IVA'})</button>
+              ` : (firstBucket && selIds.length === 0 ? `<button type="button" class="btn btn-green" style="padding:0.45rem 0.85rem; font-size:0.8rem;" onclick="approveClientQuote('${esc(q.number)}', 'phases', ['${esc(firstBucket.ph.id)}'], ${firstBucket.calc.total}, 'Fase ${firstBucket.ph.num}')">🚀 Aprobar Arranque · Fase ${firstBucket.ph.num} (${mxn(firstBucket.calc.total)} ${firstBucket.calc.iva > 0 ? 'c/IVA' : 'antes IVA'})</button>` : "")}
+              <button type="button" class="btn btn-primary" style="padding:0.45rem 0.85rem; font-size:0.8rem; background:#023e8a; border-color:#023e8a; color:#fff;" onclick="approveClientQuote('${esc(q.number)}', 'all', [], ${Number(q.totalAmount) || 0}, 'Proyecto Completo')">✅ Aprobar Proyecto Completo (${mxn(q.totalAmount)} ${curCode} ${qTaxPct > 0 ? 'c/IVA' : 'antes IVA'})</button>
             </div>
           </div>`;
       } else if (isApproved) {
