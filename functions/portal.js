@@ -77,6 +77,42 @@ function sanitizeProjectForClient(p) {
           ratedAt: String(p.deliveryFeedback.ratedAt || "")
         }
       : null,
+    deliveryHandover: p.deliveryHandover && typeof p.deliveryHandover === "object"
+      ? {
+          signedAt: String(p.deliveryHandover.signedAt || ""),
+          signerName: String(p.deliveryHandover.signerName || ""),
+          comment: String(p.deliveryHandover.comment || ""),
+          signatureDataUrl: String(p.deliveryHandover.signatureDataUrl || ""),
+          nextMaintenanceDate: String(p.deliveryHandover.nextMaintenanceDate || "")
+        }
+      : null,
+    engineeringSummary: p.engineeringPack && typeof p.engineeringPack === "object"
+      ? {
+          worldW: Number(p.engineeringPack.worldW) || 0,
+          worldH: Number(p.engineeringPack.worldH) || 0,
+          ceilH: Number(p.engineeringPack.ceilH) || 0,
+          updatedAt: String(p.engineeringPack.asBuiltUpdatedAt || p.engineeringPack.updatedAt || ""),
+          isAsBuilt: !!p.engineeringPack.asBuiltUpdatedAt,
+          utpTotalCeil: Number(p.engineeringPack.bom && p.engineeringPack.bom.utpTotalCeil) || 0,
+          conduitTubes3m: Number(p.engineeringPack.bom && p.engineeringPack.bom.conduitTubes3m) || 0,
+          elecWire3M: Number(p.engineeringPack.bom && p.engineeringPack.bom.elecWire3M) || 0,
+          dataCount: Number(p.engineeringPack.bom && p.engineeringPack.bom.dataCount) || 0,
+          elecCount: Number(p.engineeringPack.bom && p.engineeringPack.bom.elecCount) || 0,
+          memoryTechParagraph: String((p.engineeringPack.aiAudit && p.engineeringPack.aiAudit.result && p.engineeringPack.aiAudit.result.memoryTechParagraph) || "").slice(0, 800),
+          assets: (Array.isArray(p.engineeringPack.nodes) ? p.engineeringPack.nodes : [])
+            .filter((n) => n && (n.label || n.model || n.serial || n.ip || n.portOrBreaker))
+            .slice(0, 40)
+            .map((n) => ({
+              label: String(n.label || ""),
+              type: String(n.type || ""),
+              model: String(n.model || ""),
+              serial: String(n.serial || ""),
+              ip: String(n.ip || ""),
+              portOrBreaker: String(n.portOrBreaker || ""),
+              z: Number(n.z) || 0
+            }))
+        }
+      : null,
     evidences: (Array.isArray(p.evidences) ? p.evidences : [])
       .filter((ev) => ev && ev.visibleToClient && typeof ev.dataUrl === "string" && ev.dataUrl.startsWith("data:image/"))
       .slice(0, 12)
@@ -730,6 +766,57 @@ export async function onRequestPost(context) {
 
       const pack = await loadAllForAuth();
       return resp(200, Object.assign({ ok: true, paymentReported: true, locked: false }, pack));
+    }
+
+    if (action === "sign_handover") {
+      const projectId = String(body.projectId || "").trim();
+      const signerName = String(body.signerName || "").trim().slice(0, 120);
+      const comment = String(body.comment || "").trim().slice(0, 300);
+      const maintMonths = [0, 6, 12].includes(Number(body.maintenanceMonths)) ? Number(body.maintenanceMonths) : 6;
+      const rawSig = typeof body.signatureDataUrl === "string" ? body.signatureDataUrl.trim() : "";
+      const signatureDataUrl = (rawSig.startsWith("data:image/png;base64,") && rawSig.length <= 120000) ? rawSig : "";
+
+      if (!projectId) return resp(400, { ok: false, message: "Falta identificar el proyecto." });
+      if (signerName.length < 2) return resp(400, { ok: false, message: "Escribe tu nombre completo para firmar el Acta de Entrega-Recepción." });
+
+      const pRow = await db.prepare("SELECT id, data FROM gaso_projects WHERE id = ?1").bind(projectId).first();
+      if (!pRow || !pRow.data) return resp(404, { ok: false, message: "Proyecto no encontrado." });
+      const pObj = JSON.parse(pRow.data);
+      if (normalizeClientKey(pObj.clientName) !== authKey) {
+        return resp(403, { ok: false, message: "No autorizado para este proyecto." });
+      }
+      if (pObj.deliveryHandover && pObj.deliveryHandover.signedAt) {
+        const pack = await loadAllForAuth();
+        return resp(200, Object.assign({ ok: true, handoverSigned: true, alreadySigned: true, locked: false }, pack));
+      }
+
+      const now = new Date();
+      const nowIso = now.toISOString();
+      let nextMaintenanceDate = "";
+      if (maintMonths > 0) {
+        const nextM = new Date(now.getTime());
+        nextM.setMonth(nextM.getMonth() + maintMonths);
+        nextMaintenanceDate = nextM.toISOString().slice(0, 10);
+      }
+
+      pObj.deliveryHandover = {
+        signedAt: nowIso,
+        signerName,
+        comment,
+        signatureDataUrl,
+        maintenanceMonths: maintMonths,
+        nextMaintenanceDate,
+        ip: reqIp,
+        viaTokenPrefix: token ? token.slice(0, 8) : "session"
+      };
+      pObj._u = Math.max(Number(pObj._u) || 0, Date.now());
+
+      await db.prepare(
+        "UPDATE gaso_projects SET data = ?1, updated_at = CURRENT_TIMESTAMP WHERE id = ?2"
+      ).bind(JSON.stringify(pObj), pRow.id).run();
+
+      const pack = await loadAllForAuth();
+      return resp(200, Object.assign({ ok: true, handoverSigned: true, locked: false }, pack));
     }
 
     if (action === "rate_delivery") {

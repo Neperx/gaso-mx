@@ -583,6 +583,86 @@
             </div>
           ` : "")}
 
+          ${p.engineeringSummary ? `
+            <div style="margin-top:0.9rem; background:linear-gradient(135deg,#f0f9ff,#f8fafc); border:1.5px solid #7dd3fc; border-radius:10px; padding:0.85rem 1rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.45rem; margin-bottom:0.45rem;">
+                <div style="font-weight:900; color:#023e8a; font-size:0.9rem;">📐 Ingeniería ${p.engineeringSummary.isAsBuilt ? "As-Built (Instalado)" : "del Proyecto"}</div>
+                <span style="font-size:0.72rem; font-weight:800; color:#0369a1; background:#e0f2fe; padding:2px 8px; border-radius:999px;">
+                  ${esc(p.engineeringSummary.worldW)}×${esc(p.engineeringSummary.worldH)}m · Techo Z: ${esc(p.engineeringSummary.ceilH)}m
+                </span>
+              </div>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap; font-size:0.76rem; color:#334155; margin-bottom:0.45rem;">
+                ${p.engineeringSummary.dataCount > 0 ? `<span style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:0.2rem 0.55rem;">📹 <strong>${p.engineeringSummary.dataCount}</strong> CCTV/Red</span>` : ""}
+                ${p.engineeringSummary.elecCount > 0 ? `<span style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:0.2rem 0.55rem;">⚡ <strong>${p.engineeringSummary.elecCount}</strong> Circuitos Eléc.</span>` : ""}
+                ${p.engineeringSummary.utpTotalCeil > 0 ? `<span style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:0.2rem 0.55rem;">🔌 <strong>${p.engineeringSummary.utpTotalCeil} m</strong> UTP Cat6</span>` : ""}
+                ${p.engineeringSummary.conduitTubes3m > 0 ? `<span style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:0.2rem 0.55rem;">🛠️ <strong>${p.engineeringSummary.conduitTubes3m}</strong> tramos Conduit</span>` : ""}
+              </div>
+              ${p.engineeringSummary.memoryTechParagraph ? `<div style="font-size:0.78rem; color:#1e293b; background:#fff; border-left:3px solid #0284c7; padding:0.45rem 0.65rem; border-radius:6px; line-height:1.45; margin-bottom:0.45rem;">${esc(p.engineeringSummary.memoryTechParagraph)}</div>` : ""}
+              ${Array.isArray(p.engineeringSummary.assets) && p.engineeringSummary.assets.some(a => a.model || a.serial || a.ip || a.portOrBreaker) ? `
+                <details style="margin-top:0.35rem;">
+                  <summary style="cursor:pointer; font-size:0.78rem; font-weight:800; color:#0369a1;">📋 Ver inventario técnico As-Built (${p.engineeringSummary.assets.length} equipos)</summary>
+                  <div style="overflow-x:auto; margin-top:0.4rem;">
+                    <table style="width:100%; border-collapse:collapse; font-size:0.74rem; background:#fff; border:1px solid #cbd5e1; border-radius:6px;">
+                      <thead><tr style="background:#f1f5f9; color:#475569; text-align:left;"><th style="padding:0.35rem;">Equipo</th><th style="padding:0.35rem;">Modelo</th><th style="padding:0.35rem;">Serie</th><th style="padding:0.35rem;">IP / Voltaje</th><th style="padding:0.35rem;">Puerto / Pastilla</th></tr></thead>
+                      <tbody>
+                        ${p.engineeringSummary.assets.map(a => `<tr style="border-top:1px solid #e2e8f0;"><td style="padding:0.32rem; font-weight:700;">${esc(a.label)}</td><td style="padding:0.32rem;">${esc(a.model || "—")}</td><td style="padding:0.32rem; font-family:monospace;">${esc(a.serial || "—")}</td><td style="padding:0.32rem; font-family:monospace; color:#0284c7;">${esc(a.ip || "—")}</td><td style="padding:0.32rem;">${esc(a.portOrBreaker || "—")}</td></tr>`).join("")}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+              ` : ""}
+            </div>
+          ` : ""}
+
+          ${p.deliveryHandover ? `
+            <div style="margin-top:0.9rem; background:#ecfdf5; border:1.5px solid #059669; border-radius:10px; padding:0.85rem 1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+              <div>
+                <div style="font-weight:900; color:#065f46; font-size:0.92rem;">📋 ACTA DE ENTREGA-RECEPCIÓN FIRMADA DE CONFORMIDAD</div>
+                <div style="font-size:0.8rem; color:#047857; margin-top:0.2rem;">
+                  <strong>Recibió:</strong> ${esc(p.deliveryHandover.signerName)} · <strong>Fecha:</strong> ${esc(String(p.deliveryHandover.signedAt || "").slice(0, 16).replace("T", " "))}
+                  ${p.deliveryHandover.nextMaintenanceDate ? ` · <strong>Próx. Mantto. Preventivo:</strong> ${esc(p.deliveryHandover.nextMaintenanceDate)}` : ""}
+                </div>
+                ${p.deliveryHandover.comment ? `<div style="font-size:0.78rem; color:#065f46; margin-top:0.15rem;">"${esc(p.deliveryHandover.comment)}"</div>` : ""}
+              </div>
+              ${p.deliveryHandover.signatureDataUrl ? `<img src="${esc(p.deliveryHandover.signatureDataUrl)}" alt="Firma recepción" style="height:58px; background:#fff; border:1px solid #86efac; border-radius:6px; padding:3px;">` : ""}
+            </div>
+          ` : (p.status !== "Cotizado" && p.status !== "Cancelado" ? `
+            <details class="no-print" style="margin-top:0.9rem; background:#f8fafc; border:1.5px dashed #059669; border-radius:10px; padding:0.85rem 1rem;">
+              <summary style="cursor:pointer; font-weight:900; color:#065f46; font-size:0.88rem;">✍️ Firmar Acta de Entrega-Recepción de Obra / Instalación</summary>
+              <div class="muted" style="margin:0.45rem 0 0.65rem; font-size:0.78rem;">Confirma la recepción a satisfacción de los trabajos y equipos instalados por GASO Ingeniería.</div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.55rem; margin-bottom:0.6rem;">
+                <div>
+                  <label style="font-size:0.74rem; font-weight:700; display:block; margin-bottom:0.18rem;">Nombre completo de quien recibe *</label>
+                  <input type="text" id="handover-name-${esc(p.id)}" value="${esc(p.clientName || "")}" placeholder="Nombre completo" style="width:100%; padding:0.45rem 0.6rem; border:1px solid #cbd5e1; border-radius:8px; font-weight:700;">
+                </div>
+                <div>
+                  <label style="font-size:0.74rem; font-weight:700; display:block; margin-bottom:0.18rem;">Recordatorio Mantenimiento Preventivo</label>
+                  <select id="handover-maint-${esc(p.id)}" style="width:100%; padding:0.45rem 0.6rem; border:1px solid #cbd5e1; border-radius:8px; font-weight:700;">
+                    <option value="6" selected>Cada 6 meses (Recomendado)</option>
+                    <option value="12">Cada 12 meses</option>
+                    <option value="0">Sin recordatorio por ahora</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-bottom:0.6rem;">
+                <label style="font-size:0.74rem; font-weight:700; display:block; margin-bottom:0.18rem;">Observaciones de entrega (opcional)</label>
+                <input type="text" id="handover-comment-${esc(p.id)}" placeholder="Ej. Cámaras operando, app móvil configurada y respaldo probado." style="width:100%; padding:0.45rem 0.6rem; border:1px solid #cbd5e1; border-radius:8px;">
+              </div>
+              <div style="margin-bottom:0.6rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
+                  <label style="font-size:0.74rem; font-weight:700; color:#334155;">Firma digital de conformidad:</label>
+                  <button type="button" class="btn" onclick="clearPortalSig('${esc(p.id)}', 'handover')" style="padding:0.22rem 0.5rem; font-size:0.72rem;">🗑️ Limpiar firma</button>
+                </div>
+                <canvas id="handover-sig-${esc(p.id)}" width="460" height="115" style="width:100%; max-width:460px; height:105px; background:#fff; border:1.5px solid #94a3b8; border-radius:8px; touch-action:none; cursor:crosshair; display:block;"></canvas>
+              </div>
+              <div style="text-align:right;">
+                <button type="button" id="btn-handover-${esc(p.id)}" class="btn btn-green" onclick="submitPortalHandover('${esc(p.id)}')">
+                  ✅ Firmar Acta de Entrega-Recepción
+                </button>
+              </div>
+            </details>
+          ` : "")}
+
           ${p.deliveryFeedback ? `
             <div style="margin-top:0.85rem; background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:0.75rem 0.95rem; font-size:0.82rem; color:#166534;">
               <strong>${"⭐".repeat(Math.max(1, Math.min(5, p.deliveryFeedback.rating || 5)))} (${p.deliveryFeedback.rating}/5)</strong> · Recepción de entrega confirmada el ${esc(String(p.deliveryFeedback.ratedAt || "").slice(0, 10))}
@@ -1269,18 +1349,21 @@
           : `<div class="card muted" style="text-align:center;">No hay accesos compartidos activos en este momento.</div>`;
       }
 
-      active.filter(p => !p.clientApproval && p.status === "Cotizado").forEach(p => initPortalSigPad(p.id));
+      active.filter(p => !p.clientApproval && p.status === "Cotizado").forEach(p => initPortalSigPad(p.id, "approve"));
+      active.filter(p => !p.deliveryHandover && p.status !== "Cotizado" && p.status !== "Cancelado").forEach(p => initPortalSigPad(p.id, "handover"));
     }
 
-    function initPortalSigPad(pid) {
-      const canvas = document.getElementById("approve-sig-" + pid);
+    function initPortalSigPad(pid, kind = "approve") {
+      const isHandover = kind === "handover";
+      const canvas = document.getElementById((isHandover ? "handover-sig-" : "approve-sig-") + pid);
       if (!canvas) return;
+      const key = isHandover ? ("handover-" + pid) : pid;
       const ctx = canvas.getContext("2d");
       ctx.lineWidth = 2.4;
       ctx.lineCap = "round";
       ctx.strokeStyle = "#0f172a";
       let drawing = false, hasDrawn = false;
-      _sigPads[pid] = { canvas, ctx, hasDrawn: () => hasDrawn, clear: () => { ctx.clearRect(0, 0, canvas.width, canvas.height); hasDrawn = false; } };
+      _sigPads[key] = { canvas, ctx, hasDrawn: () => hasDrawn, clear: () => { ctx.clearRect(0, 0, canvas.width, canvas.height); hasDrawn = false; } };
       const pt = (e) => {
         const r = canvas.getBoundingClientRect();
         const t = e.touches ? e.touches[0] : e;
@@ -1297,8 +1380,9 @@
       canvas.addEventListener("touchend", end);
     }
 
-    function clearPortalSig(pid) {
-      if (_sigPads[pid]) _sigPads[pid].clear();
+    function clearPortalSig(pid, kind = "approve") {
+      const key = kind === "handover" ? ("handover-" + pid) : pid;
+      if (_sigPads[key]) _sigPads[key].clear();
     }
 
     function openPortalPhoto(pid, idx) {
@@ -1447,6 +1531,50 @@
       } catch (err) {
         alert("❌ " + (err.message || "Error al enviar autorización."));
         if (btn) { btn.disabled = false; btn.textContent = "✅ Aprobar Presupuesto e Iniciar Proyecto"; }
+      }
+    }
+
+    async function submitPortalHandover(pid) {
+      const nameEl = document.getElementById("handover-name-" + pid);
+      const commentEl = document.getElementById("handover-comment-" + pid);
+      const maintEl = document.getElementById("handover-maint-" + pid);
+      const btn = document.getElementById("btn-handover-" + pid);
+      const signerName = (nameEl ? nameEl.value : "").trim();
+      const comment = (commentEl ? commentEl.value : "").trim();
+      const maintenanceMonths = maintEl ? parseInt(maintEl.value, 10) : 6;
+      if (signerName.length < 2) {
+        alert("Por favor escribe tu nombre completo para firmar el Acta de Entrega-Recepción.");
+        if (nameEl) nameEl.focus();
+        return;
+      }
+      const pad = _sigPads["handover-" + pid];
+      const signatureDataUrl = pad && pad.hasDrawn() ? pad.canvas.toDataURL("image/png") : "";
+      if (!confirm(`¿Confirmas firmar el Acta de Entrega-Recepción a nombre de "${signerName}"?`)) return;
+
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Registrando Acta..."; }
+      try {
+        const res = await fetch("/portal", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            token: PORTAL_TOKEN,
+            pin: _verifiedPortalPin,
+            action: "sign_handover",
+            projectId: pid,
+            signerName,
+            comment,
+            maintenanceMonths,
+            signatureDataUrl
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.message || "No se pudo registrar el Acta de Entrega.");
+        renderPortal(data);
+        alert("✅ ¡Acta de Entrega-Recepción firmada con éxito! Gracias por tu confianza en GASO Ingeniería.");
+      } catch (err) {
+        alert("❌ " + (err.message || "Error al firmar el Acta."));
+        if (btn) { btn.disabled = false; btn.textContent = "✅ Firmar Acta de Entrega-Recepción"; }
       }
     }
 

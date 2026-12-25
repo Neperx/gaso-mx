@@ -6361,6 +6361,8 @@ CLABE: 722969010514249300</textarea>
                 <div class="gaso-dd-list">
                   <button type="button" class="hide-for-tecnico" id="btn-prj-export-pdf" onclick="closeAllGasoDropdowns(); exportProjectPDF()" style="color:#023e8a;">📥 Estado de Cuenta (PDF)</button>
                   <button type="button" id="btn-prj-workorder-pdf" onclick="closeAllGasoDropdowns(); exportProjectWorkOrderPDF()" style="color:#15803d;">🛠️ Orden de Trabajo (PDF sin precios)</button>
+                  <button type="button" id="btn-prj-memory-pdf" onclick="closeAllGasoDropdowns(); exportEngineeringMemoryPDF(activeProjectId)" style="color:#1e3a8a; font-weight:800;">📄 Memoria Técnica As-Built (PDF)</button>
+                  <button type="button" id="btn-prj-labels-pdf" onclick="closeAllGasoDropdowns(); exportCroquisCableLabelsPDF(activeProjectId)" style="color:#b45309; font-weight:800;">🏷️ Etiquetas de Cableado + QR (PDF)</button>
                   <div class="gaso-dd-sep hide-for-tecnico"></div>
                   <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); convertProjectToCotizador('quote')" style="color:#1d4ed8;">📄 Abrir en Cotizador (COT)</button>
                   <button type="button" class="hide-for-tecnico" onclick="closeAllGasoDropdowns(); convertProjectToSalesNote()" style="color:#0f172a;">🧾 Pasar a Nota de Venta (NV)</button>
@@ -6384,6 +6386,9 @@ CLABE: 722969010514249300</textarea>
 
           <!-- Banner de Aprobación / Firma Digital del Cliente (si aprobó desde su Link Único) -->
           <div id="prj-det-approval-banner" class="prj-card" style="display:none; background:#ecfdf5; border:1.5px solid #16a34a; padding:0.75rem 1rem;"></div>
+
+          <!-- FASE 4: Paquete de Ingeniería As-Built (Croquis + Unifilar + Memoria Técnica PDF) -->
+          <div id="prj-det-eng-pack-card" class="prj-card" style="display:none; background:#f0f9ff; border:1.5px solid #0284c7; padding:0.75rem 1rem;"></div>
 
           <!-- Banner de Avisos de Pago / Transferencias reportadas por el Cliente -->
           <div id="prj-det-reported-payments-banner" class="prj-card hide-for-tecnico" style="display:none; background:#fffbeb; border:1.5px solid #f59e0b; padding:0.75rem 1rem;"></div>
@@ -6946,8 +6951,8 @@ CLABE: 722969010514249300</textarea>
                 <th>Producto</th>
                 <th>Marca</th>
                 <th>Descripción técnica</th>
-                <th style="text-align:right;">Costo</th>
-                <th style="text-align:right;">Precio venta</th>
+                <th style="text-align:right; cursor:pointer; user-select:none;" onclick="toggleStorePriceSort()" title="Clic para alternar orden de menor a mayor / mayor a menor">Costo <span id="store-sort-ind-cost" style="opacity:0.65; font-size:0.75rem;">⇅</span></th>
+                <th style="text-align:right; cursor:pointer; user-select:none;" onclick="toggleStorePriceSort()" title="Clic para alternar orden de menor a mayor / mayor a menor">Precio venta <span id="store-sort-ind-sale" style="opacity:0.65; font-size:0.75rem;">⇅</span></th>
                 <th class="store-col-action"></th>
               </tr>
             </thead>
@@ -7576,17 +7581,25 @@ CLABE: 722969010514249300</textarea>
             </button>
           </div>
 
-          <div style="display:flex; gap:0.4rem; overflow-x:auto; padding-bottom:2px; align-items:center;">
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap; padding-bottom:2px; align-items:center;">
             <span style="font-size:0.74rem; font-weight:800; color:#475569; text-transform:uppercase;">Tienda:</span>
             <button type="button" class="btn btn-sm modal-store-pill active" id="modal-pill-all" onclick="setModalStoreFilter('ALL')" style="font-size:0.74rem; padding:0.25rem 0.55rem; border-radius:14px;">Todas <span id="modal-pill-count-all"></span></button>
             <button type="button" class="btn btn-sm modal-store-pill" id="modal-pill-ct" onclick="setModalStoreFilter('CT Internacional')" style="font-size:0.74rem; padding:0.25rem 0.55rem; border-radius:14px; background:#f1f5f9; color:#334155;">🏢 CT <span id="modal-pill-count-ct"></span></button>
             <button type="button" class="btn btn-sm modal-store-pill" id="modal-pill-syscom" onclick="setModalStoreFilter('Syscom')" style="font-size:0.74rem; padding:0.25rem 0.55rem; border-radius:14px; background:#f1f5f9; color:#334155;">📡 Syscom <span id="modal-pill-count-syscom"></span></button>
             <button type="button" class="btn btn-sm modal-store-pill" id="modal-pill-tecno" onclick="setModalStoreFilter('Tecnosinergia')" style="font-size:0.74rem; padding:0.25rem 0.55rem; border-radius:14px; background:#f1f5f9; color:#334155;">🔒 Tecno <span id="modal-pill-count-tecno"></span></button>
             
-            <div style="margin-left:auto; display:flex; align-items:center; gap:0.25rem;">
-              <span style="font-size:0.72rem; color:#64748b;">Margen:</span>
-              <input type="number" id="modal-cat-markup" class="form-input" value="30" min="0" max="200" style="width:52px; font-size:0.76rem; padding:0.18rem; text-align:center; font-weight:800; color:#0369a1;" oninput="executeModalCatSearch()">
-              <span style="font-size:0.72rem; font-weight:800; color:#0369a1;">%</span>
+            <div style="margin-left:auto; display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+              <select id="modal-cat-sort" class="form-select" style="width:auto; font-size:0.74rem; font-weight:700; padding:0.2rem 0.45rem; border-color:#cbd5e1;" onchange="executeModalCatSearch()" title="Ordenar resultados por precio o relevancia">
+                <option value="relevance" selected>🎯 Relevancia</option>
+                <option value="price_asc">💲 Menor a Mayor</option>
+                <option value="price_desc">💲 Mayor a Menor</option>
+                <option value="sku_asc">🔤 Clave (A-Z)</option>
+              </select>
+              <div style="display:flex; align-items:center; gap:0.25rem;">
+                <span style="font-size:0.72rem; color:#64748b;">Margen:</span>
+                <input type="number" id="modal-cat-markup" class="form-input" value="30" min="0" max="200" style="width:52px; font-size:0.76rem; padding:0.18rem; text-align:center; font-weight:800; color:#0369a1;" oninput="executeModalCatSearch()">
+                <span style="font-size:0.72rem; font-weight:800; color:#0369a1;">%</span>
+              </div>
             </div>
           </div>
         </div>
@@ -8252,6 +8265,7 @@ CLABE: 722969010514249300</textarea>
             <button type="button" class="btn btn-sm" id="tool-cat-btn-cctv" onclick="switchGasoToolCategory('cctv')" style="background:#ffffff; color:#023e8a; font-weight:800; border:none;">📹 CCTV (2)</button>
             <button type="button" class="btn btn-sm" id="tool-cat-btn-redes" onclick="switchGasoToolCategory('redes')" style="background:rgba(255,255,255,0.14); color:#fff; font-weight:700; border:1px solid rgba(255,255,255,0.3);">🌐 Redes &amp; Canalización (2)</button>
             <button type="button" class="btn btn-sm" id="tool-cat-btn-electricidad" onclick="switchGasoToolCategory('electricidad')" style="background:rgba(255,255,255,0.14); color:#fff; font-weight:700; border:1px solid rgba(255,255,255,0.3);">⚡ Electricidad (5)</button>
+            <button type="button" class="btn btn-sm" id="tool-cat-btn-croquis" onclick="switchGasoToolCategory('croquis')" style="background:rgba(255,255,255,0.14); color:#fff; font-weight:700; border:1px solid rgba(255,255,255,0.3);">📐 Croquis (1)</button>
           </div>
         </div>
 
@@ -8270,6 +8284,8 @@ CLABE: 722969010514249300</textarea>
           <button type="button" class="btn btn-sm tool-sub-pill" data-tool-cat="electricidad" id="tool-sub-btn-battery" onclick="switchGasoToolTab('battery')" style="display:none; background:#ffffff; color:#334155; font-weight:700; border:1px solid #cbd5e1;">🔋 Inversor &amp; Baterías</button>
           <button type="button" class="btn btn-sm tool-sub-pill" data-tool-cat="electricidad" id="tool-sub-btn-panel" onclick="switchGasoToolTab('panel')" style="display:none; background:#ffffff; color:#334155; font-weight:700; border:1px solid #cbd5e1;">⚖️ Tablero &amp; Balanceo</button>
           <button type="button" class="btn btn-sm tool-sub-pill" data-tool-cat="electricidad" id="tool-sub-btn-motor" onclick="switchGasoToolTab('motor')" style="display:none; background:#ffffff; color:#334155; font-weight:700; border:1px solid #cbd5e1;">⚙️ Motores</button>
+          <!-- Grupo Croquis -->
+          <button type="button" class="btn btn-sm tool-sub-pill" data-tool-cat="croquis" id="tool-sub-btn-croquis" onclick="switchGasoToolTab('croquis')" style="display:none; background:#ffffff; color:#334155; font-weight:700; border:1px solid #cbd5e1;">📐 Croquis Certificado 2D+Z</button>
         </div>
 
         <!-- SUB-TOOL 1: CCTV HARD DRIVE CALCULATOR -->
@@ -8806,6 +8822,229 @@ CLABE: 722969010514249300</textarea>
               <button type="button" class="btn btn-outline btn-sm" onclick="copyGasoToolSummary('motor')" style="flex:1; font-weight:800; border-color:#16a34a; color:#15803d;">📋 Copiar resumen WhatsApp</button>
               <button type="button" class="btn btn-primary btn-sm" onclick="addGasoToolItemToQuote('motor')" style="flex:1; font-weight:800; background:#023e8a; border-color:#023e8a;">➕ Agregar Arrancador a Cotización</button>
             </div>
+          </div>
+        </div>
+
+        <!-- SUB-TOOL 10: CROQUIS CERTIFICADO 2D + ALTURA Z (FASE 1) -->
+        <div id="gaso-tool-croquis" style="display:none; grid-template-columns:1fr; gap:0.85rem;">
+          <!-- Barra superior de parámetros de espacio y certificación de escala -->
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:0.85rem 1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.7rem;">
+              <div>
+                <h3 style="margin:0; font-size:1rem; color:#0f172a;">📐 Croquis Certificado de Levantamiento (2D + Altura Z)</h3>
+                <div style="font-size:0.74rem; color:#64748b;">Coordenadas internas en metros exactos (Float64 + HiDPI). Escala bloqueada 1:1 en X/Y sin deformación.</div>
+              </div>
+              <div id="crq-precision-badge" style="font-size:0.74rem; font-weight:800; padding:0.32rem 0.65rem; border-radius:8px; background:#ecfdf5; color:#065f46; border:1px solid #86efac;">
+                🟢 Precisión: Cuadrícula exacta (0.0 cm/px error)
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:0.55rem; align-items:end;">
+              <div>
+                <label style="font-size:0.72rem; font-weight:700; color:#334155; display:block;">Ancho (m)</label>
+                <input type="number" id="crq-w" class="form-input" min="3" max="200" step="0.5" value="20" oninput="updateCroquisSpace()" style="width:100%; font-weight:800;">
+              </div>
+              <div>
+                <label style="font-size:0.72rem; font-weight:700; color:#334155; display:block;">Largo (m)</label>
+                <input type="number" id="crq-h" class="form-input" min="3" max="200" step="0.5" value="12" oninput="updateCroquisSpace()" style="width:100%; font-weight:800;">
+              </div>
+              <div>
+                <label style="font-size:0.72rem; font-weight:700; color:#023e8a; display:block;">Altura Techo Z (m)</label>
+                <input type="number" id="crq-ceil" class="form-input" min="2" max="25" step="0.2" value="4.5" oninput="recalcCroquisBOM()" style="width:100%; font-weight:800; border-color:#0284c7;">
+              </div>
+              <div>
+                <label style="font-size:0.72rem; font-weight:700; color:#334155; display:block;">Altura Equipo Z (m)</label>
+                <input type="number" id="crq-node-z" class="form-input" min="0.2" max="20" step="0.2" value="3.2" style="width:100%; font-weight:700;">
+              </div>
+              <div>
+                <label style="font-size:0.72rem; font-weight:700; color:#334155; display:block;">Snap / Retícula</label>
+                <select id="crq-snap" class="form-select" style="width:100%; font-size:0.78rem;">
+                  <option value="0.25" selected>0.25 m (Preciso)</option>
+                  <option value="0.5">0.50 m (Rápido)</option>
+                  <option value="0.1">0.10 m (Fino)</option>
+                  <option value="0">Libre (Sin snap)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.72rem; font-weight:700; color:#334155; display:block;">Ruta de Cable</label>
+                <select id="crq-route" class="form-select" onchange="recalcCroquisBOM(); renderCroquisCanvas();" style="width:100%; font-size:0.78rem;">
+                  <option value="ortho" selected>Ortogonal (Muros)</option>
+                  <option value="direct">Directa (Diagonal)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.72rem; font-weight:700; color:#334155; display:block;">Holgura (%)</label>
+                <input type="number" id="crq-slack" class="form-input" min="0" max="40" value="15" oninput="recalcCroquisBOM()" style="width:100%; font-weight:700;">
+              </div>
+              <div>
+                <label style="font-size:0.72rem; font-weight:700; color:#334155; display:block;">Lente / Cono</label>
+                <select id="crq-cam-fov" class="form-select" style="width:100%; font-size:0.78rem;">
+                  <option value="103" selected>2.8 mm (~103°)</option>
+                  <option value="82">3.6 mm (~82°)</option>
+                  <option value="52">6 mm (~52°)</option>
+                  <option value="27">12 mm (~27°)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.72rem; font-weight:700; color:#334155; display:block;">Ángulo Cám (°)</label>
+                <input type="number" id="crq-cam-angle" class="form-input" min="0" max="359" step="15" value="45" style="width:100%; font-weight:700;">
+              </div>
+            </div>
+
+            <!-- Herramientas de dibujo y carga de plano -->
+            <div style="display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center; margin-top:0.7rem; padding-top:0.65rem; border-top:1px solid #e2e8f0;">
+              <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-wall" onclick="setCroquisTool('wall')" style="background:#023e8a; color:#fff; font-weight:800;">🧱 Muro</button>
+              <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-rack" onclick="setCroquisTool('rack')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1;">🖥️ Rack / NVR</button>
+              <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-cam" onclick="setCroquisTool('cam')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1;">📹 Cámara</button>
+              <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-ap" onclick="setCroquisTool('ap')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1;">📶 Access Point</button>
+              <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-panel" onclick="setCroquisTool('panel')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1;">⚡ Tablero</button>
+              <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-load" onclick="setCroquisTool('load')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1;">🔌 Carga Eléc.</button>
+              <span style="width:1px; height:22px; background:#cbd5e1; margin:0 0.15rem;"></span>
+              <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-calibrate" onclick="setCroquisTool('calibrate')" style="background:#fef3c7; color:#92400e; font-weight:800; border:1px solid #f59e0b;">📏 Calibrar Escala</button>
+              <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-ruler" onclick="setCroquisTool('ruler')" style="background:#f0f9ff; color:#0369a1; font-weight:800; border:1px solid #7dd3fc;">📐 Regla 2.ª Cota</button>
+              <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-erase" onclick="setCroquisTool('erase')" style="background:#fef2f2; color:#b91c1c; font-weight:700; border:1px solid #fecaca;">🗑️ Borrar</button>
+              <label style="display:inline-flex; align-items:center; gap:0.25rem; font-size:0.73rem; font-weight:700; color:#334155; margin-left:0.25rem; cursor:pointer;">
+                <input type="checkbox" id="crq-ortho-lock" checked> Ortogonal 90°
+              </label>
+              <div style="margin-left:auto; display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center;">
+                <select id="crq-template-select" class="form-select" onchange="applyCroquisTemplate(this.value)" style="font-size:0.73rem; font-weight:700; padding:0.25rem 0.45rem; border-color:#7c3aed; color:#5b21b6; background:#f5f3ff;">
+                  <option value="">⚡ Plantilla rápida...</option>
+                  <option value="bodega">🏭 Bodega 20×12m</option>
+                  <option value="local">🏪 Local 10×7m</option>
+                  <option value="oficina">🏢 Oficina 16×10m</option>
+                  <option value="casa">🏠 Casa 12×8m</option>
+                </select>
+                <label class="btn btn-outline btn-sm" style="font-size:0.74rem; font-weight:800; border-color:#0284c7; color:#0369a1; cursor:pointer; margin:0;" title="Solo planos 2D cenitales o capturas satelitales a 90°">
+                  🗺️ Plano de Fondo
+                  <input type="file" id="crq-bg-file" accept="image/*" onchange="loadCroquisBgImage(event)" style="display:none;">
+                </label>
+                <button type="button" id="crq-vision-btn" class="btn btn-outline btn-sm" onclick="runCroquisVisionFromBg()" style="font-size:0.74rem; font-weight:800; border-color:#0f766e; color:#0f766e; background:#f0fdfa;" title="Sube o analiza el plano actual con Visión IA para sugerir ubicación de equipos">👁️ Leer Plano con IA</button>
+                <input type="file" id="crq-vision-file" accept="image/*" onchange="analyzeCroquisPlanWithVisionAI(event)" style="display:none;">
+                <button type="button" id="crq-bg-clear-btn" class="btn btn-outline btn-sm" onclick="clearCroquisBgImage()" style="display:none; font-size:0.72rem; border-color:#ef4444; color:#b91c1c;">× Quitar plano</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="undoCroquisAction()" style="font-size:0.74rem; font-weight:700;">↩️ Deshacer</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="clearCroquisAll()" style="font-size:0.74rem; font-weight:700; color:#b91c1c; border-color:#fecaca;">🧹 Limpiar</button>
+              </div>
+            </div>
+            <div id="crq-status-hint" style="margin-top:0.5rem; font-size:0.74rem; font-weight:700; color:#0369a1; background:#f0f9ff; border:1px solid #bae6fd; border-radius:7px; padding:0.4rem 0.65rem;">
+              🧱 Modo Muro: haz clic en el punto inicial y luego en el punto final para trazar paredes a escala.
+            </div>
+          </div>
+
+          <!-- Lienzo / Unifilar + Panel de Mediciones y Materiales -->
+          <div style="display:grid; grid-template-columns:minmax(320px, 2fr) minmax(290px, 1fr); gap:0.85rem; align-items:start;">
+            <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:0.65rem; position:relative;">
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.72rem; color:#475569; margin-bottom:0.45rem; flex-wrap:wrap; gap:0.4rem;">
+                <div style="display:inline-flex; gap:0.25rem; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:8px; padding:2px;">
+                  <button type="button" id="crq-view-plan-btn" class="btn btn-sm" onclick="setCroquisViewMode('plan')" style="background:#023e8a; color:#fff; font-weight:800; font-size:0.72rem; padding:0.22rem 0.6rem; border:none;">📐 Vista Planta</button>
+                  <button type="button" id="crq-view-uni-btn" class="btn btn-sm" onclick="setCroquisViewMode('unifilar')" style="background:transparent; color:#334155; font-weight:700; font-size:0.72rem; padding:0.22rem 0.6rem; border:none;">⚡ Diagrama Unifilar (SVG)</button>
+                </div>
+                <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+                  <span id="crq-cursor-coords" style="font-weight:800; font-family:monospace;">X: 0.00 m · Y: 0.00 m</span>
+                  <span id="crq-ruler-readout" style="font-weight:800; color:#0369a1;"></span>
+                </div>
+              </div>
+              <div id="crq-plan-wrap">
+                <canvas id="crq-canvas" style="width:100%; height:470px; display:block; border:1.5px solid #94a3b8; border-radius:8px; background:#f8fafc; cursor:crosshair; touch-action:none;"></canvas>
+                <div style="font-size:0.7rem; color:#64748b; margin-top:0.4rem;">
+                  ⚠️ Para calibración certificada usa únicamente <strong>planos 2D cenitales o capturas satelitales (90° desde arriba)</strong>; fotos en perspectiva distorsionan las medidas reales.
+                </div>
+              </div>
+              <div id="crq-unifilar-wrap" style="display:none;">
+                <div id="crq-unifilar-svg-box" style="width:100%; min-height:470px; max-height:560px; overflow:auto; border:1.5px solid #94a3b8; border-radius:8px; background:#ffffff; padding:0.35rem;"></div>
+                <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:0.5rem;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="exportCroquisUnifilarSVG()" style="flex:1; font-weight:800; border-color:#4338ca; color:#4338ca;">⬇️ Descargar Unifilar SVG (Vectorial)</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="exportCroquisUnifilarPNG()" style="flex:1; font-weight:800; border-color:#0284c7; color:#0369a1;">🖼️ Descargar Unifilar PNG (Alta Res.)</button>
+                </div>
+                <div style="font-size:0.69rem; color:#64748b; margin-top:0.35rem;">
+                  ⚡ Generado automáticamente desde las distancias y equipos del Croquis (criterio NOM-001-SEDE preliminar / memoria técnica comercial).
+                </div>
+              </div>
+            </div>
+
+            <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:0.9rem 1rem; display:flex; flex-direction:column; gap:0.7rem;">
+              <div id="crq-bom-hero" style="background:linear-gradient(135deg,#f0f9ff,#ecfdf5); border:1.5px solid #7dd3fc; border-radius:10px; padding:0.8rem 0.9rem;"></div>
+              <div id="crq-runs-list" style="max-height:240px; overflow-y:auto; font-size:0.75rem; border:1px solid #e2e8f0; border-radius:8px; padding:0.5rem;"></div>
+              <div id="crq-link-banner" style="display:none; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.45rem; padding:0.5rem 0.65rem; border-radius:8px; border:1px solid #93c5fd; background:#eff6ff;"></div>
+              <div style="display:flex; flex-direction:column; gap:0.45rem;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="setCroquisViewMode('unifilar')" style="font-weight:800; border-color:#7c3aed; color:#6d28d9; background:#f5f3ff;">⚡ Generar / Ver Diagrama Unifilar SVG</button>
+                <button type="button" id="crq-ai-trigger-btn" class="btn btn-outline btn-sm" onclick="runCroquisAiAudit()" style="font-weight:800; border-color:#0f766e; color:#0f766e; background:linear-gradient(135deg,#f0fdfa,#eef2ff);">✨ Auditar / Completar con IA</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="runCroquisAutoCosting()" style="font-weight:800; border-color:#d97706; color:#b45309; background:#fffbeb;">💰 Auto-Costear BOM con Catálogo</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="exportEngineeringMemoryPDF()" style="font-weight:800; border-color:#1e3a8a; color:#1e3a8a; background:#eff6ff;">📄 Generar Memoria Técnica PDF</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="exportCroquisCableLabelsPDF()" style="font-weight:800; border-color:#b45309; color:#b45309; background:#fffbeb;">🏷️ Etiquetas Cableado + QR (PDF)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="attachCroquisPackToCurrentQuote()" style="font-weight:800; border-color:#0284c7; color:#0369a1;">💾 Vincular Ingeniería a Cotización</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="exportCroquisPNG()" style="font-weight:800; border-color:#0284c7; color:#0369a1;">🖼️ Descargar Croquis PNG (Con Cabezal GASO)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="copyGasoToolSummary('croquis')" style="font-weight:800; border-color:#16a34a; color:#15803d;">📋 Copiar resumen WhatsApp</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="sendCroquisMaterialsToQuote()" style="font-weight:800; background:#023e8a; border-color:#023e8a;">➕ Enviar Cable y Tubería a Cotización</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- FASE 3: Copiloto IA de Ingeniería (Auditoría NOM/TIA + Complemento de Materiales) -->
+          <div id="crq-ai-panel" style="background:#ffffff; border:1.5px solid #99f6e4; border-radius:12px; padding:0.9rem 1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.6rem;">
+              <div>
+                <h4 style="margin:0; font-size:0.92rem; color:#0f172a;">✨ Copiloto IA de Ingeniería (Auditoría NOM-001-SEDE · TIA-568 · DORI)</h4>
+                <div style="font-size:0.73rem; color:#64748b;">Revisa tirajes, caídas de tensión, accesorios faltantes de obra y redacta criterio técnico para tu cotización o memoria.</div>
+              </div>
+              <span id="crq-ai-model-badge" style="display:none; font-size:0.7rem; font-weight:800; padding:0.2rem 0.55rem; border-radius:999px; background:#f0fdfa; color:#0f766e; border:1px solid #5eead4;"></span>
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+              <input type="text" id="crq-ai-notes" class="form-input" placeholder="Contexto opcional del sitio (ej. bodega con polvo, intemperie, 30 días 4MP, tubería EMT expuesta, trifásico 220V)..." style="flex:1; min-width:240px; font-size:0.78rem;">
+              <button type="button" id="crq-ai-run-btn" class="btn btn-primary btn-sm" onclick="runCroquisAiAudit()" style="font-weight:800; background:linear-gradient(135deg,#0f766e,#0284c7); border:none; white-space:nowrap;">✨ Auditar / Completar con IA</button>
+            </div>
+            <div id="crq-ai-results" style="margin-top:0.75rem; display:none;"></div>
+          </div>
+
+          <!-- FASE 5: Auto-Costeo Express con Catálogo Real (CT / Syscom / Tecnosinergia) -->
+          <div id="crq-autocost-panel" style="background:#ffffff; border:1.5px solid #fcd34d; border-radius:12px; padding:0.9rem 1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.6rem;">
+              <div>
+                <h4 style="margin:0; font-size:0.92rem; color:#0f172a;">💰 Auto-Costeo Inteligente con Catálogo (CT · Syscom · Tecnosinergia)</h4>
+                <div style="font-size:0.73rem; color:#64748b;">Empata el BOM del Croquis y accesorios IA con SKUs reales, costo base y tu margen configurado para cotizar en segundos.</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:flex-end;">
+              <div style="min-width:170px; flex:1;">
+                <label style="font-size:0.7rem; font-weight:700; color:#475569; display:block;">Tienda preferida</label>
+                <select id="crq-cost-store" class="form-select" style="width:100%; font-size:0.76rem;">
+                  <option value="ALL" selected>Todas (CT + Syscom + Tecno)</option>
+                  <option value="Syscom">Syscom</option>
+                  <option value="CT Internacional">CT Internacional</option>
+                  <option value="Tecnosinergia">Tecnosinergia</option>
+                </select>
+              </div>
+              <div style="min-width:150px; flex:1;">
+                <label style="font-size:0.7rem; font-weight:700; color:#475569; display:block;">Marca preferida</label>
+                <select id="crq-cost-brand" class="form-select" style="width:100%; font-size:0.76rem;">
+                  <option value="" selected>Cualquier marca</option>
+                  <option value="Hikvision">Hikvision</option>
+                  <option value="Dahua">Dahua</option>
+                  <option value="Uniview">Uniview</option>
+                  <option value="Epcom">Epcom</option>
+                  <option value="Ubiquiti">Ubiquiti</option>
+                  <option value="TP-Link">TP-Link</option>
+                  <option value="LinkedPro">LinkedPro</option>
+                </select>
+              </div>
+              <div style="width:105px;">
+                <label style="font-size:0.7rem; font-weight:700; color:#475569; display:block;">Margen (%)</label>
+                <input type="number" id="crq-cost-markup" class="form-input" min="0" max="300" step="1" value="30" oninput="this.dataset.touched='1'; renderCroquisAutoCostTable();" style="width:100%; font-size:0.78rem; font-weight:800;">
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="runCroquisAutoCosting()" style="font-weight:800; background:linear-gradient(135deg,#d97706,#b45309); border:none; white-space:nowrap;">💰 Empatar SKUs y Costear</button>
+            </div>
+            <div id="crq-autocost-results" style="margin-top:0.75rem; display:none;"></div>
+          </div>
+
+          <!-- FASE 6: Ficha As-Built de Activos (Modelo / Serie / IP / Puerto-Pastilla) y Etiquetas -->
+          <div id="crq-asbuilt-panel" style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:12px; padding:0.9rem 1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.6rem;">
+              <div>
+                <h4 style="margin:0; font-size:0.92rem; color:#0f172a;">📋 Ficha As-Built de Activos (Modelo · Serie · IP · Puerto / Pastilla)</h4>
+                <div style="font-size:0.73rem; color:#64748b;">Los datos capturados aquí se imprimen automáticamente como Anexo 3 en la Memoria Técnica PDF y en las etiquetas de cableado.</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="exportCroquisCableLabelsPDF()" style="font-weight:800; border-color:#b45309; color:#b45309; background:#fffbeb;">🏷️ Imprimir Etiquetas + QR (PDF)</button>
+            </div>
+            <div id="crq-asbuilt-table-wrap"></div>
           </div>
         </div>
       </div>
@@ -13605,12 +13844,89 @@ function updateDashboardKPIs() { renderDashboard(); }
       "aire": ["aire acondicionado", "minisplit", "inverter"],
       "minisplit": ["minisplit", "aire acondicionado", "inverter"],
       "lector": ["lector", "escaner", "codigo de barras", "2d", "1d"],
-      "telefono": ["telefono", "ip", "conmutador", "ucm", "grandstream"]
+      "telefono": ["telefono", "ip", "conmutador", "ucm", "grandstream"],
+      "dd": ["disco duro", "hdd", "dd", "almacenamiento", "purple", "skyhawk"],
+      "hdd": ["hdd", "disco duro", "dd", "purple", "skyhawk"],
+      "videovigilancia": ["videovigilancia", "vigilancia", "cctv", "purple", "skyhawk", "surveillance"],
+      "vigilancia": ["vigilancia", "videovigilancia", "cctv", "purple", "skyhawk", "surveillance"],
+      "bullet": ["bullet", "bala", "tubo", "cilindrica"],
+      "bala": ["bala", "bullet", "tubo"],
+      "dome": ["dome", "domo"],
+      "domo": ["domo", "dome"],
+      "turret": ["turret", "torreta", "eyeball"],
+      "torreta": ["torreta", "turret", "eyeball"],
+      "exterior": ["exterior", "intemperie", "ip67", "ip66", "outdoor"],
+      "interior": ["interior", "indoor"],
+      "rack": ["rack", "gabinete", "bastidor", "wallmount"],
+      "gabinete": ["gabinete", "rack", "caja", "nema"],
+      "inalambrico": ["inalambrico", "wifi", "wireless", "wi-fi"],
+      "wireless": ["wireless", "wifi", "inalambrico"],
+      "puertos": ["puertos", "puerto", "ports", "p"],
+      "puerto": ["puerto", "puertos", "ports"]
     };
 
     const OPTIONAL_UNIT_TOKENS = new Set([
-      "mbps", "mbs", "gbps", "gbp", "ghz", "mhz", "bps", "watts", "vac", "vca", "vcd", "dbi", "mah"
+      "mbps", "mbs", "gbps", "gbp", "ghz", "mhz", "bps", "watts", "vac", "vca", "vcd", "dbi", "mah",
+      "rpm", "sata", "sata3", "sataiii", "pulgadas", "pulg", "interno", "externo", "negro", "blanco", "gris", "plata"
     ]);
+
+    const SEARCH_STOPWORDS = new Set([
+      "de", "del", "la", "el", "los", "las", "para", "con", "sin", "por", "en", "y", "e", "o", "u",
+      "un", "una", "unos", "unas", "al", "a", "su", "sus", "tu", "mi", "que", "es", "son", "mas",
+      "ct", "online", "ctonline", "internacional", "syscom", "tecnosinergia", "mexico", "mx", "tienda",
+      "modelo", "clave", "sku", "codigo", "marca", "serie", "tipo", "linea", "color", "original", "nuevo",
+      "envio", "gratis", "disponible", "existencia", "precio", "iva", "incluido", "pulgadas", "pulg",
+      "pieza", "piezas", "pza", "pzas", "producto", "detalle", "catalogo", "https", "http", "www", "com", "html"
+    ]);
+
+    function isGenericSpecToken(clean) {
+      return /^(\d+(tb|gb|mb|kb|mp|mpx|mm|cm|mt|mts|m|w|va|kva|v|a|ah|hz|khz|mhz|ghz|ch|p|px|k|rpm|fps|db|dbi|gbps|mbps|mah)|(cat\d+[a-z]?)|(ip\d{2})|(ddr\d)|(usb\d?)|(hdmi\d?)|(wifi\d?)|(sata\d?)|(poe\+?)|(1080p|720p|2160p|4k|2k|8k|3d|2d|1d))$/.test(clean);
+    }
+
+    function extractModelLikeTokens(terms) {
+      const out = [];
+      for (let i = 0; i < terms.length; i++) {
+        const t = terms[i];
+        const clean = t.replace(/[^a-z0-9]/g, "");
+        if (clean.length < 4) continue;
+        if (!(/[a-z]/.test(clean) && /\d/.test(clean))) continue;
+        if (isGenericSpecToken(clean)) continue;
+        out.push({ raw: t, clean });
+      }
+      return out;
+    }
+
+    function isEditDistAtMost1(a, b) {
+      const la = a.length, lb = b.length;
+      if (Math.abs(la - lb) > 1) return false;
+      let i = 0, j = 0, diffs = 0;
+      while (i < la && j < lb) {
+        if (a[i] === b[j]) { i++; j++; continue; }
+        diffs++;
+        if (diffs > 1) return false;
+        if (la > lb) i++;
+        else if (lb > la) j++;
+        else { i++; j++; }
+      }
+      if (i < la || j < lb) diffs++;
+      return diffs <= 1;
+    }
+
+    function fuzzyMatchesStoreToken(p, token) {
+      if (matchesSingleStoreToken(p, token)) return true;
+      const clean = token.replace(/[^a-z0-9]/g, "");
+      if (clean.length < 5 || /^\d+$/.test(clean)) return false;
+      if (!p._wordsCache) {
+        p._wordsCache = (p._fullNorm || "").split(/[^a-z0-9]+/).filter(w => w.length >= 4);
+      }
+      const words = p._wordsCache;
+      for (let i = 0; i < words.length; i++) {
+        const w = words[i];
+        if (w[0] !== clean[0]) continue;
+        if (isEditDistAtMost1(clean, w)) return true;
+      }
+      return false;
+    }
 
     function singularizeSearchToken(term) {
       if (!term || term.length <= 4) return term;
@@ -13624,26 +13940,54 @@ function updateDashboardKPIs() { renderDashboard(); }
     }
 
     function normalizeStoreQuery(rawQuery) {
-      let q = normText(rawQuery)
+      let src = String(rawQuery || "").trim();
+      // Si el usuario pegó una URL de CT/Syscom/Tecno, extraer el slug útil
+      if (/^https?:\/\//i.test(src)) {
+        try {
+          const u = new URL(src);
+          src = decodeURIComponent(u.pathname + " " + u.search).replace(/[\/?&=+_]+/g, " ");
+        } catch (e) {
+          src = src.replace(/https?:\/\/[^\/\s]+/gi, " ").replace(/[\/?&=+_]+/g, " ");
+        }
+      }
+      let q = normText(src)
+        .replace(/[|•·–—,;:"'()\[\]{}®™°´`]+/g, " ")
         .replace(/\bwi[\s\-]?fi\b/g, "wifi")
         .replace(/\bwiffi\b/g, "wifi")
         .replace(/\bdiscoduro[a-z]?\b/g, "disco duro")
         .replace(/\btargeta\b/g, "tarjeta")
         .replace(/\bprocesdor\b/g, "procesador")
         .replace(/\bnobreak\b/g, "no break")
-        .replace(/\b(ax|ac|be|cat)\s+(\d{1,5})\b/g, "$1$2")
+        .replace(/\b(\d+(?:\.\d+)?)\s*(tb|gb|mb|mp|mm|va|kva|w|hz|ghz|mhz)\b/g, "$1$2")
+        .replace(/\b(ax|ac|be|cat)\s+(\d{1,5}[a-z]?)\b/g, "$1$2")
+        .replace(/\s+/g, " ")
         .trim();
       const rawTerms = q ? q.split(/\s+/).filter(t => t.length > 0) : [];
       const terms = [];
+      const seen = new Set();
       for (let t = 0; t < rawTerms.length; t++) {
-        if (/^\d+$/.test(rawTerms[t]) && rawTerms[t + 1] && /^(canales|canal|ch)$/i.test(rawTerms[t + 1])) {
-          terms.push(rawTerms[t] + "-" + rawTerms[t + 1]);
+        let tok = rawTerms[t].replace(/^[-./]+|[-./]+$/g, "");
+        if (!tok) continue;
+        if (/^\d+$/.test(tok) && rawTerms[t + 1] && /^(canales|canal|ch)$/i.test(rawTerms[t + 1])) {
+          tok = tok + "-" + rawTerms[t + 1];
           t++;
-        } else {
-          terms.push(rawTerms[t]);
+        } else if (rawTerms.length > 2 && SEARCH_STOPWORDS.has(tok)) {
+          continue;
+        }
+        if (tok.length === 1 && !/^\d$/.test(tok)) continue;
+        if (!seen.has(tok)) {
+          seen.add(tok);
+          terms.push(tok);
         }
       }
-      return { normQuery: q, terms };
+      // Si todas las palabras fueron stopwords, conservar las originales mínimas
+      if (terms.length === 0 && rawTerms.length > 0) {
+        rawTerms.forEach(tok => {
+          const cleanTok = tok.replace(/^[-./]+|[-./]+$/g, "");
+          if (cleanTok && !seen.has(cleanTok)) { seen.add(cleanTok); terms.push(cleanTok); }
+        });
+      }
+      return { normQuery: terms.join(" "), terms };
     }
 
     function matchesSingleStoreToken(p, token) {
@@ -13683,6 +14027,20 @@ function updateDashboardKPIs() { renderDashboard(); }
       return false;
     }
 
+    function _scoreMatchedTerm(p, term) {
+      let s = 0;
+      const termClean = term.replace(/[^a-z0-9]/g, "");
+      const termSingular = singularizeSearchToken(term);
+      if (p._skuNorm === term || (termClean.length >= 3 && (p._skuClean === termClean || p._codeClean === termClean || p._modelClean === termClean))) s += 2600;
+      else if (p._skuNorm.startsWith(term) || (termClean.length >= 4 && (p._skuClean.startsWith(termClean) || p._codeClean.startsWith(termClean) || p._modelClean.startsWith(termClean)))) s += 1100;
+      else if (termClean.length >= 4 && (p._skuClean.includes(termClean) || p._codeClean.includes(termClean) || p._modelClean.includes(termClean))) s += 650;
+      if (p._brandNorm && (p._brandNorm === term || (termClean.length >= 3 && p._brandNorm.replace(/[^a-z0-9]/g, "") === termClean))) s += 420;
+      if (p._firstWords.includes(term) || p._firstWords.includes(termSingular)) s += 320;
+      if (p._catNorm.includes(term) || p._catNorm.includes(termSingular)) s += 180;
+      if (p._descNorm.includes(term) || (termClean.length >= 3 && p._fullClean.includes(termClean))) s += 95;
+      return s;
+    }
+
     function _collectStoreMatches(terms, normQuery, storeFilter, catFilter, userAskedAccessory) {
       const filterStoreLower = !storeFilter || storeFilter === "ALL" ? "" : storeFilter.toLowerCase();
       const matched = [];
@@ -13701,24 +14059,59 @@ function updateDashboardKPIs() { renderDashboard(); }
               allMatched = false;
               break;
             }
-            const termClean = term.replace(/[^a-z0-9]/g, "");
-            const termSingular = singularizeSearchToken(term);
-
-            if (p._skuNorm === term || p._skuClean === termClean || p._codeNorm === term || p._codeClean === termClean || p._modelNorm === term || p._modelClean === termClean) score += 2000;
-            else if (p._skuNorm.startsWith(term) || (termClean.length >= 3 && (p._skuClean.startsWith(termClean) || p._codeClean.startsWith(termClean) || p._modelClean.startsWith(termClean)))) score += 900;
-            else if (p._skuNorm.includes(term) || p._codeNorm.includes(term) || p._modelNorm.includes(term)) score += 450;
-
-            if (p._brandNorm === term) score += 350;
-            if (p._firstWords.includes(term) || p._firstWords.includes(termSingular)) score += 320;
-            if (p._catNorm.includes(term) || p._catNorm.includes(termSingular)) score += 180;
-            if (p._descNorm.includes(term)) score += 80;
+            score += _scoreMatchedTerm(p, term);
           }
           if (!allMatched) continue;
 
-          if (terms.length > 1 && p._descNorm.includes(normQuery)) score += 450;
+          if (terms.length > 1 && p._descNorm.includes(normQuery)) score += 500;
           if (!userAskedAccessory && p._isAccessory) score -= 350;
         }
         matched.push({ p, score });
+      }
+      return matched;
+    }
+
+    function _collectStoreSmartFallback(terms, storeFilter, catFilter, userAskedAccessory) {
+      const filterStoreLower = !storeFilter || storeFilter === "ALL" ? "" : storeFilter.toLowerCase();
+      const modelTokens = extractModelLikeTokens(terms);
+      const matched = [];
+      const minRequired = terms.length <= 2 ? 1 : Math.max(2, Math.ceil(terms.length * (terms.length >= 6 ? 0.45 : 0.55)));
+
+      for (let i = 0; i < storeProducts.length; i++) {
+        const p = storeProducts[i];
+        if (!p) continue;
+        if (filterStoreLower && !p.store.toLowerCase().includes(filterStoreLower)) continue;
+        if (catFilter && catFilter !== "ALL" && p.category !== catFilter) continue;
+
+        let modelHitScore = 0;
+        for (let m = 0; m < modelTokens.length; m++) {
+          const mc = modelTokens[m].clean;
+          if (p._skuClean === mc || p._codeClean === mc || p._modelClean === mc) {
+            modelHitScore += 5000;
+          } else if (mc.length >= 5 && (p._skuClean.includes(mc) || p._codeClean.includes(mc) || p._modelClean.includes(mc) || p._fullClean.includes(mc))) {
+            modelHitScore += 2800;
+          }
+        }
+
+        let hits = 0;
+        let score = modelHitScore;
+        for (let tIdx = 0; tIdx < terms.length; tIdx++) {
+          const term = terms[tIdx];
+          if (matchesSingleStoreToken(p, term)) {
+            hits++;
+            score += _scoreMatchedTerm(p, term) + 120;
+          } else if (terms.length <= 8 && fuzzyMatchesStoreToken(p, term)) {
+            hits += 0.85;
+            score += 90;
+          }
+        }
+
+        if (modelHitScore > 0 || hits >= minRequired) {
+          const coverage = terms.length > 0 ? (hits / terms.length) : 0;
+          score += Math.round(coverage * 900);
+          if (!userAskedAccessory && p._isAccessory && modelHitScore === 0) score -= 350;
+          matched.push({ p, score, smartFallback: true, coverage });
+        }
       }
       return matched;
     }
@@ -13729,8 +14122,10 @@ function updateDashboardKPIs() { renderDashboard(); }
       const userAskedAccessory = terms.some(t => ["cable","conector","funda","mochila","maletin","cubierta","refaccion","soporte","montaje","bracket","jack","plug","tapa","etiqueta","mousepad"].includes(t));
       const rate = exchangeRate;
 
+      // Nivel 1: Coincidencia exacta de todos los términos relevantes (ya sin stopwords/ruido web)
       let matched = _collectStoreMatches(terms, normQuery, storeFilter, catFilter, userAskedAccessory);
-      // Si la búsqueda exacta da 0 pero incluye unidades técnicas sueltas (ej. "mbps", "ghz"), reintentar sin la unidad manteniendo modelo/capacidad
+
+      // Nivel 2: Sin unidades técnicas opcionales (mbps, ghz, pulgadas, color, etc.)
       if (matched.length === 0 && terms.length > 1) {
         const coreTerms = terms.filter(t => !OPTIONAL_UNIT_TOKENS.has(t));
         if (coreTerms.length > 0 && coreTerms.length < terms.length) {
@@ -13738,17 +14133,28 @@ function updateDashboardKPIs() { renderDashboard(); }
         }
       }
 
+      // Nivel 3: Búsqueda Inteligente (hit directo por Modelo/SKU embebido en título web + cobertura ponderada + tolerancia a typos)
+      if (matched.length === 0 && terms.length >= 1) {
+        matched = _collectStoreSmartFallback(terms, storeFilter, catFilter, userAskedAccessory);
+      }
+
       if (sortOrder === "price_asc") {
         matched.sort((a, b) => {
           const pa = a.p.currency === "USD" ? a.p.rawPrice * rate : a.p.rawPrice;
           const pb = b.p.currency === "USD" ? b.p.rawPrice * rate : b.p.rawPrice;
-          return pa - pb;
+          const aValid = pa > 0;
+          const bValid = pb > 0;
+          if (aValid !== bValid) return aValid ? -1 : 1;
+          return (pa - pb) || (b.score - a.score);
         });
       } else if (sortOrder === "price_desc") {
         matched.sort((a, b) => {
           const pa = a.p.currency === "USD" ? a.p.rawPrice * rate : a.p.rawPrice;
           const pb = b.p.currency === "USD" ? b.p.rawPrice * rate : b.p.rawPrice;
-          return pb - pa;
+          const aValid = pa > 0;
+          const bValid = pb > 0;
+          if (aValid !== bValid) return aValid ? -1 : 1;
+          return (pb - pa) || (b.score - a.score);
         });
       } else if (sortOrder === "sku_asc") {
         matched.sort((a, b) => a.p.sku.localeCompare(b.p.sku));
@@ -13757,6 +14163,13 @@ function updateDashboardKPIs() { renderDashboard(); }
       }
 
       return matched;
+    }
+
+    function toggleStorePriceSort() {
+      const sel = document.getElementById("store-sort-order");
+      if (!sel) return;
+      sel.value = sel.value === "price_asc" ? "price_desc" : "price_asc";
+      resetStoreLimitAndRender();
     }
 
     function renderCrossStoreHint(rawQuery, activeStore, contextKind) {
@@ -13819,6 +14232,11 @@ function updateDashboardKPIs() { renderDashboard(); }
       const rawQuery = document.getElementById("store-search-query") ? document.getElementById("store-search-query").value : "";
       const catFilter = catSelect ? catSelect.value : "ALL";
       const sortOrder = document.getElementById("store-sort-order") ? document.getElementById("store-sort-order").value : "relevance";
+      const sortGlyph = sortOrder === "price_asc" ? "↑" : (sortOrder === "price_desc" ? "↓" : "⇅");
+      const indCost = document.getElementById("store-sort-ind-cost");
+      const indSale = document.getElementById("store-sort-ind-sale");
+      if (indCost) indCost.textContent = sortGlyph;
+      if (indSale) indSale.textContent = sortGlyph;
       const markupPct = parseFloat(document.getElementById("store-markup-pct").value) || 30;
       const rate = exchangeRate;
       const tbody = document.getElementById("store-products-body");
@@ -14036,7 +14454,8 @@ function updateDashboardKPIs() { renderDashboard(); }
       }
 
       const markupPct = parseFloat(document.getElementById('modal-cat-markup') ? document.getElementById('modal-cat-markup').value : 30) || 30;
-      const matched = queryStoreProducts(rawQuery, _modalCatStoreFilter, 'ALL', 'relevance');
+      const modalSort = document.getElementById('modal-cat-sort') ? document.getElementById('modal-cat-sort').value : 'relevance';
+      const matched = queryStoreProducts(rawQuery, _modalCatStoreFilter, 'ALL', modalSort);
 
       if (countInfo) {
         countInfo.textContent = 'Encontrados: ' + matched.length.toLocaleString('es-MX') + ' productos';
@@ -14829,6 +15248,7 @@ function updateDashboardKPIs() { renderDashboard(); }
     // Serie Móvil (M) para teléfonos / app offline y Serie Estándar para computadoras de oficina
     let currentLoadedQuoteNumber = null;
     let currentTechAnalysisHtml = '';
+    let currentQuoteEngineeringPack = null;
     let currentTechAnalysisUpdatedAt = '';
     let techAnalysisLinkedFolio = '';
     let techAnalysisPageSize = 'letter';
@@ -15282,6 +15702,9 @@ function updateDashboardKPIs() { renderDashboard(); }
       currentLoadedQuoteNumber = null;
       currentTechAnalysisHtml = '';
       currentTechAnalysisUpdatedAt = '';
+      currentQuoteEngineeringPack = null;
+      if (typeof _crq !== 'undefined') _crq.editingProjectId = '';
+      if (typeof updateCroquisLinkBanner === 'function') updateCroquisLinkBanner();
       techAnalysisLinkedFolio = '';
       techAnalysisPageSize = 'letter';
       techAnalysisDocType = 'analisis';
@@ -15693,7 +16116,8 @@ function updateDashboardKPIs() { renderDashboard(); }
         techAnalysisHtml: currentTechAnalysisHtml || '',
         techAnalysisUpdatedAt: currentTechAnalysisUpdatedAt || '',
         techAnalysisPageSize: techAnalysisPageSize || 'letter',
-        techAnalysisDocType: techAnalysisDocType || 'analisis'
+        techAnalysisDocType: techAnalysisDocType || 'analisis',
+        engineeringPack: currentQuoteEngineeringPack || null
       };
     }
 
@@ -15710,6 +16134,13 @@ function updateDashboardKPIs() { renderDashboard(); }
       techAnalysisPageSize = q.techAnalysisPageSize || techAnalysisPageSize || 'letter';
       techAnalysisDocType = q.techAnalysisDocType || 'analisis';
       techAnalysisLinkedFolio = q.number || '';
+      currentQuoteEngineeringPack = q.engineeringPack ? JSON.parse(JSON.stringify(q.engineeringPack)) : null;
+      if (typeof _crq !== 'undefined') _crq.editingProjectId = '';
+      if (currentQuoteEngineeringPack && typeof restoreCroquisFromEngineeringPack === 'function') {
+        restoreCroquisFromEngineeringPack(currentQuoteEngineeringPack);
+      } else if (typeof updateCroquisLinkBanner === 'function') {
+        updateCroquisLinkBanner();
+      }
       document.getElementById('quote-number').value = q.number || 'COT-2026-001';
       if (document.getElementById('ref-cot-folio')) {
         document.getElementById('ref-cot-folio').textContent = q.refCotFolio || '';
@@ -31713,8 +32144,9 @@ function techAnalysisPdfTextToDictamen(text) {
       const approveBanner = document.getElementById('prj-det-approval-banner');
       if (approveBanner) {
         const hasApproval = !!(p.clientApproval && p.clientApproval.approvedAt);
+        const hasHandover = !!(p.deliveryHandover && p.deliveryHandover.signedAt);
         const hasRating = !!(p.deliveryFeedback && p.deliveryFeedback.rating > 0);
-        if (hasApproval || hasRating) {
+        if (hasApproval || hasHandover || hasRating) {
           approveBanner.style.display = 'block';
           approveBanner.innerHTML = `
             ${hasApproval ? `
@@ -31728,8 +32160,20 @@ function techAnalysisPdfTextToDictamen(text) {
                 </div>
                 ${p.clientApproval.signatureDataUrl ? `<img src="${escPrj(p.clientApproval.signatureDataUrl)}" alt="Firma cliente" style="height:54px; background:#fff; border:1px solid #86efac; border-radius:6px; padding:3px;">` : ''}
               </div>` : ''}
+            ${hasHandover ? `
+              <div style="${hasApproval ? 'margin-top:0.55rem; padding-top:0.55rem; border-top:1px dashed #86efac;' : ''} display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+                <div>
+                  <div style="font-weight:900; color:#065f46; font-size:0.9rem;">📋 ACTA DE ENTREGA-RECEPCIÓN FIRMADA POR EL CLIENTE</div>
+                  <div style="font-size:0.8rem; color:#047857; margin-top:0.15rem;">
+                    <strong>Recibió:</strong> ${escPrj(p.deliveryHandover.signerName)} · <strong>Fecha:</strong> ${escPrj(String(p.deliveryHandover.signedAt).slice(0, 16).replace('T', ' '))}
+                    ${p.deliveryHandover.nextMaintenanceDate ? ` · <strong>Próx. Mantto.:</strong> ${escPrj(p.deliveryHandover.nextMaintenanceDate)}` : ''}
+                    ${p.deliveryHandover.comment ? ` · <em>"${escPrj(p.deliveryHandover.comment)}"</em>` : ''}
+                  </div>
+                </div>
+                ${p.deliveryHandover.signatureDataUrl ? `<img src="${escPrj(p.deliveryHandover.signatureDataUrl)}" alt="Firma acta entrega" style="height:54px; background:#fff; border:1px solid #86efac; border-radius:6px; padding:3px;">` : ''}
+              </div>` : ''}
             ${hasRating ? `
-              <div style="${hasApproval ? 'margin-top:0.55rem; padding-top:0.55rem; border-top:1px dashed #86efac;' : ''} font-size:0.82rem; color:#166534;">
+              <div style="${(hasApproval || hasHandover) ? 'margin-top:0.55rem; padding-top:0.55rem; border-top:1px dashed #86efac;' : ''} font-size:0.82rem; color:#166534;">
                 <strong>${'⭐'.repeat(Math.max(1, Math.min(5, p.deliveryFeedback.rating)))} (${p.deliveryFeedback.rating}/5)</strong> · Calificación de entrega recibida (${escPrj(String(p.deliveryFeedback.ratedAt || '').slice(0, 10))})
                 ${p.deliveryFeedback.comment ? ` — <em>"${escPrj(p.deliveryFeedback.comment)}"</em>` : ''}
               </div>` : ''}`;
@@ -31751,6 +32195,7 @@ function techAnalysisPdfTextToDictamen(text) {
       renderProjectEvidences();
       renderProjectTasks();
       renderReportedPaymentsBanner(p);
+      if (typeof renderProjectEngineeringPackBanner === 'function') renderProjectEngineeringPackBanner(p);
       renderProjectFinancialSummary();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -34745,6 +35190,7 @@ function techAnalysisPdfTextToDictamen(text) {
         payments,
         expenses: initialExpenses,
         mercadopagoUrl: q.mercadopagoUrl || '',
+        engineeringPack: q.engineeringPack ? JSON.parse(JSON.stringify(q.engineeringPack)) : null,
         _u: Date.now()
       });
 
@@ -36175,14 +36621,16 @@ function techAnalysisPdfTextToDictamen(text) {
       renderPanelCircuitsTable();
       calcPanelBalance();
       calcMotorStarter();
+      initCroquisEngine();
     }
 
     const _gasoToolCategories = {
       cctv: { label: '📹 Videovigilancia:', tools: ['cctv', 'dori'] },
       redes: { label: '🌐 Redes & Canalización:', tools: ['poe', 'conduit'] },
-      electricidad: { label: '⚡ Energía Eléctrica (NOM-001-SEDE):', tools: ['power', 'awg', 'battery', 'panel', 'motor'] }
+      electricidad: { label: '⚡ Energía Eléctrica (NOM-001-SEDE):', tools: ['power', 'awg', 'battery', 'panel', 'motor'] },
+      croquis: { label: '📐 Levantamiento Certificado (2D+Z):', tools: ['croquis'] }
     };
-    const _gasoToolLastByCat = { cctv: 'cctv', redes: 'poe', electricidad: 'power' };
+    const _gasoToolLastByCat = { cctv: 'cctv', redes: 'poe', electricidad: 'power', croquis: 'croquis' };
 
     function switchGasoToolCategory(cat) {
       const cfg = _gasoToolCategories[cat] || _gasoToolCategories.cctv;
@@ -36191,7 +36639,7 @@ function techAnalysisPdfTextToDictamen(text) {
     }
 
     function switchGasoToolTab(sub) {
-      const allTools = ['cctv', 'dori', 'poe', 'conduit', 'power', 'awg', 'battery', 'panel', 'motor'];
+      const allTools = ['cctv', 'dori', 'poe', 'conduit', 'power', 'awg', 'battery', 'panel', 'motor', 'croquis'];
       let activeCat = 'cctv';
       Object.keys(_gasoToolCategories).forEach(cat => {
         if (_gasoToolCategories[cat].tools.includes(sub)) activeCat = cat;
@@ -36229,6 +36677,9 @@ function techAnalysisPdfTextToDictamen(text) {
         }
       });
       initGasoToolsView();
+      if (sub === 'croquis') {
+        requestAnimationFrame(() => renderCroquisCanvas());
+      }
     }
 
     function calcCctvStorage() {
@@ -36973,6 +37424,2563 @@ function techAnalysisPdfTextToDictamen(text) {
         quoteQty: 1,
         quoteUnit: 'H87 - Pieza'
       };
+    }
+
+    // =========================================================================
+    // SUB-TOOL 10: CROQUIS CERTIFICADO 2D + ALTURA Z (FASE 1)
+    // Coordenadas internas 100% en metros (Float64) + proyección HiDPI 1:1
+    // =========================================================================
+    const _crq = {
+      inited: false,
+      tool: 'wall',
+      worldW: 20,
+      worldH: 12,
+      walls: [
+        { x1: 0, y1: 0, x2: 20, y2: 0 },
+        { x1: 20, y1: 0, x2: 20, y2: 12 },
+        { x1: 20, y1: 12, x2: 0, y2: 12 },
+        { x1: 0, y1: 12, x2: 0, y2: 0 }
+      ],
+      nodes: [
+        { id: 'RACK-1', type: 'rack', label: 'RACK-1', x: 1.5, y: 1.5, z: 1.8 },
+        { id: 'CAM-01', type: 'cam', label: 'CAM-01', x: 18.5, y: 1.5, z: 3.2, angle: 135, fov: 103 },
+        { id: 'CAM-02', type: 'cam', label: 'CAM-02', x: 18.5, y: 10.5, z: 3.2, angle: 225, fov: 103 }
+      ],
+      history: [],
+      pendingPt: null,
+      hoverPt: null,
+      rulerSeg: null,
+      bgImg: null,
+      bgNaturalW: 0,
+      bgNaturalH: 0,
+      calibrated: false,
+      lastBom: null
+    };
+
+    function initCroquisEngine() {
+      const canvas = document.getElementById('crq-canvas');
+      if (!canvas) return;
+      if (!_crq.inited) {
+        _crq.inited = true;
+        canvas.addEventListener('pointerdown', onCroquisPointerDown);
+        canvas.addEventListener('pointermove', onCroquisPointerMove);
+        window.addEventListener('resize', () => {
+          const p = document.getElementById('gaso-tool-croquis');
+          if (p && p.style.display !== 'none') renderCroquisCanvas();
+        });
+      }
+      updateCroquisPrecisionBadge();
+      recalcCroquisBOM();
+      renderCroquisCanvas();
+    }
+
+    function getCroquisProjection(cssW, cssH) {
+      const pad = 28;
+      const availW = Math.max(40, cssW - pad * 2);
+      const availH = Math.max(40, cssH - pad * 2);
+      const scale = Math.min(availW / _crq.worldW, availH / _crq.worldH);
+      const drawW = _crq.worldW * scale;
+      const drawH = _crq.worldH * scale;
+      const ox = (cssW - drawW) / 2;
+      const oy = (cssH - drawH) / 2;
+      return { scale, ox, oy, drawW, drawH };
+    }
+
+    function croquisClientToMeters(clientX, clientY, applySnap) {
+      const canvas = document.getElementById('crq-canvas');
+      if (!canvas) return { x: 0, y: 0 };
+      const rect = canvas.getBoundingClientRect();
+      const proj = getCroquisProjection(rect.width, rect.height);
+      let mx = (clientX - rect.left - proj.ox) / proj.scale;
+      let my = (clientY - rect.top - proj.oy) / proj.scale;
+      mx = Math.max(0, Math.min(_crq.worldW, mx));
+      my = Math.max(0, Math.min(_crq.worldH, my));
+      const snap = parseFloat(document.getElementById('crq-snap')?.value) || 0;
+      if (applySnap && snap > 0 && _crq.tool !== 'calibrate' && _crq.tool !== 'ruler') {
+        mx = Math.round(mx / snap) * snap;
+        my = Math.round(my / snap) * snap;
+      }
+      return { x: Number(mx.toFixed(4)), y: Number(my.toFixed(4)) };
+    }
+
+    function applyCroquisOrtho(startPt, pt) {
+      const lock = document.getElementById('crq-ortho-lock')?.checked;
+      if (!lock || !startPt) return pt;
+      const dx = Math.abs(pt.x - startPt.x);
+      const dy = Math.abs(pt.y - startPt.y);
+      return dx >= dy ? { x: pt.x, y: startPt.y } : { x: startPt.x, y: pt.y };
+    }
+
+    function setCroquisTool(t) {
+      _crq.tool = t;
+      _crq.pendingPt = null;
+      const hints = {
+        wall: '🧱 Modo Muro: clic en punto inicial y luego en punto final para trazar muros a escala.',
+        rack: '🖥️ Modo Rack/NVR: clic en el plano para colocar el punto central de red/CCTV (altura Z editable).',
+        cam: '📹 Modo Cámara: clic para colocar cámara con cono de visión DORI (ajusta Lente y Ángulo arriba).',
+        ap: '📶 Modo Access Point: clic para ubicar antena Wi-Fi PoE con altura Z.',
+        panel: '⚡ Modo Tablero Eléctrico: clic para ubicar el Centro de Carga principal.',
+        load: '🔌 Modo Carga Eléctrica: clic para colocar circuitos/contactos/climas conectados al Tablero.',
+        calibrate: '📏 Modo Calibración Certificada: clic en los 2 extremos de la pared más larga conocida de tu plano.',
+        ruler: '📐 Modo Regla 2.ª Cota: clic en 2 puntos conocidos para verificar que la escala esté exacta.',
+        erase: '🗑️ Modo Borrar: clic cerca de cualquier equipo o muro para eliminarlo.'
+      };
+      const hintEl = document.getElementById('crq-status-hint');
+      if (hintEl) hintEl.textContent = hints[t] || '';
+      document.querySelectorAll('.crq-tool-btn').forEach(b => {
+        const isAct = b.id === 'crq-btn-' + t;
+        b.style.outline = isAct ? '2px solid #0284c7' : 'none';
+        b.style.boxShadow = isAct ? '0 0 0 2px rgba(2,132,199,0.25)' : 'none';
+        if (['wall', 'rack', 'cam', 'ap', 'panel', 'load'].includes(b.id.replace('crq-btn-', ''))) {
+          b.style.background = isAct ? '#023e8a' : '#f1f5f9';
+          b.style.color = isAct ? '#ffffff' : '#0f172a';
+        }
+      });
+      renderCroquisCanvas();
+    }
+
+    function updateCroquisSpace() {
+      const w = Math.max(3, Math.min(200, parseFloat(document.getElementById('crq-w')?.value) || 20));
+      let h = Math.max(3, Math.min(200, parseFloat(document.getElementById('crq-h')?.value) || 12));
+      if (_crq.bgImg && _crq.bgNaturalW > 0) {
+        // Mantener relación de aspecto 1:1 exacta del plano de fondo
+        h = Number((w * (_crq.bgNaturalH / _crq.bgNaturalW)).toFixed(2));
+        const hEl = document.getElementById('crq-h');
+        if (hEl) hEl.value = h;
+      }
+      _crq.worldW = w;
+      _crq.worldH = h;
+      updateCroquisPrecisionBadge();
+      recalcCroquisBOM();
+      renderCroquisCanvas();
+    }
+
+    function updateCroquisPrecisionBadge() {
+      const badge = document.getElementById('crq-precision-badge');
+      if (!badge) return;
+      if (!_crq.bgImg || !_crq.bgNaturalW) {
+        badge.style.background = '#ecfdf5';
+        badge.style.color = '#065f46';
+        badge.style.borderColor = '#86efac';
+        badge.textContent = `🟢 Precisión: Cuadrícula exacta (${_crq.worldW}m × ${_crq.worldH}m · 0.0 cm/px error)`;
+        return;
+      }
+      const cmPerPx = (_crq.worldW * 100) / _crq.bgNaturalW;
+      const pxPerM = _crq.bgNaturalW / _crq.worldW;
+      if (cmPerPx <= 3.0) {
+        badge.style.background = '#ecfdf5'; badge.style.color = '#065f46'; badge.style.borderColor = '#86efac';
+        badge.textContent = `🟢 ${_crq.calibrated ? 'Calibrado' : 'Plano'}: ${cmPerPx.toFixed(2)} cm/px (${pxPerM.toFixed(1)} px/m) — Precisión óptima`;
+      } else if (cmPerPx <= 6.0) {
+        badge.style.background = '#fffbeb'; badge.style.color = '#92400e'; badge.style.borderColor = '#fcd34d';
+        badge.textContent = `🟡 ${_crq.calibrated ? 'Calibrado' : 'Plano'}: ${cmPerPx.toFixed(2)} cm/px — Aceptable (usar holgura 15–20%)`;
+      } else {
+        badge.style.background = '#fef2f2'; badge.style.color = '#b91c1c'; badge.style.borderColor = '#fecaca';
+        badge.textContent = `🔴 Baja resolución: ${cmPerPx.toFixed(1)} cm/px — Sube un plano más nítido`;
+      }
+    }
+
+    function loadCroquisBgImage(ev) {
+      const file = ev?.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          _crq.bgImg = img;
+          _crq.bgNaturalW = img.naturalWidth || img.width;
+          _crq.bgNaturalH = img.naturalHeight || img.height;
+          _crq.calibrated = false;
+          _crq.walls = [];
+          const newH = Number((_crq.worldW * (_crq.bgNaturalH / _crq.bgNaturalW)).toFixed(2));
+          _crq.worldH = newH;
+          const hEl = document.getElementById('crq-h');
+          if (hEl) hEl.value = newH;
+          const clrBtn = document.getElementById('crq-bg-clear-btn');
+          if (clrBtn) clrBtn.style.display = 'inline-flex';
+          updateCroquisPrecisionBadge();
+          setCroquisTool('calibrate');
+          recalcCroquisBOM();
+          renderCroquisCanvas();
+          showToast('🗺️ Plano cargado con aspecto 1:1 bloqueado. Marca 2 puntos de una pared conocida para calibrar.');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      ev.target.value = '';
+    }
+
+    function clearCroquisBgImage() {
+      _crq.bgImg = null;
+      _crq.bgNaturalW = 0;
+      _crq.bgNaturalH = 0;
+      _crq.calibrated = false;
+      const clrBtn = document.getElementById('crq-bg-clear-btn');
+      if (clrBtn) clrBtn.style.display = 'none';
+      updateCroquisPrecisionBadge();
+      renderCroquisCanvas();
+    }
+
+    function pushCroquisUndo() {
+      _crq.history.push(JSON.stringify({ walls: _crq.walls, nodes: _crq.nodes, worldW: _crq.worldW, worldH: _crq.worldH }));
+      if (_crq.history.length > 30) _crq.history.shift();
+    }
+
+    function undoCroquisAction() {
+      if (!_crq.history.length) return;
+      const prev = JSON.parse(_crq.history.pop());
+      _crq.walls = prev.walls || [];
+      _crq.nodes = prev.nodes || [];
+      _crq.worldW = prev.worldW || _crq.worldW;
+      _crq.worldH = prev.worldH || _crq.worldH;
+      _crq.pendingPt = null;
+      recalcCroquisBOM();
+      renderCroquisCanvas();
+    }
+
+    function clearCroquisAll() {
+      pushCroquisUndo();
+      _crq.walls = [];
+      _crq.nodes = [];
+      _crq.pendingPt = null;
+      _crq.rulerSeg = null;
+      recalcCroquisBOM();
+      renderCroquisCanvas();
+    }
+
+    function onCroquisPointerMove(ev) {
+      const pt = croquisClientToMeters(ev.clientX, ev.clientY, true);
+      _crq.hoverPt = (_crq.tool === 'wall' && _crq.pendingPt) ? applyCroquisOrtho(_crq.pendingPt, pt) : pt;
+      const coordEl = document.getElementById('crq-cursor-coords');
+      if (coordEl) {
+        let extra = '';
+        if (_crq.pendingPt) {
+          const d = Math.hypot(_crq.hoverPt.x - _crq.pendingPt.x, _crq.hoverPt.y - _crq.pendingPt.y);
+          extra = ` · Tramo: ${d.toFixed(2)} m`;
+        }
+        coordEl.textContent = `X: ${_crq.hoverPt.x.toFixed(2)} m · Y: ${_crq.hoverPt.y.toFixed(2)} m${extra}`;
+      }
+      if (_crq.pendingPt) renderCroquisCanvas();
+    }
+
+    function onCroquisPointerDown(ev) {
+      ev.preventDefault();
+      const rawPt = croquisClientToMeters(ev.clientX, ev.clientY, true);
+      const t = _crq.tool;
+
+      if (t === 'wall') {
+        if (!_crq.pendingPt) {
+          _crq.pendingPt = rawPt;
+        } else {
+          const endPt = applyCroquisOrtho(_crq.pendingPt, rawPt);
+          if (Math.hypot(endPt.x - _crq.pendingPt.x, endPt.y - _crq.pendingPt.y) >= 0.1) {
+            pushCroquisUndo();
+            _crq.walls.push({ x1: _crq.pendingPt.x, y1: _crq.pendingPt.y, x2: endPt.x, y2: endPt.y });
+          }
+          _crq.pendingPt = null;
+          recalcCroquisBOM();
+        }
+        renderCroquisCanvas();
+        return;
+      }
+
+      if (t === 'calibrate') {
+        if (!_crq.pendingPt) {
+          _crq.pendingPt = rawPt;
+          renderCroquisCanvas();
+        } else {
+          const curDist = Math.hypot(rawPt.x - _crq.pendingPt.x, rawPt.y - _crq.pendingPt.y);
+          _crq.pendingPt = null;
+          if (curDist < 0.05) { renderCroquisCanvas(); return; }
+          const input = prompt(`Distancia actual en lienzo: ${curDist.toFixed(2)} m.\n¿Cuántos metros reales mide esta pared/cota?`, curDist.toFixed(2));
+          const realM = parseFloat(String(input || '').replace(',', '.'));
+          if (realM && realM > 0.1) {
+            pushCroquisUndo();
+            const factor = realM / curDist;
+            _crq.worldW = Number((_crq.worldW * factor).toFixed(2));
+            _crq.worldH = Number((_crq.worldH * factor).toFixed(2));
+            _crq.walls.forEach(w => { w.x1 *= factor; w.y1 *= factor; w.x2 *= factor; w.y2 *= factor; });
+            _crq.nodes.forEach(n => { n.x *= factor; n.y *= factor; });
+            _crq.calibrated = true;
+            const wEl = document.getElementById('crq-w');
+            const hEl = document.getElementById('crq-h');
+            if (wEl) wEl.value = _crq.worldW;
+            if (hEl) hEl.value = _crq.worldH;
+            updateCroquisPrecisionBadge();
+            recalcCroquisBOM();
+            showToast(`✅ Escala certificada: ${_crq.worldW} m × ${_crq.worldH} m. Usa "Regla 2.ª Cota" para verificar.`);
+          }
+          renderCroquisCanvas();
+        }
+        return;
+      }
+
+      if (t === 'ruler') {
+        if (!_crq.pendingPt) {
+          _crq.pendingPt = rawPt;
+          _crq.rulerSeg = null;
+        } else {
+          const d = Math.hypot(rawPt.x - _crq.pendingPt.x, rawPt.y - _crq.pendingPt.y);
+          _crq.rulerSeg = { x1: _crq.pendingPt.x, y1: _crq.pendingPt.y, x2: rawPt.x, y2: rawPt.y, d };
+          const rEl = document.getElementById('crq-ruler-readout');
+          if (rEl) rEl.textContent = `📐 Verificación 2.ª cota: ${d.toFixed(2)} m`;
+          _crq.pendingPt = null;
+        }
+        renderCroquisCanvas();
+        return;
+      }
+
+      if (t === 'erase') {
+        const hitR = Math.max(0.45, _crq.worldW * 0.025);
+        const nIdx = _crq.nodes.findIndex(n => Math.hypot(n.x - rawPt.x, n.y - rawPt.y) <= hitR);
+        if (nIdx >= 0) {
+          pushCroquisUndo();
+          _crq.nodes.splice(nIdx, 1);
+          recalcCroquisBOM();
+          renderCroquisCanvas();
+          return;
+        }
+        const wIdx = _crq.walls.findIndex(w => {
+          const l2 = Math.pow(w.x2 - w.x1, 2) + Math.pow(w.y2 - w.y1, 2);
+          if (l2 === 0) return false;
+          let tt = ((rawPt.x - w.x1) * (w.x2 - w.x1) + (rawPt.y - w.y1) * (w.y2 - w.y1)) / l2;
+          tt = Math.max(0, Math.min(1, tt));
+          return Math.hypot(rawPt.x - (w.x1 + tt * (w.x2 - w.x1)), rawPt.y - (w.y1 + tt * (w.y2 - w.y1))) <= hitR;
+        });
+        if (wIdx >= 0) {
+          pushCroquisUndo();
+          _crq.walls.splice(wIdx, 1);
+          recalcCroquisBOM();
+          renderCroquisCanvas();
+        }
+        return;
+      }
+
+      // Colocar equipo (rack, cam, ap, panel, load)
+      pushCroquisUndo();
+      const zVal = Math.max(0.2, parseFloat(document.getElementById('crq-node-z')?.value) || 3.0);
+      const countOfType = _crq.nodes.filter(n => n.type === t).length + 1;
+      const prefixes = { rack: 'RACK', cam: 'CAM', ap: 'AP', panel: 'TAB', load: 'CIR' };
+      const label = `${prefixes[t] || 'EQ'}-${String(countOfType).padStart(2, '0')}`;
+      const node = { id: label, type: t, label, x: rawPt.x, y: rawPt.y, z: zVal };
+      if (t === 'cam') {
+        node.fov = parseFloat(document.getElementById('crq-cam-fov')?.value) || 103;
+        node.angle = parseFloat(document.getElementById('crq-cam-angle')?.value) || 45;
+      } else if (t === 'load') {
+        node.watts = 1200;
+      }
+      _crq.nodes.push(node);
+      recalcCroquisBOM();
+      renderCroquisCanvas();
+    }
+
+    function recalcCroquisBOM() {
+      const ceilH = Math.max(2, parseFloat(document.getElementById('crq-ceil')?.value) || 4.5);
+      const slack = Math.max(0, parseFloat(document.getElementById('crq-slack')?.value) || 15);
+      const routeMode = document.getElementById('crq-route')?.value || 'ortho';
+
+      const racks = _crq.nodes.filter(n => n.type === 'rack');
+      const panels = _crq.nodes.filter(n => n.type === 'panel');
+      const dataNodes = _crq.nodes.filter(n => n.type === 'cam' || n.type === 'ap');
+      const elecNodes = _crq.nodes.filter(n => n.type === 'load');
+
+      const distHoriz = (a, b) => routeMode === 'direct'
+        ? Math.hypot(a.x - b.x, a.y - b.y)
+        : (Math.abs(a.x - b.x) + Math.abs(a.y - b.y));
+
+      const runs = [];
+      let totalUtpM = 0;
+      let totalElecRunM = 0;
+      let over90Count = 0;
+
+      dataNodes.forEach(n => {
+        if (!racks.length) {
+          runs.push({ kind: 'utp', from: n.label, to: 'Sin Rack', meters: 0, z: n.z, warn: true });
+          return;
+        }
+        let best = racks[0], bestD = distHoriz(n, racks[0]);
+        racks.forEach(r => { const d = distHoriz(n, r); if (d < bestD) { best = r; bestD = d; } });
+        const vert = Math.abs(ceilH - best.z) + Math.abs(ceilH - n.z);
+        const total = (bestD + vert) * (1 + slack / 100);
+        totalUtpM += total;
+        const warn = total > 90;
+        if (warn) over90Count++;
+        runs.push({ kind: 'utp', from: n.label, to: best.label, horiz: bestD, vert, meters: total, z: n.z, warn, target: best, src: n });
+      });
+
+      elecNodes.forEach(n => {
+        if (!panels.length) {
+          runs.push({ kind: 'elec', from: n.label, to: 'Sin Tablero', meters: 0, z: n.z, warn: true });
+          return;
+        }
+        let best = panels[0], bestD = distHoriz(n, panels[0]);
+        panels.forEach(p => { const d = distHoriz(n, p); if (d < bestD) { best = p; bestD = d; } });
+        const vert = Math.abs(ceilH - best.z) + Math.abs(ceilH - n.z);
+        const total = (bestD + vert) * (1 + slack / 100);
+        totalElecRunM += total;
+        runs.push({ kind: 'elec', from: n.label, to: best.label, horiz: bestD, vert, meters: total, z: n.z, warn: false, target: best, src: n });
+      });
+
+      const utpTotalCeil = Math.ceil(totalUtpM);
+      const utpBoxes = utpTotalCeil > 0 ? Math.ceil(utpTotalCeil / 305) : 0;
+      const elecWire3M = Math.ceil(totalElecRunM * 3); // Fase + Neutro + Tierra
+      const conduitTotalM = Math.ceil((totalUtpM * 0.75) + (totalElecRunM * 0.85)); // Trayectoria compartida estimada
+      const conduitTubes3m = conduitTotalM > 0 ? Math.ceil(conduitTotalM / 3) : 0;
+
+      _crq.lastBom = { runs, utpTotalCeil, utpBoxes, elecRunM: Math.ceil(totalElecRunM), elecWire3M, conduitTubes3m, over90Count, ceilH, slack, dataCount: dataNodes.length, elecCount: elecNodes.length };
+
+      const hero = document.getElementById('crq-bom-hero');
+      if (hero) {
+        hero.innerHTML = `
+          <div style="font-size:0.72rem; font-weight:800; color:#0369a1; text-transform:uppercase;">Cuantificación Real del Croquis (Z=${ceilH}m · +${slack}%)</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.45rem; margin-top:0.45rem;">
+            <div style="background:#fff; border:1px solid #bae6fd; border-radius:7px; padding:0.45rem 0.55rem;">
+              <div style="font-size:0.68rem; color:#64748b; font-weight:700;">Cable UTP Cat6</div>
+              <div style="font-size:1.15rem; font-weight:900; color:#023e8a;">${utpTotalCeil} m</div>
+              <div style="font-size:0.7rem; color:#475569;">${utpBoxes} bobina(s) 305m</div>
+            </div>
+            <div style="background:#fff; border:1px solid #bae6fd; border-radius:7px; padding:0.45rem 0.55rem;">
+              <div style="font-size:0.68rem; color:#64748b; font-weight:700;">Tubería Conduit</div>
+              <div style="font-size:1.15rem; font-weight:900; color:#059669;">${conduitTubes3m} tramos</div>
+              <div style="font-size:0.7rem; color:#475569;">Tramos de 3m (~${conduitTotalM}m)</div>
+            </div>
+          </div>
+          ${elecWire3M > 0 ? `<div style="margin-top:0.45rem; font-size:0.74rem; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:6px; padding:0.35rem 0.5rem; font-weight:700;">⚡ Cable eléctrico (3 hilos): <strong>${elecWire3M} m</strong> (${Math.ceil(totalElecRunM)} m de trayectoria)</div>` : ''}
+          ${over90Count > 0 ? `<div style="margin-top:0.45rem; font-size:0.73rem; color:#b91c1c; background:#fef2f2; border:1px solid #fecaca; border-radius:6px; padding:0.35rem 0.5rem; font-weight:800;">⚠️ ${over90Count} tirada(s) UTP superan 90 m (requiere Extend PoE o fibra).</div>` : ''}`;
+      }
+
+      const listEl = document.getElementById('crq-runs-list');
+      if (listEl) {
+        if (!runs.length) {
+          listEl.innerHTML = `<div style="color:#64748b; text-align:center; padding:0.75rem;">Coloca un <strong>Rack</strong> y <strong>Cámaras/APs</strong> (o <strong>Tablero</strong> + <strong>Cargas</strong>) en el croquis para ver cada tirada calculada.</div>`;
+        } else {
+          listEl.innerHTML = `<div style="font-weight:800; color:#334155; margin-bottom:0.35rem;">📏 Detalle de Tiradas (${runs.length}):</div>` + runs.map(r => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:0.28rem 0.35rem; border-bottom:1px solid #f1f5f9; ${r.warn ? 'background:#fef2f2; color:#b91c1c;' : ''}">
+              <span><strong>${r.from}</strong> → ${r.to} <span style="color:#64748b; font-size:0.69rem;">(Z:${r.z}m)</span></span>
+              <span style="font-weight:900;">${r.meters > 0 ? r.meters.toFixed(1) + ' m' : 'Sin hub'}</span>
+            </div>`).join('');
+        }
+      }
+
+      _gasoToolsState.croquis = {
+        summaryText: `📐 *Levantamiento Certificado 2D+Z — GASO Ingeniería*\n` +
+          `• Espacio: ${_crq.worldW} m × ${_crq.worldH} m · Altura techo: ${ceilH} m · Holgura: ${slack}%\n` +
+          `• Equipos: ${dataNodes.length} CCTV/Red · ${elecNodes.length} Cargas Eléctricas\n` +
+          (utpTotalCeil > 0 ? `• Cable UTP Cat6 100% cobre: *${utpTotalCeil} m* (${utpBoxes} bobina(s) de 305 m)\n` : '') +
+          (elecWire3M > 0 ? `• Cable eléctrico THHW-LS (3 hilos): *${elecWire3M} m*\n` : '') +
+          `• Tubería Conduit estimada: *${conduitTubes3m} tramos de 3 m*` +
+          (over90Count > 0 ? `\n• ⚠️ Alerta: ${over90Count} tirada(s) UTP rebasan 90 m.` : '')
+      };
+      if (typeof renderCroquisAsBuiltTable === 'function') renderCroquisAsBuiltTable();
+    }
+
+    function drawCroquisScene(ctx, cssW, cssH, includeTitleBlock) {
+      const topOffset = includeTitleBlock ? 64 : 0;
+      const bottomOffset = includeTitleBlock ? 72 : 0;
+      const viewH = cssH - topOffset - bottomOffset;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      if (includeTitleBlock) {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, cssW, topOffset);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 20px system-ui, sans-serif';
+        ctx.fillText('GASO INGENIERÍA — CROQUIS CERTIFICADO DE LEVANTAMIENTO (2D + Z)', 24, 30);
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = '13px system-ui, sans-serif';
+        const ceilH = parseFloat(document.getElementById('crq-ceil')?.value) || 4.5;
+        ctx.fillText(`Área: ${_crq.worldW} m × ${_crq.worldH} m  |  Altura Techo Z: ${ceilH} m  |  Fecha: ${new Date().toLocaleDateString('es-MX')}`, 24, 51);
+      }
+
+      ctx.save();
+      ctx.translate(0, topOffset);
+      const proj = getCroquisProjection(cssW, viewH);
+      const toX = m => proj.ox + m * proj.scale;
+      const toY = m => proj.oy + m * proj.scale;
+
+      // Fondo del área de trabajo
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(proj.ox, proj.oy, proj.drawW, proj.drawH);
+
+      // Imagen de plano de fondo con aspecto 1:1
+      if (_crq.bgImg) {
+        ctx.save();
+        ctx.globalAlpha = 0.72;
+        ctx.drawImage(_crq.bgImg, proj.ox, proj.oy, proj.drawW, proj.drawH);
+        ctx.restore();
+      }
+
+      // Cuadrícula cada 1 metro
+      ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx <= _crq.worldW; gx += 1) {
+        ctx.beginPath(); ctx.moveTo(toX(gx), proj.oy); ctx.lineTo(toX(gx), proj.oy + proj.drawH); ctx.stroke();
+      }
+      for (let gy = 0; gy <= _crq.worldH; gy += 1) {
+        ctx.beginPath(); ctx.moveTo(proj.ox, toY(gy)); ctx.lineTo(proj.ox + proj.drawW, toY(gy)); ctx.stroke();
+      }
+
+      // Borde exterior + cotas principales
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(proj.ox, proj.oy, proj.drawW, proj.drawH);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${_crq.worldW} m`, proj.ox + proj.drawW / 2, proj.oy - 8);
+      ctx.save();
+      ctx.translate(proj.ox - 10, proj.oy + proj.drawH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(`${_crq.worldH} m`, 0, 0);
+      ctx.restore();
+
+      // Rutas de cable automáticas
+      const routeMode = document.getElementById('crq-route')?.value || 'ortho';
+      if (_crq.lastBom && _crq.lastBom.runs) {
+        _crq.lastBom.runs.forEach(r => {
+          if (!r.src || !r.target) return;
+          ctx.save();
+          ctx.strokeStyle = r.warn ? '#dc2626' : (r.kind === 'elec' ? '#d97706' : '#0284c7');
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(toX(r.target.x), toY(r.target.y));
+          if (routeMode === 'ortho') {
+            ctx.lineTo(toX(r.src.x), toY(r.target.y));
+          }
+          ctx.lineTo(toX(r.src.x), toY(r.src.y));
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      // Muros con cota de longitud
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      _crq.walls.forEach(w => {
+        ctx.beginPath();
+        ctx.moveTo(toX(w.x1), toY(w.y1));
+        ctx.lineTo(toX(w.x2), toY(w.y2));
+        ctx.stroke();
+        const len = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
+        if (len >= 0.5) {
+          ctx.fillStyle = '#1e293b';
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${len.toFixed(1)}m`, toX((w.x1 + w.x2) / 2), toY((w.y1 + w.y2) / 2) - 5);
+        }
+      });
+
+      // Conos DORI de cámaras y cobertura Wi-Fi de APs
+      _crq.nodes.forEach(n => {
+        const cx = toX(n.x), cy = toY(n.y);
+        if (n.type === 'cam') {
+          const radM = Math.min(8, Math.max(3, _crq.worldW * 0.25));
+          const radPx = radM * proj.scale;
+          const a0 = ((n.angle || 45) - (n.fov || 103) / 2) * Math.PI / 180;
+          const a1 = ((n.angle || 45) + (n.fov || 103) / 2) * Math.PI / 180;
+          ctx.save();
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.16)';
+          ctx.strokeStyle = 'rgba(2, 132, 199, 0.45)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, radPx, a0, a1);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        } else if (n.type === 'ap') {
+          ctx.save();
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.10)';
+          ctx.strokeStyle = 'rgba(16, 185, 129, 0.4)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 5 * proj.scale, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+
+      // Nodos (equipos)
+      const colors = { rack: '#0f172a', cam: '#0284c7', ap: '#059669', panel: '#b45309', load: '#d97706' };
+      _crq.nodes.forEach(n => {
+        const cx = toX(n.x), cy = toY(n.y);
+        ctx.fillStyle = colors[n.type] || '#023e8a';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(n.label, cx, cy - 11);
+      });
+
+      // Línea en progreso (Muro / Calibración / Regla)
+      if (_crq.pendingPt && _crq.hoverPt && !includeTitleBlock) {
+        ctx.save();
+        ctx.strokeStyle = _crq.tool === 'calibrate' ? '#d97706' : (_crq.tool === 'ruler' ? '#0284c7' : '#0f172a');
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(toX(_crq.pendingPt.x), toY(_crq.pendingPt.y));
+        ctx.lineTo(toX(_crq.hoverPt.x), toY(_crq.hoverPt.y));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Segmento de regla de verificación
+      if (_crq.rulerSeg) {
+        const rs = _crq.rulerSeg;
+        ctx.save();
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(toX(rs.x1), toY(rs.y1)); ctx.lineTo(toX(rs.x2), toY(rs.y2)); ctx.stroke();
+        ctx.fillStyle = '#0369a1';
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`📐 ${rs.d.toFixed(2)} m`, toX((rs.x1 + rs.x2) / 2), toY((rs.y1 + rs.y2) / 2) - 8);
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      if (includeTitleBlock && _crq.lastBom) {
+        const b = _crq.lastBom;
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(0, cssH - bottomOffset, cssW, bottomOffset);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.beginPath(); ctx.moveTo(0, cssH - bottomOffset); ctx.lineTo(cssW, cssH - bottomOffset); ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`RESUMEN DE MATERIALES:  UTP Cat6: ${b.utpTotalCeil} m (${b.utpBoxes} bobina/s)  |  Tubería Conduit: ${b.conduitTubes3m} tramos (3m)` + (b.elecWire3M > 0 ? `  |  Cable Eléctrico (3h): ${b.elecWire3M} m` : ''), 24, cssH - 42);
+        ctx.fillStyle = '#475569';
+        ctx.font = '12px system-ui, sans-serif';
+        const precTxt = document.getElementById('crq-precision-badge')?.textContent || '';
+        ctx.fillText(`Equipos: ${b.dataCount} CCTV/Red · ${b.elecCount} Cargas Eléc.  |  Holgura: ${b.slack}%  |  ${precTxt}`, 24, cssH - 18);
+      }
+    }
+
+    function renderCroquisCanvas() {
+      const canvas = document.getElementById('crq-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 20 || rect.height < 20) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawCroquisScene(ctx, rect.width, rect.height, false);
+    }
+
+    function exportCroquisPNG() {
+      recalcCroquisBOM();
+      const out = document.createElement('canvas');
+      out.width = 1600;
+      out.height = 1050;
+      const ctx = out.getContext('2d');
+      drawCroquisScene(ctx, out.width, out.height, true);
+      const a = document.createElement('a');
+      a.download = `Croquis_GASO_${new Date().toISOString().slice(0, 10)}.png`;
+      a.href = out.toDataURL('image/png');
+      a.click();
+      showToast('🖼️ Croquis PNG descargado con cabezal y cuantificación GASO.');
+    }
+
+    function sendCroquisMaterialsToQuote() {
+      recalcCroquisBOM();
+      const b = _crq.lastBom;
+      if (!b || (b.utpTotalCeil === 0 && b.elecWire3M === 0 && b.conduitTubes3m === 0)) {
+        showToast('⚠️ Coloca equipos y un Rack o Tablero en el croquis antes de enviar a cotización.');
+        return;
+      }
+      if (b.utpTotalCeil > 0) {
+        addNewRow({
+          itemCategory: 'MATERIAL',
+          concept: `CABLE UTP CAT6 100% COBRE (${b.utpBoxes} BOBINA/S DE 305M — LEVANTAMIENTO ${b.utpTotalCeil}M)`,
+          description: `Calculado desde Croquis Certificado 2D+Z (${_crq.worldW}×${_crq.worldH}m, Z=${b.ceilH}m, +${b.slack}% holgura) para ${b.dataCount} equipo(s) CCTV/Red.`,
+          quantity: b.utpBoxes,
+          unit: 'XBX - Caja / Bobina',
+          price: 0
+        });
+      }
+      if (b.conduitTubes3m > 0) {
+        addNewRow({
+          itemCategory: 'MATERIAL',
+          concept: `TUBERIA CONDUIT PARED DELGADA / PVC TRAMO 3M (CANALIZACION DE OBRA)`,
+          description: `Cuantificación automática desde Croquis Certificado (${b.conduitTubes3m} tramos de 3m estimados).`,
+          quantity: b.conduitTubes3m,
+          unit: 'H87 - Pieza',
+          price: 0
+        });
+      }
+      if (b.elecWire3M > 0) {
+        addNewRow({
+          itemCategory: 'MATERIAL',
+          concept: `CABLE ELECTRICO COBRE THHW-LS (3 HILOS — FASE, NEUTRO Y TIERRA)`,
+          description: `Cuantificación desde Croquis Certificado para ${b.elecCount} carga(s) eléctrica(s) (${b.elecRunM}m trayectoria, Z=${b.ceilH}m, +${b.slack}%).`,
+          quantity: b.elecWire3M,
+          unit: 'MTR - Metro',
+          price: 0
+        });
+      }
+      syncCroquisPackToQuoteSilent();
+      switchTab('cotizador');
+      showToast('➕ Materiales e ingeniería del Croquis enviados al Cotizador. Ajusta precios unitarios.');
+    }
+
+    // =========================================================================
+    // FASE 2: CONVERSOR CROQUIS -> DIAGRAMA UNIFILAR VECTORIAL (SVG / PNG)
+    // =========================================================================
+    function setCroquisViewMode(mode) {
+      _crq.viewMode = mode === 'unifilar' ? 'unifilar' : 'plan';
+      const planWrap = document.getElementById('crq-plan-wrap');
+      const uniWrap = document.getElementById('crq-unifilar-wrap');
+      const btnPlan = document.getElementById('crq-view-plan-btn');
+      const btnUni = document.getElementById('crq-view-uni-btn');
+      const isUni = _crq.viewMode === 'unifilar';
+      if (planWrap) planWrap.style.display = isUni ? 'none' : 'block';
+      if (uniWrap) uniWrap.style.display = isUni ? 'block' : 'none';
+      if (btnPlan) {
+        btnPlan.style.background = isUni ? 'transparent' : '#023e8a';
+        btnPlan.style.color = isUni ? '#334155' : '#ffffff';
+        btnPlan.style.fontWeight = isUni ? '700' : '800';
+      }
+      if (btnUni) {
+        btnUni.style.background = isUni ? '#6d28d9' : 'transparent';
+        btnUni.style.color = isUni ? '#ffffff' : '#334155';
+        btnUni.style.fontWeight = isUni ? '800' : '700';
+      }
+      if (isUni) {
+        recalcCroquisBOM();
+        renderCroquisUnifilar();
+      } else {
+        requestAnimationFrame(() => renderCroquisCanvas());
+      }
+    }
+
+    function calcCroquisBranchAwg(watts, distM) {
+      const volts = 127, pf = 0.9;
+      const amps = watts / (volts * pf);
+      const designA = amps * 1.25;
+      const table = [
+        { awg: '14 AWG', mm2: 2.08, a: 15 },
+        { awg: '12 AWG', mm2: 3.31, a: 20 },
+        { awg: '10 AWG', mm2: 5.26, a: 30 },
+        { awg: '8 AWG', mm2: 8.37, a: 50 },
+        { awg: '6 AWG', mm2: 13.30, a: 65 }
+      ];
+      const byAmp = table.find(r => r.a >= designA) || table[table.length - 1];
+      const byDrop = table.find(r => (((2 * 0.0214 * Math.max(1, distM) * amps) / r.mm2) / volts * 100) <= 3) || table[table.length - 1];
+      const chosen = table.indexOf(byDrop) > table.indexOf(byAmp) ? byDrop : byAmp;
+      const dropPct = (((2 * 0.0214 * Math.max(1, distM) * amps) / chosen.mm2) / volts) * 100;
+      const breakers = [15, 20, 30, 40, 50, 60];
+      const breaker = breakers.find(b => b >= designA) || 60;
+      const gnd = breaker <= 15 ? '14 AWG' : (breaker <= 20 ? '12 AWG' : '10 AWG');
+      return { awg: chosen.awg, breaker, gnd, dropPct, amps };
+    }
+
+    function buildCroquisUnifilarSVG() {
+      const b = _crq.lastBom || { runs: [], utpTotalCeil: 0, utpBoxes: 0, elecWire3M: 0, conduitTubes3m: 0, ceilH: 4.5, slack: 15 };
+      const dataRuns = (b.runs || []).filter(r => r.kind === 'utp');
+      const elecRuns = (b.runs || []).filter(r => r.kind === 'elec');
+      const hasData = dataRuns.length > 0 || _crq.nodes.some(n => n.type === 'rack' || n.type === 'cam' || n.type === 'ap');
+      const hasElec = elecRuns.length > 0 || _crq.nodes.some(n => n.type === 'panel' || n.type === 'load');
+
+      const maxCols = Math.max(4, dataRuns.length, elecRuns.length);
+      const svgW = Math.max(960, 120 + maxCols * 155);
+      const secH = 310;
+      const headerH = 74;
+      const footerH = 66;
+      const activeSections = (hasData ? 1 : 0) + (hasElec ? 1 : 0);
+      const svgH = headerH + Math.max(1, activeSections) * secH + footerH;
+
+      const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      let parts = [];
+      parts.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" style="font-family:system-ui,-apple-system,sans-serif; background:#ffffff; display:block;">`);
+
+      // Cabezal GASO Ingeniería
+      parts.push(`<rect x="0" y="0" width="${svgW}" height="${headerH}" fill="#0f172a"/>`);
+      parts.push(`<text x="24" y="32" fill="#ffffff" font-size="18" font-weight="900">GASO INGENIERÍA — DIAGRAMA UNIFILAR Y TOPOLOGÍA DE OBRA</text>`);
+      parts.push(`<text x="24" y="55" fill="#bae6fd" font-size="12" font-weight="600">Espacio: ${_crq.worldW}m × ${_crq.worldH}m  |  Altura Techo Z: ${b.ceilH}m  |  Holgura: ${b.slack}%  |  Fecha: ${esc(new Date().toLocaleDateString('es-MX'))}</text>`);
+
+      let curY = headerH;
+
+      if (!hasData && !hasElec) {
+        parts.push(`<text x="${svgW / 2}" y="${curY + 140}" text-anchor="middle" fill="#64748b" font-size="15" font-weight="700">Coloca un Rack + Cámaras/APs o un Tablero + Cargas en la Vista Planta para generar el Diagrama Unifilar.</text>`);
+      }
+
+      // SECCIÓN A: UNIFILAR / TOPOLOGÍA CCTV & REDES
+      if (hasData) {
+        const y0 = curY;
+        const count = dataRuns.length;
+        const swPorts = count <= 4 ? 4 : (count <= 8 ? 8 : (count <= 16 ? 16 : 24));
+        const poeW = Math.ceil(count * 8 * 1.25);
+        parts.push(`<rect x="16" y="${y0 + 12}" width="${svgW - 32}" height="${secH - 22}" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>`);
+        parts.push(`<text x="32" y="${y0 + 34}" fill="#0369a1" font-size="13" font-weight="900">A. DIAGRAMA UNIFILAR / TOPOLOGÍA CCTV &amp; RED PoE (${count} NODOS · ${b.utpTotalCeil}m UTP CAT6)</text>`);
+
+        const cx = svgW / 2;
+        // UPS -> Switch PoE / NVR
+        parts.push(`<rect x="${cx - 260}" y="${y0 + 50}" width="150" height="44" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>`);
+        parts.push(`<text x="${cx - 185}" y="${y0 + 70}" text-anchor="middle" fill="#92400e" font-size="11" font-weight="800">⚡ UPS / NO-BREAK</text>`);
+        parts.push(`<text x="${cx - 185}" y="${y0 + 85}" text-anchor="middle" fill="#78350f" font-size="10">Respaldo Rack/NVR</text>`);
+        parts.push(`<line x1="${cx - 110}" y1="${y0 + 72}" x2="${cx - 70}" y2="${y0 + 72}" stroke="#f59e0b" stroke-width="2.2"/>`);
+
+        parts.push(`<rect x="${cx - 70}" y="${y0 + 46}" width="250" height="52" rx="8" fill="#023e8a" stroke="#0f172a" stroke-width="1.5"/>`);
+        parts.push(`<text x="${cx + 55}" y="${y0 + 68}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900">🖥️ RACK: NVR + SWITCH PoE ${swPorts}P</text>`);
+        parts.push(`<text x="${cx + 55}" y="${y0 + 86}" text-anchor="middle" fill="#bae6fd" font-size="10.5">Presupuesto PoE mín. ${Math.max(45, poeW)}W · ${b.utpBoxes} bobina(s) UTP</text>`);
+
+        if (count > 0) {
+          const busY = y0 + 132;
+          parts.push(`<line x1="${cx + 55}" y1="${y0 + 98}" x2="${cx + 55}" y2="${busY}" stroke="#0284c7" stroke-width="2.5"/>`);
+          const spacing = Math.min(165, (svgW - 120) / count);
+          const startX = cx - ((count - 1) * spacing) / 2;
+          const endX = startX + (count - 1) * spacing;
+          parts.push(`<line x1="${Math.min(startX, cx + 55)}" y1="${busY}" x2="${Math.max(endX, cx + 55)}" y2="${busY}" stroke="#0284c7" stroke-width="3"/>`);
+
+          dataRuns.forEach((r, idx) => {
+            const bx = startX + idx * spacing;
+            const col = r.warn ? '#dc2626' : '#0284c7';
+            parts.push(`<line x1="${bx}" y1="${busY}" x2="${bx}" y2="${y0 + 190}" stroke="${col}" stroke-width="2"/>`);
+            parts.push(`<rect x="${bx - 56}" y="${y0 + 190}" width="112" height="72" rx="7" fill="${r.warn ? '#fef2f2' : '#ffffff'}" stroke="${col}" stroke-width="1.6"/>`);
+            parts.push(`<text x="${bx}" y="${y0 + 210}" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="900">${esc(r.from)}</text>`);
+            parts.push(`<text x="${bx}" y="${y0 + 227}" text-anchor="middle" fill="${col}" font-size="11" font-weight="800">${r.meters > 0 ? r.meters.toFixed(1) + ' m UTP' : 'Sin Rack'}</text>`);
+            parts.push(`<text x="${bx}" y="${y0 + 242}" text-anchor="middle" fill="#475569" font-size="9.5">Altura Z: ${r.z} m · Cat6</text>`);
+            parts.push(`<text x="${bx}" y="${y0 + 255}" text-anchor="middle" fill="${r.warn ? '#b91c1c' : '#059669'}" font-size="9" font-weight="800">${r.warn ? '⚠ >90m EXTEND/FO' : '✓ Enlace PoE OK'}</text>`);
+          });
+        }
+        curY += secH;
+      }
+
+      // SECCIÓN B: DIAGRAMA UNIFILAR ELÉCTRICO (NOM-001-SEDE)
+      if (hasElec) {
+        const y0 = curY;
+        const count = elecRuns.length;
+        const totalW = elecRuns.reduce((acc, r) => acc + ((r.src && r.src.watts) || 1200), 0);
+        const totalAmps = totalW / (127 * 0.9);
+        const mainBreakers = [20, 30, 40, 50, 60, 70, 80, 100, 125, 150];
+        const mainB = mainBreakers.find(x => x >= totalAmps * 1.25) || 150;
+        const qoSizes = [4, 6, 8, 12, 16, 20, 24];
+        const recQo = qoSizes.find(s => s >= Math.ceil(Math.max(2, count) * 1.3)) || 24;
+
+        parts.push(`<rect x="16" y="${y0 + 12}" width="${svgW - 32}" height="${secH - 22}" rx="10" fill="#fffdf7" stroke="#fcd34d" stroke-width="1.2"/>`);
+        parts.push(`<text x="32" y="${y0 + 34}" fill="#92400e" font-size="13" font-weight="900">B. DIAGRAMA UNIFILAR ELÉCTRICO PRELIMINAR (NOM-001-SEDE · ${count} CIRCUITOS · ${totalW} W)</text>`);
+
+        const cx = svgW / 2;
+        // Acometida CFE -> Interruptor Principal -> Barra Tablero
+        parts.push(`<circle cx="${cx - 210}" cy="${y0 + 70}" r="20" fill="#ffffff" stroke="#b45309" stroke-width="2"/>`);
+        parts.push(`<text x="${cx - 210}" y="${y0 + 74}" text-anchor="middle" fill="#92400e" font-size="10" font-weight="900">kWh</text>`);
+        parts.push(`<text x="${cx - 210}" y="${y0 + 102}" text-anchor="middle" fill="#78350f" font-size="9.5" font-weight="700">Acometida CFE</text>`);
+        parts.push(`<line x1="${cx - 190}" y1="${y0 + 70}" x2="${cx - 95}" y2="${y0 + 70}" stroke="#b45309" stroke-width="2.2"/>`);
+
+        parts.push(`<rect x="${cx - 95}" y="${y0 + 48}" width="240" height="46" rx="7" fill="#b45309" stroke="#78350f" stroke-width="1.5"/>`);
+        parts.push(`<text x="${cx + 25}" y="${y0 + 68}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900">⚡ TABLERO QO-${recQo} · MAIN ${mainB}A</text>`);
+        parts.push(`<text x="${cx + 25}" y="${y0 + 84}" text-anchor="middle" fill="#fef3c7" font-size="10">Carga total: ${totalW}W (~${totalAmps.toFixed(1)}A) · Cable 3h: ${b.elecWire3M}m</text>`);
+
+        if (count > 0) {
+          const busY = y0 + 130;
+          parts.push(`<line x1="${cx + 25}" y1="${y0 + 94}" x2="${cx + 25}" y2="${busY}" stroke="#b45309" stroke-width="2.8"/>`);
+          const spacing = Math.min(175, (svgW - 120) / count);
+          const startX = cx - ((count - 1) * spacing) / 2;
+          const endX = startX + (count - 1) * spacing;
+          parts.push(`<line x1="${Math.min(startX, cx + 25)}" y1="${busY}" x2="${Math.max(endX, cx + 25)}" y2="${busY}" stroke="#b45309" stroke-width="4"/>`);
+
+          elecRuns.forEach((r, idx) => {
+            const bx = startX + idx * spacing;
+            const wLoad = (r.src && r.src.watts) || 1200;
+            const calc = calcCroquisBranchAwg(wLoad, r.meters || 15);
+            // Símbolo de pastilla termomagnética
+            parts.push(`<line x1="${bx}" y1="${busY}" x2="${bx}" y2="${y0 + 150}" stroke="#b45309" stroke-width="2"/>`);
+            parts.push(`<path d="M ${bx} ${y0 + 150} Q ${bx + 12} ${y0 + 162} ${bx} ${y0 + 174}" fill="none" stroke="#b45309" stroke-width="2.2"/>`);
+            parts.push(`<text x="${bx + 14}" y="${y0 + 166}" fill="#92400e" font-size="9.5" font-weight="800">1P×${calc.breaker}A</text>`);
+            parts.push(`<line x1="${bx}" y1="${y0 + 174}" x2="${bx}" y2="${y0 + 194}" stroke="#b45309" stroke-width="2"/>`);
+
+            parts.push(`<rect x="${bx - 62}" y="${y0 + 194}" width="124" height="76" rx="7" fill="#ffffff" stroke="#d97706" stroke-width="1.6"/>`);
+            parts.push(`<text x="${bx}" y="${y0 + 212}" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">${esc(r.from)} (${wLoad}W)</text>`);
+            parts.push(`<text x="${bx}" y="${y0 + 228}" text-anchor="middle" fill="#023e8a" font-size="10.5" font-weight="800">2#${calc.awg.replace(' AWG','')} + 1#${calc.gnd.replace(' AWG','')}d Cu</text>`);
+            parts.push(`<text x="${bx}" y="${y0 + 244}" text-anchor="middle" fill="#475569" font-size="9.5">Dist: ${(r.meters || 0).toFixed(1)}m · Caída: ${calc.dropPct.toFixed(2)}%</text>`);
+            parts.push(`<text x="${bx}" y="${y0 + 259}" text-anchor="middle" fill="#059669" font-size="9" font-weight="700">Conduit Ø 3/4" · Z:${r.z}m</text>`);
+          });
+        }
+        curY += secH;
+      }
+
+      // Pie de plano GASO Ingeniería
+      parts.push(`<rect x="0" y="${svgH - footerH}" width="${svgW}" height="${footerH}" fill="#f1f5f9"/>`);
+      parts.push(`<line x1="0" y1="${svgH - footerH}" x2="${svgW}" y2="${svgH - footerH}" stroke="#cbd5e1" stroke-width="1.2"/>`);
+      parts.push(`<text x="24" y="${svgH - 40}" fill="#0f172a" font-size="12" font-weight="800">CUADRO RESUMEN:  UTP Cat6: ${b.utpTotalCeil}m (${b.utpBoxes} bobinas)  |  Conduit: ${b.conduitTubes3m} tramos (3m)  |  Cable Eléctrico (3h): ${b.elecWire3M}m</text>`);
+      parts.push(`<text x="24" y="${svgH - 18}" fill="#475569" font-size="10.5">Documento técnico preliminar generado por GASO Ingeniería. Para trámites oficiales CFE/UVIE requiere validación y firma del responsable técnico NOM-001-SEDE.</text>`);
+      parts.push(`</svg>`);
+
+      return { svg: parts.join(''), width: svgW, height: svgH };
+    }
+
+    function renderCroquisUnifilar() {
+      const box = document.getElementById('crq-unifilar-svg-box');
+      if (!box) return;
+      const res = buildCroquisUnifilarSVG();
+      box.innerHTML = res.svg;
+    }
+
+    function exportCroquisUnifilarSVG() {
+      recalcCroquisBOM();
+      const { svg } = buildCroquisUnifilarSVG();
+      const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.download = `Unifilar_GASO_${new Date().toISOString().slice(0, 10)}.svg`;
+      a.href = url;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast('⬇️ Diagrama Unifilar SVG vectorial descargado.');
+    }
+
+    function exportCroquisUnifilarPNG() {
+      recalcCroquisBOM();
+      const { svg, width, height } = buildCroquisUnifilarSVG();
+      const img = new Image();
+      const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      img.onload = () => {
+        const scale = 2;
+        const c = document.createElement('canvas');
+        c.width = width * scale;
+        c.height = height * scale;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+        const a = document.createElement('a');
+        a.download = `Unifilar_GASO_${new Date().toISOString().slice(0, 10)}.png`;
+        a.href = c.toDataURL('image/png');
+        a.click();
+        showToast('🖼️ Diagrama Unifilar PNG en alta resolución descargado.');
+      };
+      img.src = url;
+    }
+
+    // =========================================================================
+    // FASE 3: COPILOTO IA DE INGENIERÍA (CONECTADO A /gemini -> functions/gemini.js)
+    // =========================================================================
+    function buildCroquisAiSnapshot() {
+      recalcCroquisBOM();
+      const b = _crq.lastBom || { runs: [], utpTotalCeil: 0, utpBoxes: 0, conduitTubes3m: 0, elecWire3M: 0, elecRunM: 0, dataCount: 0, elecCount: 0, ceilH: 4.5, slack: 15 };
+      const wallMeters = (_crq.walls || []).reduce((acc, w) => acc + Math.hypot(w.x2 - w.x1, w.y2 - w.y1), 0);
+      const dataRuns = (b.runs || []).filter(r => r.kind === 'utp').map(r => ({
+        equipo: r.from,
+        metros: Number((r.meters || 0).toFixed(1)),
+        alturaZ: r.z,
+        alertaMayor90m: !!r.warn
+      }));
+      const elecRuns = (b.runs || []).filter(r => r.kind === 'elec').map(r => {
+        const watts = (r.src && r.src.watts) || 1200;
+        const c = calcCroquisBranchAwg(watts, r.meters || 15);
+        return {
+          carga: r.from,
+          watts,
+          metros: Number((r.meters || 0).toFixed(1)),
+          alturaZ: r.z,
+          calibreSugerido: c.awg,
+          tierraSugerida: c.gnd,
+          pastillaA: c.breaker,
+          caidaTensionPct: Number(c.dropPct.toFixed(2))
+        };
+      });
+      const counts = { rack: 0, cam: 0, ap: 0, panel: 0, load: 0 };
+      (_crq.nodes || []).forEach(n => { if (counts[n.type] !== undefined) counts[n.type]++; });
+      return {
+        espacio: {
+          anchoM: _crq.worldW,
+          largoM: _crq.worldH,
+          alturaTechoZM: b.ceilH,
+          rutaCable: document.getElementById('crq-route')?.value || 'ortho',
+          holguraPct: b.slack,
+          precisionEscala: document.getElementById('crq-precision-badge')?.textContent?.trim() || 'Cuadrícula exacta',
+          murosTrazados: (_crq.walls || []).length,
+          metrosMuros: Number(wallMeters.toFixed(1))
+        },
+        equipos: counts,
+        resumenMaterialesBase: {
+          utpCat6Metros: b.utpTotalCeil,
+          utpBobinas305m: b.utpBoxes,
+          conduitTramos3m: b.conduitTubes3m,
+          cableElectrico3HilosMetros: b.elecWire3M,
+          poePresupuestoMinW: dataRuns.length > 0 ? Math.max(45, Math.ceil(dataRuns.length * 8 * 1.25)) : 0,
+          cargaElectricaTotalW: elecRuns.reduce((s, r) => s + r.watts, 0)
+        },
+        tirajesDatos: dataRuns,
+        circuitosElectricos: elecRuns,
+        notasSitioUsuario: (document.getElementById('crq-ai-notes')?.value || '').trim()
+      };
+    }
+
+    function parseCroquisAiJson(rawText) {
+      let txt = String(rawText || '').trim();
+      txt = txt.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      const first = txt.indexOf('{');
+      const last = txt.lastIndexOf('}');
+      if (first >= 0 && last > first) txt = txt.slice(first, last + 1);
+      return JSON.parse(txt);
+    }
+
+    async function runCroquisAiAudit() {
+      const snap = buildCroquisAiSnapshot();
+      const totalNodes = snap.equipos.rack + snap.equipos.cam + snap.equipos.ap + snap.equipos.panel + snap.equipos.load;
+      if (totalNodes === 0 && snap.espacio.murosTrazados === 0) {
+        showToast('⚠️ Dibuja al menos un muro o coloca equipos (Rack, Cámaras, Tablero, Cargas) antes de auditar con IA.');
+        return;
+      }
+      const panel = document.getElementById('crq-ai-panel');
+      const resBox = document.getElementById('crq-ai-results');
+      const btnTop = document.getElementById('crq-ai-trigger-btn');
+      const btnRun = document.getElementById('crq-ai-run-btn');
+      const badge = document.getElementById('crq-ai-model-badge');
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      [btnTop, btnRun].forEach(b => {
+        if (!b) return;
+        b.disabled = true;
+        b.dataset.prevText = b.dataset.prevText || b.textContent;
+        b.textContent = '⏳ Auditando ingeniería...';
+      });
+      if (resBox) {
+        resBox.style.display = 'block';
+        resBox.innerHTML = '<div style="padding:0.9rem; background:#f8fafc; border:1px dashed #94a3b8; border-radius:8px; font-size:0.78rem; color:#334155;">🤖 Analizando levantamiento 2D+Z, tirajes, NOM-001-SEDE, TIA-568 y materiales complementarios de obra...</div>';
+      }
+
+      const systemPrompt = [
+        'Eres el Ingeniero Senior de Proyectos y Auditor Técnico de GASO INGENIERÍA (Puebla, México), especialista en CCTV, Redes PoE (TIA/EIA-568), Canalización y Electricidad Baja Tensión (NOM-001-SEDE-2012).',
+        'Audita el levantamiento del Croquis Certificado y devuelve EXCLUSIVAMENTE un objeto JSON válido (sin texto adicional ni bloques markdown).',
+        'Usa criterio práctico de obra en México: detecta riesgos reales (tirajes >90m, falta de UPS/Rack/Tablero, saturación de conduit >40%, caída de tensión >3%, alturas Z que requieren andamio/escalera, cajas de registro/protección intemperie, tierra física NOM-250).',
+        'NO inventes metros que contradigan el JSON recibido; sugiere únicamente accesorios/partidas complementarias que normalmente faltan en obra (conectores RJ45, cajas registro, abrazaderas, coples, UPS, patch panel, tubería/soportes, mano de obra de instalación/configuración).'
+      ].join(' ');
+
+      const userPrompt = [
+        'DATOS REALES DEL CROQUIS CERTIFICADO (JSON):',
+        JSON.stringify(snap),
+        '',
+        'DEVUELVE EXCLUSIVAMENTE ESTE JSON VÁLIDO:',
+        '{',
+        '  "riskLevel": "BAJO" | "MEDIO" | "ALTO",',
+        '  "executiveSummary": "Veredicto técnico conciso de 1-2 líneas sobre la viabilidad del levantamiento",',
+        '  "alerts": [',
+        '    { "severity": "CRITICA" | "ADVERTENCIA" | "OK", "area": "CCTV" | "RED" | "ELECTRICO" | "CANALIZACION" | "ESCALA", "title": "Hallazgo corto", "detail": "Impacto técnico concreto", "fix": "Acción correctiva recomendada" }',
+        '  ],',
+        '  "missingAccessories": [',
+        '    { "category": "EQUIPO" | "MATERIAL" | "MANO_OBRA" | "SERVICIO", "concept": "CONCEPTO CORTO EN MAYUSCULAS", "description": "Especificación técnica breve y justificación de obra", "quantity": 1, "unit": "H87 - Pieza" }',
+        '  ],',
+        '  "engineeringRecommendations": ["Recomendación técnica práctica 1", "Recomendación 2"],',
+        '  "memoryTechParagraph": "Párrafo técnico formal en español mexicano (máx 90 palabras) listo para pegar en Cotización o Memoria Técnica resumiendo alcance, criterios NOM-001-SEDE / TIA-568 y calidad de instalación."',
+        '}'
+      ].join('\n');
+
+      try {
+        const data = await fetchGeminiWithWarmRetry({
+          system: systemPrompt,
+          prompt: userPrompt,
+          json: true,
+          maxTokens: 2400,
+          temperature: 0.25
+        }, 42000);
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (!rawText) throw new Error('La IA devolvió una respuesta vacía.');
+        const parsed = parseCroquisAiJson(rawText);
+        _crq.lastAiAudit = {
+          timestamp: new Date().toISOString(),
+          provider: data.provider || 'gemini',
+          model: data.modelUsed || '',
+          snapshot: snap,
+          result: parsed
+        };
+        if (badge) {
+          badge.style.display = 'inline-block';
+          badge.textContent = `IA: ${(data.provider || 'gemini').toUpperCase()}${data.modelUsed ? ' · ' + data.modelUsed : ''}`;
+        }
+        renderCroquisAiAudit(parsed);
+        showToast('✨ Auditoría IA de ingeniería completada.');
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : 'No se pudo completar la auditoría con IA.';
+        if (resBox) {
+          resBox.style.display = 'block';
+          resBox.innerHTML = `<div style="padding:0.75rem; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; color:#991b1b; font-size:0.78rem; font-weight:700;">⚠️ Error al auditar con IA: ${escapeHtml(msg)}</div>`;
+        }
+        showToast('⚠️ ' + msg);
+      } finally {
+        [btnTop, btnRun].forEach(b => {
+          if (!b) return;
+          b.disabled = false;
+          if (b.dataset.prevText) b.textContent = b.dataset.prevText;
+        });
+      }
+    }
+
+    function renderCroquisAiAudit(audit) {
+      const resBox = document.getElementById('crq-ai-results');
+      if (!resBox || !audit) return;
+      const esc = s => escapeHtml(String(s || ''));
+      const risk = String(audit.riskLevel || 'MEDIO').toUpperCase();
+      const riskStyle = risk === 'ALTO'
+        ? 'background:#fef2f2; color:#b91c1c; border:1px solid #fca5a5;'
+        : (risk === 'BAJO' ? 'background:#ecfdf5; color:#065f46; border:1px solid #86efac;' : 'background:#fffbeb; color:#92400e; border:1px solid #fcd34d;');
+      const riskIcon = risk === 'ALTO' ? '🔴' : (risk === 'BAJO' ? '🟢' : '🟡');
+
+      const alerts = Array.isArray(audit.alerts) ? audit.alerts : [];
+      const accessories = Array.isArray(audit.missingAccessories) ? audit.missingAccessories : [];
+      const recs = Array.isArray(audit.engineeringRecommendations) ? audit.engineeringRecommendations : [];
+      const memTxt = String(audit.memoryTechParagraph || '').trim();
+
+      let html = '';
+      html += `<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.65rem; flex-wrap:wrap; padding:0.7rem 0.85rem; border-radius:9px; background:#f8fafc; border:1px solid #cbd5e1; margin-bottom:0.7rem;">`;
+      html += `<div style="flex:1; min-width:220px; font-size:0.8rem; color:#0f172a; line-height:1.4;"><strong>Diagnóstico:</strong> ${esc(audit.executiveSummary || 'Auditoría completada.')}</div>`;
+      html += `<span style="font-size:0.73rem; font-weight:900; padding:0.25rem 0.65rem; border-radius:8px; white-space:nowrap; ${riskStyle}">${riskIcon} Riesgo ${esc(risk)}</span>`;
+      html += `</div>`;
+
+      html += `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:0.75rem; align-items:start;">`;
+
+      html += `<div style="border:1px solid #e2e8f0; border-radius:9px; padding:0.7rem; background:#ffffff;">`;
+      html += `<div style="font-size:0.78rem; font-weight:900; color:#0f172a; margin-bottom:0.45rem;">🔎 Hallazgos de Ingeniería (${alerts.length})</div>`;
+      if (alerts.length === 0) {
+        html += `<div style="font-size:0.75rem; color:#64748b;">Sin hallazgos críticos detectados.</div>`;
+      } else {
+        html += `<div style="display:flex; flex-direction:column; gap:0.4rem;">`;
+        alerts.forEach(a => {
+          const sev = String(a.severity || 'ADVERTENCIA').toUpperCase();
+          const st = sev === 'CRITICA'
+            ? 'background:#fef2f2; border-left:3px solid #dc2626;'
+            : (sev === 'OK' ? 'background:#ecfdf5; border-left:3px solid #16a34a;' : 'background:#fffbeb; border-left:3px solid #f59e0b;');
+          const ic = sev === 'CRITICA' ? '🚨' : (sev === 'OK' ? '✅' : '⚠️');
+          html += `<div style="padding:0.45rem 0.6rem; border-radius:6px; font-size:0.74rem; ${st}">`;
+          html += `<div style="font-weight:800; color:#0f172a;">${ic} [${esc(a.area || 'OBRA')}] ${esc(a.title)}</div>`;
+          if (a.detail) html += `<div style="color:#334155; margin-top:0.15rem;">${esc(a.detail)}</div>`;
+          if (a.fix) html += `<div style="color:#0369a1; font-weight:700; margin-top:0.18rem;">→ ${esc(a.fix)}</div>`;
+          html += `</div>`;
+        });
+        html += `</div>`;
+      }
+      if (recs.length > 0) {
+        html += `<div style="margin-top:0.65rem; padding-top:0.55rem; border-top:1px solid #e2e8f0;">`;
+        html += `<div style="font-size:0.75rem; font-weight:800; color:#334155; margin-bottom:0.3rem;">📌 Recomendaciones de Obra</div>`;
+        html += `<ul style="margin:0; padding-left:1.1rem; font-size:0.73rem; color:#475569; display:flex; flex-direction:column; gap:0.2rem;">`;
+        recs.forEach(r => { html += `<li>${esc(r)}</li>`; });
+        html += `</ul></div>`;
+      }
+      html += `</div>`;
+
+      html += `<div style="border:1px solid #e2e8f0; border-radius:9px; padding:0.7rem; background:#ffffff;">`;
+      html += `<div style="font-size:0.78rem; font-weight:900; color:#0f172a; margin-bottom:0.45rem;">🧰 Accesorios y Partidas Complementarias (${accessories.length})</div>`;
+      if (accessories.length === 0) {
+        html += `<div style="font-size:0.75rem; color:#64748b;">No se sugirieron partidas adicionales.</div>`;
+      } else {
+        html += `<div style="display:flex; flex-direction:column; gap:0.35rem; max-height:240px; overflow-y:auto; margin-bottom:0.6rem;">`;
+        accessories.forEach((it, idx) => {
+          const qty = Number(it.quantity) > 0 ? Number(it.quantity) : 1;
+          html += `<label style="display:flex; gap:0.45rem; align-items:flex-start; padding:0.42rem 0.55rem; border:1px solid #e2e8f0; border-radius:7px; background:#f8fafc; cursor:pointer; font-size:0.74rem;">`;
+          html += `<input type="checkbox" class="crq-ai-acc-chk" data-idx="${idx}" checked style="margin-top:0.15rem;">`;
+          html += `<div style="flex:1;">`;
+          html += `<div style="font-weight:800; color:#0f172a;">${esc(it.concept)} <span style="color:#0369a1;">(×${qty} ${esc(it.unit || 'H87 - Pieza')})</span></div>`;
+          html += `<div style="color:#475569; font-size:0.71rem;">${esc(it.description)}</div>`;
+          html += `</div></label>`;
+        });
+        html += `</div>`;
+        html += `<button type="button" class="btn btn-primary btn-sm" onclick="addCroquisAiAccessoriesToQuote()" style="width:100%; font-weight:800; background:#0f766e; border-color:#0f766e;">➕ Agregar accesorios seleccionados a Cotización</button>`;
+      }
+      if (memTxt) {
+        html += `<div style="margin-top:0.65rem; padding:0.55rem 0.65rem; background:#f0f9ff; border:1px solid #bae6fd; border-radius:7px;">`;
+        html += `<div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.25rem;">`;
+        html += `<span style="font-size:0.72rem; font-weight:800; color:#0369a1;">📄 Criterio Técnico (Memoria / Cotización)</span>`;
+        html += `<button type="button" class="btn btn-outline btn-sm" onclick="copyCroquisAiMemoryText()" style="font-size:0.68rem; padding:0.15rem 0.45rem;">📋 Copiar</button>`;
+        html += `</div>`;
+        html += `<div style="font-size:0.72rem; color:#1e293b; line-height:1.4;">${esc(memTxt)}</div>`;
+        html += `</div>`;
+      }
+      html += `</div>`;
+      html += `</div>`;
+
+      resBox.style.display = 'block';
+      resBox.innerHTML = html;
+    }
+
+    function addCroquisAiAccessoriesToQuote() {
+      const list = _crq.lastAiAudit?.result?.missingAccessories;
+      if (!Array.isArray(list) || list.length === 0) {
+        showToast('⚠️ Ejecuta primero la auditoría IA para sugerir partidas.');
+        return;
+      }
+      const checks = Array.from(document.querySelectorAll('.crq-ai-acc-chk:checked'));
+      if (checks.length === 0) {
+        showToast('⚠️ Selecciona al menos un accesorio o partida para agregar.');
+        return;
+      }
+      const validCats = ['EQUIPO', 'MATERIAL', 'MANO_OBRA', 'SERVICIO'];
+      let added = 0;
+      checks.forEach(chk => {
+        const idx = parseInt(chk.dataset.idx, 10);
+        const it = list[idx];
+        if (!it || !it.concept) return;
+        const cat = validCats.includes(String(it.category || '').toUpperCase()) ? String(it.category).toUpperCase() : 'MATERIAL';
+        addNewRow({
+          itemCategory: cat,
+          concept: String(it.concept).trim(),
+          description: String(it.description || '').trim(),
+          quantity: Number(it.quantity) > 0 ? Number(it.quantity) : 1,
+          unit: String(it.unit || 'H87 - Pieza').trim(),
+          price: 0
+        });
+        added++;
+      });
+      if (added > 0) {
+        syncCroquisPackToQuoteSilent();
+        switchTab('cotizador');
+        showToast(`➕ ${added} partida(s) sugeridas por IA agregadas al Cotizador. Ajusta precios unitarios.`);
+      }
+    }
+
+    function copyCroquisAiMemoryText() {
+      const txt = _crq.lastAiAudit?.result?.memoryTechParagraph || '';
+      if (!txt) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('📋 Párrafo técnico copiado al portapapeles.')).catch(() => showToast('⚠️ No se pudo copiar automáticamente.'));
+      }
+    }
+
+    // =========================================================================
+    // FASE 4: PERSISTENCIA engineeringPack (COTIZACIÓN -> OPERACIÓN AS-BUILT -> MEMORIA TÉCNICA PDF)
+    // =========================================================================
+    function buildCroquisEngineeringPack() {
+      recalcCroquisBOM();
+      const b = _crq.lastBom || { runs: [], utpTotalCeil: 0, utpBoxes: 0, conduitTubes3m: 0, elecWire3M: 0, elecRunM: 0, dataCount: 0, elecCount: 0, ceilH: 4.5, slack: 15 };
+      const cleanRuns = (b.runs || []).map(r => ({
+        kind: r.kind,
+        from: r.from,
+        to: r.to,
+        meters: Number((r.meters || 0).toFixed(2)),
+        z: r.z,
+        warn: !!r.warn,
+        watts: (r.src && r.src.watts) || 0
+      }));
+      return {
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        worldW: _crq.worldW,
+        worldH: _crq.worldH,
+        ceilH: b.ceilH,
+        slack: b.slack,
+        route: document.getElementById('crq-route')?.value || 'ortho',
+        precisionText: document.getElementById('crq-precision-badge')?.textContent?.trim() || 'Cuadrícula exacta',
+        walls: JSON.parse(JSON.stringify(_crq.walls || [])),
+        nodes: JSON.parse(JSON.stringify(_crq.nodes || [])),
+        bom: {
+          utpTotalCeil: b.utpTotalCeil || 0,
+          utpBoxes: b.utpBoxes || 0,
+          conduitTubes3m: b.conduitTubes3m || 0,
+          elecWire3M: b.elecWire3M || 0,
+          elecRunM: b.elecRunM || 0,
+          dataCount: b.dataCount || 0,
+          elecCount: b.elecCount || 0,
+          runs: cleanRuns
+        },
+        aiNotes: (document.getElementById('crq-ai-notes')?.value || '').trim(),
+        aiAudit: _crq.lastAiAudit ? JSON.parse(JSON.stringify(_crq.lastAiAudit)) : null
+      };
+    }
+
+    function restoreCroquisFromEngineeringPack(pack) {
+      if (!pack || typeof pack !== 'object') return;
+      _crq.worldW = Math.max(3, Number(pack.worldW) || 20);
+      _crq.worldH = Math.max(3, Number(pack.worldH) || 12);
+      _crq.walls = Array.isArray(pack.walls) ? JSON.parse(JSON.stringify(pack.walls)) : [];
+      _crq.nodes = Array.isArray(pack.nodes) ? JSON.parse(JSON.stringify(pack.nodes)) : [];
+      _crq.lastAiAudit = pack.aiAudit ? JSON.parse(JSON.stringify(pack.aiAudit)) : null;
+      const setV = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; };
+      setV('crq-w', _crq.worldW);
+      setV('crq-h', _crq.worldH);
+      setV('crq-ceil', pack.ceilH || 4.5);
+      setV('crq-slack', pack.slack !== undefined ? pack.slack : 15);
+      setV('crq-route', pack.route || 'ortho');
+      setV('crq-ai-notes', pack.aiNotes || '');
+      recalcCroquisBOM();
+      renderCroquisCanvas();
+      if (_crq.viewMode === 'unifilar') renderCroquisUnifilar();
+      const resBox = document.getElementById('crq-ai-results');
+      if (_crq.lastAiAudit && _crq.lastAiAudit.result) {
+        renderCroquisAiAudit(_crq.lastAiAudit.result);
+      } else if (resBox) {
+        resBox.style.display = 'none';
+        resBox.innerHTML = '';
+      }
+      updateCroquisLinkBanner();
+    }
+
+    function updateCroquisLinkBanner() {
+      const box = document.getElementById('crq-link-banner');
+      if (!box) return;
+      const prjId = _crq.editingProjectId || '';
+      if (prjId) {
+        const p = (projectsHistory || []).find(x => x && x.id === prjId);
+        if (p) {
+          box.style.display = 'flex';
+          box.style.background = '#ecfdf5';
+          box.style.borderColor = '#16a34a';
+          box.innerHTML = `<div style="font-size:0.74rem; color:#065f46; font-weight:800;">🛠️ Editando As-Built de Operación: ${escapeHtml(getProjectDisplayFolio(p))} · ${escapeHtml(p.clientName || '')}</div>`
+            + `<div style="display:flex; gap:0.35rem; flex-wrap:wrap;">`
+            + `<button type="button" class="btn btn-primary btn-sm" onclick="saveCroquisAsBuiltToProject()" style="font-size:0.72rem; background:#15803d; border-color:#15803d; font-weight:800;">💾 Guardar As-Built en Proyecto</button>`
+            + `<button type="button" class="btn btn-outline btn-sm" onclick="_crq.editingProjectId=''; updateCroquisLinkBanner();" style="font-size:0.7rem;">Salir modo As-Built</button>`
+            + `</div>`;
+          return;
+        }
+        _crq.editingProjectId = '';
+      }
+      if (currentQuoteEngineeringPack) {
+        const qFolio = document.getElementById('quote-number')?.value || 'Cotización actual';
+        box.style.display = 'flex';
+        box.style.background = '#eff6ff';
+        box.style.borderColor = '#93c5fd';
+        box.innerHTML = `<div style="font-size:0.74rem; color:#1e40af; font-weight:800;">🔗 Ingeniería vinculada a ${escapeHtml(qFolio)} (se guardará en D1 y pasará a Operación al aprobarse)</div>`;
+      } else {
+        box.style.display = 'none';
+        box.innerHTML = '';
+      }
+    }
+
+    function syncCroquisPackToQuoteSilent() {
+      const hasData = (_crq.nodes && _crq.nodes.length > 0) || (_crq.walls && _crq.walls.length > 0);
+      if (!hasData) return false;
+      currentQuoteEngineeringPack = buildCroquisEngineeringPack();
+      updateCroquisLinkBanner();
+      try { if (typeof markQuoteDirty === 'function') markQuoteDirty(); } catch (e) {}
+      return true;
+    }
+
+    function attachCroquisPackToCurrentQuote() {
+      if (!syncCroquisPackToQuoteSilent()) {
+        showToast('⚠️ Dibuja muros o coloca equipos en el Croquis antes de vincularlo.');
+        return;
+      }
+      const qFolio = document.getElementById('quote-number')?.value || 'la cotización actual';
+      try {
+        const idx = (quotesHistory || []).findIndex(q => q && q.number === qFolio);
+        if (idx >= 0) {
+          quotesHistory[idx].engineeringPack = JSON.parse(JSON.stringify(currentQuoteEngineeringPack));
+          safeStorage.setItem('gaso_quotes_history', JSON.stringify(quotesHistory));
+          try { cloudPushSoon(); } catch (e) {}
+        }
+      } catch (e) {}
+      showToast(`💾 Paquete de ingeniería vinculado a ${qFolio}. Al aprobarse pasará automáticamente a Operación.`);
+    }
+
+    function saveCroquisAsBuiltToProject() {
+      const prjId = _crq.editingProjectId;
+      if (!prjId) {
+        showToast('⚠️ No hay un proyecto activo en modo As-Built.');
+        return;
+      }
+      const p = (projectsHistory || []).find(x => x && x.id === prjId);
+      if (!p) {
+        _crq.editingProjectId = '';
+        updateCroquisLinkBanner();
+        return;
+      }
+      const pack = buildCroquisEngineeringPack();
+      pack.asBuiltUpdatedAt = new Date().toISOString();
+      p.engineeringPack = pack;
+      p._u = Date.now();
+      persistProjects(`💾 Ingeniería As-Built guardada en ${getProjectDisplayFolio(p)}.`);
+      switchTab('projects');
+      openProjectDetail(p.id);
+    }
+
+    function openProjectEngineeringInCroquis(prjId) {
+      const p = (projectsHistory || []).find(x => x && x.id === prjId);
+      if (!p) return;
+      _crq.editingProjectId = p.id;
+      switchTab('tools');
+      setTimeout(() => {
+        if (typeof selectGasoToolCategory === 'function') selectGasoToolCategory('croquis');
+        if (p.engineeringPack) {
+          restoreCroquisFromEngineeringPack(p.engineeringPack);
+        } else {
+          updateCroquisLinkBanner();
+        }
+        showToast(`📐 Editando ingeniería As-Built de ${getProjectDisplayFolio(p)}.`);
+      }, 60);
+    }
+
+    function attachCurrentCroquisToProject(prjId) {
+      const p = (projectsHistory || []).find(x => x && x.id === prjId);
+      if (!p) return;
+      const hasData = (_crq.nodes && _crq.nodes.length > 0) || (_crq.walls && _crq.walls.length > 0);
+      if (!hasData) {
+        openProjectEngineeringInCroquis(prjId);
+        return;
+      }
+      const pack = buildCroquisEngineeringPack();
+      pack.asBuiltUpdatedAt = new Date().toISOString();
+      p.engineeringPack = pack;
+      p._u = Date.now();
+      persistProjects(`📐 Croquis actual adjuntado como As-Built en ${getProjectDisplayFolio(p)}.`);
+      renderProjectEngineeringPackBanner(p);
+    }
+
+    function renderProjectEngineeringPackBanner(p) {
+      const box = document.getElementById('prj-det-eng-pack-card');
+      if (!box || !p) return;
+      const ep = p.engineeringPack;
+      box.style.display = 'block';
+      if (!ep) {
+        box.style.background = '#f8fafc';
+        box.style.borderColor = '#cbd5e1';
+        box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">`
+          + `<div style="font-size:0.78rem; color:#475569;"><strong>📐 Ingeniería As-Built:</strong> Este proyecto aún no tiene Croquis / Unifilar vinculado.</div>`
+          + `<div style="display:flex; gap:0.4rem; flex-wrap:wrap;">`
+          + `<button type="button" class="btn btn-outline btn-sm" onclick="openProjectEngineeringInCroquis('${escPrj(p.id)}')" style="font-size:0.74rem; font-weight:800; color:#0369a1; border-color:#7dd3fc;">📐 Crear / Abrir en Croquis</button>`
+          + `<button type="button" class="btn btn-outline btn-sm" onclick="attachCurrentCroquisToProject('${escPrj(p.id)}')" style="font-size:0.74rem; font-weight:700;">📎 Adjuntar Croquis actual</button>`
+          + `</div></div>`;
+        return;
+      }
+      const b = ep.bom || {};
+      const aiRisk = ep.aiAudit?.result?.riskLevel ? ` · IA: Riesgo ${ep.aiAudit.result.riskLevel}` : '';
+      const ts = String(ep.asBuiltUpdatedAt || ep.updatedAt || '').slice(0, 16).replace('T', ' ');
+      box.style.background = 'linear-gradient(135deg,#f0f9ff,#ecfdf5)';
+      box.style.borderColor = '#0284c7';
+      box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem;">`
+        + `<div>`
+        + `<div style="font-weight:900; color:#023e8a; font-size:0.86rem;">📐 PAQUETE DE INGENIERÍA AS-BUILT VINCULADO ${ep.asBuiltUpdatedAt ? '(ACTUALIZADO EN OBRA)' : '(HEREDADO DE COTIZACIÓN)'}</div>`
+        + `<div style="font-size:0.76rem; color:#334155; margin-top:0.2rem;">`
+        + `<strong>Espacio:</strong> ${ep.worldW || 0}×${ep.worldH || 0}m (Z=${ep.ceilH || 4.5}m) · `
+        + `<strong>Equipos:</strong> ${b.dataCount || 0} CCTV/Red · ${b.elecCount || 0} Cargas Eléc. · `
+        + `<strong>UTP:</strong> ${b.utpTotalCeil || 0}m · <strong>Conduit:</strong> ${b.conduitTubes3m || 0} tramos · `
+        + `<strong>Cable Eléc.:</strong> ${b.elecWire3M || 0}m${escPrj(aiRisk)}`
+        + (ts ? ` · <span style="color:#64748b;">Act: ${escPrj(ts)}</span>` : '')
+        + `</div></div>`
+        + `<div style="display:flex; gap:0.4rem; flex-wrap:wrap;">`
+        + `<button type="button" class="btn btn-outline btn-sm" onclick="openProjectEngineeringInCroquis('${escPrj(p.id)}')" style="font-weight:800; color:#0369a1; border-color:#0284c7; background:#ffffff;">📐 Editar As-Built</button>`
+        + `<button type="button" class="btn btn-outline btn-sm" onclick="exportCroquisCableLabelsPDF('${escPrj(p.id)}')" style="font-weight:800; color:#b45309; border-color:#f59e0b; background:#fffbeb;">🏷️ Etiquetas + QR</button>`
+        + `<button type="button" class="btn btn-primary btn-sm" onclick="exportEngineeringMemoryPDF('${escPrj(p.id)}')" style="font-weight:800; background:#023e8a; border-color:#023e8a;">📄 Memoria Técnica PDF</button>`
+        + `</div></div>`;
+    }
+
+    async function exportEngineeringMemoryPDF(prjId) {
+      const p = prjId ? (projectsHistory || []).find(x => x && x.id === prjId) : null;
+      let pack = p ? p.engineeringPack : null;
+      if (!pack) {
+        const hasLive = (_crq.nodes && _crq.nodes.length > 0) || (_crq.walls && _crq.walls.length > 0);
+        if (hasLive) pack = buildCroquisEngineeringPack();
+        else if (currentQuoteEngineeringPack) pack = currentQuoteEngineeringPack;
+      }
+      if (!pack) {
+        showToast('⚠️ No hay datos de Croquis ni Paquete de Ingeniería para generar la Memoria Técnica PDF.');
+        return;
+      }
+
+      showToast('⏳ Generando Memoria Técnica PDF (Portada, Croquis 2D+Z y Unifilar)...');
+
+      // Respaldar estado actual del canvas si estamos exportando el pack de otro proyecto
+      const prevState = {
+        worldW: _crq.worldW,
+        worldH: _crq.worldH,
+        walls: JSON.parse(JSON.stringify(_crq.walls || [])),
+        nodes: JSON.parse(JSON.stringify(_crq.nodes || [])),
+        lastBom: _crq.lastBom,
+        ceilVal: document.getElementById('crq-ceil')?.value,
+        slackVal: document.getElementById('crq-slack')?.value,
+        routeVal: document.getElementById('crq-route')?.value
+      };
+
+      try {
+        _crq.worldW = Math.max(3, Number(pack.worldW) || 20);
+        _crq.worldH = Math.max(3, Number(pack.worldH) || 12);
+        _crq.walls = Array.isArray(pack.walls) ? JSON.parse(JSON.stringify(pack.walls)) : [];
+        _crq.nodes = Array.isArray(pack.nodes) ? JSON.parse(JSON.stringify(pack.nodes)) : [];
+        if (document.getElementById('crq-ceil')) document.getElementById('crq-ceil').value = pack.ceilH || 4.5;
+        if (document.getElementById('crq-slack')) document.getElementById('crq-slack').value = pack.slack !== undefined ? pack.slack : 15;
+        if (document.getElementById('crq-route')) document.getElementById('crq-route').value = pack.route || 'ortho';
+        recalcCroquisBOM();
+        const bom = _crq.lastBom || pack.bom || { runs: [], utpTotalCeil: 0, utpBoxes: 0, conduitTubes3m: 0, elecWire3M: 0, dataCount: 0, elecCount: 0, ceilH: 4.5, slack: 15 };
+
+        const folioLabel = p ? getProjectDisplayFolio(p) : (document.getElementById('quote-number')?.value || 'LEVANTAMIENTO');
+        const clientLabel = p ? (p.clientName || 'Cliente') : (document.getElementById('client-name')?.value || 'Cliente / Prospecto');
+        const conceptLabel = p ? (p.concept || 'Instalación de Sistemas CCTV / Red / Electricidad') : 'Levantamiento Técnico Certificado GASO Ingeniería';
+        const docDate = p ? (p.date || new Date().toISOString().slice(0, 10)) : new Date().toISOString().slice(0, 10);
+        const docStage = p ? (pack.asBuiltUpdatedAt ? 'AS-BUILT (OBRA EJECUTADA)' : 'PROYECTO EN OPERACIÓN') : 'ANTEPROYECTO / LEVANTAMIENTO';
+
+        const W = 1224, H = 1584, M = 56, contentW = W - M * 2;
+        const PAGE_FOOT_H = 44, SAFE_MAX_Y = H - PAGE_FOOT_H - 18;
+        const pageBuffers = [];
+        const makePage = () => {
+          const c = document.createElement('canvas'); c.width = W; c.height = H;
+          const g = c.getContext('2d');
+          g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+          g.fillStyle = '#0f172a'; g.fillRect(0, 0, W, 12);
+          g.fillStyle = '#0284c7'; g.fillRect(0, 12, W, 6);
+          return { c, g };
+        };
+        const rrect = (g, x, y, w, h, r, fill, stroke, lw = 1.5) => {
+          g.beginPath();
+          g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+          g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+          g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+          g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath();
+          if (fill) { g.fillStyle = fill; g.fill(); }
+          if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); }
+        };
+        const wrapLines = (g, txt, maxW, font) => {
+          g.font = font;
+          const out = [];
+          String(txt || '').split(/\r?\n/).forEach(para => {
+            const words = para.split(/\s+/);
+            let line = '';
+            for (const w of words) {
+              const test = line ? line + ' ' + w : w;
+              if (g.measureText(test).width > maxW && line) { out.push(line); line = w; }
+              else line = test;
+            }
+            if (line || !out.length) out.push(line);
+          });
+          return out;
+        };
+
+        // ---- PÁGINA 1: PORTADA EJECUTIVA, CRITERIO TÉCNICO Y TABLA DE TIRAJES / CIRCUITOS ----
+        let pg = makePage();
+        let g = pg.g;
+        let y = 38;
+
+        rrect(g, M, y, contentW, 118, 12, '#f0f9ff', '#7dd3fc', 2);
+        const logoImg = document.querySelector('.nav-logo-img');
+        if (logoImg && logoImg.complete && logoImg.naturalWidth) {
+          const sc = Math.min(160 / logoImg.naturalWidth, 84 / logoImg.naturalHeight);
+          g.drawImage(logoImg, M + 18, y + (118 - logoImg.naturalHeight * sc) / 2, logoImg.naturalWidth * sc, logoImg.naturalHeight * sc);
+        }
+        g.font = '900 26px -apple-system, sans-serif'; g.fillStyle = '#0f172a';
+        g.fillText('MEMORIA TÉCNICA DE INGENIERÍA', M + 205, y + 44);
+        g.font = '800 16px -apple-system, sans-serif'; g.fillStyle = '#0284c7';
+        g.fillText(`${docStage}  ·  Folio: ${folioLabel}  ·  Fecha: ${docDate}`, M + 205, y + 76);
+        g.font = '600 13.5px -apple-system, sans-serif'; g.fillStyle = '#475569';
+        g.fillText(`GASO Ingeniería · Criterios NOM-001-SEDE / TIA-EIA-568 / DORI · Escala: ${pack.precisionText || 'Cuadrícula exacta'}`, M + 205, y + 102);
+        y += 136;
+
+        // Ficha cliente y parámetros
+        rrect(g, M, y, contentW, 108, 10, '#f8fafc', '#cbd5e1', 1.4);
+        g.font = '700 15px -apple-system, sans-serif'; g.fillStyle = '#023e8a';
+        g.fillText('Cliente / Sitio:', M + 18, y + 30);
+        g.font = '800 17px -apple-system, sans-serif'; g.fillStyle = '#0f172a';
+        g.fillText(String(clientLabel).slice(0, 70), M + 145, y + 30);
+        g.font = '700 14.5px -apple-system, sans-serif'; g.fillStyle = '#334155';
+        g.fillText(`Alcance: ${String(conceptLabel).slice(0, 92)}`, M + 18, y + 58);
+        g.font = '600 14px -apple-system, sans-serif'; g.fillStyle = '#475569';
+        g.fillText(`Dimensiones: ${_crq.worldW}m × ${_crq.worldH}m  |  Altura Techo Z: ${bom.ceilH}m  |  Ruta: ${(pack.route === 'direct' ? 'Directa' : 'Ortogonal')}  |  Holgura: ${bom.slack}%`, M + 18, y + 86);
+        y += 126;
+
+        // KPIs de cuantificación
+        const kpis = [
+          { lbl: 'UTP CAT6 TOTAL', val: `${bom.utpTotalCeil || 0} m`, sub: `${bom.utpBoxes || 0} bobina(s) 305m`, col: '#0284c7' },
+          { lbl: 'TUBERÍA CONDUIT', val: `${bom.conduitTubes3m || 0} tramos`, sub: 'Tramos estándar de 3m', col: '#0f766e' },
+          { lbl: 'CABLE ELÉCTRICO (3H)', val: `${bom.elecWire3M || 0} m`, sub: 'Fase + Neutro + Tierra', col: '#b45309' },
+          { lbl: 'NODOS / EQUIPOS', val: `${(bom.dataCount || 0) + (bom.elecCount || 0)} eq.`, sub: `${bom.dataCount || 0} CCTV/Red · ${bom.elecCount || 0} Eléc.`, col: '#4338ca' }
+        ];
+        const kpiW = (contentW - 36) / 4;
+        kpis.forEach((k, i) => {
+          const kx = M + i * (kpiW + 12);
+          rrect(g, kx, y, kpiW, 84, 9, '#ffffff', '#cbd5e1', 1.3);
+          g.fillStyle = k.col; g.fillRect(kx, y + 10, 5, 64);
+          g.font = '800 11.5px -apple-system, sans-serif'; g.fillStyle = '#64748b';
+          g.fillText(k.lbl, kx + 14, y + 24);
+          g.font = '900 22px -apple-system, sans-serif'; g.fillStyle = '#0f172a';
+          g.fillText(k.val, kx + 14, y + 53);
+          g.font = '600 11.5px -apple-system, sans-serif'; g.fillStyle = '#475569';
+          g.fillText(k.sub, kx + 14, y + 73);
+        });
+        y += 104;
+
+        // Criterio técnico (IA o base)
+        const memParagraph = (pack.aiAudit && pack.aiAudit.result && pack.aiAudit.result.memoryTechParagraph)
+          ? pack.aiAudit.result.memoryTechParagraph
+          : `Levantamiento técnico certificado sobre área de ${_crq.worldW}×${_crq.worldH}m (altura libre Z=${bom.ceilH}m) con cálculo automático de canalización, cableado estructurado Cat6 bajo estándar TIA/EIA-568 (límite 90m enlace permanente) y circuitos derivados preliminares bajo criterio NOM-001-SEDE (ampacidad 125% y caída de tensión máxima del 3%).`;
+        const pLines = wrapLines(g, memParagraph, contentW - 32, '500 15px -apple-system, sans-serif');
+        const pBoxH = 42 + pLines.length * 21;
+        rrect(g, M, y, contentW, pBoxH, 9, '#f0fdfa', '#99f6e4', 1.3);
+        g.font = '800 14px -apple-system, sans-serif'; g.fillStyle = '#0f766e';
+        g.fillText('CRITERIO TÉCNICO Y ALCANCE DE INGENIERÍA', M + 16, y + 24);
+        g.font = '500 15px -apple-system, sans-serif'; g.fillStyle = '#1e293b';
+        pLines.forEach((ln, idx) => g.fillText(ln, M + 16, y + 48 + idx * 21));
+        y += pBoxH + 18;
+
+        // Tabla de Tirajes y Circuitos
+        const runs = bom.runs || [];
+        g.font = '900 16px -apple-system, sans-serif'; g.fillStyle = '#0f172a';
+        g.fillText(`DETALLE DE TIRAJES Y CIRCUITOS CALCULADOS (${runs.length})`, M, y + 18);
+        y += 28;
+        rrect(g, M, y, contentW, 34, 6, '#0f172a', null);
+        g.font = '800 13px -apple-system, sans-serif'; g.fillStyle = '#ffffff';
+        g.fillText('EQUIPO / CIRCUITO', M + 14, y + 22);
+        g.fillText('TIPO', M + 280, y + 22);
+        g.fillText('DISTANCIA', M + 410, y + 22);
+        g.fillText('ALTURA Z', M + 530, y + 22);
+        g.fillText('ESPECIFICACIÓN NOM / TIA', M + 640, y + 22);
+        y += 38;
+
+        runs.slice(0, 18).forEach((r, idx) => {
+          if (y + 32 > SAFE_MAX_Y) return;
+          rrect(g, M, y, contentW, 30, 4, idx % 2 === 0 ? '#f8fafc' : '#ffffff', '#e2e8f0', 0.8);
+          g.font = '700 13px -apple-system, sans-serif'; g.fillStyle = '#0f172a';
+          g.fillText(String(r.from || '').slice(0, 26), M + 14, y + 20);
+          g.font = '600 12.5px -apple-system, sans-serif'; g.fillStyle = r.kind === 'elec' ? '#b45309' : '#0369a1';
+          g.fillText(r.kind === 'elec' ? 'ELÉCTRICO' : 'CCTV / RED', M + 280, y + 20);
+          g.fillStyle = r.warn ? '#dc2626' : '#0f172a';
+          g.fillText(`${Number(r.meters || 0).toFixed(1)} m`, M + 410, y + 20);
+          g.fillStyle = '#475569';
+          g.fillText(`${r.z || 0} m`, M + 530, y + 20);
+          let spec = r.warn ? '⚠ >90m — Requiere Switch intermedio / FO' : 'UTP Cat6 100% Cu · Enlace PoE OK';
+          if (r.kind === 'elec') {
+            const wLoad = (r.src && r.src.watts) || r.watts || 1200;
+            const c = calcCroquisBranchAwg(wLoad, r.meters || 15);
+            spec = `${wLoad}W · 2#${c.awg.replace(' AWG','')} + 1#${c.gnd.replace(' AWG','')}d Cu · 1P×${c.breaker}A (${c.dropPct.toFixed(2)}%)`;
+          }
+          g.fillStyle = '#334155';
+          g.fillText(spec.slice(0, 56), M + 640, y + 20);
+          y += 32;
+        });
+
+        pageBuffers.push(pg.c);
+
+        // ---- PÁGINA 2: PLANO DE PLANTA ACOTADO (CROQUIS CERTIFICADO 2D + Z) ----
+        pg = makePage(); g = pg.g;
+        g.font = '900 20px -apple-system, sans-serif'; g.fillStyle = '#0f172a';
+        g.fillText('ANEXO 1 · PLANO DE PLANTA ACOTADO (CROQUIS CERTIFICADO 2D + Z)', M, 54);
+        g.font = '600 13.5px -apple-system, sans-serif'; g.fillStyle = '#475569';
+        g.fillText(`Folio: ${folioLabel} · ${clientLabel} · Escala 1:1 en metros (${_crq.worldW}m × ${_crq.worldH}m)`, M, 78);
+
+        const planCanvas = document.createElement('canvas');
+        planCanvas.width = 1600; planCanvas.height = 1050;
+        drawCroquisScene(planCanvas.getContext('2d'), 1600, 1050, true);
+        const planW = contentW;
+        const planH = Math.round(planW * (1050 / 1600));
+        rrect(g, M - 2, 98, planW + 4, planH + 4, 8, '#ffffff', '#94a3b8', 1.6);
+        g.drawImage(planCanvas, M, 100, planW, planH);
+
+        // Leyenda de notas de obra en página 2
+        const noteY = 100 + planH + 26;
+        if (noteY + 120 < SAFE_MAX_Y) {
+          rrect(g, M, noteY, contentW, 110, 9, '#f8fafc', '#cbd5e1', 1.2);
+          g.font = '800 14px -apple-system, sans-serif'; g.fillStyle = '#023e8a';
+          g.fillText('NOTAS DE LEVANTAMIENTO Y METODOLOGÍA DE MEDICIÓN', M + 16, noteY + 26);
+          g.font = '500 13.5px -apple-system, sans-serif'; g.fillStyle = '#334155';
+          g.fillText('• Todas las trayectorias contemplan recorrido horizontal + bajadas/subidas verticales Z respecto a altura de techo.', M + 16, noteY + 52);
+          g.fillText(`• Se aplicó factor de holgura operativa del ${bom.slack}% para remates, curvas de tubería y servicio en rack/tablero.`, M + 16, noteY + 74);
+          g.fillText(`• Certificación de escala: ${pack.precisionText || 'Cuadrícula exacta en metros'}.`, M + 16, noteY + 96);
+        }
+        pageBuffers.push(pg.c);
+
+        // ---- PÁGINA 3: DIAGRAMA UNIFILAR VECTORIAL + AUDITORÍA IA + FIRMAS ----
+        pg = makePage(); g = pg.g;
+        g.font = '900 20px -apple-system, sans-serif'; g.fillStyle = '#0f172a';
+        g.fillText('ANEXO 2 · DIAGRAMA UNIFILAR Y TOPOLOGÍA DE CONEXIONES', M, 54);
+        g.font = '600 13.5px -apple-system, sans-serif'; g.fillStyle = '#475569';
+        g.fillText(`Folio: ${folioLabel} · Topología CCTV/PoE y Distribución Eléctrica NOM-001-SEDE`, M, 78);
+
+        const uni = buildCroquisUnifilarSVG();
+        const uniImg = await new Promise((resolve, reject) => {
+          const im = new Image();
+          const blob = new Blob([uni.svg], { type: 'image/svg+xml;charset=utf-8' });
+          const u = URL.createObjectURL(blob);
+          im.onload = () => { URL.revokeObjectURL(u); resolve(im); };
+          im.onerror = (e) => { URL.revokeObjectURL(u); reject(e); };
+          im.src = u;
+        });
+        const maxUniH = 740;
+        const uniScale = Math.min(contentW / uni.width, maxUniH / uni.height);
+        const drawUW = Math.round(uni.width * uniScale);
+        const drawUH = Math.round(uni.height * uniScale);
+        const ux = M + Math.round((contentW - drawUW) / 2);
+        rrect(g, ux - 2, 98, drawUW + 4, drawUH + 4, 8, '#ffffff', '#94a3b8', 1.5);
+        g.drawImage(uniImg, ux, 100, drawUW, drawUH);
+
+        let y3 = 100 + drawUH + 24;
+        const aiRes = pack.aiAudit && pack.aiAudit.result ? pack.aiAudit.result : null;
+        if (aiRes && y3 + 210 < SAFE_MAX_Y - 140) {
+          const alertsTop = Array.isArray(aiRes.alerts) ? aiRes.alerts.slice(0, 4) : [];
+          const boxH3 = 58 + alertsTop.length * 36;
+          rrect(g, M, y3, contentW, boxH3, 9, '#f8fafc', '#cbd5e1', 1.3);
+          g.font = '800 14px -apple-system, sans-serif'; g.fillStyle = '#0f766e';
+          g.fillText(`VALIDACIÓN DE INGENIERÍA IA (RIESGO: ${String(aiRes.riskLevel || 'MEDIO').toUpperCase()})`, M + 16, y3 + 26);
+          g.font = '500 13px -apple-system, sans-serif'; g.fillStyle = '#334155';
+          g.fillText(String(aiRes.executiveSummary || '').slice(0, 118), M + 16, y3 + 46);
+          alertsTop.forEach((a, i) => {
+            const ay = y3 + 72 + i * 34;
+            g.font = '700 12.5px -apple-system, sans-serif'; g.fillStyle = a.severity === 'CRITICA' ? '#b91c1c' : '#0f172a';
+            g.fillText(`• [${a.area || 'OBRA'}] ${String(a.title || '').slice(0, 45)} — ${String(a.fix || a.detail || '').slice(0, 68)}`, M + 18, ay);
+          });
+          y3 += boxH3 + 20;
+        }
+
+        // Bloque formal de firmas al fondo de página 3
+        const sigY = Math.max(y3 + 12, SAFE_MAX_Y - 125);
+        if (sigY + 110 <= SAFE_MAX_Y + 10) {
+          const halfW = (contentW - 40) / 2;
+          rrect(g, M, sigY, halfW, 106, 8, '#ffffff', '#cbd5e1', 1.2);
+          rrect(g, M + halfW + 40, sigY, halfW, 106, 8, '#ffffff', '#cbd5e1', 1.2);
+          g.strokeStyle = '#64748b'; g.lineWidth = 1.2;
+          g.beginPath(); g.moveTo(M + 40, sigY + 66); g.lineTo(M + halfW - 40, sigY + 66); g.stroke();
+          g.beginPath(); g.moveTo(M + halfW + 80, sigY + 66); g.lineTo(M + contentW - 40, sigY + 66); g.stroke();
+          g.textAlign = 'center';
+          g.font = '800 13px -apple-system, sans-serif'; g.fillStyle = '#0f172a';
+          g.fillText('RESPONSABLE TÉCNICO · GASO INGENIERÍA', M + halfW / 2, sigY + 86);
+          g.fillText(`CONFORMIDAD DEL CLIENTE · ${String(clientLabel).slice(0, 26)}`, M + halfW + 40 + halfW / 2, sigY + 86);
+          g.textAlign = 'left';
+        }
+        pageBuffers.push(pg.c);
+
+        // ---- ANEXO 3 (OPCIONAL): INVENTARIO DE ACTIVOS Y DIRECCIONAMIENTO AS-BUILT ----
+        const asBuiltNodes = (_crq.nodes || []).filter(n => n && (n.model || n.serial || n.ip || n.portOrBreaker));
+        if (asBuiltNodes.length > 0) {
+          pg = makePage(); g = pg.g;
+          let yA = 54;
+          g.font = '900 20px -apple-system, sans-serif'; g.fillStyle = '#0f172a';
+          g.fillText('ANEXO 3 · INVENTARIO DE ACTIVOS Y DIRECCIONAMIENTO AS-BUILT', M, yA);
+          g.font = '600 13.5px -apple-system, sans-serif'; g.fillStyle = '#475569';
+          g.fillText(`Folio: ${folioLabel} · ${clientLabel} · Registro técnico de equipos instalados (${asBuiltNodes.length})`, M, yA + 24);
+          yA += 48;
+          rrect(g, M, yA, contentW, 34, 6, '#0f172a', null);
+          g.font = '800 12.5px -apple-system, sans-serif'; g.fillStyle = '#ffffff';
+          g.fillText('NODO', M + 12, yA + 22);
+          g.fillText('MODELO', M + 170, yA + 22);
+          g.fillText('N.º SERIE', M + 450, yA + 22);
+          g.fillText('IP / VOLTAJE', M + 690, yA + 22);
+          g.fillText('PUERTO / PASTILLA', M + 885, yA + 22);
+          yA += 38;
+          asBuiltNodes.forEach((n, idx) => {
+            if (yA + 34 > SAFE_MAX_Y) {
+              pageBuffers.push(pg.c);
+              pg = makePage(); g = pg.g;
+              yA = 56;
+            }
+            rrect(g, M, yA, contentW, 32, 4, idx % 2 === 0 ? '#f8fafc' : '#ffffff', '#e2e8f0', 0.8);
+            g.font = '800 12.5px -apple-system, sans-serif'; g.fillStyle = '#0f172a';
+            g.fillText(String(n.label || ('N-' + (idx + 1))).slice(0, 16), M + 12, yA + 21);
+            g.font = '600 12px -apple-system, sans-serif'; g.fillStyle = '#334155';
+            g.fillText(String(n.model || '—').slice(0, 30), M + 170, yA + 21);
+            g.font = '600 11.5px monospace'; g.fillStyle = '#475569';
+            g.fillText(String(n.serial || '—').slice(0, 24), M + 450, yA + 21);
+            g.fillStyle = '#0284c7';
+            g.fillText(String(n.ip || '—').slice(0, 20), M + 690, yA + 21);
+            g.font = '700 12px -apple-system, sans-serif'; g.fillStyle = '#0f766e';
+            g.fillText(String(n.portOrBreaker || '—').slice(0, 22), M + 885, yA + 21);
+            yA += 34;
+          });
+          pageBuffers.push(pg.c);
+        }
+
+        // ---- ANEXO FOTOGRÁFICO (EVIDENCIAS DE OBRA DE OPERACIÓN) ----
+        const evList = (p && Array.isArray(p.evidences)) ? p.evidences.filter(ev => ev && ev.dataUrl) : [];
+        if (evList.length > 0) {
+          const annexNum = asBuiltNodes.length > 0 ? 4 : 3;
+          const cardW = Math.floor((contentW - 24) / 2);
+          const cardH = 590;
+          for (let start = 0; start < evList.length; start += 4) {
+            pg = makePage(); g = pg.g;
+            g.font = '900 20px -apple-system, sans-serif'; g.fillStyle = '#0f172a';
+            g.fillText(`ANEXO ${annexNum} · REPORTE FOTOGRÁFICO DE OBRA`, M, 54);
+            g.font = '600 13.5px -apple-system, sans-serif'; g.fillStyle = '#475569';
+            g.fillText(`Folio: ${folioLabel} · ${clientLabel} · Evidencias ${start + 1}–${Math.min(evList.length, start + 4)} de ${evList.length}`, M, 78);
+
+            const chunk = evList.slice(start, start + 4);
+            for (let k = 0; k < chunk.length; k++) {
+              const ev = chunk[k];
+              const cx = M + (k % 2) * (cardW + 24);
+              const cy = 104 + Math.floor(k / 2) * (cardH + 24);
+              rrect(g, cx, cy, cardW, cardH, 10, '#ffffff', '#cbd5e1', 1.5);
+              try {
+                const evImg = await new Promise((resolve, reject) => {
+                  const im = new Image();
+                  im.onload = () => resolve(im);
+                  im.onerror = reject;
+                  im.src = ev.dataUrl;
+                });
+                const imgBoxW = cardW - 20, imgBoxH = 445;
+                const sc = Math.min(imgBoxW / evImg.width, imgBoxH / evImg.height);
+                const dw = Math.round(evImg.width * sc), dh = Math.round(evImg.height * sc);
+                g.fillStyle = '#f8fafc';
+                g.fillRect(cx + 10, cy + 10, imgBoxW, imgBoxH);
+                g.drawImage(evImg, cx + 10 + Math.round((imgBoxW - dw) / 2), cy + 10 + Math.round((imgBoxH - dh) / 2), dw, dh);
+              } catch (e) {}
+              g.font = '800 14px -apple-system, sans-serif'; g.fillStyle = '#023e8a';
+              g.fillText(`${String(ev.stage || 'Avance').toUpperCase()}  ·  ${ev.date || ''}`, cx + 14, cy + 486);
+              const capLines = wrapLines(g, ev.caption || 'Evidencia fotográfica de instalación en sitio.', cardW - 28, '500 13.5px -apple-system, sans-serif').slice(0, 4);
+              g.font = '500 13.5px -apple-system, sans-serif'; g.fillStyle = '#334155';
+              capLines.forEach((ln, li) => g.fillText(ln, cx + 14, cy + 512 + li * 19));
+            }
+            pageBuffers.push(pg.c);
+          }
+        }
+
+        const totalP = pageBuffers.length;
+        const pdfPages = pageBuffers.map((snap, i) => {
+          const sctx = snap.getContext('2d');
+          sctx.fillStyle = '#ffffff'; sctx.fillRect(0, H - PAGE_FOOT_H, W, PAGE_FOOT_H);
+          sctx.textAlign = 'center'; sctx.font = '700 14.5px -apple-system, sans-serif'; sctx.fillStyle = '#64748b';
+          sctx.fillText(`GASO INGENIERÍA · Memoria Técnica ${folioLabel} · Página ${i + 1} de ${totalP}`, W / 2, H - 15);
+          return { jpegDataUrl: snap.toDataURL('image/jpeg', 0.96), width: W, height: H, texts: [], links: [] };
+        });
+
+        const blob = buildPDFBytesFromJpegPages(pdfPages);
+        const safeFolio = String(folioLabel).replace(/[^a-zA-Z0-9_-]+/g, '_');
+        const fname = `Memoria_Tecnica_${safeFolio}.pdf`;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = fname;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 6000);
+        showToast(`📄 Memoria Técnica PDF descargada: ${fname}`);
+      } catch (err) {
+        console.error('Error exportEngineeringMemoryPDF:', err);
+        showToast('❌ Error generando Memoria Técnica PDF.');
+      } finally {
+        _crq.worldW = prevState.worldW;
+        _crq.worldH = prevState.worldH;
+        _crq.walls = prevState.walls;
+        _crq.nodes = prevState.nodes;
+        _crq.lastBom = prevState.lastBom;
+        if (document.getElementById('crq-ceil') && prevState.ceilVal !== undefined) document.getElementById('crq-ceil').value = prevState.ceilVal;
+        if (document.getElementById('crq-slack') && prevState.slackVal !== undefined) document.getElementById('crq-slack').value = prevState.slackVal;
+        if (document.getElementById('crq-route') && prevState.routeVal !== undefined) document.getElementById('crq-route').value = prevState.routeVal;
+        recalcCroquisBOM();
+      }
+    }
+
+    // =========================================================================
+    // FASE 5: AUTO-COSTEO INTELIGENTE CON CATÁLOGO (CT / SYSCOM / TECNOSINERGIA)
+    // =========================================================================
+    let _crqAutoCostRows = [];
+
+    function buildCroquisCostingNeeds() {
+      recalcCroquisBOM();
+      const b = _crq.lastBom || { runs: [], utpTotalCeil: 0, utpBoxes: 0, conduitTubes3m: 0, elecWire3M: 0, dataCount: 0, elecCount: 0, ceilH: 4.5, slack: 15 };
+      const nodes = _crq.nodes || [];
+      const camCount = nodes.filter(n => n.type === 'cam').length;
+      const apCount = nodes.filter(n => n.type === 'ap').length;
+      const rackCount = nodes.filter(n => n.type === 'rack').length;
+      const brand = (document.getElementById('crq-cost-brand')?.value || '').trim();
+      const brandPrefix = brand ? (brand + ' ') : '';
+      const needs = [];
+
+      if (camCount > 0) {
+        needs.push({
+          id: 'need-cam',
+          category: 'EQUIPO',
+          label: `Cámaras CCTV (${camCount} pza)`,
+          qty: camCount,
+          unit: 'H87 - Pieza',
+          query: `${brandPrefix}camara ip poe 4mp`,
+          fallbackQuery: 'camara ip poe 4mp',
+          isHardware: true
+        });
+        const nvrCh = camCount <= 4 ? 4 : (camCount <= 8 ? 8 : (camCount <= 16 ? 16 : 32));
+        needs.push({
+          id: 'need-nvr',
+          category: 'EQUIPO',
+          label: `NVR ${nvrCh} Canales`,
+          qty: Math.max(1, rackCount),
+          unit: 'H87 - Pieza',
+          query: `${brandPrefix}nvr ${nvrCh} canales`,
+          fallbackQuery: `nvr ${nvrCh} canales`,
+          isHardware: true
+        });
+        needs.push({
+          id: 'need-hdd',
+          category: 'EQUIPO',
+          label: 'Disco Duro Videovigilancia (4TB)',
+          qty: 1,
+          unit: 'H87 - Pieza',
+          query: 'disco duro purple skyhawk 4tb vigilancia',
+          fallbackQuery: 'disco duro 4tb vigilancia',
+          isHardware: true
+        });
+      }
+      if (apCount > 0) {
+        needs.push({
+          id: 'need-ap',
+          category: 'EQUIPO',
+          label: `Access Point Wi-Fi PoE (${apCount} pza)`,
+          qty: apCount,
+          unit: 'H87 - Pieza',
+          query: `${brandPrefix}access point poe wifi`,
+          fallbackQuery: 'access point poe wifi',
+          isHardware: true
+        });
+      }
+      if (b.dataCount > 0) {
+        const swPorts = b.dataCount <= 4 ? 4 : (b.dataCount <= 8 ? 8 : (b.dataCount <= 16 ? 16 : 24));
+        needs.push({
+          id: 'need-sw',
+          category: 'EQUIPO',
+          label: `Switch PoE ${swPorts} Puertos`,
+          qty: 1,
+          unit: 'H87 - Pieza',
+          query: `${brandPrefix}switch poe ${swPorts} puertos`,
+          fallbackQuery: `switch poe ${swPorts} puertos`,
+          isHardware: true
+        });
+        needs.push({
+          id: 'need-ups',
+          category: 'EQUIPO',
+          label: 'No-Break / UPS Respaldo Rack',
+          qty: 1,
+          unit: 'H87 - Pieza',
+          query: 'no break ups 800va',
+          fallbackQuery: 'no break ups',
+          isHardware: true
+        });
+      }
+      if (b.utpBoxes > 0) {
+        needs.push({
+          id: 'need-utp',
+          category: 'MATERIAL',
+          label: `Bobina UTP Cat6 305m (${b.utpTotalCeil}m req.)`,
+          qty: b.utpBoxes,
+          unit: 'XBX - Caja / Bobina',
+          query: `${brandPrefix}bobina cable utp cat6 305m cobre`,
+          fallbackQuery: 'bobina cable utp cat6 305',
+          isHardware: true
+        });
+      }
+      if (b.conduitTubes3m > 0) {
+        needs.push({
+          id: 'need-conduit',
+          category: 'MATERIAL',
+          label: `Tubería Conduit Tramo 3m (${b.conduitTubes3m} tramos)`,
+          qty: b.conduitTubes3m,
+          unit: 'H87 - Pieza',
+          query: 'tubo conduit pared delgada',
+          fallbackQuery: 'conduit tuberia',
+          isHardware: true
+        });
+      }
+      if (b.elecWire3M > 0) {
+        needs.push({
+          id: 'need-elec',
+          category: 'MATERIAL',
+          label: `Cable Eléctrico THHW-LS 3h (${b.elecWire3M}m)`,
+          qty: b.elecWire3M,
+          unit: 'MTR - Metro',
+          query: 'cable cobre thhw 12 awg',
+          fallbackQuery: 'cable electrico 12 awg',
+          isHardware: true
+        });
+      }
+
+      // Sumar accesorios sugeridos por Copiloto IA (si ya se corrió auditoría)
+      const aiAcc = _crq.lastAiAudit?.result?.missingAccessories;
+      if (Array.isArray(aiAcc)) {
+        aiAcc.forEach((it, idx) => {
+          if (!it || !it.concept) return;
+          const cat = ['EQUIPO', 'MATERIAL', 'MANO_OBRA', 'SERVICIO'].includes(String(it.category || '').toUpperCase())
+            ? String(it.category).toUpperCase() : 'MATERIAL';
+          needs.push({
+            id: 'need-ai-' + idx,
+            category: cat,
+            label: String(it.concept).trim(),
+            description: String(it.description || '').trim(),
+            qty: Number(it.quantity) > 0 ? Number(it.quantity) : 1,
+            unit: String(it.unit || 'H87 - Pieza').trim(),
+            query: String(it.concept).trim(),
+            fallbackQuery: String(it.concept).trim(),
+            isHardware: cat === 'EQUIPO' || cat === 'MATERIAL',
+            fromAi: true
+          });
+        });
+      }
+      return needs;
+    }
+
+    function findTopCatalogMatchesForNeed(need, storeFilter) {
+      if (!need.isHardware || !Array.isArray(storeProducts) || storeProducts.length === 0) return [];
+      let res = queryStoreProducts(need.query, storeFilter, 'ALL', 'relevance');
+      if (res.length === 0 && need.fallbackQuery && need.fallbackQuery !== need.query) {
+        res = queryStoreProducts(need.fallbackQuery, storeFilter, 'ALL', 'relevance');
+      }
+      if (res.length === 0 && storeFilter !== 'ALL') {
+        res = queryStoreProducts(need.fallbackQuery || need.query, 'ALL', 'ALL', 'relevance');
+      }
+      // Priorizar productos con precio > 0
+      const priced = res.filter(r => r && r.p && Number(r.p.rawPrice) > 0);
+      const list = priced.length > 0 ? priced : res;
+      return list.slice(0, 6).map(r => r.p);
+    }
+
+    async function runCroquisAutoCosting() {
+      const panel = document.getElementById('crq-autocost-panel');
+      const resBox = document.getElementById('crq-autocost-results');
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      const markupInput = document.getElementById('crq-cost-markup');
+      const storeMarkup = document.getElementById('store-markup-pct');
+      if (markupInput && !markupInput.dataset.touched && storeMarkup && storeMarkup.value) {
+        markupInput.value = storeMarkup.value;
+      }
+
+      if ((!Array.isArray(storeProducts) || storeProducts.length === 0) && typeof loadProtectedCatalogs === 'function') {
+        if (resBox) {
+          resBox.style.display = 'block';
+          resBox.innerHTML = '<div style="padding:0.8rem; background:#f8fafc; border:1px dashed #94a3b8; border-radius:8px; font-size:0.78rem; color:#334155;">⏳ Cargando catálogos de CT, Syscom y Tecnosinergia para auto-costeo...</div>';
+        }
+        try { await loadProtectedCatalogs(); } catch (e) {}
+      }
+
+      const needs = buildCroquisCostingNeeds();
+      if (needs.length === 0) {
+        showToast('⚠️ Coloca equipos (Cámaras, APs, Rack o Cargas) en el Croquis antes de auto-costear.');
+        return;
+      }
+
+      const storeFilter = document.getElementById('crq-cost-store')?.value || 'ALL';
+      _crqAutoCostRows = needs.map(need => {
+        const candidates = findTopCatalogMatchesForNeed(need, storeFilter);
+        return {
+          ...need,
+          checked: true,
+          candidates,
+          selectedIdx: candidates.length > 0 ? 0 : -1
+        };
+      });
+
+      renderCroquisAutoCostTable();
+      const matchedCount = _crqAutoCostRows.filter(r => r.selectedIdx >= 0).length;
+      showToast(`💰 Auto-costeo listo: ${matchedCount} de ${_crqAutoCostRows.length} partidas empatadas con catálogo.`);
+    }
+
+    function _calcAutoCostRowPrices(row, markupPct) {
+      if (row.selectedIdx < 0 || !row.candidates[row.selectedIdx]) {
+        return { unitCostMxn: 0, unitSellMxn: 0, subSellMxn: 0, subCostMxn: 0, p: null };
+      }
+      const p = row.candidates[row.selectedIdx];
+      const rate = parseFloat(exchangeRate) || 1;
+      const unitCostMxn = p.currency === 'USD' ? (Number(p.rawPrice) * rate) : Number(p.rawPrice);
+      const unitSellMxn = unitCostMxn > 0 ? calcPriceByMarginFormula(unitCostMxn, markupPct) : 0;
+      const qty = Math.max(1, Number(row.qty) || 1);
+      return { unitCostMxn, unitSellMxn, subSellMxn: unitSellMxn * qty, subCostMxn: unitCostMxn * qty, p };
+    }
+
+    function renderCroquisAutoCostTable() {
+      const box = document.getElementById('crq-autocost-results');
+      if (!box) return;
+      if (!_crqAutoCostRows.length) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      const markupPct = parseFloat(document.getElementById('crq-cost-markup')?.value) || 30;
+      const esc = s => escapeHtml(String(s || ''));
+      let totalCost = 0, totalSell = 0, checkedN = 0, matchedN = 0;
+
+      let rowsHtml = '';
+      _crqAutoCostRows.forEach((row, idx) => {
+        const pr = _calcAutoCostRowPrices(row, markupPct);
+        if (row.checked) {
+          checkedN++;
+          totalCost += pr.subCostMxn;
+          totalSell += pr.subSellMxn;
+        }
+        if (pr.p) matchedN++;
+
+        let opts = '';
+        row.candidates.forEach((c, cIdx) => {
+          const rate = parseFloat(exchangeRate) || 1;
+          const cMxn = c.currency === 'USD' ? (Number(c.rawPrice) * rate) : Number(c.rawPrice);
+          const sMxn = cMxn > 0 ? calcPriceByMarginFormula(cMxn, markupPct) : 0;
+          const stShort = c.store.includes('CT') ? 'CT' : (c.store.includes('Syscom') ? 'SYS' : 'TEC');
+          const lbl = `[${stShort}] ${c.sku} · ${(c.brand || '').slice(0, 12)} · ${String(c.desc || '').slice(0, 52)} ($${sMxn.toLocaleString('es-MX', { maximumFractionDigits: 0 })})`;
+          opts += `<option value="${cIdx}" ${row.selectedIdx === cIdx ? 'selected' : ''}>${esc(lbl)}</option>`;
+        });
+        opts += `<option value="-1" ${row.selectedIdx < 0 ? 'selected' : ''}>— Sin SKU (enviar manual en $0)</option>`;
+
+        rowsHtml += `<tr style="border-top:1px solid #e2e8f0; background:${row.checked ? '#ffffff' : '#f8fafc'}; opacity:${row.checked ? '1' : '0.6'};">`
+          + `<td style="padding:0.4rem; text-align:center;"><input type="checkbox" ${row.checked ? 'checked' : ''} onchange="_crqAutoCostRows[${idx}].checked=this.checked; renderCroquisAutoCostTable();"></td>`
+          + `<td style="padding:0.4rem;"><div style="font-weight:800; color:#0f172a; font-size:0.74rem;">${esc(row.label)}${row.fromAi ? ' <span style="background:#f0fdfa;color:#0f766e;padding:1px 5px;border-radius:4px;font-size:0.64rem;font-weight:800;">IA</span>' : ''}</div><div style="font-size:0.67rem; color:#64748b;">${esc(row.category)} · ${esc(row.unit)}</div></td>`
+          + `<td style="padding:0.4rem; width:70px;"><input type="number" min="1" step="1" value="${row.qty}" onchange="_crqAutoCostRows[${idx}].qty=Math.max(1,parseFloat(this.value)||1); renderCroquisAutoCostTable();" class="form-input" style="width:62px; padding:0.2rem 0.35rem; font-size:0.74rem; font-weight:800; text-align:center;"></td>`
+          + `<td style="padding:0.4rem; min-width:240px;"><select class="form-select" onchange="_crqAutoCostRows[${idx}].selectedIdx=parseInt(this.value,10); renderCroquisAutoCostTable();" style="width:100%; font-size:0.72rem; padding:0.25rem 0.4rem;">${opts}</select></td>`
+          + `<td style="padding:0.4rem; text-align:right; font-weight:800; font-size:0.76rem; color:${pr.subSellMxn > 0 ? '#0284c7' : '#94a3b8'}; white-space:nowrap;">${pr.subSellMxn > 0 ? ('$' + pr.subSellMxn.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : 'Manual'}</td>`
+          + `</tr>`;
+      });
+
+      const estProfit = Math.max(0, totalSell - totalCost);
+      box.style.display = 'block';
+      box.innerHTML = `<div style="overflow-x:auto; border:1px solid #cbd5e1; border-radius:9px;">`
+        + `<table style="width:100%; border-collapse:collapse;">`
+        + `<thead><tr style="background:#f1f5f9; font-size:0.68rem; color:#475569; text-transform:uppercase; text-align:left;"><th style="padding:0.4rem; text-align:center;">✓</th><th style="padding:0.4rem;">Partida del Croquis / IA</th><th style="padding:0.4rem;">Cant.</th><th style="padding:0.4rem;">SKU Empatado (CT / Syscom / Tecno)</th><th style="padding:0.4rem; text-align:right;">Subtotal Venta</th></tr></thead>`
+        + `<tbody>${rowsHtml}</tbody></table></div>`
+        + `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; margin-top:0.65rem; padding:0.65rem 0.85rem; background:linear-gradient(135deg,#f0f9ff,#ecfdf5); border:1px solid #7dd3fc; border-radius:9px;">`
+        + `<div style="font-size:0.76rem; color:#0f172a;">`
+        + `<strong>${checkedN} partida(s) seleccionadas</strong> (${matchedN} con SKU real) · `
+        + `Costo est.: <strong>$${totalCost.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> · `
+        + `Utilidad est.: <strong style="color:#15803d;">$${estProfit.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> · `
+        + `Venta (sin IVA): <strong style="color:#023e8a; font-size:0.88rem;">$${totalSell.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MXN</strong>`
+        + `</div>`
+        + `<button type="button" class="btn btn-primary btn-sm" onclick="sendCroquisAutoCostToQuote()" style="font-weight:900; background:#023e8a; border-color:#023e8a;">🚀 Enviar Paquete Costeado al Cotizador</button>`
+        + `</div>`;
+    }
+
+    function sendCroquisAutoCostToQuote() {
+      const selected = _crqAutoCostRows.filter(r => r && r.checked);
+      if (selected.length === 0) {
+        showToast('⚠️ Selecciona al menos una partida para enviar al Cotizador.');
+        return;
+      }
+      const markupPct = parseFloat(document.getElementById('crq-cost-markup')?.value) || 30;
+
+      // Eliminar fila inicial en blanco si existe
+      const rows = document.querySelectorAll('#items-body tr');
+      if (rows.length === 1) {
+        const firstConcept = rows[0].querySelector('.row-concept')?.value?.trim() || '';
+        const firstPrice = parseFloat(rows[0].querySelector('.row-price')?.value) || 0;
+        if (!firstConcept && firstPrice === 0) rows[0].remove();
+      }
+
+      selected.forEach(row => {
+        const qty = Math.max(1, Number(row.qty) || 1);
+        const p = row.selectedIdx >= 0 ? row.candidates[row.selectedIdx] : null;
+        if (p) {
+          const isUsd = p.currency === 'USD';
+          const baseCost = Number(p.rawPrice) || 0;
+          addNewRow({
+            itemCategory: row.category || 'EQUIPO',
+            satCode: p.satCode || '43211500',
+            sku: p.sku,
+            concept: `${p.desc}`,
+            description: `Marca: ${p.brand || 'Original'} | Tienda: ${p.store} | Origen: Croquis Certificado (${row.label})`,
+            quantity: qty,
+            unit: row.unit || 'H87 - Pieza',
+            priceCurrency: isUsd ? 'USD' : 'MXN',
+            baseCost: Math.round(baseCost * 10000) / 10000,
+            marginPct: markupPct,
+            price: isUsd ? baseCost : calcPriceByMarginFormula(baseCost, markupPct)
+          });
+        } else {
+          addNewRow({
+            itemCategory: row.category || 'MATERIAL',
+            concept: row.label,
+            description: row.description || `Generado desde Croquis Certificado GASO (${_crq.worldW}×${_crq.worldH}m).`,
+            quantity: qty,
+            unit: row.unit || 'H87 - Pieza',
+            price: 0
+          });
+        }
+      });
+
+      syncCroquisPackToQuoteSilent();
+      switchTab('cotizador');
+      showToast(`🚀 ${selected.length} partida(s) costeadas + ingeniería enviadas al Cotizador.`);
+    }
+
+    // =========================================================================
+    // FASE 6: FICHA AS-BUILT (IP/SERIE/MODELO) + ETIQUETAS IMPRIMIBLES + QR SOPORTE
+    // =========================================================================
+    function renderCroquisAsBuiltTable() {
+      const box = document.getElementById('crq-asbuilt-table-wrap');
+      if (!box) return;
+      const nodes = _crq.nodes || [];
+      if (!nodes.length) {
+        box.innerHTML = '<div style="font-size:0.75rem; color:#64748b; padding:0.55rem; text-align:center;">Coloca equipos en el Croquis (Rack, Cámaras, APs, Tablero o Cargas) para capturar su ficha As-Built (Modelo, Serie, IP, Puerto o Pastilla).</div>';
+        return;
+      }
+      const esc = s => escapeHtml(String(s || ''));
+      const typeNames = { rack: 'Rack/NVR', cam: 'Cámara', ap: 'Access Point', panel: 'Tablero', load: 'Carga Eléc.' };
+      let rows = '';
+      nodes.forEach((n, idx) => {
+        const isElec = n.type === 'panel' || n.type === 'load';
+        rows += `<tr style="border-top:1px solid #e2e8f0;">`
+          + `<td style="padding:0.35rem; font-weight:800; color:#0f172a; font-size:0.74rem; white-space:nowrap;">${esc(n.label || ('N-' + (idx + 1)))}<div style="font-size:0.65rem; color:#64748b; font-weight:600;">${esc(typeNames[n.type] || n.type)} · Z:${n.z || 0}m</div></td>`
+          + `<td style="padding:0.3rem;"><input type="text" class="form-input" value="${esc(n.model || '')}" placeholder="Ej. DS-2CD1043G2-I" oninput="updateCroquisNodeMeta(${idx},'model',this.value)" style="width:100%; min-width:120px; font-size:0.73rem; padding:0.22rem 0.4rem;"></td>`
+          + `<td style="padding:0.3rem;"><input type="text" class="form-input" value="${esc(n.serial || '')}" placeholder="N.º de Serie" oninput="updateCroquisNodeMeta(${idx},'serial',this.value)" style="width:100%; min-width:110px; font-size:0.73rem; padding:0.22rem 0.4rem; font-family:monospace;"></td>`
+          + `<td style="padding:0.3rem;"><input type="text" class="form-input" value="${esc(n.ip || '')}" placeholder="${isElec ? 'Fase / Voltaje (127V)' : '192.168.1.101'}" oninput="updateCroquisNodeMeta(${idx},'ip',this.value)" style="width:100%; min-width:110px; font-size:0.73rem; padding:0.22rem 0.4rem; font-family:monospace;"></td>`
+          + `<td style="padding:0.3rem;"><input type="text" class="form-input" value="${esc(n.portOrBreaker || '')}" placeholder="${isElec ? 'Pastilla 1P×20A' : 'SW-P01 / NVR-CH1'}" oninput="updateCroquisNodeMeta(${idx},'portOrBreaker',this.value)" style="width:100%; min-width:115px; font-size:0.73rem; padding:0.22rem 0.4rem;"></td>`
+          + `</tr>`;
+      });
+      box.innerHTML = `<div style="overflow-x:auto; border:1px solid #cbd5e1; border-radius:8px;">`
+        + `<table style="width:100%; border-collapse:collapse;">`
+        + `<thead><tr style="background:#f1f5f9; font-size:0.67rem; color:#475569; text-transform:uppercase; text-align:left;"><th style="padding:0.35rem;">Nodo</th><th style="padding:0.35rem;">Modelo</th><th style="padding:0.35rem;">N.º Serie</th><th style="padding:0.35rem;">IP / Voltaje</th><th style="padding:0.35rem;">Puerto / Pastilla</th></tr></thead>`
+        + `<tbody>${rows}</tbody></table></div>`;
+    }
+
+    function updateCroquisNodeMeta(idx, field, val) {
+      if (!_crq.nodes || !_crq.nodes[idx]) return;
+      _crq.nodes[idx][field] = String(val || '').trim();
+    }
+
+    async function exportCroquisCableLabelsPDF(prjId) {
+      const p = prjId ? (projectsHistory || []).find(x => x && x.id === prjId) : null;
+      let pack = p ? p.engineeringPack : null;
+      if (!pack) {
+        const hasLive = (_crq.nodes && _crq.nodes.length > 0) || (_crq.walls && _crq.walls.length > 0);
+        if (hasLive) pack = buildCroquisEngineeringPack();
+        else if (currentQuoteEngineeringPack) pack = currentQuoteEngineeringPack;
+      }
+      if (!pack || !Array.isArray(pack.nodes) || pack.nodes.length === 0) {
+        showToast('⚠️ Coloca nodos en el Croquis (o vincula un proyecto con ingeniería) para generar etiquetas.');
+        return;
+      }
+
+      showToast('⏳ Generando hoja imprimible de Etiquetas de Cableado + QR de Soporte...');
+      try {
+        const folioLabel = p ? getProjectDisplayFolio(p) : (document.getElementById('quote-number')?.value || 'GASO-OBRA');
+        const clientLabel = p ? (p.clientName || 'Cliente') : (document.getElementById('client-name')?.value || 'Cliente');
+        const docDate = p ? (p.date || new Date().toISOString().slice(0, 10)) : new Date().toISOString().slice(0, 10);
+        const portalUrl = (p && p.portalToken)
+          ? `${window.location.origin}/cuenta?token=${encodeURIComponent(p.portalToken)}`
+          : `${window.location.origin}/cuenta`;
+
+        const W = 1224, H = 1584, M = 56, contentW = W - M * 2;
+        const pageBuffers = [];
+        const makePage = () => {
+          const c = document.createElement('canvas'); c.width = W; c.height = H;
+          const g = c.getContext('2d');
+          g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+          g.fillStyle = '#0f172a'; g.fillRect(0, 0, W, 12);
+          g.fillStyle = '#0284c7'; g.fillRect(0, 12, W, 6);
+          return { c, g };
+        };
+        const rrect = (g, x, y, w, h, r, fill, stroke, lw = 1.5) => {
+          g.beginPath();
+          g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+          g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+          g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+          g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath();
+          if (fill) { g.fillStyle = fill; g.fill(); }
+          if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); }
+        };
+
+        let pg = makePage();
+        let g = pg.g;
+        let y = 38;
+
+        // Placa principal de Rack / Tablero con QR escaneable GASO
+        rrect(g, M, y, contentW, 210, 12, '#f8fafc', '#023e8a', 2.2);
+        const qrCanvas = document.createElement('canvas');
+        qrCanvas.width = 164; qrCanvas.height = 164;
+        if (typeof window.renderQRCodeToCanvas === 'function') {
+          window.renderQRCodeToCanvas(qrCanvas, portalUrl, 164);
+          g.drawImage(qrCanvas, M + contentW - 186, y + 23, 164, 164);
+        }
+        g.font = '900 24px -apple-system, sans-serif'; g.fillStyle = '#023e8a';
+        g.fillText('PLACA DE IDENTIFICACIÓN · RACK / TABLERO', M + 24, y + 46);
+        g.font = '800 18px -apple-system, sans-serif'; g.fillStyle = '#0f172a';
+        g.fillText(`GASO INGENIERÍA  ·  Folio: ${folioLabel}`, M + 24, y + 82);
+        g.font = '700 15.5px -apple-system, sans-serif'; g.fillStyle = '#334155';
+        g.fillText(`Cliente: ${String(clientLabel).slice(0, 56)}`, M + 24, y + 114);
+        g.font = '600 14px -apple-system, sans-serif'; g.fillStyle = '#475569';
+        g.fillText(`Fecha instalación / As-Built: ${docDate}  |  Espacio: ${pack.worldW || 0}×${pack.worldH || 0}m (Z=${pack.ceilH || 4.5}m)`, M + 24, y + 144);
+        g.font = '700 13.5px -apple-system, sans-serif'; g.fillStyle = '#0369a1';
+        g.fillText('Escanea el QR para consultar tu portal, garantía y soporte técnico GASO.', M + 24, y + 178);
+        y += 238;
+
+        // Cuadrícula de etiquetas recortables para cableado y equipos (3 columnas)
+        g.font = '900 16px -apple-system, sans-serif'; g.fillStyle = '#0f172a';
+        g.fillText('ETIQUETAS RECORTABLES DE CABLEADO Y ACTIVOS (ORIGEN → DESTINO)', M, y + 16);
+        y += 32;
+
+        const labels = [];
+        const runs = (pack.bom && Array.isArray(pack.bom.runs)) ? pack.bom.runs : [];
+        const nodes = pack.nodes || [];
+        nodes.forEach((n, idx) => {
+          const run = runs.find(r => r.from === n.label);
+          const isElec = n.type === 'panel' || n.type === 'load';
+          const badge = isElec ? 'ELÉCTRICO' : 'CCTV / RED';
+          const portTxt = n.portOrBreaker || (isElec ? (run ? `CTO-${idx + 1}` : 'TABLERO') : `SW-P${String(idx + 1).padStart(2, '0')}`);
+          const distTxt = run && run.meters ? `${Number(run.meters).toFixed(1)} m` : `Z:${n.z || 0}m`;
+          // Dos copias por etiqueta (extremo Rack/Tablero y extremo Equipo)
+          labels.push({ code: `${n.label || ('EQ-' + (idx + 1))} → ${portTxt}`, badge, isElec, sub1: `${n.model || n.type.toUpperCase()}${n.ip ? ' · ' + n.ip : ''}`, sub2: `${distTxt} · ${folioLabel} (LADO RACK)` });
+          labels.push({ code: `${n.label || ('EQ-' + (idx + 1))} ← ${portTxt}`, badge, isElec, sub1: `${n.model || n.type.toUpperCase()}${n.serial ? ' · SN:' + n.serial : ''}`, sub2: `${distTxt} · ${folioLabel} (LADO EQUIPO)` });
+        });
+
+        const cols = 3, gapX = 16, gapY = 16;
+        const cardW = Math.floor((contentW - gapX * (cols - 1)) / cols);
+        const cardH = 112;
+        let col = 0;
+
+        labels.forEach(lb => {
+          if (y + cardH > H - 64) {
+            pageBuffers.push(pg.c);
+            pg = makePage(); g = pg.g;
+            y = 48; col = 0;
+          }
+          const cx = M + col * (cardW + gapX);
+          g.save();
+          g.setLineDash([6, 4]);
+          rrect(g, cx, y, cardW, cardH, 8, '#ffffff', '#94a3b8', 1.2);
+          g.restore();
+          g.fillStyle = lb.isElec ? '#b45309' : '#0284c7';
+          g.fillRect(cx + 1, y + 1, cardW - 2, 24);
+          g.font = '800 11px -apple-system, sans-serif'; g.fillStyle = '#ffffff';
+          g.fillText(`GASO · ${lb.badge}`, cx + 10, y + 17);
+          g.font = '900 17px monospace'; g.fillStyle = '#0f172a';
+          g.fillText(String(lb.code).slice(0, 26), cx + 10, y + 52);
+          g.font = '700 12px -apple-system, sans-serif'; g.fillStyle = '#334155';
+          g.fillText(String(lb.sub1).slice(0, 38), cx + 10, y + 76);
+          g.font = '600 11px -apple-system, sans-serif'; g.fillStyle = '#64748b';
+          g.fillText(String(lb.sub2).slice(0, 40), cx + 10, y + 98);
+
+          col++;
+          if (col >= cols) { col = 0; y += cardH + gapY; }
+        });
+        pageBuffers.push(pg.c);
+
+        const totalP = pageBuffers.length;
+        const pdfPages = pageBuffers.map((snap, i) => {
+          const sctx = snap.getContext('2d');
+          sctx.fillStyle = '#ffffff'; sctx.fillRect(0, H - 40, W, 40);
+          sctx.textAlign = 'center'; sctx.font = '700 13.5px -apple-system, sans-serif'; sctx.fillStyle = '#64748b';
+          sctx.fillText(`GASO INGENIERÍA · Kit de Etiquetas de Obra ${folioLabel} · Página ${i + 1} de ${totalP}`, W / 2, H - 14);
+          return { jpegDataUrl: snap.toDataURL('image/jpeg', 0.96), width: W, height: H, texts: [], links: [] };
+        });
+
+        const blob = buildPDFBytesFromJpegPages(pdfPages);
+        const safeFolio = String(folioLabel).replace(/[^a-zA-Z0-9_-]+/g, '_');
+        const fname = `Etiquetas_GASO_${safeFolio}.pdf`;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = fname;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 6000);
+        showToast(`🏷️ Etiquetas + QR descargadas: ${fname}`);
+      } catch (err) {
+        console.error('Error exportCroquisCableLabelsPDF:', err);
+        showToast('❌ Error generando PDF de etiquetas.');
+      }
+    }
+
+
+
+    // =========================================================================
+    // FASE 8: PLANTILLAS RÁPIDAS + VISIÓN IA SOBRE PLANOS (/gemini con images[])
+    // =========================================================================
+    function applyCroquisTemplate(tplKey) {
+      if (!tplKey) return;
+      const presets = {
+        bodega: {
+          name: 'Bodega Industrial (20×12m · Z=6.0m)',
+          w: 20, h: 12, ceil: 6.0,
+          walls: [
+            { x1: 0.5, y1: 0.5, x2: 19.5, y2: 0.5 },
+            { x1: 19.5, y1: 0.5, x2: 19.5, y2: 11.5 },
+            { x1: 19.5, y1: 11.5, x2: 0.5, y2: 11.5 },
+            { x1: 0.5, y1: 11.5, x2: 0.5, y2: 0.5 },
+            { x1: 0.5, y1: 4.5, x2: 5.5, y2: 4.5 },
+            { x1: 5.5, y1: 0.5, x2: 5.5, y2: 4.5 }
+          ],
+          nodes: [
+            { type: 'rack', label: 'RACK-01', x: 1.5, y: 1.5, z: 2.2 },
+            { type: 'panel', label: 'TAB-01', x: 1.5, y: 3.5, z: 1.6 },
+            { type: 'cam', label: 'CAM-01', x: 6.0, y: 1.0, z: 4.8, fov: 103, angle: 35 },
+            { type: 'cam', label: 'CAM-02', x: 19.0, y: 1.0, z: 4.8, fov: 103, angle: 145 },
+            { type: 'cam', label: 'CAM-03', x: 19.0, y: 11.0, z: 4.8, fov: 103, angle: 220 },
+            { type: 'cam', label: 'CAM-04', x: 1.0, y: 11.0, z: 4.8, fov: 103, angle: 320 },
+            { type: 'ap', label: 'AP-01', x: 12.0, y: 6.0, z: 5.2 },
+            { type: 'load', label: 'CTO-01', x: 10.0, y: 11.0, z: 1.2, watts: 1800 },
+            { type: 'load', label: 'CTO-02', x: 19.0, y: 6.0, z: 1.2, watts: 2200 }
+          ]
+        },
+        local: {
+          name: 'Local Comercial (10×7m · Z=3.4m)',
+          w: 10, h: 7, ceil: 3.4,
+          walls: [
+            { x1: 0.5, y1: 0.5, x2: 9.5, y2: 0.5 },
+            { x1: 9.5, y1: 0.5, x2: 9.5, y2: 6.5 },
+            { x1: 9.5, y1: 6.5, x2: 0.5, y2: 6.5 },
+            { x1: 0.5, y1: 6.5, x2: 0.5, y2: 0.5 },
+            { x1: 6.5, y1: 0.5, x2: 6.5, y2: 3.5 },
+            { x1: 6.5, y1: 3.5, x2: 9.5, y2: 3.5 }
+          ],
+          nodes: [
+            { type: 'rack', label: 'RACK-01', x: 8.8, y: 1.2, z: 2.0 },
+            { type: 'panel', label: 'TAB-01', x: 8.8, y: 2.8, z: 1.5 },
+            { type: 'cam', label: 'CAM-01', x: 1.0, y: 1.0, z: 2.9, fov: 103, angle: 40 },
+            { type: 'cam', label: 'CAM-02', x: 6.0, y: 1.0, z: 2.9, fov: 103, angle: 135 },
+            { type: 'cam', label: 'CAM-03', x: 9.0, y: 6.0, z: 2.9, fov: 103, angle: 215 },
+            { type: 'ap', label: 'AP-01', x: 4.5, y: 3.5, z: 3.2 },
+            { type: 'load', label: 'CTO-01', x: 2.0, y: 6.0, z: 1.1, watts: 1400 }
+          ]
+        },
+        oficina: {
+          name: 'Oficina Corporativa (16×10m · Z=3.2m)',
+          w: 16, h: 10, ceil: 3.2,
+          walls: [
+            { x1: 0.5, y1: 0.5, x2: 15.5, y2: 0.5 },
+            { x1: 15.5, y1: 0.5, x2: 15.5, y2: 9.5 },
+            { x1: 15.5, y1: 9.5, x2: 0.5, y2: 9.5 },
+            { x1: 0.5, y1: 9.5, x2: 0.5, y2: 0.5 },
+            { x1: 5.5, y1: 0.5, x2: 5.5, y2: 5.0 },
+            { x1: 10.5, y1: 0.5, x2: 10.5, y2: 5.0 },
+            { x1: 0.5, y1: 5.0, x2: 15.5, y2: 5.0 }
+          ],
+          nodes: [
+            { type: 'rack', label: 'RACK-01', x: 1.2, y: 1.2, z: 2.0 },
+            { type: 'panel', label: 'TAB-01', x: 1.2, y: 3.8, z: 1.5 },
+            { type: 'cam', label: 'CAM-01', x: 1.0, y: 9.0, z: 2.8, fov: 103, angle: 325 },
+            { type: 'cam', label: 'CAM-02', x: 15.0, y: 9.0, z: 2.8, fov: 103, angle: 210 },
+            { type: 'cam', label: 'CAM-03', x: 8.0, y: 5.4, z: 2.8, fov: 103, angle: 90 },
+            { type: 'ap', label: 'AP-01', x: 5.0, y: 7.2, z: 3.0 },
+            { type: 'ap', label: 'AP-02', x: 12.0, y: 7.2, z: 3.0 },
+            { type: 'load', label: 'CTO-01', x: 8.0, y: 9.0, z: 0.8, watts: 1600 },
+            { type: 'load', label: 'CTO-02', x: 13.0, y: 2.5, z: 0.8, watts: 1500 }
+          ]
+        },
+        casa: {
+          name: 'Casa Habitación (12×8m · Z=2.9m)',
+          w: 12, h: 8, ceil: 2.9,
+          walls: [
+            { x1: 0.5, y1: 0.5, x2: 11.5, y2: 0.5 },
+            { x1: 11.5, y1: 0.5, x2: 11.5, y2: 7.5 },
+            { x1: 11.5, y1: 7.5, x2: 0.5, y2: 7.5 },
+            { x1: 0.5, y1: 7.5, x2: 0.5, y2: 0.5 },
+            { x1: 6.0, y1: 0.5, x2: 6.0, y2: 7.5 }
+          ],
+          nodes: [
+            { type: 'rack', label: 'RACK-01', x: 5.4, y: 1.2, z: 1.8 },
+            { type: 'cam', label: 'CAM-01', x: 1.0, y: 7.0, z: 2.7, fov: 103, angle: 315 },
+            { type: 'cam', label: 'CAM-02', x: 11.0, y: 7.0, z: 2.7, fov: 103, angle: 225 },
+            { type: 'cam', label: 'CAM-03', x: 11.0, y: 1.0, z: 2.7, fov: 103, angle: 145 },
+            { type: 'ap', label: 'AP-01', x: 6.5, y: 4.0, z: 2.7 }
+          ]
+        }
+      };
+      const tpl = presets[tplKey];
+      if (!tpl) return;
+      if (((_crq.walls && _crq.walls.length > 0) || (_crq.nodes && _crq.nodes.length > 0)) && !confirm(`¿Cargar plantilla "${tpl.name}"? Reemplazará los muros y nodos actuales del croquis.`)) {
+        const sel = document.getElementById('crq-template-select');
+        if (sel) sel.value = '';
+        return;
+      }
+      _crq.worldW = tpl.w;
+      _crq.worldH = tpl.h;
+      _crq.walls = JSON.parse(JSON.stringify(tpl.walls));
+      _crq.nodes = JSON.parse(JSON.stringify(tpl.nodes));
+      if (document.getElementById('crq-w')) document.getElementById('crq-w').value = tpl.w;
+      if (document.getElementById('crq-h')) document.getElementById('crq-h').value = tpl.h;
+      if (document.getElementById('crq-ceil')) document.getElementById('crq-ceil').value = tpl.ceil;
+      recalcCroquisBOM();
+      renderCroquisCanvas();
+      if (_crq.viewMode === 'unifilar') renderCroquisUnifilar();
+      const sel = document.getElementById('crq-template-select');
+      if (sel) sel.value = '';
+      showToast(`⚡ Plantilla cargada: ${tpl.name}`);
+    }
+
+    async function analyzeCroquisPlanWithVisionAI(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+      try {
+        // Cargar también como fondo visual para referencia inmediata
+        try { loadCroquisBgImage({ target: { files: [file] } }); } catch (e) {}
+        const dataUrl = await compressImageFileToJpeg(file, 1080, 0.78);
+        await _runCroquisVisionRequest(dataUrl);
+      } catch (err) {
+        showToast('⚠️ ' + ((err && err.message) || 'No se pudo procesar la imagen del plano.'));
+      } finally {
+        if (event && event.target) event.target.value = '';
+      }
+    }
+
+    async function runCroquisVisionFromBg() {
+      if (!_crq.bgImg) {
+        const inp = document.getElementById('crq-vision-file');
+        if (inp) inp.click();
+        return;
+      }
+      const c = document.createElement('canvas');
+      const sc = Math.min(1, 1080 / Math.max(_crq.bgImg.naturalWidth || 1000, _crq.bgImg.naturalHeight || 1000));
+      c.width = Math.max(200, Math.round((_crq.bgImg.naturalWidth || 1000) * sc));
+      c.height = Math.max(200, Math.round((_crq.bgImg.naturalHeight || 800) * sc));
+      c.getContext('2d').drawImage(_crq.bgImg, 0, 0, c.width, c.height);
+      const dataUrl = c.toDataURL('image/jpeg', 0.78);
+      await _runCroquisVisionRequest(dataUrl);
+    }
+
+    async function _runCroquisVisionRequest(jpegDataUrl) {
+      const hint = document.getElementById('crq-status-hint');
+      const btn = document.getElementById('crq-vision-btn');
+      if (btn) { btn.disabled = true; btn.dataset.prev = btn.dataset.prev || btn.textContent; btn.textContent = '⏳ Analizando plano IA...'; }
+      if (hint) hint.textContent = '👁️ Visión IA leyendo el plano/croquis para estimar medidas y proponer ubicación óptima de Rack, Cámaras, APs y Tablero...';
+
+      const sys = [
+        'Eres el Ingeniero Senior de Proyectos CCTV, Redes y Electricidad de GASO INGENIERÍA (México).',
+        'Analiza esta imagen de plano arquitectónico, croquis a mano o vista satelital y propón una distribución óptima de equipos sin puntos ciegos.',
+        'Devuelve EXCLUSIVAMENTE un objeto JSON válido (sin markdown).'
+      ].join(' ');
+
+      const prompt = [
+        `Espacio actual de referencia: ${_crq.worldW}m × ${_crq.worldH}m, altura techo ${_crq.lastBom?.ceilH || 4.5}m.`,
+        'Si el plano muestra cotas o medidas visibles, úsalas para worldW y worldH; si no, estima dimensiones realistas en metros.',
+        'Posiciona cada equipo en coordenadas porcentuales xPct (5 a 95, izquierda a derecha) y yPct (5 a 95, arriba a abajo).',
+        'DEVUELVE EXCLUSIVAMENTE ESTE JSON:',
+        '{',
+        '  "worldW": 20,',
+        '  "worldH": 12,',
+        '  "ceilH": 4.5,',
+        '  "summary": "Observación técnica breve de 1-2 líneas sobre accesos, puntos ciegos cubiertos y ubicación de rack",',
+        '  "suggestedNodes": [',
+        '    { "type": "rack"|"cam"|"ap"|"panel"|"load", "label": "CAM-01", "xPct": 15, "yPct": 20, "z": 3.2, "fov": 103, "angle": 45, "watts": 0 }',
+        '  ]',
+        '}'
+      ].join('\n');
+
+      try {
+        const data = await fetchGeminiWithWarmRetry({
+          system: sys,
+          prompt,
+          images: [{ mimeType: 'image/jpeg', data: jpegDataUrl }],
+          json: true,
+          maxTokens: 1800,
+          temperature: 0.25
+        }, 42000);
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (!rawText) throw new Error('La Visión IA devolvió una respuesta vacía.');
+        const parsed = parseCroquisAiJson(rawText);
+        const w = Math.max(4, Math.min(180, Number(parsed.worldW) || _crq.worldW));
+        const h = Math.max(4, Math.min(180, Number(parsed.worldH) || _crq.worldH));
+        const ceil = Math.max(2.2, Math.min(20, Number(parsed.ceilH) || 4.5));
+        const list = Array.isArray(parsed.suggestedNodes) ? parsed.suggestedNodes : [];
+        if (!list.length) throw new Error('No se pudieron identificar equipos sugeridos en el plano.');
+
+        const validTypes = ['rack', 'cam', 'ap', 'panel', 'load'];
+        _crq.worldW = w;
+        _crq.worldH = h;
+        if (document.getElementById('crq-w')) document.getElementById('crq-w').value = w;
+        if (document.getElementById('crq-h')) document.getElementById('crq-h').value = h;
+        if (document.getElementById('crq-ceil')) document.getElementById('crq-ceil').value = ceil;
+
+        const mapped = list.slice(0, 24).map((n, i) => {
+          const t = validTypes.includes(n.type) ? n.type : 'cam';
+          const xp = Math.max(4, Math.min(96, Number(n.xPct) || 50));
+          const yp = Math.max(4, Math.min(96, Number(n.yPct) || 50));
+          return {
+            type: t,
+            label: String(n.label || (t.toUpperCase() + '-' + String(i + 1).padStart(2, '0'))).slice(0, 14),
+            x: Number(((xp / 100) * w).toFixed(2)),
+            y: Number(((yp / 100) * h).toFixed(2)),
+            z: Math.max(0.5, Math.min(ceil, Number(n.z) || (t === 'cam' ? Math.min(3.5, ceil - 0.4) : 2.2))),
+            fov: Number(n.fov) || 103,
+            angle: Number(n.angle) || 45,
+            watts: t === 'load' ? (Number(n.watts) || 1200) : 0
+          };
+        });
+
+        _crq.nodes = mapped;
+        recalcCroquisBOM();
+        renderCroquisCanvas();
+        if (_crq.viewMode === 'unifilar') renderCroquisUnifilar();
+        if (hint) hint.textContent = `👁️ Visión IA (${mapped.length} equipos propuestos): ${parsed.summary || 'Revisa y calibra la escala 2 puntos para certificar medidas.'}`;
+        showToast(`👁️ Visión IA colocó ${mapped.length} equipos sugeridos sobre tu plano.`);
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : 'Error al analizar plano con Visión IA.';
+        if (hint) hint.textContent = '⚠️ ' + msg;
+        showToast('⚠️ ' + msg);
+      } finally {
+        if (btn) { btn.disabled = false; if (btn.dataset.prev) btn.textContent = btn.dataset.prev; }
+      }
     }
 
     function addGasoToolItemToQuote(kind) {
