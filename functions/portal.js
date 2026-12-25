@@ -108,8 +108,53 @@ function sanitizeProjectForClient(p) {
   };
 }
 
+function getMexicoCityTodayYmd() {
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Mexico_City",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(new Date());
+  } catch (e) {
+    return new Date(Date.now() - 6 * 3600 * 1000).toISOString().slice(0, 10);
+  }
+}
+
+function resolveQuoteExpiryInfo(q) {
+  const todayYmd = getMexicoCityTodayYmd();
+  const rawStatus = String((q && q.status) || "sent").trim().toLowerCase();
+  let effectiveExpiryDate = String((q && q.expiryDate) || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(effectiveExpiryDate)) {
+    const rawDate = String((q && q.date) || "").trim();
+    const vDays = parseInt(q && q.validityDays, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate) && Number.isFinite(vDays) && vDays > 0) {
+      const baseMs = Date.parse(rawDate + "T00:00:00Z");
+      if (Number.isFinite(baseMs)) {
+        effectiveExpiryDate = new Date(baseMs + vDays * 86400000).toISOString().slice(0, 10);
+      }
+    } else {
+      effectiveExpiryDate = "";
+    }
+  }
+  let daysRemaining = null;
+  if (effectiveExpiryDate) {
+    const expMs = Date.parse(effectiveExpiryDate + "T00:00:00Z");
+    const todMs = Date.parse(todayYmd + "T00:00:00Z");
+    if (Number.isFinite(expMs) && Number.isFinite(todMs)) {
+      daysRemaining = Math.round((expMs - todMs) / 86400000);
+    }
+  }
+  const isFinalApproved = rawStatus === "approved" || rawStatus === "sales_note" || !!(q && q.clientApproval && q.clientApproval.approvedAt);
+  const isExpired = !isFinalApproved && rawStatus === "sent" && daysRemaining !== null && daysRemaining < 0;
+  return { todayYmd, effectiveExpiryDate, daysRemaining, isExpired, isFinalApproved, status: rawStatus };
+}
+
 function sanitizeQuoteForClient(q) {
-  if (!q || q.status === "cancelled" || q.status === "draft") return null;
+  if (!q) return null;
+  const status = String(q.status || "sent").trim().toLowerCase();
+  if (status === "cancelled" || status === "draft") return null;
+  const exp = resolveQuoteExpiryInfo(q);
   const phases = (Array.isArray(q.phases) ? q.phases : [])
     .filter((ph) => ph && String(ph.id || "").trim())
     .map((ph, idx) => ({
@@ -135,8 +180,12 @@ function sanitizeQuoteForClient(q) {
     number: String(q.number || ""),
     refCotFolio: String(q.refCotFolio || ""),
     date: String(q.date || ""),
-    expiryDate: String(q.expiryDate || ""),
-    status: String(q.status || "sent"),
+    expiryDate: exp.effectiveExpiryDate,
+    validityDays: Number(q.validityDays) || 0,
+    daysRemaining: exp.daysRemaining,
+    isExpired: exp.isExpired,
+    effectiveStatus: exp.isExpired ? "expired" : status,
+    status,
     currency: String(q.currency || "MXN"),
     billingWithInvoice: q.billingWithInvoice !== false,
     taxRate: (qSt.taxRate !== undefined && qSt.taxRate !== "") ? (Number(qSt.taxRate) || 0) : 16,
@@ -161,11 +210,12 @@ function sanitizeQuoteForClient(q) {
 }
 
 async function loadClientQuotes(db, clientKey) {
-  const { results } = await db.prepare("SELECT data FROM gaso_quotes ORDER BY quote_date DESC, updated_at DESC").all().catch(() => ({ results: [] }));
+  const { results } = await db.prepare("SELECT status, data FROM gaso_quotes ORDER BY quote_date DESC, updated_at DESC").all().catch(() => ({ results: [] }));
   const list = [];
   for (const row of (results || [])) {
     try {
       const q = JSON.parse(row.data);
+      if (q && !q.status && row.status) q.status = String(row.status);
       const qKey = normalizeClientKey(q && q.client && q.client.name);
       if (qKey === clientKey) {
         const clean = sanitizeQuoteForClient(q);
@@ -544,6 +594,20 @@ export async function onRequestPost(context) {
       const qObj = JSON.parse(qRow.data);
       if (normalizeClientKey(qObj.client && qObj.client.name) !== authKey) {
         return resp(403, { ok: false, message: "No autorizado para esta cotización." });
+      }
+      const expInfo = resolveQuoteExpiryInfo(qObj);
+      if (expInfo.status === "draft") {
+        return resp(409, { ok: false, message: "Esta cotización aún está en borrador y no puede aprobarse todavía." });
+      }
+      if (expInfo.status === "rejected" || expInfo.status === "cancelled") {
+        return resp(409, { ok: false, message: "Esta cotización ya no está disponible para aprobación." });
+      }
+      if (expInfo.isExpired) {
+        return resp(409, {
+          ok: false,
+          expired: true,
+          message: `Esta cotización venció el ${expInfo.effectiveExpiryDate}. Solicita a GASO Ingeniería una actualización de precios y vigencia.`
+        });
       }
       const qPhases = Array.isArray(qObj.phases) ? qObj.phases : [];
       const validPhaseIds = new Set(qPhases.map((p) => String(p && p.id || "").trim()).filter(Boolean));

@@ -893,21 +893,93 @@
       if (el) el.outerHTML = renderQuoteCard(q);
     }
 
+    function formatPortalYmd(ymd) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ymd || ""))) return String(ymd || "-");
+      const p = String(ymd).split("-");
+      return `${p[2]}/${p[1]}/${p[0]}`;
+    }
+
+    function requestQuoteRenewalWhatsApp(quoteNumber, expiryFmt) {
+      const baseAnchor = document.querySelector('a.btn-green[target="_blank"]');
+      const baseHref = (baseAnchor && baseAnchor.getAttribute("href")) || "";
+      if (!baseHref) return;
+      const msg = `Hola GASO Ingeniería, mi cotización ${quoteNumber} venció el ${expiryFmt}. ¿Me pueden apoyar actualizando vigencia y precios?`;
+      const sep = baseHref.includes("?") ? "&" : "?";
+      window.open(baseHref + sep + "text=" + encodeURIComponent(msg), "_blank", "noopener");
+    }
+
     function renderQuoteCard(q) {
+      const statusNorm = String(q.status || "sent").trim().toLowerCase();
+      const isApproved = statusNorm === "approved" || !!(q.clientApproval && q.clientApproval.approvedAt);
+      const isSalesNote = statusNorm === "sales_note";
+      const isRejected = statusNorm === "rejected";
+
+      let daysRemaining = (typeof q.daysRemaining === "number" && Number.isFinite(q.daysRemaining)) ? q.daysRemaining : null;
+      if (daysRemaining === null && /^\d{4}-\d{2}-\d{2}$/.test(String(q.expiryDate || ""))) {
+        const now = new Date();
+        const todayYmd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        const expMs = Date.parse(q.expiryDate + "T00:00:00Z");
+        const todMs = Date.parse(todayYmd + "T00:00:00Z");
+        if (Number.isFinite(expMs) && Number.isFinite(todMs)) daysRemaining = Math.round((expMs - todMs) / 86400000);
+      }
+      const isExpired = !isApproved && !isSalesNote && !isRejected && (q.isExpired === true || (statusNorm === "sent" && daysRemaining !== null && daysRemaining < 0));
+      const canApprove = statusNorm === "sent" && !isApproved && !isExpired;
+
       const stMap = {
-        sent: ["Enviada / Por aprobar", "#dbeafe", "#1d4ed8"],
-        approved: ["Aprobada", "#dcfce7", "#15803d"],
-        sales_note: ["Nota de Venta", "#e0f2fe", "#0369a1"],
-        rejected: ["No aceptada", "#fee2e2", "#b91c1c"]
+        sent: ["Enviada · Por aprobar", "#dbeafe", "#1d4ed8"],
+        expired: ["⏰ Vigencia vencida", "#fee2e2", "#b91c1c"],
+        approved: ["✅ Aprobada", "#dcfce7", "#15803d"],
+        sales_note: ["🧾 Nota de Venta", "#e0f2fe", "#0369a1"],
+        rejected: ["✕ No aceptada", "#f1f5f9", "#475569"]
       };
-      const st = stMap[q.status] || [q.status, "#f1f5f9", "#334155"];
+      const stKey = isExpired ? "expired" : (isApproved ? "approved" : statusNorm);
+      const st = stMap[stKey] || [q.status, "#f1f5f9", "#334155"];
+
+      let cardStyle = "border-left:5px solid #2563eb;";
+      let totalColor = "#023e8a";
+      if (isExpired) {
+        cardStyle = "border:1.5px solid #fca5a5; border-left:5px solid #dc2626; background:#fffbfb;";
+        totalColor = "#991b1b";
+      } else if (isApproved) {
+        cardStyle = "border:1px solid #bbf7d0; border-left:5px solid #16a34a;";
+        totalColor = "#15803d";
+      } else if (isSalesNote) {
+        cardStyle = "border-left:5px solid #0284c7;";
+        totalColor = "#0369a1";
+      } else if (isRejected) {
+        cardStyle = "border-left:5px solid #94a3b8; background:#f8fafc; opacity:0.84;";
+        totalColor = "#64748b";
+      }
+
+      let expiryPillHtml = "";
+      if (q.expiryDate) {
+        const expFmt = formatPortalYmd(q.expiryDate);
+        if (isExpired) {
+          const ago = daysRemaining !== null ? Math.abs(daysRemaining) : 0;
+          expiryPillHtml = `<span class="badge" style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca;">Expiró el ${esc(expFmt)}${ago > 0 ? ` · hace ${ago} ${ago === 1 ? 'día' : 'días'}` : ""}</span>`;
+        } else if (statusNorm === "sent" && daysRemaining !== null && daysRemaining <= 3) {
+          const leftTxt = daysRemaining === 0 ? "⏳ Vence hoy" : `⏳ Vence en ${daysRemaining} ${daysRemaining === 1 ? 'día' : 'días'}`;
+          expiryPillHtml = `<span class="badge" style="background:#fef3c7; color:#92400e; border:1px solid #fde68a;">${leftTxt} (${esc(expFmt)})</span>`;
+        } else if (statusNorm === "sent") {
+          expiryPillHtml = `<span class="badge" style="background:#f0fdf4; color:#166534; border:1px solid #bbf7d0;">Vigente hasta ${esc(expFmt)}</span>`;
+        }
+      }
+
+      const expFmtSafe = formatPortalYmd(q.expiryDate);
+      const expiredBannerHtml = isExpired ? `
+        <div style="margin-top:0.75rem; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; padding:0.65rem 0.85rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.55rem;">
+          <div style="font-size:0.8rem; color:#991b1b; font-weight:700;">
+            ⏰ Esta cotización venció el <strong>${esc(expFmtSafe)}</strong>. Los precios y existencias pueden haber cambiado.
+          </div>
+          <button type="button" class="btn btn-green" style="padding:0.4rem 0.78rem; font-size:0.78rem;" onclick="requestQuoteRenewalWhatsApp('${esc(q.number)}', '${esc(expFmtSafe)}')">📲 Solicitar actualización por WhatsApp</button>
+        </div>` : "";
+
       const curCode = esc(q.currency || "MXN");
       const phases = Array.isArray(q.phases) ? q.phases : [];
       const phaseMap = {};
       phases.forEach(p => { if (p && p.id) phaseMap[p.id] = p; });
       const allItems = Array.isArray(q.items) ? q.items : [];
       const hasPhases = phases.length > 0 && allItems.some(it => it && it.phaseId && phaseMap[it.phaseId]);
-      const canApprove = q.status === "sent" && !(q.clientApproval && q.clientApproval.approvedAt);
 
       if (!hasPhases) {
         const itemsRows = allItems.map(it => `
@@ -917,22 +989,28 @@
             <td style="text-align:center;">${esc(it.quantity)} ${esc(it.unit)}</td>
             <td style="text-align:right; font-weight:800;">${mxn(it.total)} ${curCode}</td>
           </tr>`).join("");
+        const approvedBannerStd = isApproved ? `
+          <div style="margin-top:0.75rem; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:9px; padding:0.55rem 0.75rem; font-size:0.8rem; color:#166534; font-weight:700;">
+            ✅ ${q.clientApproval && q.clientApproval.signerName ? `Aprobada por ${esc(q.clientApproval.signerName)}` : "Cotización aprobada y confirmada con GASO Ingeniería"}${q.clientApproval && q.clientApproval.approvedAt ? ` · ${esc(formatPortalYmd(String(q.clientApproval.approvedAt).slice(0, 10)))}` : ""}
+          </div>` : "";
         return `
-          <div class="card" data-portal-quote-card="${esc(q.number)}">
+          <div class="card" style="${cardStyle}" data-portal-quote-card="${esc(q.number)}">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem; border-bottom:1px solid #e2e8f0; padding-bottom:0.65rem;">
               <div>
-                <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-                  <span style="background:#0f172a; color:#fff; padding:0.2rem 0.65rem; border-radius:7px; font-weight:900;">${esc(q.number)}</span>
+                <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+                  <span style="background:${isExpired ? '#991b1b' : '#0f172a'}; color:#fff; padding:0.2rem 0.65rem; border-radius:7px; font-weight:900;">${esc(q.number)}</span>
                   <span class="badge" style="background:${st[1]}; color:${st[2]};">${esc(st[0])}</span>
+                  ${expiryPillHtml}
                 </div>
-                <div class="muted" style="margin-top:0.25rem;">Fecha: ${esc(q.date || "-")}${q.expiryDate ? ` · Vigencia: ${esc(q.expiryDate)}` : ""}</div>
+                <div class="muted" style="margin-top:0.25rem;">Fecha: ${esc(formatPortalYmd(q.date))}${q.expiryDate ? ` · Vigencia: ${esc(formatPortalYmd(q.expiryDate))}` : ""}</div>
               </div>
               <div style="text-align:right;">
-                <div style="font-size:1.1rem; font-weight:900; color:#023e8a;">${mxn(q.totalAmount)} ${curCode}</div>
+                <div style="font-size:1.1rem; font-weight:900; color:${totalColor};${isExpired ? ' text-decoration:line-through; opacity:0.82;' : ''}">${mxn(q.totalAmount)} ${curCode}</div>
                 ${canApprove ? `<button type="button" class="btn btn-green" style="margin-top:0.35rem; padding:0.38rem 0.75rem; font-size:0.78rem;" onclick="approveClientQuote('${esc(q.number)}')">✅ Aprobar Cotización</button>` : ""}
               </div>
             </div>
             <table><thead><tr><th style="width:46px; text-align:center;">N.º</th><th>Concepto</th><th style="width:90px; text-align:center;">Cant.</th><th style="width:120px; text-align:right;">Importe</th></tr></thead><tbody>${itemsRows}</tbody></table>
+            ${expiredBannerHtml}${approvedBannerStd}
           </div>`;
       }
 
@@ -1017,7 +1095,9 @@
       }
 
       let approvalPanelHtml = "";
-      if (canApprove) {
+      if (isExpired) {
+        approvalPanelHtml = expiredBannerHtml;
+      } else if (canApprove) {
         const selItems = allItems.filter(it => it && selSet.has(it.phaseId));
         const selCalc = calcPortalItemsTotal(q, selItems);
         const selIds = phaseBuckets.filter(b => selSet.has(b.ph.id)).map(b => b.ph.id);
@@ -1041,31 +1121,32 @@
               <button type="button" class="btn btn-primary" style="padding:0.45rem 0.85rem; font-size:0.8rem; background:#023e8a; border-color:#023e8a; color:#fff;" onclick="approveClientQuote('${esc(q.number)}', 'all', [], ${Number(q.totalAmount) || 0}, 'Proyecto Completo')">✅ Aprobar Proyecto Completo (${mxn(q.totalAmount)} ${curCode})</button>
             </div>
           </div>`;
-      } else if (q.clientApproval && q.clientApproval.approvedAt) {
-        const isPartial = q.clientApproval.approvedScope === "phases" && Array.isArray(q.clientApproval.approvedPhaseIds) && q.clientApproval.approvedPhaseIds.length > 0;
+      } else if (isApproved) {
+        const isPartial = q.clientApproval && q.clientApproval.approvedScope === "phases" && Array.isArray(q.clientApproval.approvedPhaseIds) && q.clientApproval.approvedPhaseIds.length > 0;
         const apprLabels = isPartial
           ? q.clientApproval.approvedPhaseIds.map(id => phaseMap[id] ? `Fase ${phaseMap[id].num} (${phaseMap[id].title})` : id).join(" + ")
           : "Proyecto Completo";
         approvalPanelHtml = `
           <div style="margin-top:0.75rem; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:9px; padding:0.55rem 0.75rem; font-size:0.8rem; color:#166534; font-weight:700;">
-            ✅ Aprobado por ${esc(q.clientApproval.signerName || "Cliente")} · Alcance: <strong>${esc(apprLabels)}</strong>${q.clientApproval.approvedAmount > 0 ? ` (${mxn(q.clientApproval.approvedAmount)} ${curCode})` : ""}
+            ✅ ${q.clientApproval && q.clientApproval.signerName ? `Aprobado por ${esc(q.clientApproval.signerName)}` : "Cotización aprobada"} · Alcance: <strong>${esc(apprLabels)}</strong>${q.clientApproval && q.clientApproval.approvedAmount > 0 ? ` (${mxn(q.clientApproval.approvedAmount)} ${curCode})` : ""}
           </div>`;
       }
 
       return `
-        <div class="card" data-portal-quote-card="${esc(q.number)}">
+        <div class="card" style="${cardStyle}" data-portal-quote-card="${esc(q.number)}">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem; border-bottom:1px solid #e2e8f0; padding-bottom:0.65rem;">
             <div>
-              <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-                <span style="background:#0f172a; color:#fff; padding:0.2rem 0.65rem; border-radius:7px; font-weight:900;">${esc(q.number)}</span>
+              <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+                <span style="background:${isExpired ? '#991b1b' : '#0f172a'}; color:#fff; padding:0.2rem 0.65rem; border-radius:7px; font-weight:900;">${esc(q.number)}</span>
                 <span class="badge" style="background:${st[1]}; color:${st[2]};">${esc(st[0])}</span>
                 <span class="badge" style="background:#eff6ff; color:#1d4ed8;">🎯 Por Fases</span>
+                ${expiryPillHtml}
               </div>
-              <div class="muted" style="margin-top:0.25rem;">Fecha: ${esc(q.date || "-")}${q.expiryDate ? ` · Vigencia: ${esc(q.expiryDate)}` : ""}</div>
+              <div class="muted" style="margin-top:0.25rem;">Fecha: ${esc(formatPortalYmd(q.date))}${q.expiryDate ? ` · Vigencia: ${esc(formatPortalYmd(q.expiryDate))}` : ""}</div>
             </div>
             <div style="text-align:right;">
               <div style="font-size:0.7rem; font-weight:700; color:#64748b;">INVERSIÓN INTEGRAL</div>
-              <div style="font-size:1.1rem; font-weight:900; color:#023e8a;">${mxn(q.totalAmount)} ${curCode}</div>
+              <div style="font-size:1.1rem; font-weight:900; color:${totalColor};${isExpired ? ' text-decoration:line-through; opacity:0.82;' : ''}">${mxn(q.totalAmount)} ${curCode}</div>
             </div>
           </div>
           ${roadmapHtml}
