@@ -3659,17 +3659,30 @@
     .gaso-top-nav { display: none; }
     @media (min-width: 901px) {
       body.app-authenticated .top-bar .nav-tabs { display: none !important; }
+      body.app-authenticated .top-bar-inner {
+        display: flex !important; align-items: center !important; justify-content: space-between !important;
+        flex-wrap: nowrap !important; gap: 0.75rem !important;
+      }
+      body.app-authenticated .top-bar-inner .brand-section { flex: 0 0 auto !important; }
       body.app-authenticated .gaso-top-nav {
-        display: flex; align-items: center; gap: 0.35rem; flex: 0 1 auto;
+        display: flex; align-items: center; gap: 0.3rem; flex: 0 1 auto; margin: 0 auto;
         padding: 3px; background: rgba(15, 23, 42, 0.58);
         border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 10px;
+      }
+      body.app-authenticated .top-bar-inner .toolbar-actions {
+        flex: 0 0 auto !important; display: flex !important; align-items: center !important;
+        flex-wrap: nowrap !important; gap: 0.4rem !important; margin-left: 0 !important;
+      }
+      body.app-authenticated .top-bar-inner .toolbar-actions .btn {
+        height: 34px !important; display: inline-flex !important; align-items: center !important;
+        justify-content: center !important; white-space: nowrap !important; padding: 0 0.7rem !important;
       }
     }
     @media (max-width: 900px), print {
       .gaso-top-nav { display: none !important; }
     }
     .gaso-tnav-btn {
-      display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.4rem 0.8rem;
+      display: inline-flex; align-items: center; gap: 0.42rem; height: 32px; padding: 0 0.75rem;
       border-radius: 7px; border: 1px solid rgba(148, 163, 184, 0.2);
       background: rgba(30, 41, 59, 0.65); color: #cbd5e1;
       font-size: 0.79rem; font-weight: 600; letter-spacing: 0.01em;
@@ -5515,10 +5528,6 @@
 
       <!-- Quick Action Controls (Symmetric & Clean) -->
       <div class="toolbar-actions" style="gap:0.4rem;">
-        <div class="hide-for-tecnico" style="display:inline-flex; align-items:center; gap:0.15rem; background:rgba(15,23,42,0.38); border:1px solid rgba(147,197,253,0.6); border-radius:7px; padding:0.12rem 0.35rem;">
-          <input type="search" id="top-quick-folio-search" placeholder="🔎 Folio (ej. 060)..." aria-label="Buscar cotización por número o cliente" onkeydown="if(event.key==='Enter'){ event.preventDefault(); quickSearchQuoteFolio(); }" style="width:148px; background:transparent; border:none; outline:none; color:#f8fafc; font-size:0.78rem; font-weight:600; padding:0.16rem 0.2rem;" />
-          <button type="button" onclick="quickSearchQuoteFolio()" title="Buscar cotización por folio o cliente" style="background:none; border:none; color:#93c5fd; cursor:pointer; font-size:0.82rem; font-weight:800; padding:0 0.2rem;">↵</button>
-        </div>
         <button type="button" id="top-doc-tracer-btn" class="btn btn-outline btn-sm hide-for-tecnico" onclick="openDocTracerModal()" style="border-color:#93c5fd; color:#eff6ff; background:rgba(30,58,138,0.55); font-weight:700;" title="Buscador Global y Auditoría de Trazabilidad (Cotizaciones, Notas de Venta y Proyectos)">
           🗂️ Documentos
         </button>
@@ -8234,16 +8243,33 @@ CLABE: 722969010514249300</textarea>
     <!-- ========================================================= -->
     <div id="pane-tools" class="tab-pane no-print">
       <div style="max-width:1180px; margin:0 auto; padding:1rem 1rem 3.5rem;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem; background:linear-gradient(135deg,#0f172a,#023e8a); color:#fff; padding:1rem 1.25rem; border-radius:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.65rem; background:linear-gradient(135deg,#0f172a,#023e8a); color:#fff; padding:1rem 1.25rem; border-radius:14px;">
           <div>
             <h2 style="margin:0; font-size:1.25rem; font-weight:900;">🛠️ Herramientas Técnicas GASO Ingeniería</h2>
-            <div style="font-size:0.82rem; color:#bae6fd; margin-top:0.2rem;">Calculadoras rápidas para cotizar en llamada o en sitio: Almacenamiento CCTV, Presupuesto PoE/Redes y Respaldo Eléctrico UPS.</div>
+            <div style="font-size:0.82rem; color:#bae6fd; margin-top:0.2rem;">Selecciona la especialidad para cotizar en llamada o en sitio.</div>
           </div>
-          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm" id="tool-sub-btn-cctv" onclick="switchGasoToolTab('cctv')" style="background:#ffffff; color:#023e8a; font-weight:800; border:none;">📹 Disco Duro CCTV</button>
-            <button type="button" class="btn btn-sm" id="tool-sub-btn-poe" onclick="switchGasoToolTab('poe')" style="background:rgba(255,255,255,0.14); color:#fff; font-weight:700; border:1px solid rgba(255,255,255,0.3);">🌐 Redes &amp; PoE</button>
-            <button type="button" class="btn btn-sm" id="tool-sub-btn-power" onclick="switchGasoToolTab('power')" style="background:rgba(255,255,255,0.14); color:#fff; font-weight:700; border:1px solid rgba(255,255,255,0.3);">⚡ Energía &amp; UPS</button>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="tool-cat-btn-cctv" onclick="switchGasoToolCategory('cctv')" style="background:#ffffff; color:#023e8a; font-weight:800; border:none;">📹 CCTV (2)</button>
+            <button type="button" class="btn btn-sm" id="tool-cat-btn-redes" onclick="switchGasoToolCategory('redes')" style="background:rgba(255,255,255,0.14); color:#fff; font-weight:700; border:1px solid rgba(255,255,255,0.3);">🌐 Redes &amp; Canalización (2)</button>
+            <button type="button" class="btn btn-sm" id="tool-cat-btn-electricidad" onclick="switchGasoToolCategory('electricidad')" style="background:rgba(255,255,255,0.14); color:#fff; font-weight:700; border:1px solid rgba(255,255,255,0.3);">⚡ Electricidad (5)</button>
           </div>
+        </div>
+
+        <!-- SUB-BARRA AGRUPADA POR ESPECIALIDAD -->
+        <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap; background:#f8fafc; border:1px solid #cbd5e1; border-radius:11px; padding:0.5rem 0.7rem; margin-bottom:1rem;">
+          <span id="tool-cat-label" style="font-size:0.74rem; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.03em; margin-right:0.25rem;">📹 Videovigilancia:</span>
+          <!-- Grupo CCTV -->
+          <button type="button" class="btn btn-sm tool-sub-pill" data-tool-cat="cctv" id="tool-sub-btn-cctv" onclick="switchGasoToolTab('cctv')" style="background:#023e8a; color:#ffffff; font-weight:800; border:1px solid #023e8a;">📹 Disco Duro CCTV</button>
+          <button type="button" class="btn btn-sm tool-sub-pill" data-tool-cat="cctv" id="tool-sub-btn-dori" onclick="switchGasoToolTab('dori')" style="background:#ffffff; color:#334155; font-weight:700; border:1px solid #cbd5e1;">🎯 Lente DORI</button>
+          <!-- Grupo Redes -->
+          <button type="button" class="btn btn-sm tool-sub-pill" data-tool-cat="redes" id="tool-sub-btn-poe" onclick="switchGasoToolTab('poe')" style="display:none; background:#ffffff; color:#334155; font-weight:700; border:1px solid #cbd5e1;">🌐 Redes &amp; PoE</button>
+          <button type="button" class="btn btn-sm tool-sub-pill" data-tool-cat="redes" id="tool-sub-btn-conduit" onclick="switchGasoToolTab('conduit')" style="display:none; background:#ffffff; color:#334155; font-weight:700; border:1px solid #cbd5e1;">🧵 Conduit 40%</button>
+          <!-- Grupo Electricidad -->
+          <button type="button" class="btn btn-sm tool-sub-pill" data-tool-cat="electricidad" id="tool-sub-btn-power" onclick="switchGasoToolTab('power')" style="display:none; background:#ffffff; color:#334155; font-weight:700; border:1px solid #cbd5e1;">⚡ Energía &amp; UPS</button>
+          <button type="button" class="btn btn-sm tool-sub-pill" data-tool-cat="electricidad" id="tool-sub-btn-awg" onclick="switchGasoToolTab('awg')" style="display:none; background:#ffffff; color:#334155; font-weight:700; border:1px solid #cbd5e1;">🔌 Calibre AWG</button>
+          <button type="button" class="btn btn-sm tool-sub-pill" data-tool-cat="electricidad" id="tool-sub-btn-battery" onclick="switchGasoToolTab('battery')" style="display:none; background:#ffffff; color:#334155; font-weight:700; border:1px solid #cbd5e1;">🔋 Inversor &amp; Baterías</button>
+          <button type="button" class="btn btn-sm tool-sub-pill" data-tool-cat="electricidad" id="tool-sub-btn-panel" onclick="switchGasoToolTab('panel')" style="display:none; background:#ffffff; color:#334155; font-weight:700; border:1px solid #cbd5e1;">⚖️ Tablero &amp; Balanceo</button>
+          <button type="button" class="btn btn-sm tool-sub-pill" data-tool-cat="electricidad" id="tool-sub-btn-motor" onclick="switchGasoToolTab('motor')" style="display:none; background:#ffffff; color:#334155; font-weight:700; border:1px solid #cbd5e1;">⚙️ Motores</button>
         </div>
 
         <!-- SUB-TOOL 1: CCTV HARD DRIVE CALCULATOR -->
@@ -8424,6 +8450,318 @@ CLABE: 722969010514249300</textarea>
             <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:auto;">
               <button type="button" class="btn btn-outline btn-sm" onclick="copyGasoToolSummary('power')" style="flex:1; font-weight:800; border-color:#16a34a; color:#15803d;">📋 Copiar resumen WhatsApp</button>
               <button type="button" class="btn btn-primary btn-sm" onclick="addGasoToolItemToQuote('power')" style="flex:1; font-weight:800; background:#023e8a; border-color:#023e8a;">➕ Agregar UPS a Cotización</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TOOL 4: LENTE Y DISTANCIA DORI (IEC 62676-4) -->
+        <div id="gaso-tool-dori" style="display:none; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:1rem;">
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:1rem 1.15rem;">
+            <h3 style="margin:0 0 0.75rem; font-size:1rem; color:#0f172a;">🎯 Lente CCTV y Distancia DORI (Rostros / Placas)</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+              <div>
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Resolución de Cámara</label>
+                <select id="tc-dori-res" class="form-select" onchange="calcCctvDori()" style="width:100%; font-weight:700;">
+                  <option value="1920|2 MP (1080p)">2 MP (1080p Full HD)</option>
+                  <option value="2560|4 MP (2K)" selected>4 MP (2K QHD)</option>
+                  <option value="2592|5 MP">5 MP</option>
+                  <option value="3840|8 MP (4K)">8 MP (4K UHD)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Lente Focal (mm)</label>
+                <select id="tc-dori-lens" class="form-select" onchange="calcCctvDori()" style="width:100%; font-weight:700;">
+                  <option value="2.8|103" selected>2.8 mm (Gran angular ~103°)</option>
+                  <option value="3.6|82">3.6 mm (Estándar ~82°)</option>
+                  <option value="4|78">4 mm (Pasillo/Acceso ~78°)</option>
+                  <option value="6|52">6 mm (Media distancia ~52°)</option>
+                  <option value="8|40">8 mm (Enfoque cerrado ~40°)</option>
+                  <option value="12|27">12 mm (Largo alcance / Placas ~27°)</option>
+                </select>
+              </div>
+              <div style="grid-column:1 / -1;">
+                <label style="font-size:0.76rem; font-weight:700; color:#023e8a; display:block; margin-bottom:0.2rem;">Distancia al Objetivo a Evaluar (metros)</label>
+                <input type="number" id="tc-dori-dist" class="form-input" min="1" max="120" value="10" oninput="calcCctvDori()" style="width:100%; font-weight:800; border-color:#0284c7;">
+              </div>
+            </div>
+            <div style="margin-top:0.75rem; font-size:0.74rem; color:#64748b; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.55rem 0.7rem;">
+              📐 Estándar <strong>IEC 62676-4 (DORI)</strong>: Identificación (≥250 px/m) para rostros claros o placas, Reconocimiento (≥125 px/m), Observación (≥62.5 px/m) y Detección (≥25 px/m).
+            </div>
+          </div>
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:1rem 1.15rem; display:flex; flex-direction:column; gap:0.75rem;">
+            <div id="tc-dori-result-hero" style="background:linear-gradient(135deg,#f0fdf4,#eff6ff); border:1.5px solid #86efac; border-radius:12px; padding:0.95rem 1rem;"></div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:auto;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyGasoToolSummary('dori')" style="flex:1; font-weight:800; border-color:#16a34a; color:#15803d;">📋 Copiar resumen WhatsApp</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="addGasoToolItemToQuote('dori')" style="flex:1; font-weight:800; background:#023e8a; border-color:#023e8a;">➕ Agregar Cámara a Cotización</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TOOL 5: TUBERÍA CONDUIT / CANALIZACIÓN (NOM 40%) -->
+        <div id="gaso-tool-conduit" style="display:none; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:1rem;">
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:1rem 1.15rem;">
+            <h3 style="margin:0 0 0.75rem; font-size:1rem; color:#0f172a;">🧵 Tubería Conduit / Canalización (Llenado 40% NOM)</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem;">
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block;">Cables UTP Cat6</label>
+                <input type="number" id="tc-cnd-cat6" class="form-input" min="0" max="100" value="4" oninput="calcConduitFill()" style="width:100%; font-weight:800;">
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block;">Cables UTP Cat5e</label>
+                <input type="number" id="tc-cnd-cat5e" class="form-input" min="0" max="100" value="0" oninput="calcConduitFill()" style="width:100%;">
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block;">THHW-LS 14 AWG</label>
+                <input type="number" id="tc-cnd-awg14" class="form-input" min="0" max="60" value="0" oninput="calcConduitFill()" style="width:100%;">
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block;">THHW-LS 12 AWG</label>
+                <input type="number" id="tc-cnd-awg12" class="form-input" min="0" max="60" value="0" oninput="calcConduitFill()" style="width:100%;">
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block;">THHW-LS 10 AWG</label>
+                <input type="number" id="tc-cnd-awg10" class="form-input" min="0" max="40" value="0" oninput="calcConduitFill()" style="width:100%;">
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block;">THHW-LS 8 AWG</label>
+                <input type="number" id="tc-cnd-awg8" class="form-input" min="0" max="30" value="0" oninput="calcConduitFill()" style="width:100%;">
+              </div>
+              <div style="grid-column:1 / -1;">
+                <label style="font-size:0.76rem; font-weight:700; color:#023e8a; display:block; margin-bottom:0.2rem;">Longitud de trayectoria (metros)</label>
+                <input type="number" id="tc-cnd-len" class="form-input" min="3" max="500" value="30" oninput="calcConduitFill()" style="width:100%; font-weight:800; border-color:#0284c7;">
+              </div>
+            </div>
+            <div style="margin-top:0.75rem; font-size:0.74rem; color:#64748b; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.55rem 0.7rem;">
+              ⚠️ La NOM-001-SEDE limita la ocupación a <strong>40% máximo</strong> para ≥3 conductores y exige separar físicamente datos (UTP) de fuerza eléctrica.
+            </div>
+          </div>
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:1rem 1.15rem; display:flex; flex-direction:column; gap:0.75rem;">
+            <div id="tc-cnd-result-hero" style="background:linear-gradient(135deg,#f8fafc,#eff6ff); border:1.5px solid #93c5fd; border-radius:12px; padding:0.95rem 1rem;"></div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:auto;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyGasoToolSummary('conduit')" style="flex:1; font-weight:800; border-color:#16a34a; color:#15803d;">📋 Copiar resumen WhatsApp</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="addGasoToolItemToQuote('conduit')" style="flex:1; font-weight:800; background:#023e8a; border-color:#023e8a;">➕ Agregar Tubería a Cotización</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TOOL 6: CALIBRE AWG Y CAÍDA DE TENSIÓN (NOM-001-SEDE) -->
+        <div id="gaso-tool-awg" style="display:none; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:1rem;">
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:1rem 1.15rem;">
+            <h3 style="margin:0 0 0.75rem; font-size:1rem; color:#0f172a;">🔌 Calibre AWG y Caída de Tensión (NOM-001-SEDE)</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem;">
+              <div style="grid-column:1 / -1;">
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Sistema Eléctrico</label>
+                <select id="tc-awg-sys" class="form-select" onchange="calcAwgVoltageDrop()" style="width:100%; font-weight:700;">
+                  <option value="1f|127" selected>Monofásico 127 V (1F-2H MX)</option>
+                  <option value="2f|220">Bifásico 220 V (2F-3H MX)</option>
+                  <option value="3f|220">Trifásico 220 V (3F-4H MX)</option>
+                  <option value="3f|440">Trifásico 440 V (Industrial)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block;">Tipo de Carga</label>
+                <select id="tc-awg-unit" class="form-select" onchange="calcAwgVoltageDrop()" style="width:100%;">
+                  <option value="W" selected>Watts (W)</option>
+                  <option value="A">Amperes (A)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:#023e8a; display:block;">Valor de Carga</label>
+                <input type="number" id="tc-awg-load" class="form-input" min="1" max="200000" value="1800" oninput="calcAwgVoltageDrop()" style="width:100%; font-weight:800; border-color:#0284c7;">
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:#023e8a; display:block;">Distancia (metros)</label>
+                <input type="number" id="tc-awg-dist" class="form-input" min="1" max="500" value="35" oninput="calcAwgVoltageDrop()" style="width:100%; font-weight:800; border-color:#0284c7;">
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block;">Factor de Potencia (FP)</label>
+                <input type="number" id="tc-awg-pf" class="form-input" min="0.5" max="1" step="0.05" value="0.9" oninput="calcAwgVoltageDrop()" style="width:100%;">
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block;">Conductor</label>
+                <select id="tc-awg-mat" class="form-select" onchange="calcAwgVoltageDrop()" style="width:100%;">
+                  <option value="cu" selected>Cobre THHW-LS (75°C)</option>
+                  <option value="al">Aluminio (75°C)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block;">Caída Máxima (%)</label>
+                <select id="tc-awg-maxdrop" class="form-select" onchange="calcAwgVoltageDrop()" style="width:100%;">
+                  <option value="3" selected>3% (Derivado NOM)</option>
+                  <option value="5">5% (Total alimentador + derivado)</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:0.75rem; font-size:0.74rem; color:#64748b; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.55rem 0.7rem;">
+              ⚡ Calcula calibre simultáneo por <strong>ampacidad (125% carga continua)</strong> y por <strong>caída de tensión</strong>, tomando siempre el mayor conforme a NOM-001-SEDE.
+            </div>
+          </div>
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:1rem 1.15rem; display:flex; flex-direction:column; gap:0.75rem;">
+            <div id="tc-awg-result-hero" style="background:linear-gradient(135deg,#fffbeb,#eff6ff); border:1.5px solid #f59e0b; border-radius:12px; padding:0.95rem 1rem;"></div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:auto;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyGasoToolSummary('awg')" style="flex:1; font-weight:800; border-color:#16a34a; color:#15803d;">📋 Copiar resumen WhatsApp</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="addGasoToolItemToQuote('awg')" style="flex:1; font-weight:800; background:#023e8a; border-color:#023e8a;">➕ Agregar Cable a Cotización</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TOOL 7: INVERSOR Y BANCO DE BATERÍAS (AUTONOMÍA EXTENDIDA) -->
+        <div id="gaso-tool-battery" style="display:none; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:1rem;">
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:1rem 1.15rem;">
+            <h3 style="margin:0 0 0.75rem; font-size:1rem; color:#0f172a;">🔋 Inversor y Banco de Baterías (Respaldo Prolongado)</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+              <div>
+                <label style="font-size:0.76rem; font-weight:700; color:#023e8a; display:block; margin-bottom:0.2rem;">Carga Total a Respaldar (W)</label>
+                <input type="number" id="tc-bat-watts" class="form-input" min="10" max="20000" value="250" oninput="calcBatteryBank()" style="width:100%; font-weight:800; border-color:#0284c7;">
+              </div>
+              <div>
+                <label style="font-size:0.76rem; font-weight:700; color:#023e8a; display:block; margin-bottom:0.2rem;">Horas de Autonomía</label>
+                <input type="number" id="tc-bat-hours" class="form-input" min="0.5" max="72" step="0.5" value="6" oninput="calcBatteryBank()" style="width:100%; font-weight:800; border-color:#0284c7;">
+              </div>
+              <div>
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Voltaje del Banco</label>
+                <select id="tc-bat-volts" class="form-select" onchange="calcBatteryBank()" style="width:100%;">
+                  <option value="12" selected>12 V DC (Hasta ~1000W)</option>
+                  <option value="24">24 V DC (1000W – 3000W)</option>
+                  <option value="48">48 V DC (Sistemas > 3000W)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Tecnología de Batería</label>
+                <select id="tc-bat-tech" class="form-select" onchange="calcBatteryBank()" style="width:100%;">
+                  <option value="0.50|AGM / Gel Ciclo Profundo" selected>AGM / Gel (DoD 50%)</option>
+                  <option value="0.85|Litio LiFePO4">Litio LiFePO4 (DoD 85%)</option>
+                </select>
+              </div>
+              <div style="grid-column:1 / -1;">
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Capacidad por Batería (12V)</label>
+                <select id="tc-bat-unit-ah" class="form-select" onchange="calcBatteryBank()" style="width:100%; font-weight:700;">
+                  <option value="100" selected>12 V · 100 Ah (Estándar)</option>
+                  <option value="150">12 V · 150 Ah</option>
+                  <option value="200">12 V · 200 Ah (Alta capacidad)</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:0.75rem; font-size:0.74rem; color:#64748b; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.55rem 0.7rem;">
+              💡 Considera eficiencia del inversor del <strong>85%</strong> y profundidad de descarga segura (DoD) para maximizar vida útil de las baterías.
+            </div>
+          </div>
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:1rem 1.15rem; display:flex; flex-direction:column; gap:0.75rem;">
+            <div id="tc-bat-result-hero" style="background:linear-gradient(135deg,#ecfdf5,#f0f9ff); border:1.5px solid #34d399; border-radius:12px; padding:0.95rem 1rem;"></div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:auto;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyGasoToolSummary('battery')" style="flex:1; font-weight:800; border-color:#16a34a; color:#15803d;">📋 Copiar resumen WhatsApp</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="addGasoToolItemToQuote('battery')" style="flex:1; font-weight:800; background:#023e8a; border-color:#023e8a;">➕ Agregar Respaldo a Cotización</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TOOL 8: BALANCEO DE CARGAS Y CENTRO DE CARGA (TABLERO) -->
+        <div id="gaso-tool-panel" style="display:none; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:1rem;">
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:1rem 1.15rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.7rem;">
+              <h3 style="margin:0; font-size:1rem; color:#0f172a;">⚖️ Balanceo de Cargas y Centro de Carga</h3>
+              <div style="display:flex; gap:0.35rem;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="autoBalancePanelPhases()" style="font-size:0.72rem; font-weight:800; border-color:#0284c7; color:#0369a1;">⚖️ Auto-balancear</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="addPanelCircuitRow()" style="font-size:0.72rem; font-weight:800; background:#023e8a; border-color:#023e8a;">+ Circuito</button>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; margin-bottom:0.75rem;">
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block;">Sistema del Tablero</label>
+                <select id="tc-pnl-sys" class="form-select" onchange="calcPanelBalance()" style="width:100%; font-weight:700;">
+                  <option value="2f" selected>Bifásico 220/127 V (L1, L2)</option>
+                  <option value="3f">Trifásico 220/127 V (L1, L2, L3)</option>
+                  <option value="1f">Monofásico 127 V (L1)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700; color:#334155; display:block;">Factor de Demanda (%)</label>
+                <input type="number" id="tc-pnl-fd" class="form-input" min="40" max="100" value="80" oninput="calcPanelBalance()" style="width:100%; font-weight:800;">
+              </div>
+            </div>
+            <div style="overflow-x:auto; border:1px solid #e2e8f0; border-radius:8px;">
+              <table style="width:100%; border-collapse:collapse; font-size:0.76rem;">
+                <thead>
+                  <tr style="background:#f8fafc; color:#475569; text-align:left; border-bottom:1px solid #e2e8f0;">
+                    <th style="padding:0.4rem 0.45rem;">Circuito</th>
+                    <th style="padding:0.4rem 0.35rem; width:82px;">Watts</th>
+                    <th style="padding:0.4rem 0.35rem; width:64px;">Polos</th>
+                    <th style="padding:0.4rem 0.35rem; width:72px;">Fase</th>
+                    <th style="padding:0.4rem 0.25rem; width:28px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="tc-pnl-rows"></tbody>
+              </table>
+            </div>
+            <div style="margin-top:0.65rem; font-size:0.73rem; color:#64748b; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.5rem 0.65rem;">
+              💡 En sistemas 2F/3F busca mantener un desbalanceo <strong>≤ 5%</strong> entre fases para evitar calentamiento en el neutro y disparos innecesarios.
+            </div>
+          </div>
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:1rem 1.15rem; display:flex; flex-direction:column; gap:0.75rem;">
+            <div id="tc-pnl-result-hero" style="background:linear-gradient(135deg,#f0f9ff,#ecfdf5); border:1.5px solid #7dd3fc; border-radius:12px; padding:0.95rem 1rem;"></div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:auto;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyGasoToolSummary('panel')" style="flex:1; font-weight:800; border-color:#16a34a; color:#15803d;">📋 Copiar resumen WhatsApp</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="addGasoToolItemToQuote('panel')" style="flex:1; font-weight:800; background:#023e8a; border-color:#023e8a;">➕ Agregar Centro de Carga</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TOOL 9: ARRANQUE DE MOTORES ELÉCTRICOS (NOM-001-SEDE ART. 430) -->
+        <div id="gaso-tool-motor" style="display:none; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:1rem;">
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:1rem 1.15rem;">
+            <h3 style="margin:0 0 0.75rem; font-size:1rem; color:#0f172a;">⚙️ Arranque de Motores Eléctricos (NOM Art. 430)</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+              <div>
+                <label style="font-size:0.76rem; font-weight:700; color:#023e8a; display:block; margin-bottom:0.2rem;">Potencia del Motor (HP)</label>
+                <select id="tc-mtr-hp" class="form-select" onchange="calcMotorStarter()" style="width:100%; font-weight:800; border-color:#0284c7;">
+                  <option value="0.5">0.5 HP (0.37 kW)</option>
+                  <option value="0.75">0.75 HP (0.55 kW)</option>
+                  <option value="1">1 HP (0.75 kW)</option>
+                  <option value="1.5">1.5 HP (1.1 kW)</option>
+                  <option value="2">2 HP (1.5 kW)</option>
+                  <option value="3" selected>3 HP (2.2 kW)</option>
+                  <option value="5">5 HP (3.7 kW)</option>
+                  <option value="7.5">7.5 HP (5.5 kW)</option>
+                  <option value="10">10 HP (7.5 kW)</option>
+                  <option value="15">15 HP (11 kW)</option>
+                  <option value="20">20 HP (15 kW)</option>
+                  <option value="25">25 HP (18.5 kW)</option>
+                  <option value="30">30 HP (22 kW)</option>
+                  <option value="40">40 HP (30 kW)</option>
+                  <option value="50">50 HP (37 kW)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Alimentación</label>
+                <select id="tc-mtr-sys" class="form-select" onchange="calcMotorStarter()" style="width:100%; font-weight:700;">
+                  <option value="1f|127">Monofásico 127 V</option>
+                  <option value="1f|220">Monofásico / Bifásico 220 V</option>
+                  <option value="3f|220" selected>Trifásico 220 V</option>
+                  <option value="3f|440">Trifásico 440 V</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Tipo de Arranque</label>
+                <select id="tc-mtr-start" class="form-select" onchange="calcMotorStarter()" style="width:100%;">
+                  <option value="dol" selected>Directo (Guardamotor + Contactor)</option>
+                  <option value="yd">Estrella-Triángulo (Y-Δ)</option>
+                  <option value="vfd">Variador de Frecuencia (VFD)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.76rem; font-weight:700; color:#334155; display:block; margin-bottom:0.2rem;">Distancia al Motor (m)</label>
+                <input type="number" id="tc-mtr-dist" class="form-input" min="1" max="300" value="25" oninput="calcMotorStarter()" style="width:100%; font-weight:800;">
+              </div>
+            </div>
+            <div style="margin-top:0.75rem; font-size:0.74rem; color:#64748b; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.55rem 0.7rem;">
+              ⚙️ Basado en <strong>NOM-001-SEDE Art. 430</strong>: conductor mínimo al 125% de FLA (Art. 430-22), relevador térmico al 100–115% de FLA e interruptor de tiempo inverso hasta 250% de FLA (Art. 430-52).
+            </div>
+          </div>
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:1rem 1.15rem; display:flex; flex-direction:column; gap:0.75rem;">
+            <div id="tc-mtr-result-hero" style="background:linear-gradient(135deg,#fffbeb,#f5f3ff); border:1.5px solid #c4b5fd; border-radius:12px; padding:0.95rem 1rem;"></div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:auto;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyGasoToolSummary('motor')" style="flex:1; font-weight:800; border-color:#16a34a; color:#15803d;">📋 Copiar resumen WhatsApp</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="addGasoToolItemToQuote('motor')" style="flex:1; font-weight:800; background:#023e8a; border-color:#023e8a;">➕ Agregar Arrancador a Cotización</button>
             </div>
           </div>
         </div>
@@ -35785,21 +36123,66 @@ function techAnalysisPdfTextToDictamen(text) {
 
     function initGasoToolsView() {
       calcCctvStorage();
+      calcCctvDori();
       calcPoeNetwork();
+      calcConduitFill();
       calcPowerUps();
+      calcAwgVoltageDrop();
+      calcBatteryBank();
+      renderPanelCircuitsTable();
+      calcPanelBalance();
+      calcMotorStarter();
+    }
+
+    const _gasoToolCategories = {
+      cctv: { label: '📹 Videovigilancia:', tools: ['cctv', 'dori'] },
+      redes: { label: '🌐 Redes & Canalización:', tools: ['poe', 'conduit'] },
+      electricidad: { label: '⚡ Energía Eléctrica (NOM-001-SEDE):', tools: ['power', 'awg', 'battery', 'panel', 'motor'] }
+    };
+    const _gasoToolLastByCat = { cctv: 'cctv', redes: 'poe', electricidad: 'power' };
+
+    function switchGasoToolCategory(cat) {
+      const cfg = _gasoToolCategories[cat] || _gasoToolCategories.cctv;
+      const targetTool = _gasoToolLastByCat[cat] || cfg.tools[0];
+      switchGasoToolTab(targetTool);
     }
 
     function switchGasoToolTab(sub) {
-      ['cctv', 'poe', 'power'].forEach(k => {
+      const allTools = ['cctv', 'dori', 'poe', 'conduit', 'power', 'awg', 'battery', 'panel', 'motor'];
+      let activeCat = 'cctv';
+      Object.keys(_gasoToolCategories).forEach(cat => {
+        if (_gasoToolCategories[cat].tools.includes(sub)) activeCat = cat;
+      });
+      _gasoToolLastByCat[activeCat] = sub;
+
+      Object.keys(_gasoToolCategories).forEach(cat => {
+        const cbtn = document.getElementById('tool-cat-btn-' + cat);
+        const isCatActive = cat === activeCat;
+        if (cbtn) {
+          cbtn.style.background = isCatActive ? '#ffffff' : 'rgba(255,255,255,0.14)';
+          cbtn.style.color = isCatActive ? '#023e8a' : '#ffffff';
+          cbtn.style.fontWeight = isCatActive ? '800' : '700';
+          cbtn.style.border = isCatActive ? 'none' : '1px solid rgba(255,255,255,0.3)';
+        }
+      });
+
+      const catLabel = document.getElementById('tool-cat-label');
+      if (catLabel && _gasoToolCategories[activeCat]) {
+        catLabel.textContent = _gasoToolCategories[activeCat].label;
+      }
+
+      allTools.forEach(k => {
         const panel = document.getElementById('gaso-tool-' + k);
         const btn = document.getElementById('tool-sub-btn-' + k);
+        const inCat = _gasoToolCategories[activeCat].tools.includes(k);
         const active = k === sub;
         if (panel) panel.style.display = active ? 'grid' : 'none';
         if (btn) {
-          btn.style.background = active ? '#ffffff' : 'rgba(255,255,255,0.14)';
-          btn.style.color = active ? '#023e8a' : '#ffffff';
+          btn.style.display = inCat ? 'inline-flex' : 'none';
+          btn.style.background = active ? '#023e8a' : '#ffffff';
+          btn.style.color = active ? '#ffffff' : '#334155';
           btn.style.fontWeight = active ? '800' : '700';
-          btn.style.border = active ? 'none' : '1px solid rgba(255,255,255,0.3)';
+          btn.style.border = active ? '1px solid #023e8a' : '1px solid #cbd5e1';
         }
       });
       initGasoToolsView();
@@ -36009,6 +36392,501 @@ function techAnalysisPdfTextToDictamen(text) {
       }
     }
 
+    function calcCctvDori() {
+      const resRaw = (document.getElementById('tc-dori-res')?.value || '2560|4 MP (2K)').split('|');
+      const resH = parseFloat(resRaw[0]) || 2560;
+      const resLabel = resRaw[1] || '4 MP';
+      const lensRaw = (document.getElementById('tc-dori-lens')?.value || '2.8|103').split('|');
+      const lensMm = lensRaw[0] || '2.8';
+      const hfovDeg = parseFloat(lensRaw[1]) || 103;
+      const dist = Math.max(1, parseFloat(document.getElementById('tc-dori-dist')?.value) || 10);
+
+      const tanHalf = Math.tan((hfovDeg * Math.PI / 180) / 2);
+      const widthAtDist = 2 * dist * tanHalf;
+      const ppm = widthAtDist > 0 ? (resH / widthAtDist) : 0;
+
+      const dIdentify = resH / (2 * 250 * tanHalf);
+      const dRecognize = resH / (2 * 125 * tanHalf);
+      const dObserve = resH / (2 * 62.5 * tanHalf);
+      const dDetect = resH / (2 * 25 * tanHalf);
+
+      let verdict = '⚠️ Fuera de rango útil (<25 px/m)';
+      let vColor = '#b91c1c';
+      if (ppm >= 250) { verdict = '✅ Identificación (Rostro claro / Placas)'; vColor = '#065f46'; }
+      else if (ppm >= 125) { verdict = '🟢 Reconocimiento (Persona conocida)'; vColor = '#047857'; }
+      else if (ppm >= 62.5) { verdict = '🟡 Observación (Ropa / Detalles generales)'; vColor = '#b45309'; }
+      else if (ppm >= 25) { verdict = '🟠 Solo Detección (Presencia / Silueta)'; vColor = '#c2410c'; }
+
+      const hero = document.getElementById('tc-dori-result-hero');
+      if (hero) {
+        hero.innerHTML = `
+          <div style="font-size:0.74rem; font-weight:800; color:#0369a1; text-transform:uppercase;">Resultado a ${dist} m · ${resLabel} · Lente ${lensMm} mm (~${hfovDeg}°)</div>
+          <div style="font-size:1.25rem; font-weight:900; color:${vColor}; margin:0.25rem 0;">${verdict}</div>
+          <div style="font-size:0.78rem; color:#334155; margin-bottom:0.55rem;">Densidad a ${dist} m: <strong>${Math.round(ppm)} px/m</strong> · Ancho de escena: <strong>${widthAtDist.toFixed(1)} m</strong></div>
+          <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:0.35rem; text-align:center;">
+            <div style="background:#fff; border:1px solid #bbf7d0; border-radius:7px; padding:0.4rem 0.25rem;"><div style="font-size:0.68rem; color:#64748b; font-weight:700;">Identificar</div><div style="font-size:0.9rem; font-weight:900; color:#065f46;">${dIdentify.toFixed(1)} m</div></div>
+            <div style="background:#fff; border:1px solid #bbf7d0; border-radius:7px; padding:0.4rem 0.25rem;"><div style="font-size:0.68rem; color:#64748b; font-weight:700;">Reconocer</div><div style="font-size:0.9rem; font-weight:900; color:#047857;">${dRecognize.toFixed(1)} m</div></div>
+            <div style="background:#fff; border:1px solid #fde68a; border-radius:7px; padding:0.4rem 0.25rem;"><div style="font-size:0.68rem; color:#64748b; font-weight:700;">Observar</div><div style="font-size:0.9rem; font-weight:900; color:#b45309;">${dObserve.toFixed(1)} m</div></div>
+            <div style="background:#fff; border:1px solid #cbd5e1; border-radius:7px; padding:0.4rem 0.25rem;"><div style="font-size:0.68rem; color:#64748b; font-weight:700;">Detectar</div><div style="font-size:0.9rem; font-weight:900; color:#334155;">${dDetect.toFixed(1)} m</div></div>
+          </div>`;
+      }
+
+      _gasoToolsState.dori = {
+        summaryText: `🎯 *Análisis de Lente y Alcance DORI — GASO Ingeniería*\n` +
+          `• Cámara: *${resLabel}* con lente *${lensMm} mm* (~${hfovDeg}°)\n` +
+          `• Evaluación a *${dist} metros*: ${Math.round(ppm)} px/m → ${verdict}\n` +
+          `• Alcances máximos DORI: Identificar *${dIdentify.toFixed(1)}m* | Reconocer *${dRecognize.toFixed(1)}m* | Observar *${dObserve.toFixed(1)}m* | Detectar *${dDetect.toFixed(1)}m*`,
+        quoteConcept: `CAMARA CCTV ${resLabel.toUpperCase()} LENTE ${lensMm}MM (ALCANCE IDENTIFICACION ${dIdentify.toFixed(1)}M)`,
+        quoteDesc: `Dimensionada por estándar DORI (IEC 62676-4): a ${dist}m entrega ${Math.round(ppm)} px/m (ancho de escena ${widthAtDist.toFixed(1)}m).`,
+        quoteQty: 1,
+        quoteUnit: 'H87 - Pieza'
+      };
+    }
+
+    function calcConduitFill() {
+      const c6 = Math.max(0, parseInt(document.getElementById('tc-cnd-cat6')?.value, 10) || 0);
+      const c5 = Math.max(0, parseInt(document.getElementById('tc-cnd-cat5e')?.value, 10) || 0);
+      const a14 = Math.max(0, parseInt(document.getElementById('tc-cnd-awg14')?.value, 10) || 0);
+      const a12 = Math.max(0, parseInt(document.getElementById('tc-cnd-awg12')?.value, 10) || 0);
+      const a10 = Math.max(0, parseInt(document.getElementById('tc-cnd-awg10')?.value, 10) || 0);
+      const a8 = Math.max(0, parseInt(document.getElementById('tc-cnd-awg8')?.value, 10) || 0);
+      const lenM = Math.max(3, parseFloat(document.getElementById('tc-cnd-len')?.value) || 30);
+
+      const hasData = (c6 + c5) > 0;
+      const hasPower = (a14 + a12 + a10 + a8) > 0;
+      const mixedWarn = hasData && hasPower;
+      const totalCables = c6 + c5 + a14 + a12 + a10 + a8;
+      const areaMm2 = c6 * 30 + c5 * 21 + a14 * 8.97 + a12 * 11.68 + a10 * 15.68 + a8 * 28.19;
+
+      const conduits = [
+        { label: '1/2" (16 mm)', max40: 78 },
+        { label: '3/4" (21 mm)', max40: 137 },
+        { label: '1" (27 mm)', max40: 222 },
+        { label: '1-1/4" (35 mm)', max40: 387 },
+        { label: '1-1/2" (41 mm)', max40: 526 },
+        { label: '2" (53 mm)', max40: 866 },
+        { label: '2-1/2" (63 mm)', max40: 1235 },
+        { label: '3" (78 mm)', max40: 1907 }
+      ];
+      const rec = conduits.find(c => c.max40 >= areaMm2) || conduits[conduits.length - 1];
+      const fillPct = rec.max40 > 0 ? ((areaMm2 / (rec.max40 / 0.4)) * 100) : 0;
+      const tubes3m = Math.ceil(lenM / 3);
+
+      const hero = document.getElementById('tc-cnd-result-hero');
+      if (hero) {
+        hero.innerHTML = `
+          <div style="font-size:0.74rem; font-weight:800; color:#0369a1; text-transform:uppercase;">Tubería Conduit Recomendada (NOM 40%)</div>
+          <div style="font-size:1.85rem; font-weight:900; color:#023e8a; margin:0.2rem 0;">${totalCables > 0 ? rec.label : 'Sin cables'}</div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem; font-size:0.78rem; color:#334155; margin-top:0.3rem;">
+            <span>📦 Conductores: <strong>${totalCables}</strong> (${areaMm2.toFixed(1)} mm²)</span>
+            <span>📊 Ocupación real: <strong>${fillPct.toFixed(1)}%</strong></span>
+            <span>📏 Tramos (3 m): <strong>${tubes3m} pzas</strong></span>
+          </div>
+          ${mixedWarn ? `<div style="margin-top:0.55rem; background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; border-radius:7px; padding:0.45rem 0.65rem; font-size:0.74rem; font-weight:700;">⚠️ Estás mezclando cable UTP de datos con cable eléctrico de fuerza. Por norma NOM-001-SEDE y para evitar interferencia, deben ir en tuberías independientes.</div>` : ''}`;
+      }
+
+      _gasoToolsState.conduit = {
+        summaryText: `🧵 *Cálculo de Canalización Conduit (NOM 40%) — GASO Ingeniería*\n` +
+          `• Conductores: ${totalCables} cables (Área total ${areaMm2.toFixed(1)} mm²)\n` +
+          `• Diámetro recomendado: *Tubería Conduit ${rec.label}* (Ocupación ${fillPct.toFixed(1)}% ≤ 40%)\n` +
+          `• Material estimado para ${lenM} m: *${tubes3m} tramos de 3 m*` +
+          (mixedWarn ? `\n• ⚠️ Nota: Separar datos (UTP) y fuerza eléctrica en ductos independientes.` : ''),
+        quoteConcept: `TUBERIA CONDUIT PARED DELGADA / PVC ${rec.label.toUpperCase()} TRAMO 3M`,
+        quoteDesc: `Canalización calculada al ${fillPct.toFixed(1)}% de llenado NOM-001-SEDE para ${totalCables} conductores (${lenM} m aprox.).`,
+        quoteQty: tubes3m,
+        quoteUnit: 'H87 - Pieza'
+      };
+    }
+
+    function calcAwgVoltageDrop() {
+      const sysRaw = (document.getElementById('tc-awg-sys')?.value || '1f|127').split('|');
+      const phase = sysRaw[0] || '1f';
+      const volts = parseFloat(sysRaw[1]) || 127;
+      const unit = document.getElementById('tc-awg-unit')?.value || 'W';
+      const loadVal = Math.max(1, parseFloat(document.getElementById('tc-awg-load')?.value) || 1800);
+      const dist = Math.max(1, parseFloat(document.getElementById('tc-awg-dist')?.value) || 35);
+      const pf = Math.min(1, Math.max(0.5, parseFloat(document.getElementById('tc-awg-pf')?.value) || 0.9));
+      const mat = document.getElementById('tc-awg-mat')?.value || 'cu';
+      const maxDropPct = parseFloat(document.getElementById('tc-awg-maxdrop')?.value) || 3;
+
+      const is3F = phase === '3f';
+      const amps = unit === 'A' ? loadVal : (is3F ? (loadVal / (Math.sqrt(3) * volts * pf)) : (loadVal / (volts * pf)));
+      const watts = unit === 'W' ? loadVal : (is3F ? (Math.sqrt(3) * volts * loadVal * pf) : (volts * loadVal * pf));
+      const designAmps = amps * 1.25;
+      const rho = mat === 'al' ? 0.0352 : 0.0214;
+      const kPhase = is3F ? Math.sqrt(3) : 2;
+
+      const table = [
+        { awg: '14 AWG', mm2: 2.08, cuA: 15, alA: 0 },
+        { awg: '12 AWG', mm2: 3.31, cuA: 20, alA: 15 },
+        { awg: '10 AWG', mm2: 5.26, cuA: 30, alA: 25 },
+        { awg: '8 AWG', mm2: 8.37, cuA: 50, alA: 40 },
+        { awg: '6 AWG', mm2: 13.30, cuA: 65, alA: 50 },
+        { awg: '4 AWG', mm2: 21.15, cuA: 85, alA: 65 },
+        { awg: '2 AWG', mm2: 33.62, cuA: 115, alA: 90 },
+        { awg: '1/0 AWG', mm2: 53.49, cuA: 150, alA: 120 },
+        { awg: '2/0 AWG', mm2: 67.43, cuA: 175, alA: 135 },
+        { awg: '3/0 AWG', mm2: 85.01, cuA: 200, alA: 155 },
+        { awg: '4/0 AWG', mm2: 107.22, cuA: 230, alA: 180 }
+      ];
+
+      const ampKey = mat === 'al' ? 'alA' : 'cuA';
+      const byAmp = table.find(r => r[ampKey] >= designAmps) || table[table.length - 1];
+      const byDrop = table.find(r => r[ampKey] > 0 && (((kPhase * rho * dist * amps) / r.mm2) / volts * 100) <= maxDropPct) || table[table.length - 1];
+      const chosen = table.indexOf(byDrop) > table.indexOf(byAmp) ? byDrop : byAmp;
+      const vDrop = (kPhase * rho * dist * amps) / chosen.mm2;
+      const dropPct = (vDrop / volts) * 100;
+
+      const breakers = [15, 20, 30, 40, 50, 60, 70, 80, 100, 125, 150, 175, 200, 225, 250];
+      const breakerA = breakers.find(b => b >= designAmps) || 250;
+      const poles = phase === '1f' ? '1P' : (phase === '2f' ? '2P' : '3P');
+      const gndAwg = breakerA <= 15 ? '14 AWG' : (breakerA <= 20 ? '12 AWG' : (breakerA <= 60 ? '10 AWG' : (breakerA <= 100 ? '8 AWG' : (breakerA <= 200 ? '6 AWG' : '4 AWG'))));
+      const wiresCount = phase === '1f' ? 2 : (phase === '2f' ? 3 : 4);
+      const totalWireM = Math.ceil(dist * wiresCount * 1.1);
+      const matLabel = mat === 'al' ? 'Aluminio' : 'Cobre THHW-LS';
+
+      const hero = document.getElementById('tc-awg-result-hero');
+      if (hero) {
+        hero.innerHTML = `
+          <div style="font-size:0.74rem; font-weight:800; color:#92400e; text-transform:uppercase;">Calibre Recomendado (${matLabel} · ${phase.toUpperCase()} ${volts}V)</div>
+          <div style="font-size:1.95rem; font-weight:900; color:#023e8a; margin:0.2rem 0;">${chosen.awg} <span style="font-size:0.9rem; color:#059669; font-weight:800;">(Caída ${dropPct.toFixed(2)}%)</span></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-top:0.45rem; font-size:0.76rem; color:#334155;">
+            <div style="background:#fff; border:1px solid #fde68a; border-radius:7px; padding:0.45rem 0.6rem;">
+              <div>⚡ Corriente: <strong>${amps.toFixed(1)} A</strong> (${Math.round(watts)} W)</div>
+              <div>📏 Caída: <strong>${vDrop.toFixed(2)} V</strong> (≤ ${maxDropPct}%)</div>
+            </div>
+            <div style="background:#fff; border:1px solid #fde68a; border-radius:7px; padding:0.45rem 0.6rem;">
+              <div>🧰 Pastilla: <strong>${poles} × ${breakerA} A</strong></div>
+              <div>🌍 Tierra (NOM-250): <strong>${gndAwg} Cu</strong></div>
+            </div>
+          </div>
+          <div style="font-size:0.72rem; color:#475569; margin-top:0.45rem;">Por ampacidad (125%): <strong>${byAmp.awg}</strong> · Por caída a ${dist} m: <strong>${byDrop.awg}</strong> · Metraje aprox. (${wiresCount} hilos +10%): <strong>${totalWireM} m</strong>.</div>`;
+      }
+
+      _gasoToolsState.awg = {
+        summaryText: `🔌 *Cálculo Eléctrico NOM-001-SEDE — GASO Ingeniería*\n` +
+          `• Circuito: ${phase.toUpperCase()} ${volts}V · Carga ${Math.round(watts)} W (${amps.toFixed(1)} A, FP ${pf}) · Distancia ${dist} m\n` +
+          `• Calibre recomendado: *${chosen.awg} ${matLabel}* (Caída real ${dropPct.toFixed(2)}% / ${vDrop.toFixed(2)} V)\n` +
+          `• Protección y tierra: Interruptor *${poles} × ${breakerA} A* · Tierra física *${gndAwg} Cu*\n` +
+          `• Metraje estimado (${wiresCount} hilos +10%): *${totalWireM} metros*`,
+        quoteConcept: `CABLE ${matLabel.toUpperCase()} CALIBRE ${chosen.awg} (${phase.toUpperCase()} ${volts}V)`,
+        quoteDesc: `Calculado NOM-001-SEDE para ${Math.round(watts)}W (${amps.toFixed(1)}A) a ${dist}m · Caída ${dropPct.toFixed(2)}% · Pastilla ${poles}x${breakerA}A · Tierra ${gndAwg}.`,
+        quoteQty: totalWireM,
+        quoteUnit: 'MTR - Metro'
+      };
+    }
+
+    function calcBatteryBank() {
+      const watts = Math.max(10, parseFloat(document.getElementById('tc-bat-watts')?.value) || 250);
+      const hours = Math.max(0.5, parseFloat(document.getElementById('tc-bat-hours')?.value) || 6);
+      const bankV = parseFloat(document.getElementById('tc-bat-volts')?.value) || 12;
+      const techRaw = (document.getElementById('tc-bat-tech')?.value || '0.50|AGM / Gel Ciclo Profundo').split('|');
+      const dod = parseFloat(techRaw[0]) || 0.5;
+      const techLabel = techRaw[1] || 'AGM / Gel';
+      const unitAh = parseFloat(document.getElementById('tc-bat-unit-ah')?.value) || 100;
+
+      const invEff = 0.85;
+      const reqWh = (watts * hours) / (invEff * dod);
+      const reqAh = reqWh / bankV;
+      const seriesCount = Math.max(1, Math.round(bankV / 12));
+      const parallelStrings = Math.max(1, Math.ceil(reqAh / unitAh));
+      const totalBats = seriesCount * parallelStrings;
+      const invSizes = [500, 1000, 1500, 2000, 3000, 5000, 8000, 10000];
+      const recInvW = invSizes.find(s => s >= watts * 1.35) || Math.ceil((watts * 1.35) / 1000) * 1000;
+      const realHours = (totalBats * 12 * unitAh * dod * invEff) / watts;
+
+      const hero = document.getElementById('tc-bat-result-hero');
+      if (hero) {
+        hero.innerHTML = `
+          <div style="font-size:0.74rem; font-weight:800; color:#047857; text-transform:uppercase;">Banco de Respaldo ${bankV}V · ${techLabel}</div>
+          <div style="font-size:1.75rem; font-weight:900; color:#065f46; margin:0.2rem 0;">${totalBats} ${totalBats === 1 ? 'Batería' : 'Baterías'} 12V ${unitAh}Ah</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-top:0.45rem; font-size:0.76rem; color:#334155;">
+            <div style="background:#fff; border:1px solid #a7f3d0; border-radius:7px; padding:0.45rem 0.6rem;">
+              <div>⚡ Inversor sugerido: <strong>${recInvW} W (${bankV}V)</strong></div>
+              <div>⏱️ Autonomía real: <strong>≈ ${realHours.toFixed(1)} hrs</strong></div>
+            </div>
+            <div style="background:#fff; border:1px solid #a7f3d0; border-radius:7px; padding:0.45rem 0.6rem;">
+              <div>🔋 Requerido: <strong>${Math.ceil(reqAh)} Ah @ ${bankV}V</strong></div>
+              <div>🔗 Arreglo: <strong>${seriesCount}S × ${parallelStrings}P</strong></div>
+            </div>
+          </div>`;
+      }
+
+      _gasoToolsState.battery = {
+        summaryText: `🔋 *Cálculo de Respaldo Prolongado (Inversor + Baterías) — GASO Ingeniería*\n` +
+          `• Carga: *${watts} W* por *${hours} horas* (${techLabel}, banco ${bankV}V)\n` +
+          `• Inversor / Cargador recomendado: *${recInvW} W (${bankV}V DC)*\n` +
+          `• Banco de baterías: *${totalBats} batería(s) 12V ${unitAh}Ah* (Arreglo ${seriesCount}S×${parallelStrings}P · autonomía real ≈ ${realHours.toFixed(1)} h)`,
+        quoteConcept: `SISTEMA RESPALDO PROLONGADO: INVERSOR ${recInvW}W ${bankV}V + ${totalBats} BATERIA(S) 12V ${unitAh}AH (${techLabel.toUpperCase()})`,
+        quoteDesc: `Respaldo estimado de ${realHours.toFixed(1)} horas para carga continua de ${watts}W (arreglo ${seriesCount}S×${parallelStrings}P).`,
+        quoteQty: 1,
+        quoteUnit: 'H87 - Pieza'
+      };
+    }
+
+    let _panelCircuits = [
+      { name: 'Iluminación LED', watts: 900, poles: 1, phase: 'L1' },
+      { name: 'Contactos generales', watts: 1800, poles: 1, phase: 'L2' },
+      { name: 'Minisplit / Clima 220V', watts: 2200, poles: 2, phase: 'L1-L2' },
+      { name: 'Rack / CCTV / Red', watts: 650, poles: 1, phase: 'L1' }
+    ];
+
+    function renderPanelCircuitsTable() {
+      const tbody = document.getElementById('tc-pnl-rows');
+      if (!tbody) return;
+      const sys = document.getElementById('tc-pnl-sys')?.value || '2f';
+      const phaseOpts = sys === '1f'
+        ? ['L1']
+        : (sys === '2f' ? ['L1', 'L2', 'L1-L2'] : ['L1', 'L2', 'L3', 'L1-L2', 'L2-L3', 'L1-L3', '3F']);
+      tbody.innerHTML = _panelCircuits.map((c, idx) => `
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:0.3rem 0.35rem;"><input type="text" value="${(c.name || '').replace(/"/g, '&quot;')}" oninput="updatePanelCircuit(${idx},'name',this.value)" style="width:100%; border:1px solid #cbd5e1; border-radius:5px; padding:0.2rem 0.35rem; font-size:0.75rem;"></td>
+          <td style="padding:0.3rem 0.25rem;"><input type="number" min="0" max="50000" value="${c.watts}" oninput="updatePanelCircuit(${idx},'watts',this.value)" style="width:100%; border:1px solid #cbd5e1; border-radius:5px; padding:0.2rem 0.3rem; font-size:0.75rem; font-weight:700;"></td>
+          <td style="padding:0.3rem 0.25rem;">
+            <select onchange="updatePanelCircuit(${idx},'poles',this.value)" style="width:100%; border:1px solid #cbd5e1; border-radius:5px; padding:0.2rem; font-size:0.74rem;">
+              <option value="1" ${c.poles === 1 ? 'selected' : ''}>1P</option>
+              <option value="2" ${c.poles === 2 ? 'selected' : ''}>2P</option>
+              <option value="3" ${c.poles === 3 ? 'selected' : ''}>3P</option>
+            </select>
+          </td>
+          <td style="padding:0.3rem 0.25rem;">
+            <select onchange="updatePanelCircuit(${idx},'phase',this.value)" style="width:100%; border:1px solid #cbd5e1; border-radius:5px; padding:0.2rem; font-size:0.74rem;">
+              ${phaseOpts.map(p => `<option value="${p}" ${c.phase === p ? 'selected' : ''}>${p}</option>`).join('')}
+            </select>
+          </td>
+          <td style="padding:0.25rem; text-align:center;"><button type="button" onclick="removePanelCircuitRow(${idx})" title="Quitar circuito" style="background:none; border:none; color:#ef4444; font-weight:900; cursor:pointer; font-size:0.85rem;">×</button></td>
+        </tr>`).join('');
+    }
+
+    function updatePanelCircuit(idx, field, val) {
+      if (!_panelCircuits[idx]) return;
+      if (field === 'watts') _panelCircuits[idx].watts = Math.max(0, parseFloat(val) || 0);
+      else if (field === 'poles') {
+        const p = parseInt(val, 10) || 1;
+        _panelCircuits[idx].poles = p;
+        if (p === 2) _panelCircuits[idx].phase = 'L1-L2';
+        else if (p === 3) _panelCircuits[idx].phase = '3F';
+        else if (!['L1', 'L2', 'L3'].includes(_panelCircuits[idx].phase)) _panelCircuits[idx].phase = 'L1';
+        renderPanelCircuitsTable();
+      } else {
+        _panelCircuits[idx][field] = val;
+      }
+      calcPanelBalance();
+    }
+
+    function addPanelCircuitRow() {
+      _panelCircuits.push({ name: 'Circuito ' + (_panelCircuits.length + 1), watts: 1000, poles: 1, phase: 'L1' });
+      renderPanelCircuitsTable();
+      calcPanelBalance();
+    }
+
+    function removePanelCircuitRow(idx) {
+      if (_panelCircuits.length <= 1) return;
+      _panelCircuits.splice(idx, 1);
+      renderPanelCircuitsTable();
+      calcPanelBalance();
+    }
+
+    function autoBalancePanelPhases() {
+      const sys = document.getElementById('tc-pnl-sys')?.value || '2f';
+      const phases = sys === '1f' ? ['L1'] : (sys === '2f' ? ['L1', 'L2'] : ['L1', 'L2', 'L3']);
+      const totals = { L1: 0, L2: 0, L3: 0 };
+      const sorted = _panelCircuits.map((c, i) => ({ c, i })).sort((a, b) => (b.c.watts || 0) - (a.c.watts || 0));
+      sorted.forEach(({ c }) => {
+        const w = c.watts || 0;
+        if (sys === '1f') { c.poles = 1; c.phase = 'L1'; totals.L1 += w; return; }
+        if (c.poles === 3 && sys === '3f') {
+          c.phase = '3F';
+          totals.L1 += w / 3; totals.L2 += w / 3; totals.L3 += w / 3;
+        } else if (c.poles === 2) {
+          if (sys === '2f') {
+            c.phase = 'L1-L2';
+            totals.L1 += w / 2; totals.L2 += w / 2;
+          } else {
+            const pairs = [['L1', 'L2'], ['L2', 'L3'], ['L1', 'L3']];
+            pairs.sort((a, b) => (totals[a[0]] + totals[a[1]]) - (totals[b[0]] + totals[b[1]]));
+            const best = pairs[0];
+            c.phase = best[0] + '-' + best[1];
+            totals[best[0]] += w / 2; totals[best[1]] += w / 2;
+          }
+        } else {
+          phases.sort((a, b) => totals[a] - totals[b]);
+          c.phase = phases[0];
+          totals[phases[0]] += w;
+        }
+      });
+      renderPanelCircuitsTable();
+      calcPanelBalance();
+    }
+
+    function calcPanelBalance() {
+      const sys = document.getElementById('tc-pnl-sys')?.value || '2f';
+      const fd = Math.min(100, Math.max(40, parseFloat(document.getElementById('tc-pnl-fd')?.value) || 80)) / 100;
+      const activePhases = sys === '1f' ? ['L1'] : (sys === '2f' ? ['L1', 'L2'] : ['L1', 'L2', 'L3']);
+      const phaseW = { L1: 0, L2: 0, L3: 0 };
+      let totalW = 0;
+      let usedSpaces = 0;
+
+      _panelCircuits.forEach(c => {
+        const w = Math.max(0, parseFloat(c.watts) || 0);
+        const poles = parseInt(c.poles, 10) || 1;
+        totalW += w;
+        usedSpaces += poles;
+        if (sys === '1f') {
+          phaseW.L1 += w;
+        } else if (c.phase === '3F' && sys === '3f') {
+          phaseW.L1 += w / 3; phaseW.L2 += w / 3; phaseW.L3 += w / 3;
+        } else if (c.phase && c.phase.includes('-')) {
+          const parts = c.phase.split('-').filter(p => activePhases.includes(p));
+          if (parts.length === 2) { phaseW[parts[0]] += w / 2; phaseW[parts[1]] += w / 2; }
+          else { phaseW.L1 += w / activePhases.length; if (activePhases[1]) phaseW[activePhases[1]] += w / activePhases.length; }
+        } else if (activePhases.includes(c.phase)) {
+          phaseW[c.phase] += w;
+        } else {
+          phaseW.L1 += w;
+        }
+      });
+
+      const vals = activePhases.map(p => phaseW[p]);
+      const maxP = Math.max(...vals, 0);
+      const minP = Math.min(...vals, 0);
+      const unbalancePct = (activePhases.length > 1 && maxP > 0) ? (((maxP - minP) / maxP) * 100) : 0;
+      const demandW = totalW * fd;
+      const maxPhaseAmps = (maxP * fd) / (127 * 0.9);
+      const designAmps = maxPhaseAmps * 1.25;
+      const breakers = [15, 20, 30, 40, 50, 60, 70, 80, 100, 125, 150, 175, 200, 225, 250];
+      const mainBreakerA = breakers.find(b => b >= designAmps) || 250;
+      const mainPoles = sys === '1f' ? '1P' : (sys === '2f' ? '2P' : '3P');
+
+      const feederTable = [
+        { awg: '12 AWG', a: 20 }, { awg: '10 AWG', a: 30 }, { awg: '8 AWG', a: 50 },
+        { awg: '6 AWG', a: 65 }, { awg: '4 AWG', a: 85 }, { awg: '2 AWG', a: 115 },
+        { awg: '1/0 AWG', a: 150 }, { awg: '2/0 AWG', a: 175 }, { awg: '3/0 AWG', a: 200 }, { awg: '4/0 AWG', a: 230 }
+      ];
+      const feederAwg = (feederTable.find(r => r.a >= mainBreakerA) || feederTable[feederTable.length - 1]).awg;
+      const reqSpaces = Math.ceil(usedSpaces * 1.25);
+      const qoSizes = [4, 6, 8, 12, 16, 20, 24, 30, 42];
+      const recQo = qoSizes.find(s => s >= reqSpaces) || 42;
+      const unbColor = unbalancePct <= 5 ? '#065f46' : (unbalancePct <= 10 ? '#b45309' : '#b91c1c');
+
+      const hero = document.getElementById('tc-pnl-result-hero');
+      if (hero) {
+        hero.innerHTML = `
+          <div style="font-size:0.74rem; font-weight:800; color:#0369a1; text-transform:uppercase;">Centro de Carga &amp; Balanceo (${sys.toUpperCase()})</div>
+          <div style="font-size:1.6rem; font-weight:900; color:#023e8a; margin:0.2rem 0;">Tablero QO-${recQo} <span style="font-size:0.9rem; color:${unbColor};">(${activePhases.length > 1 ? 'Desbalanceo ' + unbalancePct.toFixed(1) + '%' : '1 Fase'})</span></div>
+          <div style="display:grid; grid-template-columns:repeat(${activePhases.length}, 1fr); gap:0.35rem; margin:0.45rem 0; text-align:center;">
+            ${activePhases.map(p => `<div style="background:#fff; border:1px solid #bae6fd; border-radius:7px; padding:0.4rem 0.25rem;">
+              <div style="font-size:0.7rem; font-weight:800; color:#0369a1;">${p}</div>
+              <div style="font-size:0.88rem; font-weight:900; color:#0f172a;">${Math.round(phaseW[p])} W</div>
+              <div style="font-size:0.7rem; color:#475569;">${((phaseW[p] * fd) / (127 * 0.9)).toFixed(1)} A</div>
+            </div>`).join('')}
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.45rem; font-size:0.75rem; color:#334155;">
+            <div style="background:#fff; border:1px solid #e2e8f0; border-radius:7px; padding:0.45rem 0.6rem;">
+              <div>⚡ Total: <strong>${Math.round(totalW)} W</strong></div>
+              <div>📉 Demanda (${Math.round(fd * 100)}%): <strong>${Math.round(demandW)} W</strong></div>
+            </div>
+            <div style="background:#fff; border:1px solid #e2e8f0; border-radius:7px; padding:0.45rem 0.6rem;">
+              <div>🧰 Principal: <strong>${mainPoles} × ${mainBreakerA} A</strong></div>
+              <div>🔌 Alimentador: <strong>${feederAwg} Cu</strong> (${usedSpaces}/${recQo} polos)</div>
+            </div>
+          </div>`;
+      }
+
+      _gasoToolsState.panel = {
+        summaryText: `⚖️ *Balanceo de Cargas y Centro de Carga — GASO Ingeniería*\n` +
+          `• Sistema: ${sys.toUpperCase()} · ${_panelCircuits.length} circuitos (${usedSpaces} polos ocupados)\n` +
+          `• Carga total: *${Math.round(totalW)} W* | Demanda (${Math.round(fd * 100)}%): *${Math.round(demandW)} W*\n` +
+          `• Fases: ${activePhases.map(p => `${p}: ${Math.round(phaseW[p])}W`).join(' | ')}` + (activePhases.length > 1 ? ` (Desbalanceo ${unbalancePct.toFixed(1)}%)` : '') + `\n` +
+          `• Sugerido: *Centro de Carga QO-${recQo}*, Interruptor Principal *${mainPoles} × ${mainBreakerA} A*, Alimentador *${feederAwg} Cu*`,
+        quoteConcept: `CENTRO DE CARGA QO-${recQo} (${sys.toUpperCase()}) CON INTERRUPTOR PRINCIPAL ${mainPoles}x${mainBreakerA}A`,
+        quoteDesc: `Dimensionado para ${_panelCircuits.length} circuitos (${Math.round(totalW)}W totales, demanda ${Math.round(demandW)}W, ${usedSpaces} polos + reserva, alimentador ${feederAwg} Cu).`,
+        quoteQty: 1,
+        quoteUnit: 'H87 - Pieza'
+      };
+    }
+
+    function calcMotorStarter() {
+      const hp = parseFloat(document.getElementById('tc-mtr-hp')?.value) || 3;
+      const sysRaw = (document.getElementById('tc-mtr-sys')?.value || '3f|220').split('|');
+      const phase = sysRaw[0] || '3f';
+      const volts = parseFloat(sysRaw[1]) || 220;
+      const startType = document.getElementById('tc-mtr-start')?.value || 'dol';
+      const dist = Math.max(1, parseFloat(document.getElementById('tc-mtr-dist')?.value) || 25);
+
+      // Tablas NOM-001-SEDE 430-248 (1F) y 430-250 (3F) aproximadas a 127/220/440V
+      const fla1f127 = { 0.5: 9.8, 0.75: 13.8, 1: 16, 1.5: 20, 2: 24, 3: 34, 5: 56 };
+      const fla1f220 = { 0.5: 4.9, 0.75: 6.9, 1: 8, 1.5: 10, 2: 12, 3: 17, 5: 28, 7.5: 40, 10: 50 };
+      const fla3f220 = { 0.5: 2.2, 0.75: 3.2, 1: 4.2, 1.5: 6.0, 2: 6.8, 3: 9.6, 5: 15.2, 7.5: 22, 10: 28, 15: 42, 20: 54, 25: 68, 30: 80, 40: 104, 50: 130 };
+      const fla3f440 = { 0.5: 1.1, 0.75: 1.6, 1: 2.1, 1.5: 3.0, 2: 3.4, 3: 4.8, 5: 7.6, 7.5: 11, 10: 14, 15: 21, 20: 27, 25: 34, 30: 40, 40: 52, 50: 65 };
+
+      let fla = 0;
+      if (phase === '1f' && volts === 127) fla = fla1f127[hp] || ((hp * 746) / (127 * 0.8 * 0.8));
+      else if (phase === '1f' && volts === 220) fla = fla1f220[hp] || ((hp * 746) / (220 * 0.82 * 0.82));
+      else if (phase === '3f' && volts === 220) fla = fla3f220[hp] || ((hp * 746) / (Math.sqrt(3) * 220 * 0.85 * 0.85));
+      else fla = fla3f440[hp] || ((hp * 746) / (Math.sqrt(3) * 440 * 0.85 * 0.85));
+
+      const amp125 = fla * 1.25;
+      const kPhase = phase === '3f' ? Math.sqrt(3) : 2;
+      const rhoCu = 0.0214;
+      const table = [
+        { awg: '14 AWG', mm2: 2.08, a: 15 }, { awg: '12 AWG', mm2: 3.31, a: 20 },
+        { awg: '10 AWG', mm2: 5.26, a: 30 }, { awg: '8 AWG', mm2: 8.37, a: 50 },
+        { awg: '6 AWG', mm2: 13.30, a: 65 }, { awg: '4 AWG', mm2: 21.15, a: 85 },
+        { awg: '2 AWG', mm2: 33.62, a: 115 }, { awg: '1/0 AWG', mm2: 53.49, a: 150 },
+        { awg: '2/0 AWG', mm2: 67.43, a: 175 }, { awg: '3/0 AWG', mm2: 85.01, a: 200 },
+        { awg: '4/0 AWG', mm2: 107.22, a: 230 }
+      ];
+      const byAmp = table.find(r => r.a >= amp125) || table[table.length - 1];
+      const byDrop = table.find(r => (((kPhase * rhoCu * dist * fla) / r.mm2) / volts * 100) <= 3) || table[table.length - 1];
+      const wire = table.indexOf(byDrop) > table.indexOf(byAmp) ? byDrop : byAmp;
+      const dropPct = (((kPhase * rhoCu * dist * fla) / wire.mm2) / volts) * 100;
+
+      const breakers = [15, 20, 25, 30, 40, 50, 60, 70, 80, 100, 125, 150, 175, 200, 250, 300];
+      const maxBreakerTarget = fla * 2.0;
+      const recBreaker = breakers.find(b => b >= Math.max(amp125, maxBreakerTarget)) || 300;
+      const contactors = [9, 12, 18, 25, 32, 40, 50, 65, 80, 95, 115, 150];
+      const recContactor = contactors.find(c => c >= fla * 1.15) || 150;
+      const olrMin = (fla * 0.95).toFixed(1);
+      const olrMax = (fla * 1.15).toFixed(1);
+      const gndAwg = recBreaker <= 15 ? '14 AWG' : (recBreaker <= 20 ? '12 AWG' : (recBreaker <= 60 ? '10 AWG' : (recBreaker <= 100 ? '8 AWG' : '6 AWG')));
+      const startLabels = { dol: 'Arranque Directo (DOL)', yd: 'Estrella-Triángulo (Y-Δ)', vfd: 'Variador de Frecuencia (VFD)' };
+      const kw = (hp * 0.746).toFixed(2);
+      const warn1f = phase === '1f' && hp > 5;
+
+      const hero = document.getElementById('tc-mtr-result-hero');
+      if (hero) {
+        hero.innerHTML = `
+          <div style="font-size:0.74rem; font-weight:800; color:#5b21b6; text-transform:uppercase;">Motor ${hp} HP (${kw} kW) · ${phase.toUpperCase()} ${volts}V · ${startLabels[startType]}</div>
+          <div style="font-size:1.75rem; font-weight:900; color:#023e8a; margin:0.2rem 0;">FLA ≈ ${fla.toFixed(1)} A <span style="font-size:0.92rem; color:#059669;">(Cable ${wire.awg} · ${dropPct.toFixed(1)}%)</span></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-top:0.45rem; font-size:0.75rem; color:#334155;">
+            <div style="background:#fff; border:1px solid #ddd6fe; border-radius:7px; padding:0.45rem 0.6rem;">
+              <div>🛡️ Térmico (OLR): <strong>${olrMin} – ${olrMax} A</strong></div>
+              <div>⚡ Contactor AC-3: <strong>${startType === 'vfd' ? 'VFD ' + hp + ' HP' : recContactor + ' A'}</strong></div>
+            </div>
+            <div style="background:#fff; border:1px solid #ddd6fe; border-radius:7px; padding:0.45rem 0.6rem;">
+              <div>🧰 Interruptor / Guardamotor: <strong>${recBreaker} A</strong></div>
+              <div>🌍 Tierra (NOM-250): <strong>${gndAwg} Cu</strong></div>
+            </div>
+          </div>
+          ${warn1f ? `<div style="margin-top:0.5rem; background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; border-radius:7px; padding:0.4rem 0.6rem; font-size:0.73rem; font-weight:700;">⚠️ Motores > 5 HP en monofásico tienen corrientes de arranque muy altas. Se recomienda alimentación trifásica (3F 220V/440V).</div>` : ''}`;
+      }
+
+      _gasoToolsState.motor = {
+        summaryText: `⚙️ *Cálculo de Arranque de Motor (NOM Art. 430) — GASO Ingeniería*\n` +
+          `• Motor: *${hp} HP (${kw} kW)* · ${phase.toUpperCase()} ${volts}V · ${startLabels[startType]}\n` +
+          `• Corriente nominal (FLA): *${fla.toFixed(1)} A* (Diseño conductor 125%: ${amp125.toFixed(1)} A)\n` +
+          `• Calibre recomendado (${dist} m): *${wire.awg} Cu THHW-LS* (Caída ${dropPct.toFixed(1)}%) · Tierra *${gndAwg} Cu*\n` +
+          `• Control y protección: ${startType === 'vfd' ? `Variador VFD *${hp} HP ${volts}V*` : `Contactor AC-3 *${recContactor} A* + Relevador térmico *${olrMin}–${olrMax} A*`} · Interruptor *${recBreaker} A*`,
+        quoteConcept: startType === 'vfd'
+          ? `VARIADOR DE FRECUENCIA (VFD) ${hp} HP ${phase.toUpperCase()} ${volts}V + PROTECCION ${recBreaker}A`
+          : `ARRANCADOR ${startType === 'yd' ? 'ESTRELLA-TRIANGULO' : 'DIRECTO'} PARA MOTOR ${hp} HP ${phase.toUpperCase()} ${volts}V (CONTACTOR ${recContactor}A + OLR ${olrMin}-${olrMax}A)`,
+        quoteDesc: `NOM-001-SEDE Art. 430 · FLA ${fla.toFixed(1)}A · Conductor ${wire.awg} Cu (${dist}m, caída ${dropPct.toFixed(1)}%) · Interruptor ${recBreaker}A · Tierra ${gndAwg}.`,
+        quoteQty: 1,
+        quoteUnit: 'H87 - Pieza'
+      };
+    }
+
     function addGasoToolItemToQuote(kind) {
       const st = _gasoToolsState[kind];
       if (!st || !st.quoteConcept) return;
@@ -36016,8 +36894,8 @@ function techAnalysisPdfTextToDictamen(text) {
         itemCategory: 'EQUIPO',
         concept: st.quoteConcept,
         description: st.quoteDesc || '',
-        quantity: 1,
-        unit: 'H87 - Pieza',
+        quantity: st.quoteQty || 1,
+        unit: st.quoteUnit || 'H87 - Pieza',
         price: 0
       });
       switchTab('cotizador');
