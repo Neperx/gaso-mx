@@ -1267,8 +1267,8 @@
       html, body {
         background: #ffffff !important;
         color: #000000 !important;
-        font-size: 8pt !important;
-        line-height: 1.2 !important;
+        font-size: 9.5pt !important;
+        line-height: 1.3 !important;
         margin: 0 !important;
         padding: 0 !important;
       }
@@ -1303,13 +1303,13 @@
       }
 
       .company-name-input {
-        font-size: 10.5pt !important;
+        font-size: 12.5pt !important;
         padding: 0 !important;
       }
 
       .company-regime-pill {
-        font-size: 6.5pt !important;
-        padding: 1px 4px !important;
+        font-size: 7.8pt !important;
+        padding: 2px 5px !important;
         background: #ecfdf5 !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
@@ -1318,26 +1318,26 @@
       .cfdi-emisor-grid {
         display: grid !important;
         grid-template-columns: 1fr 1fr !important;
-        gap: 1px 0.4rem !important;
-        font-size: 7pt !important;
+        gap: 2px 0.45rem !important;
+        font-size: 8.8pt !important;
       }
 
       .quote-title-bar {
         background: #023e8a !important;
         color: #ffffff !important;
-        font-size: 7pt !important;
-        padding: 0.2rem 0.45rem !important;
+        font-size: 8.8pt !important;
+        padding: 0.25rem 0.5rem !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
 
       .quote-meta-inner {
-        padding: 0.25rem 0.45rem !important;
-        gap: 1px !important;
+        padding: 0.3rem 0.5rem !important;
+        gap: 2px !important;
       }
 
       .meta-row {
-        font-size: 7pt !important;
+        font-size: 8.8pt !important;
       }
 
       .client-section {
@@ -1360,8 +1360,8 @@
       }
 
       .client-field-row label {
-        font-size: 6.8pt !important;
-        min-width: 62px !important;
+        font-size: 8.5pt !important;
+        min-width: 72px !important;
       }
 
       .editable-field, .item-input, .form-input, .form-select {
@@ -1370,40 +1370,40 @@
         padding: 0 !important;
         box-shadow: none !important;
         color: #000000 !important;
-        font-size: 7.2pt !important;
+        font-size: 9.2pt !important;
         appearance: none !important;
         -webkit-appearance: none !important;
       }
 
       /* Table CFDI 4.0 in Print */
       .table-container {
-        margin-bottom: 0.35rem !important;
+        margin-bottom: 0.4rem !important;
       }
 
       .items-table th {
         background-color: #023e8a !important;
         color: #ffffff !important;
-        padding: 0.22rem 0.3rem !important;
-        font-size: 6.8pt !important;
+        padding: 0.28rem 0.35rem !important;
+        font-size: 8.8pt !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
 
       .items-table td {
-        padding: 0.18rem 0.3rem !important;
-        font-size: 7.2pt !important;
+        padding: 0.26rem 0.35rem !important;
+        font-size: 9.5pt !important;
         border-bottom: 1px solid #cbd5e1 !important;
       }
 
-      /* Swap screen inputs/textareas in concepts and terms with clean compact print mirrors */
+      /* Swap screen inputs/textareas in concepts and terms with clean executive print mirrors */
       .screen-only-field {
         display: none !important;
       }
 
       .print-mirror {
         display: block !important;
-        font-size: 7pt !important;
-        line-height: 1.28 !important;
+        font-size: 8.8pt !important;
+        line-height: 1.34 !important;
         color: #1e293b !important;
         white-space: pre-wrap !important;
         overflow: visible !important;
@@ -1413,7 +1413,7 @@
 
       .print-mirror-title {
         font-weight: 700 !important;
-        font-size: 7.4pt !important;
+        font-size: 10pt !important;
         color: #000000 !important;
         white-space: pre-wrap !important;
       }
@@ -1437,14 +1437,14 @@
         display: grid !important;
         grid-template-columns: 1.55fr 1fr !important;
         gap: 0.5rem !important;
-        margin-bottom: 0.3rem !important;
+        margin-bottom: 0.35rem !important;
         break-inside: avoid !important;
         page-break-inside: avoid !important;
       }
 
       .amount-in-words {
-        padding: 0.2rem 0.45rem !important;
-        font-size: 7pt !important;
+        padding: 0.28rem 0.5rem !important;
+        font-size: 9.2pt !important;
         background: #e0f2fe !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
@@ -11779,9 +11779,24 @@ ${JSON.stringify(list)}`;
         const isSin = !globalInvoiceEnabled || taxRate === 0 || !phRows.some(r => r.ivaOn);
         const netTot = isSin ? T.subtotalAfterDiscount : T.grand;
         const totEl = document.querySelector('[data-phase-tot="' + CSS.escape(ph.id) + '"]');
-        if (totEl) totEl.textContent = formatCurrency(netTot) + ' (' + itemCount + ')';
+        if (totEl) {
+          totEl.textContent = isSin
+            ? (formatCurrency(T.subtotalAfterDiscount) + ' antes IVA (' + itemCount + ')')
+            : (formatCurrency(T.subtotalAfterDiscount) + ' s/IVA · ' + formatCurrency(netTot) + ' c/IVA (' + itemCount + ')');
+        }
         if (itemCount > 0) {
-          summaryCards.push({ ph, idx: idx + 1, itemCount, sub: T.subtotal, iva: isSin ? 0 : T.iva, total: netTot });
+          summaryCards.push({
+            ph, idx: idx + 1, itemCount,
+            rawSub: T.subtotal,
+            disc: T.discountAmount,
+            sub: T.subtotalAfterDiscount,
+            iva: isSin ? 0 : T.iva,
+            retIsr: isSin ? 0 : T.retIsr,
+            retIva: isSin ? 0 : T.retIva,
+            total: netTot,
+            isSin,
+            taxRate
+          });
         }
       });
 
@@ -11790,17 +11805,32 @@ ${JSON.stringify(list)}`;
           printBox.style.display = 'none';
           printBox.innerHTML = '';
         } else {
+          const allSin = summaryCards.every(s => s.isSin);
+          const fiscalBanner = allSin
+            ? 'Importes expresados antes de IVA (cotización sin factura)'
+            : 'Precios unitarios antes de IVA · Cada fase desglosa Subtotal antes de IVA, IVA (' + taxRate + '%) y Total neto';
           printBox.style.display = 'block';
-          printBox.innerHTML = '<div style="font-size:0.74rem; font-weight:800; color:#023e8a; margin-bottom:0.35rem; text-transform:uppercase;">Plan de Implementación e Inversión por Fases</div>' +
-            '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:0.4rem;">' +
+          printBox.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0.35rem; margin-bottom:0.35rem;">' +
+            '<div style="font-size:0.74rem; font-weight:800; color:#023e8a; text-transform:uppercase;">Plan de Implementación e Inversión por Fases</div>' +
+            '<div style="font-size:0.66rem; font-weight:700; color:#475569;">' + fiscalBanner + '</div></div>' +
+            '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:0.45rem;">' +
             summaryCards.map(s => `
-              <div style="border:1px solid #cbd5e1; border-left:4px solid ${s.ph.color}; border-radius:5px; padding:0.35rem 0.5rem; background:#ffffff;">
+              <div style="border:1px solid #cbd5e1; border-left:4px solid ${s.ph.color}; border-radius:6px; padding:0.4rem 0.55rem; background:#ffffff;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:0.3rem;">
                   <span style="background:${s.ph.color}; color:#fff; font-size:0.64rem; font-weight:900; padding:0.06rem 0.38rem; border-radius:999px;">FASE ${s.idx}</span>
                   <span style="font-size:0.66rem; color:#64748b;">${s.itemCount} part.</span>
                 </div>
-                <div style="font-size:0.73rem; font-weight:700; color:#0f172a; margin-top:0.15rem;">${escapeHtml(s.ph.title)}</div>
-                <div style="font-size:0.82rem; font-weight:900; color:${s.ph.color}; margin-top:0.12rem;">${formatCurrency(s.total)}</div>
+                <div style="font-size:0.74rem; font-weight:800; color:#0f172a; margin-top:0.15rem;">${escapeHtml(s.ph.title)}</div>
+                <div style="margin-top:0.22rem; padding-top:0.2rem; border-top:1px dashed #e2e8f0; font-size:0.68rem; color:#475569; line-height:1.35;">
+                  <div style="display:flex; justify-content:space-between; gap:0.3rem;"><span>Subtotal (antes de IVA):</span><strong>${formatCurrency(s.sub)}</strong></div>
+                  ${!s.isSin ? `<div style="display:flex; justify-content:space-between; gap:0.3rem;"><span>(+) IVA ${s.taxRate}%:</span><strong>${formatCurrency(s.iva)}</strong></div>` : ''}
+                  ${(!s.isSin && s.retIsr > 0) ? `<div style="display:flex; justify-content:space-between; gap:0.3rem; color:#b45309;"><span>(-) Ret. ISR RESICO:</span><strong>-${formatCurrency(s.retIsr)}</strong></div>` : ''}
+                  ${(!s.isSin && s.retIva > 0) ? `<div style="display:flex; justify-content:space-between; gap:0.3rem; color:#b45309;"><span>(-) Ret. IVA:</span><strong>-${formatCurrency(s.retIva)}</strong></div>` : ''}
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:0.2rem; padding-top:0.18rem; border-top:1px solid #e2e8f0;">
+                  <span style="font-size:0.66rem; font-weight:800; color:#334155;">${s.isSin ? 'Total (antes de IVA):' : 'Total c/IVA:'}</span>
+                  <span style="font-size:0.84rem; font-weight:900; color:${s.ph.color};">${formatCurrency(s.total)}</span>
+                </div>
               </div>`).join('') + '</div>';
         }
       }
@@ -22442,11 +22472,11 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       // =========================================================================
       // 1. HEADER SECTION (Logo Box | Company Info | Quote / Nota de Venta Box)
       // =========================================================================
-      const headerH = 225;
-      const logoBoxW = 240;
-      const metaBoxW = 430;
-      const midX = M + logoBoxW + 26;
-      const midW = contentW - logoBoxW - metaBoxW - 52;
+      const headerH = 262;
+      const logoBoxW = 230;
+      const metaBoxW = 465;
+      const midX = M + logoBoxW + 24;
+      const midW = contentW - logoBoxW - metaBoxW - 48;
       const metaX = M + contentW - metaBoxW;
 
       roundRect(M, curY, logoBoxW, headerH, 12, "#ffffff", "#cbd5e1", 2);
@@ -22468,8 +22498,8 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       const compAddr = (document.getElementById("company-address").value || "").trim();
       const compEmail = (document.getElementById("company-email").value || "gaso.ingenieria@gmail.com").trim();
 
-      let midY = curY + 32;
-      ctx.font = "800 30px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+      let midY = curY + 36;
+      ctx.font = "800 34px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
       ctx.fillStyle = "#023e8a";
       ctx.textAlign = "left";
       ctx.fillText(compName, midX, midY);
@@ -22477,87 +22507,80 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       if (!isSinFactura) {
         const nameW = ctx.measureText(compName).width;
         const pillX = midX + nameW + 14;
-        const pillText = "626 - Régimen Simplificado de Confianza (RESICO)";
-        ctx.font = "700 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
-        const pillW = Math.min(ctx.measureText(pillText).width + 24, midX + midW - pillX);
-        if (pillW > 140) {
-          roundRect(pillX, midY - 22, pillW, 28, 14, "#ecfdf5", "#a7f3d0", 1.5);
+        const pillText = "626 - RESICO";
+        ctx.font = "700 17px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+        const pillW = Math.min(ctx.measureText(pillText).width + 26, midX + midW - pillX);
+        if (pillW > 120) {
+          roundRect(pillX, midY - 24, pillW, 32, 16, "#ecfdf5", "#a7f3d0", 1.5);
           ctx.fillStyle = "#047857";
-          ctx.fillText(pillText, pillX + 12, midY - 3);
+          ctx.fillText(pillText, pillX + 13, midY - 2);
         }
       }
 
-      midY += 30;
-      ctx.font = "600 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
-      ctx.fillStyle = "#475569";
-      ctx.fillText(compTagline, midX, midY);
-
       midY += 34;
-      ctx.font = "700 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
-      ctx.fillStyle = "#023e8a";
-      ctx.fillText("RFC Emisor:", midX, midY);
-      ctx.font = "700 19px monospace";
-      ctx.fillStyle = "#0f172a";
-      ctx.fillText(compRfc, midX + 120, midY);
+      ctx.font = "600 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+      ctx.fillStyle = "#475569";
+      fillTextClipped(compTagline, midX, midY, midW);
 
-      ctx.font = "700 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+      midY += 38;
+      ctx.font = "700 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
       ctx.fillStyle = "#023e8a";
-      ctx.fillText("Tel / WhatsApp:", midX + 330, midY);
-      ctx.font = "600 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+      ctx.fillText("RFC:", midX, midY);
+      ctx.font = "700 22px monospace";
       ctx.fillStyle = "#0f172a";
-      ctx.fillText(compPhone, midX + 478, midY);
+      ctx.fillText(compRfc, midX + 58, midY);
 
-      midY += 32;
-      ctx.font = "700 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+      ctx.font = "700 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
       ctx.fillStyle = "#023e8a";
-      ctx.fillText("Lugar Expedición:", midX, midY);
-      const addrLines = wrapTextLines(compAddr, midW - 170, "500 17.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif");
+      ctx.fillText("Tel / WA:", midX + 295, midY);
+      ctx.font = "600 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+      ctx.fillStyle = "#0f172a";
+      fillTextClipped(compPhone, midX + 392, midY, midW - 392);
+
+      midY += 36;
+      ctx.font = "700 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+      ctx.fillStyle = "#023e8a";
+      ctx.fillText("Expedición:", midX, midY);
+      const addrLines = wrapTextLines(compAddr, midW - 134, "500 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif");
       ctx.fillStyle = "#1e293b";
       addrLines.slice(0, 2).forEach((ln, idx) => {
-        ctx.fillText(ln, midX + 168, midY + idx * 22);
+        ctx.fillText(ln, midX + 130, midY + idx * 25);
       });
 
-      midY += (addrLines.length > 1 ? 50 : 32);
-      ctx.font = "700 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+      midY += (addrLines.length > 1 ? 56 : 36);
+      ctx.font = "700 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
       ctx.fillStyle = "#023e8a";
-      ctx.fillText("Correo Oficial:", midX, midY);
-      ctx.font = "500 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+      ctx.fillText("Correo:", midX, midY);
+      ctx.font = "500 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
       ctx.fillStyle = "#1e293b";
-      ctx.fillText(compEmail, midX + 140, midY);
+      fillTextClipped(compEmail, midX + 86, midY, midW - 86);
 
       const compPro = (document.getElementById("company-professional") ? document.getElementById("company-professional").value : "").trim();
       if (compPro) {
-        midY += 30;
-        ctx.font = "700 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+        midY += 34;
+        ctx.font = "700 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
         ctx.fillStyle = "#023e8a";
         ctx.fillText("Responsable:", midX, midY);
-        let proFs = 18;
-        const proMaxW = midW - 140;
+        let proFs = 21;
+        const proMaxW = midW - 150;
         ctx.font = "700 " + proFs + "px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
-        while (ctx.measureText(compPro).width > proMaxW && proFs > 12) { proFs -= 0.5; ctx.font = "700 " + proFs + "px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"; }
+        while (ctx.measureText(compPro).width > proMaxW && proFs > 15) { proFs -= 0.5; ctx.font = "700 " + proFs + "px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"; }
         ctx.fillStyle = "#0f172a";
-        ctx.fillText(compPro, midX + 128, midY);
+        ctx.fillText(compPro, midX + 146, midY);
       }
 
       // Right Column: Meta Box (COTIZACIÓN COMERCIAL vs NOTA DE VENTA)
       roundRect(metaX, curY, metaBoxW, headerH, 12, "#f8fafc", "#cbd5e1", 2);
       const bannerColor = isSalesNote ? "#0f172a" : "#023e8a";
       ctx.save();
-      roundRect(metaX, curY, metaBoxW, 56, 12, bannerColor, null);
+      roundRect(metaX, curY, metaBoxW, 60, 12, bannerColor, null);
       ctx.fillStyle = bannerColor;
-      ctx.fillRect(metaX, curY + 40, metaBoxW, 16);
+      ctx.fillRect(metaX, curY + 44, metaBoxW, 16);
       ctx.restore();
 
-      ctx.font = "800 18.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+      ctx.font = "800 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
       ctx.fillStyle = "#ffffff";
-      ctx.fillText(isSalesNote ? "NOTA DE VENTA" : "COTIZACIÓN COMERCIAL", metaX + 16, curY + 35);
-
-      roundRect(metaX + metaBoxW - 184, curY + 13, 170, 30, 6, "rgba(255,255,255,0.18)", null);
-      ctx.font = "700 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
-      ctx.fillStyle = "#e0f2fe";
-      ctx.textAlign = "center";
-      ctx.fillText(isSalesNote ? "COMPROBANTE COMERCIAL" : "PROPUESTA ECONÓMICA", metaX + metaBoxW - 99, curY + 32);
-      ctx.textAlign = "left";
+      ctx.fillText(isSalesNote ? "NOTA DE VENTA" : "COTIZACIÓN COMERCIAL", metaX + 16, curY + 38);
 
       const qFolio = (document.getElementById("quote-number").value || "COT-2026-001").trim();
       const qDate = (document.getElementById("quote-date").value || "").trim();
@@ -22575,15 +22598,15 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       const badgeText = isSalesNote ? "EN FIRME" : (document.getElementById("expiry-status-badge").textContent || "Vigente").trim().toUpperCase();
 
       const metaRows = [
-        { label: isSalesNote ? "Folio Nota Venta:" : "Serie y Folio:", val: qFolio, color: "#dc2626", font: "800 20px monospace" },
-        { label: "Fecha Emisión:", val: qDate, color: "#0f172a", font: "700 18px -apple-system, sans-serif" },
-        { label: isSalesNote ? "Origen / Ref.:" : "Vigencia Hasta:", val: isSalesNote ? (refCot || qDate) : qExp, color: "#023e8a", font: "700 17.5px -apple-system, sans-serif" },
-        { label: "Estado / Etapa:", val: `${badgeText} • ${statusText}`, color: "#047857", font: "800 16.5px -apple-system, sans-serif" }
+        { label: isSalesNote ? "Folio Nota:" : "Serie y Folio:", val: qFolio, color: "#dc2626", font: "800 23px monospace" },
+        { label: "Fecha Emisión:", val: qDate, color: "#0f172a", font: "700 21px -apple-system, sans-serif" },
+        { label: isSalesNote ? "Origen / Ref.:" : "Vigencia Hasta:", val: isSalesNote ? (refCot || qDate) : qExp, color: "#023e8a", font: "700 21px -apple-system, sans-serif" },
+        { label: "Estado:", val: `${badgeText} • ${statusText}`, color: "#047857", font: "800 19px -apple-system, sans-serif" }
       ];
-      let mRowY = curY + 86;
+      let mRowY = curY + 96;
       metaRows.forEach((r, idx) => {
         ctx.textAlign = "left";
-        ctx.font = "700 17px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+        ctx.font = "700 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
         ctx.fillStyle = "#475569";
         ctx.fillText(r.label, metaX + 18, mRowY);
 
@@ -22596,11 +22619,11 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           ctx.beginPath();
           ctx.strokeStyle = "#e2e8f0";
           ctx.lineWidth = 1;
-          ctx.moveTo(metaX + 16, mRowY + 11);
-          ctx.lineTo(metaX + metaBoxW - 16, mRowY + 11);
+          ctx.moveTo(metaX + 16, mRowY + 13);
+          ctx.lineTo(metaX + metaBoxW - 16, mRowY + 13);
           ctx.stroke();
         }
-        mRowY += 38;
+        mRowY += 45;
       });
       ctx.textAlign = "left";
 
@@ -22612,30 +22635,30 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       // =========================================================================
       // 2. CLIENT SECTION (DATOS DEL CLIENTE)
       // =========================================================================
-      const cliBoxH = 165;
+      const cliBoxH = 205;
       roundRect(M, curY, contentW, cliBoxH, 10, "#ffffff", "#cbd5e1", 2);
-      roundRect(M, curY, contentW, 42, 10, "#f1f5f9", null);
+      roundRect(M, curY, contentW, 48, 10, "#f1f5f9", null);
       ctx.fillStyle = "#f1f5f9";
-      ctx.fillRect(M, curY + 28, contentW, 14);
+      ctx.fillRect(M, curY + 34, contentW, 14);
       ctx.strokeStyle = "#cbd5e1";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(M, curY + 42);
-      ctx.lineTo(M + contentW, curY + 42);
+      ctx.moveTo(M, curY + 48);
+      ctx.lineTo(M + contentW, curY + 48);
       ctx.stroke();
 
-      ctx.font = "800 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+      ctx.font = "800 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
       ctx.fillStyle = "#023e8a";
-      ctx.fillText("DATOS DEL CLIENTE", M + 18, curY + 28);
+      ctx.fillText("DATOS DEL CLIENTE", M + 18, curY + 32);
 
       if (!isSinFactura) {
         const clientTag = currentClientType === "moral"
-          ? "Cliente: PERSONA MORAL (Aplica Retención ISR RESICO 1.25%)"
+          ? "Cliente: PERSONA MORAL (Ret. ISR RESICO 1.25%)"
           : "Cliente: PERSONA FÍSICA";
         ctx.textAlign = "right";
-        ctx.font = "700 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+        ctx.font = "700 19px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
         ctx.fillStyle = "#1e3a8a";
-        ctx.fillText(clientTag, M + contentW - 18, curY + 27);
+        ctx.fillText(clientTag, M + contentW - 18, curY + 31);
         ctx.textAlign = "left";
       }
 
@@ -22647,22 +22670,23 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       const cEmail = (document.getElementById("client-email").value || "-").trim();
 
       const col1X = M + 18;
-      const col2X = M + Math.floor(contentW * 0.56);
-      let cliY = curY + 72;
+      const col2X = M + Math.floor(contentW * 0.55);
+      let cliY = curY + 86;
 
       [
         { k: "Razón Social:", v: cName, bold: true },
         { k: "RFC Cliente:", v: cRfc, mono: true },
         { k: "Domicilio / CP:", v: cAddr, bold: false }
       ].forEach((r, idx) => {
-        const y = cliY + idx * 34;
-        ctx.font = "700 17px -apple-system, sans-serif";
+        const y = cliY + idx * 42;
+        ctx.font = "700 20px -apple-system, sans-serif";
         ctx.fillStyle = "#475569";
         ctx.fillText(r.k, col1X, y);
-        ctx.font = r.mono ? "700 18px monospace" : (r.bold ? "800 18.5px -apple-system, sans-serif" : "500 17.5px -apple-system, sans-serif");
+        ctx.font = r.mono ? "700 21px monospace" : (r.bold ? "800 22px -apple-system, sans-serif" : "500 20.5px -apple-system, sans-serif");
         ctx.fillStyle = "#0f172a";
-        const lines = wrapTextLines(r.v, (col2X - col1X) - 155, ctx.font);
-        ctx.fillText(lines[0], col1X + 140, y);
+        const maxValW = (col2X - col1X) - 180;
+        const lines = wrapTextLines(r.v, maxValW, ctx.font);
+        fillTextClipped(lines[0], col1X + 162, y, maxValW);
       });
 
       [
@@ -22670,14 +22694,15 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         { k: "Teléfono:", v: cPhone, bold: false },
         { k: "Correo:", v: cEmail, bold: false }
       ].forEach((r, idx) => {
-        const y = cliY + idx * 34;
-        ctx.font = "700 17px -apple-system, sans-serif";
+        const y = cliY + idx * 42;
+        ctx.font = "700 20px -apple-system, sans-serif";
         ctx.fillStyle = "#475569";
         ctx.fillText(r.k, col2X, y);
-        ctx.font = r.bold ? "700 18px -apple-system, sans-serif" : "500 17.5px -apple-system, sans-serif";
+        ctx.font = r.bold ? "700 21.5px -apple-system, sans-serif" : "500 20.5px -apple-system, sans-serif";
         ctx.fillStyle = "#0f172a";
-        const lines = wrapTextLines(r.v, (M + contentW - col2X) - 130, ctx.font);
-        ctx.fillText(lines[0], col2X + 115, y);
+        const maxValW = (M + contentW - col2X) - 150;
+        const lines = wrapTextLines(r.v, maxValW, ctx.font);
+        fillTextClipped(lines[0], col2X + 132, y, maxValW);
       });
 
       curY += cliBoxH + 18;
@@ -22720,9 +22745,9 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       const distinctCats = Array.from(new Set(pricedItems.map(i => i.itemCat)));
       const showSectionHeaders = usePhaseGroupingPdf || distinctCats.length > 1 || (distinctCats.length === 1 && distinctCats[0] !== "EQUIPO");
 
-      const wCant = 120;
-      const wUnit = 240;
-      const wTot = 240;
+      const wCant = 128;
+      const wUnit = 260;
+      const wTot = 265;
       const wDesc = contentW - wCant - wUnit - wTot;
       const descTextMaxW = Math.max(80, wDesc - 36);
 
@@ -22731,47 +22756,46 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       const xUnit = xDesc + wDesc;
       const xTot = xUnit + wUnit;
 
-      const thH = 48;
+      const thH = 56;
       roundRect(M, curY, contentW, thH, 8, "#023e8a", null);
       ctx.fillStyle = "#023e8a";
       ctx.fillRect(M, curY + thH - 8, contentW, 8);
 
-      ctx.font = "800 17px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+      ctx.font = "800 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
       ctx.fillStyle = "#ffffff";
       ctx.textAlign = "center";
-      ctx.fillText("CANT.", xCant + wCant / 2, curY + 30);
+      ctx.fillText("CANT.", xCant + wCant / 2, curY + 36);
       ctx.textAlign = "left";
-      ctx.fillText("DESCRIPCIÓN / CONCEPTO", xDesc + 16, curY + 30);
+      ctx.fillText("DESCRIPCIÓN / CONCEPTO", xDesc + 16, curY + 36);
       ctx.textAlign = "right";
-      ctx.fillText("VALOR UNITARIO", xUnit + wUnit - 16, curY + 30);
-      ctx.fillText("IMPORTE", xTot + wTot - 16, curY + 30);
+      ctx.fillText("VALOR UNITARIO", xUnit + wUnit - 16, curY + 36);
+      ctx.fillText("IMPORTE", xTot + wTot - 16, curY + 36);
       ctx.textAlign = "left";
 
       curY += thH;
-      // Páginas intermedias: usan casi toda la hoja (sin totales/términos).
-      // Totales + IVA + condiciones solo van fijos abajo en la ÚLTIMA página comercial.
+      // Perfil Ejecutivo: tipografía fija de alta legibilidad (~10 pt partidas / ~8.5 pt descripciones)
+      // Sin reducción agresiva de compactScale; pagina automáticamente cuando se requieran más hojas.
       const maxTableBottomY = H - PAGE_FOOT_H - 16;
-      const totalVisualRows = pricedItems.length + (showSectionHeaders ? distinctCats.length : 0);
-      const compactScale = totalVisualRows > 10 ? 0.78 : (totalVisualRows > 7 ? 0.86 : (totalVisualRows > 4 ? 0.93 : 1.0));
-      const titleFont = `700 ${Math.round(18.5 * compactScale)}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif`;
-      const descFont = `400 ${Math.round(15.5 * compactScale)}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif`;
-      const numFont = `700 ${Math.round(18.5 * compactScale)}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif`;
-      const lineHTitle = Math.round(23 * compactScale);
-      const lineHDesc = Math.round(19 * compactScale);
+      const compactScale = 1.0;
+      const titleFont = "700 27px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+      const descFont = "400 23px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+      const numFont = "700 26px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+      const lineHTitle = 34;
+      const lineHDesc = 29;
 
       function drawItemsTableHeader() {
         roundRect(M, curY, contentW, thH, 8, "#023e8a", null);
         ctx.fillStyle = "#023e8a";
         ctx.fillRect(M, curY + thH - 8, contentW, 8);
-        ctx.font = "800 17px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+        ctx.font = "800 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
         ctx.fillStyle = "#ffffff";
         ctx.textAlign = "center";
-        ctx.fillText("CANT.", xCant + wCant / 2, curY + 30);
+        ctx.fillText("CANT.", xCant + wCant / 2, curY + 36);
         ctx.textAlign = "left";
-        ctx.fillText("DESCRIPCIÓN / CONCEPTO", xDesc + 16, curY + 30);
+        ctx.fillText("DESCRIPCIÓN / CONCEPTO", xDesc + 16, curY + 36);
         ctx.textAlign = "right";
-        ctx.fillText("VALOR UNITARIO", xUnit + wUnit - 16, curY + 30);
-        ctx.fillText("IMPORTE", xTot + wTot - 16, curY + 30);
+        ctx.fillText("VALOR UNITARIO", xUnit + wUnit - 16, curY + 36);
+        ctx.fillText("IMPORTE", xTot + wTot - 16, curY + 36);
         ctx.textAlign = "left";
         curY += thH;
       }
@@ -22780,11 +22804,11 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         pushPdfPage();
         clearCanvasWhite();
         curY = M;
-        roundRect(M, curY, contentW, 44, 8, "#023e8a", null);
-        ctx.font = "800 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+        roundRect(M, curY, contentW, 50, 8, "#023e8a", null);
+        ctx.font = "800 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
         ctx.fillStyle = "#ffffff";
-        ctx.fillText(note || ("GASO INGENIERÍA — continuación · " + qFolio), M + 16, curY + 28);
-        curY += 56;
+        ctx.fillText(note || ("GASO INGENIERÍA — continuación · " + qFolio), M + 16, curY + 33);
+        curY += 62;
         if (withTableHeader !== false) drawItemsTableHeader();
       }
 
@@ -22831,7 +22855,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
 
         if (showSectionHeaders) {
           const groupSum = groupItems.reduce((acc, x) => acc + x.total, 0);
-          const secBarH = 36;
+          const secBarH = 46;
           if (curY + secBarH > maxTableBottomY) startContinuationPage();
           ctx.fillStyle = group.bgTint || "#e2e8f0";
           ctx.fillRect(M, curY, contentW, secBarH);
@@ -22844,14 +22868,14 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           }
 
           ctx.textAlign = "left";
-          ctx.font = "800 15.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+          ctx.font = "800 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
           ctx.fillStyle = usePhaseGroupingPdf ? (group.color || "#0f172a") : "#0f172a";
-          fillTextClipped(group.title, M + (usePhaseGroupingPdf ? 20 : 16), curY + 24, contentW - 310);
+          fillTextClipped(group.title, M + (usePhaseGroupingPdf ? 20 : 16), curY + 30, contentW - 520);
 
           ctx.textAlign = "right";
-          ctx.font = "800 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+          ctx.font = "800 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
           ctx.fillStyle = usePhaseGroupingPdf ? (group.color || "#023e8a") : "#023e8a";
-          ctx.fillText(`${usePhaseGroupingPdf ? 'Subtotal Fase' : 'Subtotal Sección'}: ${formatCurrency(groupSum)}`, M + contentW - 16, curY + 24);
+          ctx.fillText(`${usePhaseGroupingPdf ? 'Subtotal Fase (antes de IVA)' : 'Subtotal Sección (antes de IVA)'}: ${formatCurrency(groupSum)}`, M + contentW - 16, curY + 30);
           ctx.textAlign = "left";
           curY += secBarH;
         }
@@ -22859,7 +22883,7 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         groupItems.forEach(it => {
           const cLines = wrapTextLines(it.concept, descTextMaxW, titleFont);
           const dLines = it.desc ? wrapTextLines(it.desc, descTextMaxW, descFont) : [];
-          let rowH = Math.max(52 * compactScale, 18 + cLines.length * lineHTitle + dLines.length * lineHDesc);
+          let rowH = Math.max(70, 26 + cLines.length * lineHTitle + dLines.length * lineHDesc);
 
           if (curY + Math.min(rowH, maxTableBottomY - curY) > maxTableBottomY && globalRowIndex > 0) {
             startContinuationPage();
@@ -22868,14 +22892,14 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           let firstChunk = true;
           while (cIdx < cLines.length || dIdx < dLines.length || firstChunk) {
             const avail = maxTableBottomY - curY;
-            const maxC = Math.max(1, Math.floor((avail - 24) / lineHTitle));
+            const maxC = Math.max(1, Math.floor((avail - 32) / lineHTitle));
             const takeC = cLines.slice(cIdx, cIdx + Math.min(cLines.length - cIdx, maxC));
             cIdx += takeC.length;
-            const remainH = avail - (18 + takeC.length * lineHTitle);
+            const remainH = avail - (26 + takeC.length * lineHTitle);
             const maxD = Math.max(0, Math.floor(remainH / lineHDesc));
             const takeD = dLines.slice(dIdx, dIdx + maxD);
             dIdx += takeD.length;
-            const chunkH = Math.max(52 * compactScale, 18 + takeC.length * lineHTitle + takeD.length * lineHDesc);
+            const chunkH = Math.max(70, 26 + takeC.length * lineHTitle + takeD.length * lineHDesc);
 
             if (chunkH > avail && globalRowIndex > 0 && firstChunk) {
               startContinuationPage();
@@ -22896,24 +22920,24 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
               ctx.textAlign = "center";
               ctx.font = numFont;
               ctx.fillStyle = "#0f172a";
-              ctx.fillText(fmtQty(it.qty), xCant + wCant / 2, curY + 30 * compactScale);
+              ctx.fillText(fmtQty(it.qty), xCant + wCant / 2, curY + 38);
               const _us = UNIT_SHORT[String(it.unit || '').split(' - ')[0]];
               if (_us) {
-                ctx.font = "600 " + Math.round(13 * compactScale) + "px -apple-system, sans-serif";
+                ctx.font = "600 17px -apple-system, sans-serif";
                 ctx.fillStyle = "#64748b";
-                ctx.fillText(_us, xCant + wCant / 2, curY + 30 * compactScale + 17 * compactScale);
+                ctx.fillText(_us, xCant + wCant / 2, curY + 60);
               }
               ctx.textAlign = "right";
-              ctx.font = `600 ${Math.round(18 * compactScale)}px -apple-system, sans-serif`;
+              ctx.font = "600 25px -apple-system, sans-serif";
               ctx.fillStyle = "#1e293b";
-              ctx.fillText(formatCurrency(it.price), xUnit + wUnit - 16, curY + 30 * compactScale);
+              ctx.fillText(formatCurrency(it.price), xUnit + wUnit - 16, curY + 38);
               ctx.font = numFont;
               ctx.fillStyle = "#0f172a";
-              ctx.fillText(formatCurrency(it.total), xTot + wTot - 16, curY + 30 * compactScale);
+              ctx.fillText(formatCurrency(it.total), xTot + wTot - 16, curY + 38);
             }
 
             ctx.textAlign = "left";
-            let textY = curY + 25 * compactScale;
+            let textY = curY + 35;
             ctx.font = titleFont;
             ctx.fillStyle = "#0f172a";
             takeC.forEach(ln => { fillTextClipped(ln, xDesc + 16, textY, descTextMaxW); textY += lineHTitle; });
@@ -22927,24 +22951,32 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
             firstChunk = false;
             globalRowIndex++;
             if (cIdx >= cLines.length && dIdx >= dLines.length) break;
-            if (curY + lineHDesc + 24 > maxTableBottomY) startContinuationPage();
+            if (curY + lineHDesc + 32 > maxTableBottomY) startContinuationPage();
           }
         });
       });
 
-      // Cuadro Resumen de Inversión por Fases en PDF
+      // Cuadro Resumen de Inversión por Fases en PDF (Perfil Ejecutivo con desglose explícito antes de IVA / IVA / Total)
       if (usePhaseGroupingPdf && pdfRenderGroups.length > 0) {
-        const sumBoxH = 44 + pdfRenderGroups.length * 30 + 12;
+        const sumBoxH = 64 + pdfRenderGroups.length * 42 + 14;
         if (curY + sumBoxH + 16 > maxTableBottomY) {
           startContinuationPage("GASO INGENIERÍA — resumen de fases · " + qFolio, false);
         }
         curY += 14;
         roundRect(M, curY, contentW, sumBoxH, 8, "#f8fafc", "#cbd5e1", 1.5);
-        ctx.font = "800 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+        ctx.font = "800 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
         ctx.fillStyle = "#023e8a";
         ctx.textAlign = "left";
-        ctx.fillText("RESUMEN DE INVERSIÓN POR FASES", M + 16, curY + 26);
-        let py = curY + 48;
+        ctx.fillText("RESUMEN DE INVERSIÓN POR FASES", M + 16, curY + 30);
+        ctx.font = "600 16.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+        ctx.fillStyle = "#475569";
+        ctx.textAlign = "right";
+        ctx.fillText(isSinFactura ? "Precios expresados antes de IVA (sin factura)" : `Desglose fiscal: Subtotal antes de IVA · + IVA ${taxRate}% · Total neto`, M + contentW - 16, curY + 30);
+        ctx.textAlign = "left";
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(M + 14, curY + 42); ctx.lineTo(M + contentW - 14, curY + 42); ctx.stroke();
+        let py = curY + 72;
         const dPctPdf = Math.max(0, Math.min(99, parseFloat(document.getElementById("discount-pct")?.value) || 0));
         const isResPdf = !!document.getElementById("resico-mode-toggle")?.checked;
         const rPctPdf = parseFloat(document.getElementById("ret-isr-resico-pct")?.value) || 1.25;
@@ -22954,23 +22986,33 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           const gRows = g.items.map(it => ({ qty: it.qty, price: it.price, ivaOn: globalInvoiceEnabled && it.applyIva !== false }));
           const gT = computeTotals(gRows, { discountPct: dPctPdf, taxRate, resicoRet: currentClientType === "moral" && isResPdf, resicoPct: rPctPdf, retIvaOn: riOnPdf, retIvaPct: riPctPdf });
           const gNet = isSinFactura ? gT.subtotalAfterDiscount : gT.grand;
+          const gRetTot = r2((gT.retIsr || 0) + (gT.retIva || 0));
           ctx.fillStyle = g.color || "#023e8a";
-          ctx.fillRect(M + 16, py - 14, 12, 16);
-          ctx.font = "700 14.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+          ctx.fillRect(M + 16, py - 18, 12, 22);
+          ctx.font = "700 19.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
           ctx.fillStyle = "#0f172a";
           ctx.textAlign = "left";
-          fillTextClipped(`${g.title} (${g.items.length} part.)`, M + 36, py, contentW - 420);
+          fillTextClipped(`${g.title} (${g.items.length} part.)`, M + 36, py, contentW - (isSinFactura ? 450 : 790));
           ctx.textAlign = "right";
-          ctx.font = "600 14px -apple-system, sans-serif";
-          ctx.fillStyle = "#475569";
-          ctx.fillText(`Sub: ${formatCurrency(gT.subtotal)}`, M + contentW - 210, py);
-          ctx.font = "800 15px -apple-system, sans-serif";
-          ctx.fillStyle = g.color || "#023e8a";
-          ctx.fillText(`Total: ${formatCurrency(gNet)}`, M + contentW - 16, py);
+          if (isSinFactura) {
+            ctx.font = "800 20px -apple-system, sans-serif";
+            ctx.fillStyle = g.color || "#023e8a";
+            ctx.fillText(`Subtotal (antes de IVA): ${formatCurrency(gNet)}`, M + contentW - 16, py);
+          } else {
+            ctx.font = "600 18px -apple-system, sans-serif";
+            ctx.fillStyle = "#475569";
+            const midStr = gRetTot > 0
+              ? `Antes IVA: ${formatCurrency(gT.subtotalAfterDiscount)} · +IVA: ${formatCurrency(gT.iva)} · -Ret: ${formatCurrency(gRetTot)}`
+              : `Antes IVA: ${formatCurrency(gT.subtotalAfterDiscount)} · +IVA (${taxRate}%): ${formatCurrency(gT.iva)}`;
+            ctx.fillText(midStr, M + contentW - 305, py);
+            ctx.font = "800 20px -apple-system, sans-serif";
+            ctx.fillStyle = g.color || "#023e8a";
+            ctx.fillText(`Total c/IVA: ${formatCurrency(gNet)}`, M + contentW - 16, py);
+          }
           ctx.textAlign = "left";
-          py += 30;
+          py += 42;
         });
-        curY += sumBoxH + 8;
+        curY += sumBoxH + 10;
       }
 
       // =========================================================================
@@ -22993,8 +23035,8 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       const rightPanelX = M + leftPanelW + 24;
 
       const wordsStr = (document.getElementById("amount-in-words").textContent || "").trim();
-      const wordsLines = wrapTextLines(wordsStr, leftPanelW - 32, "800 16.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif");
-      const wordsBoxH = Math.max(46, 18 + wordsLines.length * 22);
+      const wordsLines = wrapTextLines(wordsStr, leftPanelW - 32, "800 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif");
+      const wordsBoxH = Math.max(58, 22 + wordsLines.length * 28);
 
       const formaSel = document.getElementById("cfdi-forma-pago");
       const metodoSel = document.getElementById("cfdi-metodo-pago");
@@ -23002,21 +23044,21 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       const metodoText = metodoSel && metodoSel.options[metodoSel.selectedIndex] ? metodoSel.options[metodoSel.selectedIndex].text : "Pago en una sola exhibición";
       const condPagoText = (document.getElementById("cfdi-condiciones-pago").value || DEFAULT_COND_PAGO).trim();
       const payColW = Math.floor((leftPanelW - 32) / 3);
-      const payFont = "700 14px -apple-system, sans-serif";
+      const payFont = "700 18.5px -apple-system, sans-serif";
       const payCols = [
         { title: "FORMA DE PAGO", val: formaText },
         { title: "MODALIDAD DE PAGO", val: metodoText },
         { title: "CONDICIONES DE PAGO", val: condPagoText }
       ];
       const payLinesN = Math.min(4, Math.max(2, ...payCols.map(pc => wrapTextLines(pc.val, payColW - 14, payFont).length)));
-      const payBarH = 38 + payLinesN * 18;
+      const payBarH = 46 + payLinesN * 24;
 
       const cardW = Math.floor((leftPanelW - 16) / 2);
       const bankText = (document.getElementById("banking-details").value || "").trim();
       const termsText = (document.getElementById("commercial-terms").value || "").trim();
-      const termsFont = "500 14px -apple-system, sans-serif";
+      const termsFont = "500 19px -apple-system, sans-serif";
       const termsLinesAll = termsText.split("\n").filter(t => t.trim()).flatMap(par => wrapTextLines(par, cardW - 32, termsFont)).slice(0, 10);
-      const cardH = Math.max(140, 62 + termsLinesAll.length * 20 + 12);
+      const cardH = Math.max(175, 68 + termsLinesAll.length * 25 + 14);
 
       const subtotalTxt = (document.getElementById("subtotal-val").textContent || "$0.00").trim();
       const discountPct = parseFloat(document.getElementById("discount-pct").value) || 0;
@@ -23027,8 +23069,8 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       const grandTotalTxt = (document.getElementById("grand-total-val").textContent || "$0.00").trim();
       const isResico = document.getElementById("resico-mode-toggle").checked;
       const totRows = [];
-      if (!isSinFactura) totRows.push({ label: "Subtotal:", val: subtotalTxt, color: "#0f172a", bold: true });
-      else totRows.push({ label: "Importe de Partidas:", val: subtotalTxt, color: "#0f172a", bold: true });
+      if (!isSinFactura) totRows.push({ label: "Subtotal (antes IVA):", val: subtotalTxt, color: "#0f172a", bold: true });
+      else totRows.push({ label: "Importe (antes IVA):", val: subtotalTxt, color: "#0f172a", bold: true });
       if (discountPct > 0) totRows.push({ label: `Descuento (${discountPct}%):`, val: discountTxt, color: "#b45309", bold: false });
       if (!isSinFactura) {
         totRows.push({ label: taxLabelTxt, val: taxTxt, color: "#1e293b", bold: true });
@@ -23037,8 +23079,8 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
         }
       }
       const hasExtraBalanceRows = isSalesNote && ((isAdvance && advAmt > 0) || isPaid);
-      const extraH = hasExtraBalanceRows ? (isAdvance && advAmt > 0 ? 92 : 52) : 0;
-      const totBoxH = 88 + totRows.length * 38 + extraH;
+      const extraH = hasExtraBalanceRows ? (isAdvance && advAmt > 0 ? 104 : 58) : 0;
+      const totBoxH = 104 + totRows.length * 46 + extraH;
       const midBlockH = Math.max(wordsBoxH + 12 + payBarH + 12 + cardH, totBoxH);
       const stampH = 195;
       const companyLineH = 48;
@@ -23173,96 +23215,96 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       const footerAnchorY = footerTop;
 
       roundRect(M, leftY, leftPanelW, wordsBoxH, 8, "#e0f2fe", "#bae6fd", 1.5);
-      ctx.font = "800 16.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+      ctx.font = "800 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
       ctx.fillStyle = "#023e8a";
-      wordsLines.forEach((ln, i) => { ctx.fillText(ln, M + 16, leftY + 28 + i * 22); });
+      wordsLines.forEach((ln, i) => { ctx.fillText(ln, M + 16, leftY + 34 + i * 28); });
       leftY += wordsBoxH + 12;
 
       roundRect(M, leftY, leftPanelW, payBarH, 8, "#f8fafc", "#cbd5e1", 1.5);
       payCols.forEach((pc, idx) => {
         const px = M + 16 + idx * payColW;
-        ctx.font = "800 13.5px -apple-system, sans-serif";
+        ctx.font = "800 16.5px -apple-system, sans-serif";
         ctx.fillStyle = "#64748b";
-        ctx.fillText(pc.title, px, leftY + 24);
+        ctx.fillText(pc.title, px, leftY + 28);
         ctx.font = payFont;
         ctx.fillStyle = "#0f172a";
         wrapTextLines(pc.val, payColW - 14, payFont).slice(0, payLinesN).forEach((ln, lIdx) => {
-          ctx.fillText(ln, px, leftY + 46 + lIdx * 18);
+          ctx.fillText(ln, px, leftY + 54 + lIdx * 24);
         });
       });
       leftY += payBarH + 12;
 
       roundRect(M, leftY, cardW, cardH, 8, "#ffffff", "#cbd5e1", 1.5);
-      ctx.font = "800 16px -apple-system, sans-serif";
+      ctx.font = "800 20px -apple-system, sans-serif";
       ctx.fillStyle = "#023e8a";
-      ctx.fillText("DATOS BANCARIOS PARA PAGO", M + 16, leftY + 28);
+      ctx.fillText("DATOS BANCARIOS PARA PAGO", M + 16, leftY + 32);
       ctx.strokeStyle = "#e2e8f0";
-      ctx.beginPath(); ctx.moveTo(M + 16, leftY + 36); ctx.lineTo(M + cardW - 16, leftY + 36); ctx.stroke();
-      wrapTextLines(bankText, cardW - 32, "600 16px -apple-system, sans-serif").slice(0, 4).forEach((ln, i) => {
+      ctx.beginPath(); ctx.moveTo(M + 16, leftY + 42); ctx.lineTo(M + cardW - 16, leftY + 42); ctx.stroke();
+      wrapTextLines(bankText, cardW - 32, "600 19.5px -apple-system, sans-serif").slice(0, 5).forEach((ln, i) => {
         ctx.fillStyle = "#1e293b";
-        ctx.fillText(ln, M + 16, leftY + 62 + i * 24);
+        ctx.fillText(ln, M + 16, leftY + 70 + i * 27);
       });
 
       const card2X = M + cardW + 16;
       roundRect(card2X, leftY, cardW, cardH, 8, "#ffffff", "#cbd5e1", 1.5);
-      ctx.font = "800 16px -apple-system, sans-serif";
+      ctx.font = "800 20px -apple-system, sans-serif";
       ctx.fillStyle = "#023e8a";
-      ctx.fillText("CONDICIONES COMERCIALES Y GARANTÍA", card2X + 16, leftY + 28);
-      ctx.beginPath(); ctx.moveTo(card2X + 16, leftY + 36); ctx.lineTo(card2X + cardW - 16, leftY + 36); ctx.stroke();
+      ctx.fillText("CONDICIONES COMERCIALES Y GARANTÍA", card2X + 16, leftY + 32);
+      ctx.beginPath(); ctx.moveTo(card2X + 16, leftY + 42); ctx.lineTo(card2X + cardW - 16, leftY + 42); ctx.stroke();
       ctx.font = termsFont;
       termsLinesAll.forEach((ln, i) => {
         ctx.fillStyle = "#1e293b";
-        ctx.fillText(ln, card2X + 16, leftY + 62 + i * 20);
+        ctx.fillText(ln, card2X + 16, leftY + 70 + i * 25);
       });
 
       roundRect(rightPanelX, footerAnchorY, rightPanelW, totBoxH, 10, "#f8fafc", "#cbd5e1", 2);
-      let tY = footerAnchorY + 34;
+      let tY = footerAnchorY + 40;
       totRows.forEach(tr => {
         ctx.textAlign = "left";
-        ctx.font = tr.bold ? "700 17.5px -apple-system, sans-serif" : "600 17px -apple-system, sans-serif";
+        ctx.font = tr.bold ? "700 21.5px -apple-system, sans-serif" : "600 20.5px -apple-system, sans-serif";
         ctx.fillStyle = tr.color;
-        ctx.fillText(tr.label, rightPanelX + 20, tY);
+        ctx.fillText(tr.label, rightPanelX + 18, tY);
         ctx.textAlign = "right";
-        ctx.font = "800 18px -apple-system, sans-serif";
+        ctx.font = "800 22.5px -apple-system, sans-serif";
         ctx.fillStyle = tr.color;
-        ctx.fillText(tr.val, rightPanelX + rightPanelW - 20, tY);
-        tY += 38;
+        ctx.fillText(tr.val, rightPanelX + rightPanelW - 18, tY);
+        tY += 46;
       });
       const gtY = tY - 12;
-      roundRect(rightPanelX + 14, gtY, rightPanelW - 28, 48, 8, "#023e8a", null);
+      roundRect(rightPanelX + 14, gtY, rightPanelW - 28, 56, 8, "#023e8a", null);
       ctx.textAlign = "left";
-      ctx.font = "800 19px -apple-system, sans-serif";
-      ctx.fillStyle = "#ffffff";
-      ctx.fillText("TOTAL NETO:", rightPanelX + 28, gtY + 31);
-      ctx.textAlign = "right";
       ctx.font = "800 22px -apple-system, sans-serif";
       ctx.fillStyle = "#ffffff";
-      ctx.fillText(grandTotalTxt, rightPanelX + rightPanelW - 28, gtY + 31);
+      ctx.fillText("TOTAL NETO:", rightPanelX + 26, gtY + 36);
+      ctx.textAlign = "right";
+      ctx.font = "800 26px -apple-system, sans-serif";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(grandTotalTxt, rightPanelX + rightPanelW - 26, gtY + 36);
       ctx.textAlign = "left";
 
       if (hasExtraBalanceRows) {
-        let bY = gtY + 62;
+        let bY = gtY + 70;
         if (isAdvance && advAmt > 0) {
           ctx.textAlign = "left";
-          ctx.font = "700 16.5px -apple-system, sans-serif";
+          ctx.font = "700 19.5px -apple-system, sans-serif";
           ctx.fillStyle = "#b45309";
-          ctx.fillText(`(-) Anticipo (${advDate}):`, rightPanelX + 20, bY + 14);
+          ctx.fillText(`(-) Anticipo (${advDate}):`, rightPanelX + 18, bY + 14);
           ctx.textAlign = "right";
-          ctx.font = "800 17.5px -apple-system, sans-serif";
-          ctx.fillText("-" + formatCurrency(advAmt), rightPanelX + rightPanelW - 20, bY + 14);
-          bY += 28;
+          ctx.font = "800 20.5px -apple-system, sans-serif";
+          ctx.fillText("-" + formatCurrency(advAmt), rightPanelX + rightPanelW - 18, bY + 14);
+          bY += 32;
         }
         const balBg = isPaid ? "#dcfce7" : "#fef3c7";
         const balBorder = isPaid ? "#86efac" : "#f59e0b";
         const balColor = isPaid ? "#166534" : "#92400e";
-        roundRect(rightPanelX + 14, bY, rightPanelW - 28, 42, 8, balBg, balBorder, 1.5);
+        roundRect(rightPanelX + 14, bY, rightPanelW - 28, 48, 8, balBg, balBorder, 1.5);
         ctx.textAlign = "left";
-        ctx.font = "800 17px -apple-system, sans-serif";
+        ctx.font = "800 19.5px -apple-system, sans-serif";
         ctx.fillStyle = balColor;
-        ctx.fillText("SALDO PENDIENTE:", rightPanelX + 26, bY + 27);
+        ctx.fillText("SALDO PENDIENTE:", rightPanelX + 24, bY + 31);
         ctx.textAlign = "right";
-        ctx.font = "900 19px -apple-system, sans-serif";
-        ctx.fillText(isPaid ? `${formatCurrency(0)} (PAGADO)` : formatCurrency(remainingBalance), rightPanelX + rightPanelW - 26, bY + 27);
+        ctx.font = "900 22px -apple-system, sans-serif";
+        ctx.fillText(isPaid ? `${formatCurrency(0)} (PAGADO)` : formatCurrency(remainingBalance), rightPanelX + rightPanelW - 24, bY + 31);
         ctx.textAlign = "left";
       }
 
@@ -39509,17 +39551,21 @@ function techAnalysisPdfTextToDictamen(text) {
       });
 
       const estProfit = Math.max(0, totalSell - totalCost);
+      const estIva = Math.round(totalSell * 0.16 * 100) / 100;
+      const estTotalIva = totalSell + estIva;
       box.style.display = 'block';
       box.innerHTML = `<div style="overflow-x:auto; border:1px solid #cbd5e1; border-radius:9px;">`
         + `<table style="width:100%; border-collapse:collapse;">`
-        + `<thead><tr style="background:#f1f5f9; font-size:0.68rem; color:#475569; text-transform:uppercase; text-align:left;"><th style="padding:0.4rem; text-align:center;">✓</th><th style="padding:0.4rem;">Partida del Croquis / IA</th><th style="padding:0.4rem;">Cant.</th><th style="padding:0.4rem;">SKU Empatado (CT / Syscom / Tecno)</th><th style="padding:0.4rem; text-align:right;">Subtotal Venta</th></tr></thead>`
+        + `<thead><tr style="background:#f1f5f9; font-size:0.68rem; color:#475569; text-transform:uppercase; text-align:left;"><th style="padding:0.4rem; text-align:center;">✓</th><th style="padding:0.4rem;">Partida del Croquis / IA</th><th style="padding:0.4rem;">Cant.</th><th style="padding:0.4rem;">SKU Empatado (CT / Syscom / Tecno)</th><th style="padding:0.4rem; text-align:right;">Subtotal (antes IVA)</th></tr></thead>`
         + `<tbody>${rowsHtml}</tbody></table></div>`
         + `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; margin-top:0.65rem; padding:0.65rem 0.85rem; background:linear-gradient(135deg,#f0f9ff,#ecfdf5); border:1px solid #7dd3fc; border-radius:9px;">`
-        + `<div style="font-size:0.76rem; color:#0f172a;">`
+        + `<div style="font-size:0.75rem; color:#0f172a; line-height:1.45;">`
         + `<strong>${checkedN} partida(s) seleccionadas</strong> (${matchedN} con SKU real) · `
-        + `Costo est.: <strong>$${totalCost.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> · `
-        + `Utilidad est.: <strong style="color:#15803d;">$${estProfit.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> · `
-        + `Venta (sin IVA): <strong style="color:#023e8a; font-size:0.88rem;">$${totalSell.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MXN</strong>`
+        + `Costo est. (antes IVA): <strong>$${totalCost.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> · `
+        + `Utilidad est.: <strong style="color:#15803d;">$${estProfit.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong><br>`
+        + `Subtotal Venta (antes de IVA): <strong style="color:#0f172a;">$${totalSell.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> · `
+        + `(+) IVA 16%: <strong>$${estIva.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> · `
+        + `Total c/IVA: <strong style="color:#023e8a; font-size:0.88rem;">$${estTotalIva.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MXN</strong>`
         + `</div>`
         + `<button type="button" class="btn btn-primary btn-sm" onclick="sendCroquisAutoCostToQuote()" style="font-weight:900; background:#023e8a; border-color:#023e8a;">🚀 Enviar Paquete Costeado al Cotizador</button>`
         + `</div>`;
