@@ -8948,62 +8948,112 @@ CLABE: 722969010514249300</textarea>
               </div>
             </div>
 
-            <!-- Herramientas de dibujo y carga de plano -->
-            <div style="display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center; margin-top:0.7rem; padding-top:0.65rem; border-top:1px solid #e2e8f0;">
-              <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-wall" onclick="setCroquisTool('wall')" style="background:#023e8a; color:#fff; font-weight:800;">🧱 Muro</button>
-              <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-rack" onclick="setCroquisTool('rack')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1;">🖥️ Rack / NVR</button>
-              <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-cam" onclick="setCroquisTool('cam')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1;">📹 Cámara</button>
-              <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-ap" onclick="setCroquisTool('ap')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1;">📶 Access Point</button>
-              <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-panel" onclick="setCroquisTool('panel')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1;">⚡ Tablero</button>
-              <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-load" onclick="setCroquisTool('load')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1;">🔌 Carga Eléc.</button>
-              <span style="width:1px; height:22px; background:#cbd5e1; margin:0 0.15rem;"></span>
-              <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-calibrate" onclick="setCroquisTool('calibrate')" style="background:#fef3c7; color:#92400e; font-weight:800; border:1px solid #f59e0b;">📏 Calibrar Escala</button>
-              <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-ruler" onclick="setCroquisTool('ruler')" style="background:#f0f9ff; color:#0369a1; font-weight:800; border:1px solid #7dd3fc;">📐 Regla 2.ª Cota</button>
-              <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-erase" onclick="setCroquisTool('erase')" style="background:#fef2f2; color:#b91c1c; font-weight:700; border:1px solid #fecaca;">🗑️ Borrar</button>
-              <label style="display:inline-flex; align-items:center; gap:0.25rem; font-size:0.73rem; font-weight:700; color:#334155; margin-left:0.25rem; cursor:pointer;">
-                <input type="checkbox" id="crq-ortho-lock" checked> Ortogonal 90°
-              </label>
-              <div style="margin-left:auto; display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center;">
-                <select id="crq-template-select" class="form-select" onchange="applyCroquisTemplate(this.value)" style="font-size:0.73rem; font-weight:700; padding:0.25rem 0.45rem; border-color:#7c3aed; color:#5b21b6; background:#f5f3ff;">
-                  <option value="">⚡ Plantilla rápida...</option>
-                  <option value="bodega">🏭 Bodega 20×12m</option>
-                  <option value="local">🏪 Local 10×7m</option>
-                  <option value="oficina">🏢 Oficina 16×10m</option>
-                  <option value="casa">🏠 Casa 12×8m</option>
-                </select>
-                <label class="btn btn-outline btn-sm" style="font-size:0.74rem; font-weight:800; border-color:#0284c7; color:#0369a1; cursor:pointer; margin:0;" title="Solo planos 2D cenitales o capturas satelitales a 90°">
-                  🗺️ Plano de Fondo
-                  <input type="file" id="crq-bg-file" accept="image/*" onchange="loadCroquisBgImage(event)" style="display:none;">
-                </label>
-                <button type="button" id="crq-vision-btn" class="btn btn-outline btn-sm" onclick="runCroquisVisionFromBg()" style="font-size:0.74rem; font-weight:800; border-color:#0f766e; color:#0f766e; background:#f0fdfa;" title="Sube o analiza el plano actual con Visión IA para sugerir ubicación de equipos">👁️ Leer Plano con IA</button>
-                <input type="file" id="crq-vision-file" accept="image/*" onchange="analyzeCroquisPlanWithVisionAI(event)" style="display:none;">
-                <button type="button" id="crq-bg-clear-btn" class="btn btn-outline btn-sm" onclick="clearCroquisBgImage()" style="display:none; font-size:0.72rem; border-color:#ef4444; color:#b91c1c;">× Quitar plano</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="undoCroquisAction()" style="font-size:0.74rem; font-weight:700;">↩️ Deshacer</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="clearCroquisAll()" style="font-size:0.74rem; font-weight:700; color:#b91c1c; border-color:#fecaca;">🧹 Limpiar</button>
+            <!-- GASO MINI-CAD: Herramientas de Arquitectura, Símbolos Normados (NMX-J-136 / TIA / SIA AG-01) y Plano -->
+            <div style="display:flex; flex-direction:column; gap:0.42rem; margin-top:0.7rem; padding-top:0.65rem; border-top:1px solid #e2e8f0;">
+              <!-- Fila 1: Arquitectura + Precisión CAD + Plantillas -->
+              <div style="display:flex; flex-wrap:wrap; gap:0.3rem; align-items:center;">
+                <span style="font-size:0.68rem; font-weight:900; color:#475569; text-transform:uppercase; margin-right:0.15rem;">Arq.:</span>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-wall" onclick="setCroquisTool('wall')" style="background:#023e8a; color:#fff; font-weight:800;" title="Polilínea de muros con OSNAP (Atajo: L)">🧱 Muro (L)</button>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-rect" onclick="setCroquisTool('rect')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1;" title="Dibujar habitación/recinto de 4 muros en 2 clics (Atajo: REC)">▭ Recinto</button>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-door" onclick="setCroquisTool('door')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1;" title="Puerta con arco 90° imantada sobre muro">🚪 Puerta</button>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-window" onclick="setCroquisTool('window')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1;" title="Ventana imantada sobre muro">🪟 Ventana</button>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-area" onclick="setCroquisTool('area')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1;" title="Etiqueta de área o cuarto">🏷️ Área</button>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-move" onclick="setCroquisTool('move')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1;" title="Arrastrar/reubicar cualquier equipo">✋ Mover</button>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-ucs" onclick="setCroquisTool('ucs')" style="background:#ecfdf5; color:#065f46; font-weight:800; border:1px solid #34d399;" title="Fijar origen de coordenadas (0,0) estilo AutoCAD">⊕ Cero (0,0)</button>
+                <span style="width:1px; height:20px; background:#cbd5e1; margin:0 0.1rem;"></span>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-calibrate" onclick="setCroquisTool('calibrate')" style="background:#fef3c7; color:#92400e; font-weight:800; border:1px solid #f59e0b;">📏 Calibrar</button>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-ruler" onclick="setCroquisTool('ruler')" style="background:#f0f9ff; color:#0369a1; font-weight:800; border:1px solid #7dd3fc;">📐 Regla</button>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-erase" onclick="setCroquisTool('erase')" style="background:#fef2f2; color:#b91c1c; font-weight:700; border:1px solid #fecaca;">🗑️ Borrar</button>
+                <div style="margin-left:auto; display:flex; gap:0.3rem; flex-wrap:wrap; align-items:center;">
+                  <select id="crq-template-select" class="form-select" onchange="applyCroquisTemplate(this.value)" style="font-size:0.72rem; font-weight:700; padding:0.22rem 0.4rem; border-color:#7c3aed; color:#5b21b6; background:#f5f3ff;">
+                    <option value="">⚡ Plantilla rápida...</option>
+                    <option value="bodega">🏭 Bodega 20×12m</option>
+                    <option value="local">🏪 Local 10×7m</option>
+                    <option value="oficina">🏢 Oficina 16×10m</option>
+                    <option value="casa">🏠 Casa 12×8m</option>
+                  </select>
+                  <label class="btn btn-outline btn-sm" style="font-size:0.72rem; font-weight:800; border-color:#0284c7; color:#0369a1; cursor:pointer; margin:0;" title="Solo planos 2D cenitales o capturas satelitales a 90°">
+                    🗺️ Plano
+                    <input type="file" id="crq-bg-file" accept="image/*" onchange="loadCroquisBgImage(event)" style="display:none;">
+                  </label>
+                  <button type="button" id="crq-vision-btn" class="btn btn-outline btn-sm" onclick="runCroquisVisionFromBg()" style="font-size:0.72rem; font-weight:800; border-color:#0f766e; color:#0f766e; background:#f0fdfa;">👁️ Leer Plano IA</button>
+                  <input type="file" id="crq-vision-file" accept="image/*" onchange="analyzeCroquisPlanWithVisionAI(event)" style="display:none;">
+                  <button type="button" id="crq-bg-clear-btn" class="btn btn-outline btn-sm" onclick="clearCroquisBgImage()" style="display:none; font-size:0.71rem; border-color:#ef4444; color:#b91c1c;">× Quitar plano</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="undoCroquisAction()" style="font-size:0.72rem; font-weight:700;">↩️</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="clearCroquisAll()" style="font-size:0.72rem; font-weight:700; color:#b91c1c; border-color:#fecaca;">🧹</button>
+                </div>
+              </div>
+
+              <!-- Fila 2: Símbolos Normados (TIA/BICSI · SIA AG-01 · NMX-J-136-ANCE) -->
+              <div style="display:flex; flex-wrap:wrap; gap:0.28rem; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.35rem 0.45rem;">
+                <span style="font-size:0.66rem; font-weight:900; color:#0369a1; text-transform:uppercase;">Voz/Datos:</span>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-rack" onclick="setCroquisTool('rack')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">🖥️ Rack/MDF</button>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-data_outlet" onclick="setCroquisTool('data_outlet')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">▲ Nodo Datos</button>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-voice_data" onclick="setCroquisTool('voice_data')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">◩ Voz+Datos</button>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-ap" onclick="setCroquisTool('ap')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">📶 AP Wi-Fi</button>
+                <span style="width:1px; height:18px; background:#cbd5e1; margin:0 0.1rem;"></span>
+                <span style="font-size:0.66rem; font-weight:900; color:#0f766e; text-transform:uppercase;">SIA AG-01:</span>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-cam" onclick="setCroquisTool('cam')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">📹 Bullet</button>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-cam_dome" onclick="setCroquisTool('cam_dome')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">🎥 Domo</button>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-cam_ptz" onclick="setCroquisTool('cam_ptz')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">🔄 PTZ</button>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-access_reader" onclick="setCroquisTool('access_reader')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">🪪 Lector</button>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-maglock" onclick="setCroquisTool('maglock')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">🧲 Chapa/REX</button>
+                <span style="width:1px; height:18px; background:#cbd5e1; margin:0 0.1rem;"></span>
+                <span style="font-size:0.66rem; font-weight:900; color:#b45309; text-transform:uppercase;">NMX-J-136:</span>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-panel" onclick="setCroquisTool('panel')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">⚡ Tablero</button>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-outlet_dup" onclick="setCroquisTool('outlet_dup')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">🔌 Contacto</button>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-outlet_reg" onclick="setCroquisTool('outlet_reg')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">🔋 Regulado</button>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-ups" onclick="setCroquisTool('ups')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">🛡️ UPS</button>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-ground" onclick="setCroquisTool('ground')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">⏚ Tierra</button>
+                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-load" onclick="setCroquisTool('load')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">⚙️ Carga</button>
+              </div>
+
+              <!-- Fila 3: Controles CAD (OSNAP, Polilínea, Orto, Capas) -->
+              <div style="display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center; font-size:0.72rem; color:#334155;">
+                <label style="display:inline-flex; align-items:center; gap:0.25rem; font-weight:800; cursor:pointer; color:#065f46;"><input type="checkbox" id="crq-osnap-lock" checked> 🧲 OSNAP (F3)</label>
+                <label style="display:inline-flex; align-items:center; gap:0.25rem; font-weight:800; cursor:pointer; color:#023e8a;"><input type="checkbox" id="crq-chain-lock" checked> 🔗 Polilínea continua</label>
+                <label style="display:inline-flex; align-items:center; gap:0.25rem; font-weight:800; cursor:pointer;"><input type="checkbox" id="crq-ortho-lock" checked> 📐 Orto 90° (F8)</label>
+                <span style="color:#cbd5e1;">|</span>
+                <strong style="font-size:0.69rem; text-transform:uppercase; color:#64748b;">Capas:</strong>
+                <label style="display:inline-flex; align-items:center; gap:0.2rem; cursor:pointer;"><input type="checkbox" id="crq-layer-arch" checked onchange="toggleCroquisLayer('arch', this.checked)"> Arquitectura</label>
+                <label style="display:inline-flex; align-items:center; gap:0.2rem; cursor:pointer;"><input type="checkbox" id="crq-layer-telecom" checked onchange="toggleCroquisLayer('telecom', this.checked)"> Voz/Datos</label>
+                <label style="display:inline-flex; align-items:center; gap:0.2rem; cursor:pointer;"><input type="checkbox" id="crq-layer-security" checked onchange="toggleCroquisLayer('security', this.checked)"> CCTV/Acceso</label>
+                <label style="display:inline-flex; align-items:center; gap:0.2rem; cursor:pointer;"><input type="checkbox" id="crq-layer-electrical" checked onchange="toggleCroquisLayer('electrical', this.checked)"> Electricidad</label>
               </div>
             </div>
             <div id="crq-status-hint" style="margin-top:0.5rem; font-size:0.74rem; font-weight:700; color:#0369a1; background:#f0f9ff; border:1px solid #bae6fd; border-radius:7px; padding:0.4rem 0.65rem;">
-              🧱 Modo Muro: haz clic en el punto inicial y luego en el punto final para trazar paredes a escala.
+              🧱 Modo Muro (Polilínea + OSNAP): haz clic para iniciar; escribe una distancia (ej. 4.5) o coordenada (@4,0 / @5&lt;90) en la barra inferior y presiona Enter. Esc o clic derecho suelta el trazo.
             </div>
           </div>
 
-          <!-- Lienzo / Unifilar + Panel de Mediciones y Materiales -->
+          <!-- Lienzo Mini-CAD (con soporte Fullscreen) / Unifilar + Panel de Mediciones y Materiales -->
           <div style="display:grid; grid-template-columns:minmax(320px, 2fr) minmax(290px, 1fr); gap:0.85rem; align-items:start;">
-            <div style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:0.65rem; position:relative;">
+            <div id="crq-cad-stage" style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:0.65rem; position:relative; display:flex; flex-direction:column;">
               <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.72rem; color:#475569; margin-bottom:0.45rem; flex-wrap:wrap; gap:0.4rem;">
                 <div style="display:inline-flex; gap:0.25rem; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:8px; padding:2px;">
                   <button type="button" id="crq-view-plan-btn" class="btn btn-sm" onclick="setCroquisViewMode('plan')" style="background:#023e8a; color:#fff; font-weight:800; font-size:0.72rem; padding:0.22rem 0.6rem; border:none;">📐 Vista Planta</button>
                   <button type="button" id="crq-view-uni-btn" class="btn btn-sm" onclick="setCroquisViewMode('unifilar')" style="background:transparent; color:#334155; font-weight:700; font-size:0.72rem; padding:0.22rem 0.6rem; border:none;">⚡ Diagrama Unifilar (SVG)</button>
                 </div>
-                <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
-                  <span id="crq-cursor-coords" style="font-weight:800; font-family:monospace;">X: 0.00 m · Y: 0.00 m</span>
+                <div style="display:flex; gap:0.35rem; align-items:center; flex-wrap:wrap;">
+                  <span id="crq-cursor-coords" style="font-weight:800; font-family:monospace; background:#f8fafc; border:1px solid #e2e8f0; padding:0.15rem 0.45rem; border-radius:5px;">X: 0.00 m · Y: 0.00 m</span>
                   <span id="crq-ruler-readout" style="font-weight:800; color:#0369a1;"></span>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="zoomCroquisBy(1.2)" title="Acercar (Rueda arriba)" style="padding:0.15rem 0.45rem; font-size:0.75rem; font-weight:900;">＋</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="zoomCroquisBy(0.83)" title="Alejar (Rueda abajo)" style="padding:0.15rem 0.45rem; font-size:0.75rem; font-weight:900;">－</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="resetCroquisView()" title="Encuadrar todo (Zoom Extents · Atajo: Z)" style="padding:0.15rem 0.45rem; font-size:0.71rem; font-weight:800;">🎯 100%</button>
+                  <button type="button" id="crq-fs-btn" class="btn btn-primary btn-sm" onclick="toggleCroquisFullscreen()" title="Abrir/Salir de Pantalla Completa Mini-CAD" style="padding:0.18rem 0.55rem; font-size:0.72rem; font-weight:800; background:#0f172a; border-color:#0f172a;">⛶ Fullscreen</button>
                 </div>
               </div>
-              <div id="crq-plan-wrap">
-                <canvas id="crq-canvas" style="width:100%; height:470px; display:block; border:1.5px solid #94a3b8; border-radius:8px; background:#f8fafc; cursor:crosshair; touch-action:none;"></canvas>
-                <div style="font-size:0.7rem; color:#64748b; margin-top:0.4rem;">
-                  ⚠️ Para calibración certificada usa únicamente <strong>planos 2D cenitales o capturas satelitales (90° desde arriba)</strong>; fotos en perspectiva distorsionan las medidas reales.
+              <div id="crq-plan-wrap" style="flex:1; display:flex; flex-direction:column;">
+                <canvas id="crq-canvas" style="width:100%; height:490px; display:block; border:1.5px solid #94a3b8; border-radius:8px; background:#f8fafc; cursor:crosshair; touch-action:none;"></canvas>
+                <!-- Barra de Comandos / Coordenadas estilo AutoCAD -->
+                <div style="display:flex; gap:0.35rem; align-items:center; margin-top:0.45rem; background:#0f172a; color:#e2e8f0; border-radius:7px; padding:0.35rem 0.55rem; font-family:monospace;">
+                  <span style="font-size:0.72rem; font-weight:900; color:#38bdf8; white-space:nowrap;">CAD &gt;</span>
+                  <input type="text" id="crq-cmd-input" placeholder="Coordenada o comando: 5,3 · @4.5,0 · @6<90 · 4.5 (dist. directa) · L · REC · CERO · Z · DXF" onkeydown="if(event.key==='Enter'){event.preventDefault();executeCroquisCommand();}" style="flex:1; background:transparent; border:none; outline:none; color:#f8fafc; font-family:monospace; font-size:0.76rem;">
+                  <button type="button" class="btn btn-sm" onclick="executeCroquisCommand()" style="background:#0284c7; color:#fff; border:none; font-size:0.7rem; font-weight:800; padding:0.18rem 0.55rem;">Enter ↵</button>
+                </div>
+                <div style="font-size:0.69rem; color:#64748b; margin-top:0.3rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.3rem;">
+                  <span>💡 Rueda = Zoom · <strong>Espacio + Arrastrar</strong> = Mover vista · <strong>Clic derecho / Esc</strong> = Soltar muro</span>
+                  <span>Normas: <strong>NMX-J-136-ANCE-2019</strong> · <strong>ANSI/TIA-568</strong> · <strong>SIA AG-01</strong></span>
                 </div>
               </div>
               <div id="crq-unifilar-wrap" style="display:none;">
@@ -9029,7 +9079,8 @@ CLABE: 722969010514249300</textarea>
                 <button type="button" class="btn btn-outline btn-sm" onclick="exportEngineeringMemoryPDF()" style="font-weight:800; border-color:#1e3a8a; color:#1e3a8a; background:#eff6ff;">📄 Generar Memoria Técnica PDF</button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="exportCroquisCableLabelsPDF()" style="font-weight:800; border-color:#b45309; color:#b45309; background:#fffbeb;">🏷️ Etiquetas Cableado + QR (PDF)</button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="attachCroquisPackToCurrentQuote()" style="font-weight:800; border-color:#0284c7; color:#0369a1;">💾 Vincular Ingeniería a Cotización</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="exportCroquisPNG()" style="font-weight:800; border-color:#0284c7; color:#0369a1;">🖼️ Descargar Croquis PNG (Con Cabezal GASO)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="exportCroquisPNG()" style="font-weight:800; border-color:#0284c7; color:#0369a1;">🖼️ Descargar Croquis PNG (Con Leyenda GASO)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="exportCroquisDXF()" style="font-weight:800; border-color:#0f172a; color:#0f172a; background:#f8fafc;">📐 Exportar DXF (AutoCAD / LibreCAD)</button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="copyGasoToolSummary('croquis')" style="font-weight:800; border-color:#16a34a; color:#15803d;">📋 Copiar resumen WhatsApp</button>
                 <button type="button" class="btn btn-primary btn-sm" onclick="sendCroquisMaterialsToQuote()" style="font-weight:800; background:#023e8a; border-color:#023e8a;">➕ Enviar Cable y Tubería a Cotización</button>
               </div>
@@ -37542,9 +37593,27 @@ function techAnalysisPdfTextToDictamen(text) {
     }
 
     // =========================================================================
-    // SUB-TOOL 10: CROQUIS CERTIFICADO 2D + ALTURA Z (FASE 1)
-    // Coordenadas internas 100% en metros (Float64) + proyección HiDPI 1:1
+    // SUB-TOOL 10: GASO MINI-CAD 2D+Z (FASE 1 + FASE 2)
+    // Fullscreen · Cero (0,0) · Coordenadas · OSNAP · Símbolos Normados · Capas · DXF
     // =========================================================================
+    const CRQ_SYMBOLS = {
+      rack:          { label: 'Rack / MDF-IDF',   prefix: 'RACK', norm: 'ANSI/TIA-568',     layer: 'telecom',    color: '#0f172a', bomKind: 'hub_data' },
+      data_outlet:   { label: 'Nodo Datos RJ45',  prefix: 'DAT',  norm: 'ANSI/TIA-568',     layer: 'telecom',    color: '#0284c7', bomKind: 'data' },
+      voice_data:    { label: 'Nodo Voz + Datos', prefix: 'V/D',  norm: 'ANSI/TIA / BICSI', layer: 'telecom',    color: '#0369a1', bomKind: 'data' },
+      ap:            { label: 'Access Point Wi-Fi', prefix: 'AP', norm: 'ANSI/TIA / BICSI', layer: 'telecom',    color: '#059669', bomKind: 'data' },
+      cam:           { label: 'Cámara Bullet IP', prefix: 'CAM',  norm: 'SIA AG-01',        layer: 'security',   color: '#0284c7', bomKind: 'data' },
+      cam_dome:      { label: 'Cámara Domo IP',   prefix: 'DOM',  norm: 'SIA AG-01',        layer: 'security',   color: '#0ea5e9', bomKind: 'data' },
+      cam_ptz:       { label: 'Cámara PTZ',       prefix: 'PTZ',  norm: 'SIA AG-01',        layer: 'security',   color: '#0369a1', bomKind: 'data' },
+      access_reader: { label: 'Lector Acceso',    prefix: 'LEC',  norm: 'SIA AG-01',        layer: 'security',   color: '#0f766e', bomKind: 'data' },
+      maglock:       { label: 'Chapa Mag / REX',  prefix: 'CHP',  norm: 'SIA AG-01',        layer: 'security',   color: '#115e59', bomKind: 'elec' },
+      panel:         { label: 'Tablero Eléctrico',prefix: 'TAB',  norm: 'NMX-J-136-ANCE',   layer: 'electrical', color: '#b45309', bomKind: 'hub_elec' },
+      outlet_dup:    { label: 'Contacto Dúplex',  prefix: 'CTO',  norm: 'NMX-J-136-ANCE',   layer: 'electrical', color: '#d97706', bomKind: 'elec' },
+      outlet_reg:    { label: 'Contacto Regulado',prefix: 'REG',  norm: 'NMX-J-136-ANCE',   layer: 'electrical', color: '#dc2626', bomKind: 'elec' },
+      ups:           { label: 'UPS / Respaldo',   prefix: 'UPS',  norm: 'NMX-J-136-ANCE',   layer: 'electrical', color: '#7c3aed', bomKind: 'passive' },
+      ground:        { label: 'Tierra Física',    prefix: 'GND',  norm: 'NMX-J-136-ANCE',   layer: 'electrical', color: '#15803d', bomKind: 'passive' },
+      load:          { label: 'Carga Eléctrica',  prefix: 'CIR',  norm: 'NMX-J-136-ANCE',   layer: 'electrical', color: '#d97706', bomKind: 'elec' }
+    };
+
     const _crq = {
       inited: false,
       tool: 'wall',
@@ -37561,10 +37630,20 @@ function techAnalysisPdfTextToDictamen(text) {
         { id: 'CAM-01', type: 'cam', label: 'CAM-01', x: 18.5, y: 1.5, z: 3.2, angle: 135, fov: 103 },
         { id: 'CAM-02', type: 'cam', label: 'CAM-02', x: 18.5, y: 10.5, z: 3.2, angle: 225, fov: 103 }
       ],
+      openings: [],
+      areas: [],
+      ucs: { x: 0, y: 0 },
+      view: { zoom: 1, panX: 0, panY: 0 },
+      layers: { arch: true, telecom: true, security: true, electrical: true },
       history: [],
       pendingPt: null,
       hoverPt: null,
+      snapInfo: null,
       rulerSeg: null,
+      draggingNode: null,
+      panning: null,
+      spaceDown: false,
+      fullscreen: false,
       bgImg: null,
       bgNaturalW: 0,
       bgNaturalH: 0,
@@ -37579,6 +37658,24 @@ function techAnalysisPdfTextToDictamen(text) {
         _crq.inited = true;
         canvas.addEventListener('pointerdown', onCroquisPointerDown);
         canvas.addEventListener('pointermove', onCroquisPointerMove);
+        window.addEventListener('pointerup', onCroquisPointerUp);
+        canvas.addEventListener('contextmenu', ev => {
+          ev.preventDefault();
+          if (_crq.pendingPt) {
+            _crq.pendingPt = null;
+            renderCroquisCanvas();
+            showToast('Trazo liberado.');
+          }
+        });
+        canvas.addEventListener('dblclick', () => {
+          if (_crq.pendingPt) { _crq.pendingPt = null; renderCroquisCanvas(); }
+        });
+        canvas.addEventListener('wheel', onCroquisWheel, { passive: false });
+        window.addEventListener('keydown', onCroquisKeyDown);
+        window.addEventListener('keyup', ev => { if (ev.code === 'Space') _crq.spaceDown = false; });
+        document.addEventListener('fullscreenchange', () => {
+          if (!document.fullscreenElement && _crq.fullscreen) _exitCroquisFullscreenStyle();
+        });
         window.addEventListener('resize', () => {
           const p = document.getElementById('gaso-tool-croquis');
           if (p && p.style.display !== 'none') renderCroquisCanvas();
@@ -37589,27 +37686,193 @@ function techAnalysisPdfTextToDictamen(text) {
       renderCroquisCanvas();
     }
 
-    function getCroquisProjection(cssW, cssH) {
+    function onCroquisKeyDown(ev) {
+      const panel = document.getElementById('gaso-tool-croquis');
+      if (!panel || panel.style.display === 'none') return;
+      const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+      const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
+      if (ev.key === 'Escape') {
+        if (_crq.pendingPt) {
+          _crq.pendingPt = null;
+          renderCroquisCanvas();
+          return;
+        }
+        if (_crq.fullscreen) {
+          toggleCroquisFullscreen(false);
+          return;
+        }
+      }
+      if (ev.key === 'F8') {
+        ev.preventDefault();
+        const el = document.getElementById('crq-ortho-lock');
+        if (el) { el.checked = !el.checked; showToast(el.checked ? '📐 Orto 90° ACTIVADO (F8)' : '📐 Orto 90° desactivado (F8)'); }
+        return;
+      }
+      if (ev.key === 'F3') {
+        ev.preventDefault();
+        const el = document.getElementById('crq-osnap-lock');
+        if (el) { el.checked = !el.checked; showToast(el.checked ? '🧲 OSNAP ACTIVADO (F3)' : '🧲 OSNAP desactivado (F3)'); }
+        return;
+      }
+      if (inInput) return;
+      if (ev.code === 'Space') { _crq.spaceDown = true; ev.preventDefault(); return; }
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); undoCroquisAction(); return; }
+      if (ev.key.toLowerCase() === 'l') { setCroquisTool('wall'); return; }
+      if (ev.key.toLowerCase() === 'z') { resetCroquisView(); return; }
+    }
+
+    function _exitCroquisFullscreenStyle() {
+      const stage = document.getElementById('crq-cad-stage');
+      const canvas = document.getElementById('crq-canvas');
+      const btn = document.getElementById('crq-fs-btn');
+      _crq.fullscreen = false;
+      if (stage) {
+        stage.style.position = 'relative';
+        stage.style.inset = '';
+        stage.style.zIndex = '';
+        stage.style.width = '';
+        stage.style.height = '';
+        stage.style.borderRadius = '12px';
+      }
+      if (canvas) canvas.style.height = '490px';
+      if (btn) btn.textContent = '⛶ Fullscreen';
+      setTimeout(renderCroquisCanvas, 60);
+    }
+
+    function toggleCroquisFullscreen(forceState) {
+      const stage = document.getElementById('crq-cad-stage');
+      const canvas = document.getElementById('crq-canvas');
+      const btn = document.getElementById('crq-fs-btn');
+      if (!stage) return;
+      const wantFs = (typeof forceState === 'boolean') ? forceState : !_crq.fullscreen;
+      if (wantFs) {
+        _crq.fullscreen = true;
+        stage.style.position = 'fixed';
+        stage.style.inset = '0';
+        stage.style.zIndex = '9999';
+        stage.style.width = '100vw';
+        stage.style.height = '100vh';
+        stage.style.borderRadius = '0';
+        if (canvas) canvas.style.height = 'calc(100vh - 115px)';
+        if (btn) btn.textContent = '✕ Salir Fullscreen';
+        if (stage.requestFullscreen) {
+          stage.requestFullscreen().catch(() => {});
+        }
+        setTimeout(renderCroquisCanvas, 80);
+      } else {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+        _exitCroquisFullscreenStyle();
+      }
+    }
+
+    function zoomCroquisBy(factor, clientX, clientY) {
+      const canvas = document.getElementById('crq-canvas');
+      const nextZoom = Math.max(0.5, Math.min(8, _crq.view.zoom * factor));
+      if (canvas && clientX !== undefined && clientY !== undefined) {
+        const rect = canvas.getBoundingClientRect();
+        const cx = clientX - rect.left;
+        const cy = clientY - rect.top;
+        const pBefore = getCroquisProjection(rect.width, rect.height, false);
+        const mx = (cx - pBefore.ox) / pBefore.scale;
+        const my = (cy - pBefore.oy) / pBefore.scale;
+        _crq.view.zoom = nextZoom;
+        const pAfter = getCroquisProjection(rect.width, rect.height, false);
+        _crq.view.panX += cx - (pAfter.ox + mx * pAfter.scale);
+        _crq.view.panY += cy - (pAfter.oy + my * pAfter.scale);
+      } else {
+        _crq.view.zoom = nextZoom;
+      }
+      renderCroquisCanvas();
+    }
+
+    function resetCroquisView() {
+      _crq.view = { zoom: 1, panX: 0, panY: 0 };
+      renderCroquisCanvas();
+    }
+
+    function onCroquisWheel(ev) {
+      ev.preventDefault();
+      const factor = ev.deltaY < 0 ? 1.15 : 0.87;
+      zoomCroquisBy(factor, ev.clientX, ev.clientY);
+    }
+
+    function toggleCroquisLayer(layerKey, visible) {
+      _crq.layers[layerKey] = !!visible;
+      renderCroquisCanvas();
+    }
+
+    function getCroquisProjection(cssW, cssH, ignoreView) {
       const pad = 28;
       const availW = Math.max(40, cssW - pad * 2);
       const availH = Math.max(40, cssH - pad * 2);
-      const scale = Math.min(availW / _crq.worldW, availH / _crq.worldH);
+      const baseScale = Math.min(availW / _crq.worldW, availH / _crq.worldH);
+      const z = ignoreView ? 1 : (_crq.view.zoom || 1);
+      const scale = baseScale * z;
       const drawW = _crq.worldW * scale;
       const drawH = _crq.worldH * scale;
-      const ox = (cssW - drawW) / 2;
-      const oy = (cssH - drawH) / 2;
+      const ox = (cssW - drawW) / 2 + (ignoreView ? 0 : (_crq.view.panX || 0));
+      const oy = (cssH - drawH) / 2 + (ignoreView ? 0 : (_crq.view.panY || 0));
       return { scale, ox, oy, drawW, drawH };
+    }
+
+    function findCroquisOSnap(rawX, rawY, scalePxPerM) {
+      const osnapOn = document.getElementById('crq-osnap-lock')?.checked !== false;
+      if (!osnapOn || !_crq.walls.length) return null;
+      const tolM = Math.max(0.18, 14 / Math.max(10, scalePxPerM || 20));
+      let best = null;
+      let bestDist = tolM;
+      for (const w of _crq.walls) {
+        const pts = [
+          { x: w.x1, y: w.y1, kind: 'end' },
+          { x: w.x2, y: w.y2, kind: 'end' },
+          { x: (w.x1 + w.x2) / 2, y: (w.y1 + w.y2) / 2, kind: 'mid' }
+        ];
+        for (const p of pts) {
+          const d = Math.hypot(rawX - p.x, rawY - p.y);
+          const priorityBias = p.kind === 'end' ? 0.85 : 1.0;
+          if (d * priorityBias < bestDist) {
+            bestDist = d * priorityBias;
+            best = { x: Number(p.x.toFixed(4)), y: Number(p.y.toFixed(4)), kind: p.kind };
+          }
+        }
+      }
+      if (best) return best;
+      // Unión en T / sobre segmento de muro
+      for (const w of _crq.walls) {
+        const dx = w.x2 - w.x1, dy = w.y2 - w.y1;
+        const l2 = dx * dx + dy * dy;
+        if (l2 < 0.001) continue;
+        let t = ((rawX - w.x1) * dx + (rawY - w.y1) * dy) / l2;
+        t = Math.max(0, Math.min(1, t));
+        const px = w.x1 + t * dx, py = w.y1 + t * dy;
+        const d = Math.hypot(rawX - px, rawY - py);
+        if (d < bestDist) {
+          bestDist = d;
+          best = { x: Number(px.toFixed(4)), y: Number(py.toFixed(4)), kind: 'wall', wall: w };
+        }
+      }
+      return best;
     }
 
     function croquisClientToMeters(clientX, clientY, applySnap) {
       const canvas = document.getElementById('crq-canvas');
       if (!canvas) return { x: 0, y: 0 };
       const rect = canvas.getBoundingClientRect();
-      const proj = getCroquisProjection(rect.width, rect.height);
+      const proj = getCroquisProjection(rect.width, rect.height, false);
       let mx = (clientX - rect.left - proj.ox) / proj.scale;
       let my = (clientY - rect.top - proj.oy) / proj.scale;
       mx = Math.max(0, Math.min(_crq.worldW, mx));
       my = Math.max(0, Math.min(_crq.worldH, my));
+      _crq.snapInfo = null;
+      if (applySnap && _crq.tool !== 'calibrate' && _crq.tool !== 'ruler' && _crq.tool !== 'erase') {
+        const osnap = findCroquisOSnap(mx, my, proj.scale);
+        if (osnap) {
+          _crq.snapInfo = osnap;
+          return { x: osnap.x, y: osnap.y };
+        }
+      }
       const snap = parseFloat(document.getElementById('crq-snap')?.value) || 0;
       if (applySnap && snap > 0 && _crq.tool !== 'calibrate' && _crq.tool !== 'ruler') {
         mx = Math.round(mx / snap) * snap;
@@ -37629,28 +37892,36 @@ function techAnalysisPdfTextToDictamen(text) {
     function setCroquisTool(t) {
       _crq.tool = t;
       _crq.pendingPt = null;
+      _crq.draggingNode = null;
       const hints = {
-        wall: '🧱 Modo Muro: clic en punto inicial y luego en punto final para trazar muros a escala.',
-        rack: '🖥️ Modo Rack/NVR: clic en el plano para colocar el punto central de red/CCTV (altura Z editable).',
-        cam: '📹 Modo Cámara: clic para colocar cámara con cono de visión DORI (ajusta Lente y Ángulo arriba).',
-        ap: '📶 Modo Access Point: clic para ubicar antena Wi-Fi PoE con altura Z.',
-        panel: '⚡ Modo Tablero Eléctrico: clic para ubicar el Centro de Carga principal.',
-        load: '🔌 Modo Carga Eléctrica: clic para colocar circuitos/contactos/climas conectados al Tablero.',
+        wall: '🧱 Modo Muro (Polilínea + OSNAP): haz clic para iniciar; escribe distancia (ej. 4.5) o coordenada (@4,0 / @6<90) en la barra CAD y Enter. Esc o clic derecho suelta.',
+        rect: '▭ Modo Recinto (Habitación): clic en 2 esquinas opuestas (o escribe @6,4 en barra CAD) para crear los 4 muros cerrados.',
+        door: '🚪 Modo Puerta (arco 90°): haz clic sobre cualquier muro existente para insertar una puerta de 0.90 m.',
+        window: '🪟 Modo Ventana: haz clic sobre cualquier muro existente para insertar una ventana de 1.20 m.',
+        area: '🏷️ Modo Área: haz clic en cualquier cuarto o zona para colocar una etiqueta (ej. Site, Bodega, Recepción).',
+        move: '✋ Modo Mover: haz clic y arrastra cualquier equipo para reubicarlo sin borrar sus datos As-Built.',
+        ucs: '⊕ Modo Fijar Cero (0,0): haz clic en cualquier esquina del plano para establecer tu origen de coordenadas (0,0).',
         calibrate: '📏 Modo Calibración Certificada: clic en los 2 extremos de la pared más larga conocida de tu plano.',
         ruler: '📐 Modo Regla 2.ª Cota: clic en 2 puntos conocidos para verificar que la escala esté exacta.',
-        erase: '🗑️ Modo Borrar: clic cerca de cualquier equipo o muro para eliminarlo.'
+        erase: '🗑️ Modo Borrar: clic cerca de cualquier equipo, muro, puerta, ventana o área para eliminarlo.'
       };
+      const sym = CRQ_SYMBOLS[t];
       const hintEl = document.getElementById('crq-status-hint');
-      if (hintEl) hintEl.textContent = hints[t] || '';
+      if (hintEl) {
+        hintEl.textContent = hints[t] || (sym ? `📍 Símbolo ${sym.label} (${sym.norm}): haz clic en el plano o escribe X,Y en la barra CAD para ubicarlo.` : '');
+      }
       document.querySelectorAll('.crq-tool-btn').forEach(b => {
-        const isAct = b.id === 'crq-btn-' + t;
+        const key = b.id.replace('crq-btn-', '');
+        const isAct = key === t;
         b.style.outline = isAct ? '2px solid #0284c7' : 'none';
         b.style.boxShadow = isAct ? '0 0 0 2px rgba(2,132,199,0.25)' : 'none';
-        if (['wall', 'rack', 'cam', 'ap', 'panel', 'load'].includes(b.id.replace('crq-btn-', ''))) {
+        if (key === 'wall' || key === 'rect' || key === 'door' || key === 'window' || key === 'area' || key === 'move' || CRQ_SYMBOLS[key]) {
           b.style.background = isAct ? '#023e8a' : '#f1f5f9';
           b.style.color = isAct ? '#ffffff' : '#0f172a';
         }
       });
+      const canvas = document.getElementById('crq-canvas');
+      if (canvas) canvas.style.cursor = t === 'move' ? 'grab' : 'crosshair';
       renderCroquisCanvas();
     }
 
@@ -37658,7 +37929,6 @@ function techAnalysisPdfTextToDictamen(text) {
       const w = Math.max(3, Math.min(200, parseFloat(document.getElementById('crq-w')?.value) || 20));
       let h = Math.max(3, Math.min(200, parseFloat(document.getElementById('crq-h')?.value) || 12));
       if (_crq.bgImg && _crq.bgNaturalW > 0) {
-        // Mantener relación de aspecto 1:1 exacta del plano de fondo
         h = Number((w * (_crq.bgNaturalH / _crq.bgNaturalW)).toFixed(2));
         const hEl = document.getElementById('crq-h');
         if (hEl) hEl.value = h;
@@ -37677,7 +37947,7 @@ function techAnalysisPdfTextToDictamen(text) {
         badge.style.background = '#ecfdf5';
         badge.style.color = '#065f46';
         badge.style.borderColor = '#86efac';
-        badge.textContent = `🟢 Precisión: Cuadrícula exacta (${_crq.worldW}m × ${_crq.worldH}m · 0.0 cm/px error)`;
+        badge.textContent = `🟢 Precisión: Cuadrícula CAD exacta (${_crq.worldW}m × ${_crq.worldH}m · Cero UCS ${_crq.ucs.x.toFixed(1)},${_crq.ucs.y.toFixed(1)})`;
         return;
       }
       const cmPerPx = (_crq.worldW * 100) / _crq.bgNaturalW;
@@ -37712,11 +37982,12 @@ function techAnalysisPdfTextToDictamen(text) {
           if (hEl) hEl.value = newH;
           const clrBtn = document.getElementById('crq-bg-clear-btn');
           if (clrBtn) clrBtn.style.display = 'inline-flex';
+          resetCroquisView();
           updateCroquisPrecisionBadge();
           setCroquisTool('calibrate');
           recalcCroquisBOM();
           renderCroquisCanvas();
-          showToast('🗺️ Plano cargado con aspecto 1:1 bloqueado. Marca 2 puntos de una pared conocida para calibrar.');
+          showToast('🗺️ Plano cargado 1:1. Marca 2 puntos de una pared conocida para calibrar.');
         };
         img.src = reader.result;
       };
@@ -37736,8 +38007,11 @@ function techAnalysisPdfTextToDictamen(text) {
     }
 
     function pushCroquisUndo() {
-      _crq.history.push(JSON.stringify({ walls: _crq.walls, nodes: _crq.nodes, worldW: _crq.worldW, worldH: _crq.worldH }));
-      if (_crq.history.length > 30) _crq.history.shift();
+      _crq.history.push(JSON.stringify({
+        walls: _crq.walls, nodes: _crq.nodes, openings: _crq.openings, areas: _crq.areas,
+        ucs: _crq.ucs, worldW: _crq.worldW, worldH: _crq.worldH
+      }));
+      if (_crq.history.length > 40) _crq.history.shift();
     }
 
     function undoCroquisAction() {
@@ -37745,6 +38019,9 @@ function techAnalysisPdfTextToDictamen(text) {
       const prev = JSON.parse(_crq.history.pop());
       _crq.walls = prev.walls || [];
       _crq.nodes = prev.nodes || [];
+      _crq.openings = prev.openings || [];
+      _crq.areas = prev.areas || [];
+      _crq.ucs = prev.ucs || { x: 0, y: 0 };
       _crq.worldW = prev.worldW || _crq.worldW;
       _crq.worldH = prev.worldH || _crq.worldH;
       _crq.pendingPt = null;
@@ -37756,44 +38033,258 @@ function techAnalysisPdfTextToDictamen(text) {
       pushCroquisUndo();
       _crq.walls = [];
       _crq.nodes = [];
+      _crq.openings = [];
+      _crq.areas = [];
       _crq.pendingPt = null;
       _crq.rulerSeg = null;
       recalcCroquisBOM();
       renderCroquisCanvas();
     }
 
+    function _crqPlaceNodeAt(t, pt) {
+      const sym = CRQ_SYMBOLS[t];
+      if (!sym) return;
+      pushCroquisUndo();
+      const zVal = Math.max(0.2, parseFloat(document.getElementById('crq-node-z')?.value) || 3.0);
+      const countOfType = _crq.nodes.filter(n => n.type === t).length + 1;
+      const label = `${sym.prefix}-${String(countOfType).padStart(2, '0')}`;
+      const node = { id: label, type: t, label, x: pt.x, y: pt.y, z: zVal };
+      if (t === 'cam' || t === 'cam_dome' || t === 'cam_ptz') {
+        node.fov = t === 'cam_ptz' ? 60 : (parseFloat(document.getElementById('crq-cam-fov')?.value) || 103);
+        node.angle = parseFloat(document.getElementById('crq-cam-angle')?.value) || 45;
+      } else if (t === 'load' || t === 'outlet_dup' || t === 'outlet_reg') {
+        node.watts = t === 'outlet_reg' ? 600 : 1200;
+      }
+      _crq.nodes.push(node);
+      recalcCroquisBOM();
+      renderCroquisCanvas();
+    }
+
+    function _crqAddRectWalls(p1, p2) {
+      const x1 = Math.min(p1.x, p2.x), x2 = Math.max(p1.x, p2.x);
+      const y1 = Math.min(p1.y, p2.y), y2 = Math.max(p1.y, p2.y);
+      if (x2 - x1 < 0.2 || y2 - y1 < 0.2) return;
+      pushCroquisUndo();
+      _crq.walls.push(
+        { x1, y1, x2, y2: y1 },
+        { x1: x2, y1, x2, y2 },
+        { x1: x2, y1: y2, x2: x1, y2 },
+        { x1, y1: y2, x2: x1, y2: y1 }
+      );
+      recalcCroquisBOM();
+      renderCroquisCanvas();
+    }
+
+    function executeCroquisCommand() {
+      const inp = document.getElementById('crq-cmd-input');
+      if (!inp) return;
+      const raw = inp.value.trim();
+      inp.value = '';
+      if (!raw) return;
+      const up = raw.toUpperCase();
+      if (up === 'L' || up === 'LINE' || up === 'MURO') { setCroquisTool('wall'); return; }
+      if (up === 'REC' || up === 'RECT' || up === 'HAB') { setCroquisTool('rect'); return; }
+      if (up === 'Z' || up === 'ZOOM') { resetCroquisView(); showToast('🎯 Vista encuadrada al 100%.'); return; }
+      if (up === 'U' || up === 'UNDO') { undoCroquisAction(); return; }
+      if (up === 'ESC' || up === 'CANCEL') { _crq.pendingPt = null; renderCroquisCanvas(); return; }
+      if (up === 'CERO' || up === 'UCS' || up === '0') { setCroquisTool('ucs'); return; }
+      if (up === 'DXF') { exportCroquisDXF(); return; }
+
+      const clampPt = (x, y) => ({
+        x: Number(Math.max(0, Math.min(_crq.worldW, x)).toFixed(4)),
+        y: Number(Math.max(0, Math.min(_crq.worldH, y)).toFixed(4))
+      });
+
+      let targetPt = null;
+      // 1) Polar relativa: @dist<ang (en grados CAD, 0=derecha, 90=arriba)
+      const mPolar = raw.match(/^@\s*(-?\d+(?:\.\d+)?)\s*<\s*(-?\d+(?:\.\d+)?)$/);
+      // 2) Cartesiana relativa: @dx,dy
+      const mRel = raw.match(/^@\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+      // 3) Cartesiana absoluta respecto a Cero UCS: x,y
+      const mAbs = raw.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+      // 4) Distancia directa (AutoCAD Direct Distance Entry): 4.5
+      const mDist = raw.match(/^(\d+(?:\.\d+)?)$/);
+
+      if (mPolar) {
+        const base = _crq.pendingPt || { x: _crq.ucs.x, y: _crq.ucs.y };
+        const dist = parseFloat(mPolar[1]);
+        const angRad = parseFloat(mPolar[2]) * Math.PI / 180;
+        targetPt = clampPt(base.x + dist * Math.cos(angRad), base.y - dist * Math.sin(angRad));
+      } else if (mRel) {
+        const base = _crq.pendingPt || { x: _crq.ucs.x, y: _crq.ucs.y };
+        targetPt = clampPt(base.x + parseFloat(mRel[1]), base.y - parseFloat(mRel[2]));
+      } else if (mAbs) {
+        targetPt = clampPt(_crq.ucs.x + parseFloat(mAbs[1]), _crq.ucs.y + parseFloat(mAbs[2]));
+      } else if (mDist && _crq.pendingPt && _crq.tool === 'wall') {
+        const dist = parseFloat(mDist[1]);
+        const ref = _crq.hoverPt || { x: _crq.pendingPt.x + 1, y: _crq.pendingPt.y };
+        const dx = ref.x - _crq.pendingPt.x;
+        const dy = ref.y - _crq.pendingPt.y;
+        const len = Math.hypot(dx, dy) || 1;
+        targetPt = clampPt(_crq.pendingPt.x + (dx / len) * dist, _crq.pendingPt.y + (dy / len) * dist);
+      } else {
+        showToast('⚠️ Sintaxis CAD: usa 5,3 · @4.5,0 · @6<90 · distancia (ej. 4.5) · L · REC · CERO · Z · DXF');
+        return;
+      }
+
+      if (_crq.tool === 'wall') {
+        if (!_crq.pendingPt) {
+          _crq.pendingPt = targetPt;
+        } else {
+          if (Math.hypot(targetPt.x - _crq.pendingPt.x, targetPt.y - _crq.pendingPt.y) >= 0.05) {
+            pushCroquisUndo();
+            _crq.walls.push({ x1: _crq.pendingPt.x, y1: _crq.pendingPt.y, x2: targetPt.x, y2: targetPt.y });
+            const chain = document.getElementById('crq-chain-lock')?.checked !== false;
+            _crq.pendingPt = chain ? targetPt : null;
+            recalcCroquisBOM();
+          }
+        }
+        renderCroquisCanvas();
+      } else if (_crq.tool === 'rect') {
+        if (!_crq.pendingPt) {
+          _crq.pendingPt = targetPt;
+          renderCroquisCanvas();
+        } else {
+          _crqAddRectWalls(_crq.pendingPt, targetPt);
+          _crq.pendingPt = null;
+        }
+      } else if (_crq.tool === 'ucs') {
+        pushCroquisUndo();
+        _crq.ucs = targetPt;
+        updateCroquisPrecisionBadge();
+        renderCroquisCanvas();
+        showToast(`⊕ Cero (0,0) fijado en (${targetPt.x.toFixed(2)}, ${targetPt.y.toFixed(2)}).`);
+      } else if (CRQ_SYMBOLS[_crq.tool]) {
+        _crqPlaceNodeAt(_crq.tool, targetPt);
+      }
+    }
+
     function onCroquisPointerMove(ev) {
+      if (_crq.panning) {
+        _crq.view.panX = _crq.panning.origPanX + (ev.clientX - _crq.panning.startX);
+        _crq.view.panY = _crq.panning.origPanY + (ev.clientY - _crq.panning.startY);
+        renderCroquisCanvas();
+        return;
+      }
       const pt = croquisClientToMeters(ev.clientX, ev.clientY, true);
-      _crq.hoverPt = (_crq.tool === 'wall' && _crq.pendingPt) ? applyCroquisOrtho(_crq.pendingPt, pt) : pt;
+      if (_crq.draggingNode) {
+        _crq.draggingNode.x = pt.x;
+        _crq.draggingNode.y = pt.y;
+        recalcCroquisBOM();
+        renderCroquisCanvas();
+        return;
+      }
+      _crq.hoverPt = (_crq.tool === 'wall' && _crq.pendingPt && !_crq.snapInfo) ? applyCroquisOrtho(_crq.pendingPt, pt) : pt;
       const coordEl = document.getElementById('crq-cursor-coords');
       if (coordEl) {
+        const rx = (_crq.hoverPt.x - _crq.ucs.x).toFixed(2);
+        const ry = (_crq.hoverPt.y - _crq.ucs.y).toFixed(2);
         let extra = '';
         if (_crq.pendingPt) {
           const d = Math.hypot(_crq.hoverPt.x - _crq.pendingPt.x, _crq.hoverPt.y - _crq.pendingPt.y);
           extra = ` · Tramo: ${d.toFixed(2)} m`;
         }
-        coordEl.textContent = `X: ${_crq.hoverPt.x.toFixed(2)} m · Y: ${_crq.hoverPt.y.toFixed(2)} m${extra}`;
+        if (_crq.snapInfo) {
+          extra += _crq.snapInfo.kind === 'end' ? ' · [□ Esquina]' : (_crq.snapInfo.kind === 'mid' ? ' · [△ Centro]' : ' · [✕ Muro]');
+        }
+        coordEl.textContent = `X: ${rx} m · Y: ${ry} m${extra}`;
       }
-      if (_crq.pendingPt) renderCroquisCanvas();
+      renderCroquisCanvas();
+    }
+
+    function onCroquisPointerUp() {
+      if (_crq.panning) { _crq.panning = null; }
+      if (_crq.draggingNode) {
+        _crq.draggingNode = null;
+        recalcCroquisBOM();
+        renderCroquisCanvas();
+      }
     }
 
     function onCroquisPointerDown(ev) {
+      if (ev.button === 2) return;
       ev.preventDefault();
+      if (ev.button === 1 || _crq.spaceDown) {
+        _crq.panning = { startX: ev.clientX, startY: ev.clientY, origPanX: _crq.view.panX, origPanY: _crq.view.panY };
+        return;
+      }
       const rawPt = croquisClientToMeters(ev.clientX, ev.clientY, true);
       const t = _crq.tool;
+
+      if (t === 'move') {
+        const hitR = Math.max(0.55, _crq.worldW * 0.03 / Math.max(1, _crq.view.zoom));
+        const found = _crq.nodes.find(n => Math.hypot(n.x - rawPt.x, n.y - rawPt.y) <= hitR);
+        if (found) {
+          pushCroquisUndo();
+          _crq.draggingNode = found;
+        }
+        return;
+      }
+
+      if (t === 'ucs') {
+        pushCroquisUndo();
+        _crq.ucs = { x: rawPt.x, y: rawPt.y };
+        updateCroquisPrecisionBadge();
+        renderCroquisCanvas();
+        showToast(`⊕ Origen (0,0) fijado. Ahora puedes teclear coordenadas relativas a este cero.`);
+        return;
+      }
 
       if (t === 'wall') {
         if (!_crq.pendingPt) {
           _crq.pendingPt = rawPt;
         } else {
-          const endPt = applyCroquisOrtho(_crq.pendingPt, rawPt);
-          if (Math.hypot(endPt.x - _crq.pendingPt.x, endPt.y - _crq.pendingPt.y) >= 0.1) {
+          const endPt = _crq.snapInfo ? rawPt : applyCroquisOrtho(_crq.pendingPt, rawPt);
+          if (Math.hypot(endPt.x - _crq.pendingPt.x, endPt.y - _crq.pendingPt.y) >= 0.08) {
             pushCroquisUndo();
             _crq.walls.push({ x1: _crq.pendingPt.x, y1: _crq.pendingPt.y, x2: endPt.x, y2: endPt.y });
+            const chain = document.getElementById('crq-chain-lock')?.checked !== false;
+            _crq.pendingPt = chain ? endPt : null;
+            recalcCroquisBOM();
+          } else {
+            _crq.pendingPt = null;
           }
-          _crq.pendingPt = null;
-          recalcCroquisBOM();
         }
+        renderCroquisCanvas();
+        return;
+      }
+
+      if (t === 'rect') {
+        if (!_crq.pendingPt) {
+          _crq.pendingPt = rawPt;
+          renderCroquisCanvas();
+        } else {
+          _crqAddRectWalls(_crq.pendingPt, rawPt);
+          _crq.pendingPt = null;
+        }
+        return;
+      }
+
+      if (t === 'door' || t === 'window') {
+        let bestW = null, bestPt = null, bestD = 0.85;
+        for (const w of _crq.walls) {
+          const dx = w.x2 - w.x1, dy = w.y2 - w.y1;
+          const l2 = dx * dx + dy * dy;
+          if (l2 < 0.25) continue;
+          let u = ((rawPt.x - w.x1) * dx + (rawPt.y - w.y1) * dy) / l2;
+          u = Math.max(0.08, Math.min(0.92, u));
+          const px = w.x1 + u * dx, py = w.y1 + u * dy;
+          const d = Math.hypot(rawPt.x - px, rawPt.y - py);
+          if (d < bestD) { bestD = d; bestW = w; bestPt = { x: px, y: py }; }
+        }
+        if (!bestW) { showToast('⚠️ Haz clic sobre un muro para colocar la ' + (t === 'door' ? 'puerta' : 'ventana') + '.'); return; }
+        pushCroquisUndo();
+        const angle = Math.atan2(bestW.y2 - bestW.y1, bestW.x2 - bestW.x1);
+        _crq.openings.push({ kind: t, x: Number(bestPt.x.toFixed(4)), y: Number(bestPt.y.toFixed(4)), angle, width: t === 'door' ? 0.9 : 1.2 });
+        renderCroquisCanvas();
+        return;
+      }
+
+      if (t === 'area') {
+        const txt = prompt('Nombre del área o cuarto (ej. SITE / RACK, BODEGA, RECEPCIÓN, OFICINA):', 'OFICINA');
+        if (!txt || !txt.trim()) return;
+        pushCroquisUndo();
+        _crq.areas.push({ x: rawPt.x, y: rawPt.y, text: txt.trim().toUpperCase().slice(0, 32) });
         renderCroquisCanvas();
         return;
       }
@@ -37815,6 +38306,9 @@ function techAnalysisPdfTextToDictamen(text) {
             _crq.worldH = Number((_crq.worldH * factor).toFixed(2));
             _crq.walls.forEach(w => { w.x1 *= factor; w.y1 *= factor; w.x2 *= factor; w.y2 *= factor; });
             _crq.nodes.forEach(n => { n.x *= factor; n.y *= factor; });
+            _crq.openings.forEach(o => { o.x *= factor; o.y *= factor; });
+            _crq.areas.forEach(a => { a.x *= factor; a.y *= factor; });
+            _crq.ucs.x *= factor; _crq.ucs.y *= factor;
             _crq.calibrated = true;
             const wEl = document.getElementById('crq-w');
             const hEl = document.getElementById('crq-h');
@@ -37822,7 +38316,7 @@ function techAnalysisPdfTextToDictamen(text) {
             if (hEl) hEl.value = _crq.worldH;
             updateCroquisPrecisionBadge();
             recalcCroquisBOM();
-            showToast(`✅ Escala certificada: ${_crq.worldW} m × ${_crq.worldH} m. Usa "Regla 2.ª Cota" para verificar.`);
+            showToast(`✅ Escala certificada: ${_crq.worldW} m × ${_crq.worldH} m.`);
           }
           renderCroquisCanvas();
         }
@@ -37837,7 +38331,7 @@ function techAnalysisPdfTextToDictamen(text) {
           const d = Math.hypot(rawPt.x - _crq.pendingPt.x, rawPt.y - _crq.pendingPt.y);
           _crq.rulerSeg = { x1: _crq.pendingPt.x, y1: _crq.pendingPt.y, x2: rawPt.x, y2: rawPt.y, d };
           const rEl = document.getElementById('crq-ruler-readout');
-          if (rEl) rEl.textContent = `📐 Verificación 2.ª cota: ${d.toFixed(2)} m`;
+          if (rEl) rEl.textContent = `📐 2.ª cota: ${d.toFixed(2)} m`;
           _crq.pendingPt = null;
         }
         renderCroquisCanvas();
@@ -37845,15 +38339,13 @@ function techAnalysisPdfTextToDictamen(text) {
       }
 
       if (t === 'erase') {
-        const hitR = Math.max(0.45, _crq.worldW * 0.025);
+        const hitR = Math.max(0.45, _crq.worldW * 0.025 / Math.max(1, _crq.view.zoom));
         const nIdx = _crq.nodes.findIndex(n => Math.hypot(n.x - rawPt.x, n.y - rawPt.y) <= hitR);
-        if (nIdx >= 0) {
-          pushCroquisUndo();
-          _crq.nodes.splice(nIdx, 1);
-          recalcCroquisBOM();
-          renderCroquisCanvas();
-          return;
-        }
+        if (nIdx >= 0) { pushCroquisUndo(); _crq.nodes.splice(nIdx, 1); recalcCroquisBOM(); renderCroquisCanvas(); return; }
+        const oIdx = _crq.openings.findIndex(o => Math.hypot(o.x - rawPt.x, o.y - rawPt.y) <= hitR);
+        if (oIdx >= 0) { pushCroquisUndo(); _crq.openings.splice(oIdx, 1); renderCroquisCanvas(); return; }
+        const aIdx = _crq.areas.findIndex(a => Math.hypot(a.x - rawPt.x, a.y - rawPt.y) <= hitR * 1.4);
+        if (aIdx >= 0) { pushCroquisUndo(); _crq.areas.splice(aIdx, 1); renderCroquisCanvas(); return; }
         const wIdx = _crq.walls.findIndex(w => {
           const l2 = Math.pow(w.x2 - w.x1, 2) + Math.pow(w.y2 - w.y1, 2);
           if (l2 === 0) return false;
@@ -37861,31 +38353,13 @@ function techAnalysisPdfTextToDictamen(text) {
           tt = Math.max(0, Math.min(1, tt));
           return Math.hypot(rawPt.x - (w.x1 + tt * (w.x2 - w.x1)), rawPt.y - (w.y1 + tt * (w.y2 - w.y1))) <= hitR;
         });
-        if (wIdx >= 0) {
-          pushCroquisUndo();
-          _crq.walls.splice(wIdx, 1);
-          recalcCroquisBOM();
-          renderCroquisCanvas();
-        }
+        if (wIdx >= 0) { pushCroquisUndo(); _crq.walls.splice(wIdx, 1); recalcCroquisBOM(); renderCroquisCanvas(); }
         return;
       }
 
-      // Colocar equipo (rack, cam, ap, panel, load)
-      pushCroquisUndo();
-      const zVal = Math.max(0.2, parseFloat(document.getElementById('crq-node-z')?.value) || 3.0);
-      const countOfType = _crq.nodes.filter(n => n.type === t).length + 1;
-      const prefixes = { rack: 'RACK', cam: 'CAM', ap: 'AP', panel: 'TAB', load: 'CIR' };
-      const label = `${prefixes[t] || 'EQ'}-${String(countOfType).padStart(2, '0')}`;
-      const node = { id: label, type: t, label, x: rawPt.x, y: rawPt.y, z: zVal };
-      if (t === 'cam') {
-        node.fov = parseFloat(document.getElementById('crq-cam-fov')?.value) || 103;
-        node.angle = parseFloat(document.getElementById('crq-cam-angle')?.value) || 45;
-      } else if (t === 'load') {
-        node.watts = 1200;
+      if (CRQ_SYMBOLS[t]) {
+        _crqPlaceNodeAt(t, rawPt);
       }
-      _crq.nodes.push(node);
-      recalcCroquisBOM();
-      renderCroquisCanvas();
     }
 
     function recalcCroquisBOM() {
@@ -37893,10 +38367,10 @@ function techAnalysisPdfTextToDictamen(text) {
       const slack = Math.max(0, parseFloat(document.getElementById('crq-slack')?.value) || 15);
       const routeMode = document.getElementById('crq-route')?.value || 'ortho';
 
-      const racks = _crq.nodes.filter(n => n.type === 'rack');
-      const panels = _crq.nodes.filter(n => n.type === 'panel');
-      const dataNodes = _crq.nodes.filter(n => n.type === 'cam' || n.type === 'ap');
-      const elecNodes = _crq.nodes.filter(n => n.type === 'load');
+      const racks = _crq.nodes.filter(n => (CRQ_SYMBOLS[n.type]?.bomKind || '') === 'hub_data' || n.type === 'rack');
+      const panels = _crq.nodes.filter(n => (CRQ_SYMBOLS[n.type]?.bomKind || '') === 'hub_elec' || n.type === 'panel');
+      const dataNodes = _crq.nodes.filter(n => (CRQ_SYMBOLS[n.type]?.bomKind || '') === 'data');
+      const elecNodes = _crq.nodes.filter(n => (CRQ_SYMBOLS[n.type]?.bomKind || '') === 'elec');
 
       const distHoriz = (a, b) => routeMode === 'direct'
         ? Math.hypot(a.x - b.x, a.y - b.y)
@@ -37937,8 +38411,8 @@ function techAnalysisPdfTextToDictamen(text) {
 
       const utpTotalCeil = Math.ceil(totalUtpM);
       const utpBoxes = utpTotalCeil > 0 ? Math.ceil(utpTotalCeil / 305) : 0;
-      const elecWire3M = Math.ceil(totalElecRunM * 3); // Fase + Neutro + Tierra
-      const conduitTotalM = Math.ceil((totalUtpM * 0.75) + (totalElecRunM * 0.85)); // Trayectoria compartida estimada
+      const elecWire3M = Math.ceil(totalElecRunM * 3);
+      const conduitTotalM = Math.ceil((totalUtpM * 0.75) + (totalElecRunM * 0.85));
       const conduitTubes3m = conduitTotalM > 0 ? Math.ceil(conduitTotalM / 3) : 0;
 
       _crq.lastBom = { runs, utpTotalCeil, utpBoxes, elecRunM: Math.ceil(totalElecRunM), elecWire3M, conduitTubes3m, over90Count, ceilH, slack, dataCount: dataNodes.length, elecCount: elecNodes.length };
@@ -37966,7 +38440,7 @@ function techAnalysisPdfTextToDictamen(text) {
       const listEl = document.getElementById('crq-runs-list');
       if (listEl) {
         if (!runs.length) {
-          listEl.innerHTML = `<div style="color:#64748b; text-align:center; padding:0.75rem;">Coloca un <strong>Rack</strong> y <strong>Cámaras/APs</strong> (o <strong>Tablero</strong> + <strong>Cargas</strong>) en el croquis para ver cada tirada calculada.</div>`;
+          listEl.innerHTML = `<div style="color:#64748b; text-align:center; padding:0.75rem;">Coloca un <strong>Rack</strong> y <strong>Nodos/Cámaras/APs</strong> (o <strong>Tablero</strong> + <strong>Contactos/Cargas</strong>) para ver cada tirada calculada.</div>`;
         } else {
           listEl.innerHTML = `<div style="font-weight:800; color:#334155; margin-bottom:0.35rem;">📏 Detalle de Tiradas (${runs.length}):</div>` + runs.map(r => `
             <div style="display:flex; justify-content:space-between; align-items:center; padding:0.28rem 0.35rem; border-bottom:1px solid #f1f5f9; ${r.warn ? 'background:#fef2f2; color:#b91c1c;' : ''}">
@@ -37977,9 +38451,9 @@ function techAnalysisPdfTextToDictamen(text) {
       }
 
       _gasoToolsState.croquis = {
-        summaryText: `📐 *Levantamiento Certificado 2D+Z — GASO Ingeniería*\n` +
+        summaryText: `📐 *Levantamiento Certificado Mini-CAD 2D+Z — GASO Ingeniería*\n` +
           `• Espacio: ${_crq.worldW} m × ${_crq.worldH} m · Altura techo: ${ceilH} m · Holgura: ${slack}%\n` +
-          `• Equipos: ${dataNodes.length} CCTV/Red · ${elecNodes.length} Cargas Eléctricas\n` +
+          `• Equipos: ${dataNodes.length} Voz/Datos/CCTV · ${elecNodes.length} Cargas/Contactos Eléc.\n` +
           (utpTotalCeil > 0 ? `• Cable UTP Cat6 100% cobre: *${utpTotalCeil} m* (${utpBoxes} bobina(s) de 305 m)\n` : '') +
           (elecWire3M > 0 ? `• Cable eléctrico THHW-LS (3 hilos): *${elecWire3M} m*\n` : '') +
           `• Tubería Conduit estimada: *${conduitTubes3m} tramos de 3 m*` +
@@ -37988,9 +38462,120 @@ function techAnalysisPdfTextToDictamen(text) {
       if (typeof renderCroquisAsBuiltTable === 'function') renderCroquisAsBuiltTable();
     }
 
+    function drawCroquisNormedSymbol(ctx, type, cx, cy, size, angleDeg) {
+      const s = size || 9;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.lineWidth = 1.8;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+
+      if (type === 'rack') {
+        // ANSI/TIA-568: Rectángulo MDF/IDF con diagonal achurada
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#0f172a';
+        ctx.fillRect(-s, -s * 0.78, s * 2, s * 1.56);
+        ctx.strokeRect(-s, -s * 0.78, s * 2, s * 1.56);
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.moveTo(-s, -s * 0.78); ctx.lineTo(s, -s * 0.78); ctx.lineTo(-s, s * 0.78); ctx.closePath(); ctx.fill();
+      } else if (type === 'data_outlet') {
+        // ANSI/TIA / BICSI: Triángulo equilátero relleno (Datos)
+        ctx.fillStyle = '#0284c7';
+        ctx.strokeStyle = '#0f172a';
+        ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s * 0.92, s * 0.75); ctx.lineTo(-s * 0.92, s * 0.75); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      } else if (type === 'voice_data') {
+        // ANSI/TIA / BICSI: Triángulo mitad relleno (Voz + Datos)
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#0369a1';
+        ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s * 0.92, s * 0.75); ctx.lineTo(-s * 0.92, s * 0.75); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0369a1';
+        ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s * 0.92, s * 0.75); ctx.lineTo(0, s * 0.75); ctx.closePath(); ctx.fill();
+      } else if (type === 'ap') {
+        // BICSI / TIA: Access Point Wi-Fi (círculo + ondas concéntricas)
+        ctx.fillStyle = '#ecfdf5';
+        ctx.strokeStyle = '#059669';
+        ctx.beginPath(); ctx.arc(0, 0, s * 0.55, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, s * 0.95, -Math.PI * 0.75, -Math.PI * 0.25); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, s * 0.95, Math.PI * 0.25, Math.PI * 0.75); ctx.stroke();
+      } else if (type === 'cam' || type === 'cam_dome' || type === 'cam_ptz') {
+        // SIA AG-01: Cámaras Bullet / Domo / PTZ orientadas
+        ctx.rotate((angleDeg || 45) * Math.PI / 180);
+        if (type === 'cam_dome') {
+          ctx.fillStyle = '#e0f2fe'; ctx.strokeStyle = '#0284c7';
+          ctx.beginPath(); ctx.arc(0, 0, s * 0.82, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0284c7';
+          ctx.beginPath(); ctx.moveTo(s * 0.35, -s * 0.35); ctx.lineTo(s * 1.15, 0); ctx.lineTo(s * 0.35, s * 0.35); ctx.closePath(); ctx.fill();
+        } else if (type === 'cam_ptz') {
+          ctx.fillStyle = '#dbeafe'; ctx.strokeStyle = '#1d4ed8';
+          ctx.beginPath(); ctx.arc(0, 0, s * 0.88, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-s * 0.5, 0); ctx.lineTo(s * 0.5, 0); ctx.moveTo(0, -s * 0.5); ctx.lineTo(0, s * 0.5); ctx.stroke();
+          ctx.fillStyle = '#1d4ed8';
+          ctx.beginPath(); ctx.moveTo(s * 0.55, -s * 0.35); ctx.lineTo(s * 1.2, 0); ctx.lineTo(s * 0.55, s * 0.35); ctx.closePath(); ctx.fill();
+        } else {
+          // Bullet SIA AG-01
+          ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0284c7';
+          ctx.fillRect(-s * 0.85, -s * 0.5, s * 1.25, s);
+          ctx.strokeRect(-s * 0.85, -s * 0.5, s * 1.25, s);
+          ctx.fillStyle = '#0284c7';
+          ctx.beginPath(); ctx.moveTo(s * 0.4, -s * 0.35); ctx.lineTo(s * 1.1, -s * 0.62); ctx.lineTo(s * 1.1, s * 0.62); ctx.lineTo(s * 0.4, s * 0.35); ctx.closePath(); ctx.fill();
+        }
+      } else if (type === 'access_reader') {
+        // SIA AG-01: Cuadrado con "CR" (Card Reader)
+        ctx.fillStyle = '#f0fdfa'; ctx.strokeStyle = '#0f766e';
+        ctx.fillRect(-s * 0.8, -s * 0.8, s * 1.6, s * 1.6);
+        ctx.strokeRect(-s * 0.8, -s * 0.8, s * 1.6, s * 1.6);
+        ctx.fillStyle = '#0f766e'; ctx.font = `bold ${Math.round(s * 0.9)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('CR', 0, 1);
+      } else if (type === 'maglock') {
+        // SIA AG-01: Rombo con "ML" (Maglock / REX)
+        ctx.fillStyle = '#ccfbf1'; ctx.strokeStyle = '#115e59';
+        ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s, 0); ctx.lineTo(0, s); ctx.lineTo(-s, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (type === 'panel') {
+        // NMX-J-136-ANCE-2019: Tablero de distribución (rectángulo dividido mitad negro/blanco)
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#b45309';
+        ctx.fillRect(-s * 1.05, -s * 0.62, s * 2.1, s * 1.24);
+        ctx.strokeRect(-s * 1.05, -s * 0.62, s * 2.1, s * 1.24);
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(-s * 1.05, -s * 0.62, s * 1.05, s * 1.24);
+      } else if (type === 'outlet_dup' || type === 'outlet_reg') {
+        // NMX-J-136-ANCE-2019: Contacto dúplex (círculo con 2 rayas paralelas; regulado relleno rojo/naranja)
+        ctx.fillStyle = type === 'outlet_reg' ? '#fee2e2' : '#ffffff';
+        ctx.strokeStyle = type === 'outlet_reg' ? '#dc2626' : '#d97706';
+        ctx.beginPath(); ctx.arc(0, 0, s * 0.78, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-s * 1.15, -s * 0.25); ctx.lineTo(s * 0.65, -s * 0.25);
+        ctx.moveTo(-s * 1.15, s * 0.25); ctx.lineTo(s * 0.65, s * 0.25);
+        ctx.stroke();
+      } else if (type === 'ups') {
+        // NMX-J-136-ANCE: Rectángulo UPS con onda/barra
+        ctx.fillStyle = '#f5f3ff'; ctx.strokeStyle = '#7c3aed';
+        ctx.fillRect(-s * 0.95, -s * 0.72, s * 1.9, s * 1.44);
+        ctx.strokeRect(-s * 0.95, -s * 0.72, s * 1.9, s * 1.44);
+        ctx.fillStyle = '#6d28d9'; ctx.font = `bold ${Math.round(s * 0.72)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('UPS', 0, 1);
+      } else if (type === 'ground') {
+        // NMX-J-136-ANCE / IEC 60617: Símbolo oficial de puesta a tierra (3 barras decrecientes)
+        ctx.strokeStyle = '#15803d';
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 0.9); ctx.lineTo(0, 0);
+        ctx.moveTo(-s * 0.85, 0); ctx.lineTo(s * 0.85, 0);
+        ctx.moveTo(-s * 0.55, s * 0.42); ctx.lineTo(s * 0.55, s * 0.42);
+        ctx.moveTo(-s * 0.25, s * 0.84); ctx.lineTo(s * 0.25, s * 0.84);
+        ctx.stroke();
+      } else {
+        // Carga eléctrica general (NMX-J-136: círculo con cruz)
+        ctx.fillStyle = '#fffbeb'; ctx.strokeStyle = '#d97706';
+        ctx.beginPath(); ctx.arc(0, 0, s * 0.78, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-s * 0.55, -s * 0.55); ctx.lineTo(s * 0.55, s * 0.55); ctx.moveTo(s * 0.55, -s * 0.55); ctx.lineTo(-s * 0.55, s * 0.55); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     function drawCroquisScene(ctx, cssW, cssH, includeTitleBlock) {
       const topOffset = includeTitleBlock ? 64 : 0;
-      const bottomOffset = includeTitleBlock ? 72 : 0;
+      const bottomOffset = includeTitleBlock ? 104 : 0;
       const viewH = cssH - topOffset - bottomOffset;
 
       ctx.fillStyle = '#ffffff';
@@ -38001,16 +38586,20 @@ function techAnalysisPdfTextToDictamen(text) {
         ctx.fillRect(0, 0, cssW, topOffset);
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 20px system-ui, sans-serif';
-        ctx.fillText('GASO INGENIERÍA — CROQUIS CERTIFICADO DE LEVANTAMIENTO (2D + Z)', 24, 30);
+        ctx.fillText('GASO INGENIERÍA — PLANO MINI-CAD DE LEVANTAMIENTO (2D + Z)', 24, 30);
         ctx.fillStyle = '#bae6fd';
         ctx.font = '13px system-ui, sans-serif';
         const ceilH = parseFloat(document.getElementById('crq-ceil')?.value) || 4.5;
-        ctx.fillText(`Área: ${_crq.worldW} m × ${_crq.worldH} m  |  Altura Techo Z: ${ceilH} m  |  Fecha: ${new Date().toLocaleDateString('es-MX')}`, 24, 51);
+        ctx.fillText(`Área: ${_crq.worldW} m × ${_crq.worldH} m  |  Altura Techo Z: ${ceilH} m  |  Normas: NMX-J-136-ANCE-2019 · ANSI/TIA-568 · SIA AG-01  |  ${new Date().toLocaleDateString('es-MX')}`, 24, 51);
       }
 
       ctx.save();
       ctx.translate(0, topOffset);
-      const proj = getCroquisProjection(cssW, viewH);
+      ctx.beginPath();
+      ctx.rect(0, 0, cssW, viewH);
+      ctx.clip();
+
+      const proj = getCroquisProjection(cssW, viewH, !!includeTitleBlock);
       const toX = m => proj.ox + m * proj.scale;
       const toY = m => proj.oy + m * proj.scale;
 
@@ -38018,7 +38607,6 @@ function techAnalysisPdfTextToDictamen(text) {
       ctx.fillStyle = '#f8fafc';
       ctx.fillRect(proj.ox, proj.oy, proj.drawW, proj.drawH);
 
-      // Imagen de plano de fondo con aspecto 1:1
       if (_crq.bgImg) {
         ctx.save();
         ctx.globalAlpha = 0.72;
@@ -38037,8 +38625,8 @@ function techAnalysisPdfTextToDictamen(text) {
       }
 
       // Borde exterior + cotas principales
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.2;
       ctx.strokeRect(proj.ox, proj.oy, proj.drawW, proj.drawH);
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 11px system-ui, sans-serif';
@@ -38050,102 +38638,192 @@ function techAnalysisPdfTextToDictamen(text) {
       ctx.fillText(`${_crq.worldH} m`, 0, 0);
       ctx.restore();
 
-      // Rutas de cable automáticas
+      // Ejes UCS Cero (0,0) estilo AutoCAD
+      const ux = toX(_crq.ucs.x), uy = toY(_crq.ucs.y);
+      ctx.save();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#dc2626'; // Eje X
+      ctx.beginPath(); ctx.moveTo(ux, uy); ctx.lineTo(ux + 28, uy); ctx.stroke();
+      ctx.strokeStyle = '#16a34a'; // Eje Y
+      ctx.beginPath(); ctx.moveTo(ux, uy); ctx.lineTo(ux, uy + 28); ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(ux - 3, uy - 3, 6, 6);
+      ctx.font = 'bold 9px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#dc2626'; ctx.fillText('X', ux + 30, uy + 3);
+      ctx.fillStyle = '#16a34a'; ctx.fillText('Y', ux - 3, uy + 39);
+      ctx.fillStyle = '#334155'; ctx.fillText('0,0', ux + 5, uy - 5);
+      ctx.restore();
+
+      // Rutas de cable automáticas (respetando capas)
       const routeMode = document.getElementById('crq-route')?.value || 'ortho';
       if (_crq.lastBom && _crq.lastBom.runs) {
         _crq.lastBom.runs.forEach(r => {
           if (!r.src || !r.target) return;
+          const srcLayer = CRQ_SYMBOLS[r.src.type]?.layer || 'telecom';
+          if (!_crq.layers[srcLayer]) return;
           ctx.save();
           ctx.strokeStyle = r.warn ? '#dc2626' : (r.kind === 'elec' ? '#d97706' : '#0284c7');
-          ctx.lineWidth = 1.8;
+          ctx.lineWidth = 1.6;
           ctx.setLineDash([5, 4]);
           ctx.beginPath();
           ctx.moveTo(toX(r.target.x), toY(r.target.y));
-          if (routeMode === 'ortho') {
-            ctx.lineTo(toX(r.src.x), toY(r.target.y));
-          }
+          if (routeMode === 'ortho') ctx.lineTo(toX(r.src.x), toY(r.target.y));
           ctx.lineTo(toX(r.src.x), toY(r.src.y));
           ctx.stroke();
           ctx.restore();
         });
       }
 
-      // Muros con cota de longitud
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 3;
-      _crq.walls.forEach(w => {
-        ctx.beginPath();
-        ctx.moveTo(toX(w.x1), toY(w.y1));
-        ctx.lineTo(toX(w.x2), toY(w.y2));
-        ctx.stroke();
-        const len = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
-        if (len >= 0.5) {
-          ctx.fillStyle = '#1e293b';
-          ctx.font = 'bold 10px system-ui, sans-serif';
+      // CAPA ARQUITECTURA: Muros con grosor arquitectónico + Puertas/Ventanas + Áreas
+      if (_crq.layers.arch) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        // Trazo exterior del muro (grosor arquitectónico)
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = Math.max(4, Math.min(7, proj.scale * 0.16));
+        _crq.walls.forEach(w => {
+          ctx.beginPath(); ctx.moveTo(toX(w.x1), toY(w.y1)); ctx.lineTo(toX(w.x2), toY(w.y2)); ctx.stroke();
+        });
+        // Relleno interior sutil del muro
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = Math.max(1.5, Math.min(3, proj.scale * 0.07));
+        _crq.walls.forEach(w => {
+          ctx.beginPath(); ctx.moveTo(toX(w.x1), toY(w.y1)); ctx.lineTo(toX(w.x2), toY(w.y2)); ctx.stroke();
+        });
+        ctx.restore();
+
+        // Cotas de longitud de muros
+        _crq.walls.forEach(w => {
+          const len = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
+          if (len >= 0.5) {
+            ctx.fillStyle = '#1e293b';
+            ctx.font = 'bold 10px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${len.toFixed(2)}m`, toX((w.x1 + w.x2) / 2), toY((w.y1 + w.y2) / 2) - 6);
+          }
+        });
+
+        // Puertas (arco 90°) y Ventanas
+        (_crq.openings || []).forEach(op => {
+          const ox = toX(op.x), oy = toY(op.y);
+          const halfPx = (op.width * proj.scale) / 2;
+          ctx.save();
+          ctx.translate(ox, oy);
+          ctx.rotate(op.angle || 0);
+          // Hueco blanco sobre muro
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(-halfPx, -5, halfPx * 2, 10);
+          if (op.kind === 'door') {
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 2;
+            // Hoja de puerta abierta 90°
+            ctx.beginPath(); ctx.moveTo(-halfPx, 0); ctx.lineTo(-halfPx, halfPx * 2); ctx.stroke();
+            // Arco de abatimiento 90°
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([3, 2]);
+            ctx.beginPath(); ctx.arc(-halfPx, 0, halfPx * 2, 0, Math.PI / 2); ctx.stroke();
+          } else {
+            // Ventana arquitectónica (doble vidrio)
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 1.6;
+            ctx.strokeRect(-halfPx, -3, halfPx * 2, 6);
+            ctx.beginPath(); ctx.moveTo(-halfPx, 0); ctx.lineTo(halfPx, 0); ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        // Etiquetas de áreas
+        (_crq.areas || []).forEach(ar => {
+          ctx.save();
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+          ctx.font = '800 11px system-ui, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(`${len.toFixed(1)}m`, toX((w.x1 + w.x2) / 2), toY((w.y1 + w.y2) / 2) - 5);
-        }
-      });
+          ctx.fillText(ar.text, toX(ar.x), toY(ar.y));
+          ctx.restore();
+        });
+      }
 
       // Conos DORI de cámaras y cobertura Wi-Fi de APs
       _crq.nodes.forEach(n => {
+        const layer = CRQ_SYMBOLS[n.type]?.layer || 'telecom';
+        if (!_crq.layers[layer]) return;
         const cx = toX(n.x), cy = toY(n.y);
-        if (n.type === 'cam') {
+        if (n.type === 'cam' || n.type === 'cam_dome' || n.type === 'cam_ptz') {
           const radM = Math.min(8, Math.max(3, _crq.worldW * 0.25));
           const radPx = radM * proj.scale;
           const a0 = ((n.angle || 45) - (n.fov || 103) / 2) * Math.PI / 180;
           const a1 = ((n.angle || 45) + (n.fov || 103) / 2) * Math.PI / 180;
           ctx.save();
-          ctx.fillStyle = 'rgba(2, 132, 199, 0.16)';
-          ctx.strokeStyle = 'rgba(2, 132, 199, 0.45)';
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.14)';
+          ctx.strokeStyle = 'rgba(2, 132, 199, 0.42)';
           ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.arc(cx, cy, radPx, a0, a1);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, radPx, a0, a1); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.restore();
         } else if (n.type === 'ap') {
           ctx.save();
-          ctx.fillStyle = 'rgba(16, 185, 129, 0.10)';
-          ctx.strokeStyle = 'rgba(16, 185, 129, 0.4)';
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.09)';
+          ctx.strokeStyle = 'rgba(16, 185, 129, 0.38)';
           ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.arc(cx, cy, 5 * proj.scale, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, cy, 5 * proj.scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.restore();
         }
       });
 
-      // Nodos (equipos)
-      const colors = { rack: '#0f172a', cam: '#0284c7', ap: '#059669', panel: '#b45309', load: '#d97706' };
+      // Nodos con Símbolos CAD Normados
       _crq.nodes.forEach(n => {
+        const layer = CRQ_SYMBOLS[n.type]?.layer || 'telecom';
+        if (!_crq.layers[layer]) return;
         const cx = toX(n.x), cy = toY(n.y);
-        ctx.fillStyle = colors[n.type] || '#023e8a';
-        ctx.beginPath();
-        ctx.arc(cx, cy, 7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        drawCroquisNormedSymbol(ctx, n.type, cx, cy, includeTitleBlock ? 11 : 9, n.angle || 45);
         ctx.fillStyle = '#0f172a';
         ctx.font = 'bold 10px system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(n.label, cx, cy - 11);
+        ctx.fillText(n.label, cx, cy - 13);
       });
 
-      // Línea en progreso (Muro / Calibración / Regla)
+      // Vista previa en progreso (Muro / Recinto / Calibración / Regla)
       if (_crq.pendingPt && _crq.hoverPt && !includeTitleBlock) {
         ctx.save();
-        ctx.strokeStyle = _crq.tool === 'calibrate' ? '#d97706' : (_crq.tool === 'ruler' ? '#0284c7' : '#0f172a');
+        ctx.strokeStyle = _crq.tool === 'calibrate' ? '#d97706' : (_crq.tool === 'ruler' ? '#0284c7' : '#023e8a');
         ctx.lineWidth = 2;
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath();
-        ctx.moveTo(toX(_crq.pendingPt.x), toY(_crq.pendingPt.y));
-        ctx.lineTo(toX(_crq.hoverPt.x), toY(_crq.hoverPt.y));
-        ctx.stroke();
+        ctx.setLineDash([5, 4]);
+        if (_crq.tool === 'rect') {
+          const x1 = toX(_crq.pendingPt.x), y1 = toY(_crq.pendingPt.y);
+          const x2 = toX(_crq.hoverPt.x), y2 = toY(_crq.hoverPt.y);
+          ctx.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
+          const rw = Math.abs(_crq.hoverPt.x - _crq.pendingPt.x).toFixed(2);
+          const rh = Math.abs(_crq.hoverPt.y - _crq.pendingPt.y).toFixed(2);
+          ctx.fillStyle = '#023e8a'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText(`${rw} m × ${rh} m`, (x1 + x2) / 2, (y1 + y2) / 2);
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(toX(_crq.pendingPt.x), toY(_crq.pendingPt.y));
+          ctx.lineTo(toX(_crq.hoverPt.x), toY(_crq.hoverPt.y));
+          ctx.stroke();
+          const d = Math.hypot(_crq.hoverPt.x - _crq.pendingPt.x, _crq.hoverPt.y - _crq.pendingPt.y);
+          ctx.fillStyle = '#023e8a'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+          ctx.fillText(`${d.toFixed(2)} m`, toX((_crq.pendingPt.x + _crq.hoverPt.x) / 2), toY((_crq.pendingPt.y + _crq.hoverPt.y) / 2) - 8);
+        }
+        ctx.restore();
+      }
+
+      // Marcador visual OSNAP (□ Esquina, △ Centro, ✕ Muro)
+      if (_crq.snapInfo && !includeTitleBlock) {
+        const sx = toX(_crq.snapInfo.x), sy = toY(_crq.snapInfo.y);
+        ctx.save();
+        ctx.lineWidth = 2;
+        if (_crq.snapInfo.kind === 'end') {
+          ctx.strokeStyle = '#16a34a';
+          ctx.strokeRect(sx - 6, sy - 6, 12, 12);
+        } else if (_crq.snapInfo.kind === 'mid') {
+          ctx.strokeStyle = '#0284c7';
+          ctx.beginPath(); ctx.moveTo(sx, sy - 7); ctx.lineTo(sx + 7, sy + 5); ctx.lineTo(sx - 7, sy + 5); ctx.closePath(); ctx.stroke();
+        } else {
+          ctx.strokeStyle = '#d97706';
+          ctx.beginPath(); ctx.moveTo(sx - 5, sy - 5); ctx.lineTo(sx + 5, sy + 5); ctx.moveTo(sx + 5, sy - 5); ctx.lineTo(sx - 5, sy + 5); ctx.stroke();
+        }
         ctx.restore();
       }
 
@@ -38165,20 +38843,42 @@ function techAnalysisPdfTextToDictamen(text) {
 
       ctx.restore();
 
-      if (includeTitleBlock && _crq.lastBom) {
-        const b = _crq.lastBom;
+      // Pie de plano: Cuadro de Simbología Automático + Cuantificación (PNG / PDF)
+      if (includeTitleBlock) {
         ctx.fillStyle = '#f1f5f9';
         ctx.fillRect(0, cssH - bottomOffset, cssW, bottomOffset);
         ctx.strokeStyle = '#cbd5e1';
         ctx.beginPath(); ctx.moveTo(0, cssH - bottomOffset); ctx.lineTo(cssW, cssH - bottomOffset); ctx.stroke();
+
+        // Cuadro de Simbología dinámico (solo los símbolos presentes)
+        const usedTypes = [...new Set(_crq.nodes.map(n => n.type))].filter(k => CRQ_SYMBOLS[k]).slice(0, 9);
         ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.font = 'bold 11px system-ui, sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(`RESUMEN DE MATERIALES:  UTP Cat6: ${b.utpTotalCeil} m (${b.utpBoxes} bobina/s)  |  Tubería Conduit: ${b.conduitTubes3m} tramos (3m)` + (b.elecWire3M > 0 ? `  |  Cable Eléctrico (3h): ${b.elecWire3M} m` : ''), 24, cssH - 42);
-        ctx.fillStyle = '#475569';
-        ctx.font = '12px system-ui, sans-serif';
-        const precTxt = document.getElementById('crq-precision-badge')?.textContent || '';
-        ctx.fillText(`Equipos: ${b.dataCount} CCTV/Red · ${b.elecCount} Cargas Eléc.  |  Holgura: ${b.slack}%  |  ${precTxt}`, 24, cssH - 18);
+        ctx.fillText('CUADRO DE SIMBOLOGÍA:', 24, cssH - bottomOffset + 20);
+        let lx = 175;
+        usedTypes.forEach(ut => {
+          const sym = CRQ_SYMBOLS[ut];
+          if (lx > cssW - 140) return;
+          drawCroquisNormedSymbol(ctx, ut, lx, cssH - bottomOffset + 16, 7, 0);
+          ctx.fillStyle = '#1e293b';
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(sym.label, lx + 12, cssH - bottomOffset + 20);
+          lx += Math.max(115, sym.label.length * 6.5 + 24);
+        });
+
+        if (_crq.lastBom) {
+          const b = _crq.lastBom;
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 13px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`RESUMEN DE MATERIALES:  UTP Cat6: ${b.utpTotalCeil} m (${b.utpBoxes} bobina/s)  |  Tubería Conduit: ${b.conduitTubes3m} tramos (3m)` + (b.elecWire3M > 0 ? `  |  Cable Eléctrico (3h): ${b.elecWire3M} m` : ''), 24, cssH - 42);
+          ctx.fillStyle = '#475569';
+          ctx.font = '12px system-ui, sans-serif';
+          const precTxt = document.getElementById('crq-precision-badge')?.textContent || '';
+          ctx.fillText(`Equipos: ${b.dataCount} Voz/Datos/CCTV · ${b.elecCount} Cargas/Contactos  |  Holgura: ${b.slack}%  |  ${precTxt}`, 24, cssH - 18);
+        }
       }
     }
 
@@ -38199,14 +38899,55 @@ function techAnalysisPdfTextToDictamen(text) {
       recalcCroquisBOM();
       const out = document.createElement('canvas');
       out.width = 1600;
-      out.height = 1050;
+      out.height = 1080;
       const ctx = out.getContext('2d');
       drawCroquisScene(ctx, out.width, out.height, true);
       const a = document.createElement('a');
       a.download = `Croquis_GASO_${new Date().toISOString().slice(0, 10)}.png`;
       a.href = out.toDataURL('image/png');
       a.click();
-      showToast('🖼️ Croquis PNG descargado con cabezal y cuantificación GASO.');
+      showToast('🖼️ Croquis PNG descargado con Cuadro de Simbología y cuantificación GASO.');
+    }
+
+    function exportCroquisDXF() {
+      const lines = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES'];
+      const toCadX = x => Number((x - _crq.ucs.x).toFixed(4));
+      const toCadY = y => Number((_crq.worldH - y - (_crq.worldH - _crq.ucs.y)).toFixed(4));
+      const addLine = (layer, x1, y1, x2, y2) => {
+        lines.push('0', 'LINE', '8', layer, '10', String(toCadX(x1)), '20', String(toCadY(y1)), '30', '0.0', '11', String(toCadX(x2)), '21', String(toCadY(y2)), '31', '0.0');
+      };
+      const addCircle = (layer, x, y, r) => {
+        lines.push('0', 'CIRCLE', '8', layer, '10', String(toCadX(x)), '20', String(toCadY(y)), '30', '0.0', '40', String(r));
+      };
+      const addText = (layer, x, y, txt, h) => {
+        const clean = String(txt || '').replace(/[\r\n]/g, ' ').slice(0, 60);
+        lines.push('0', 'TEXT', '8', layer, '10', String(toCadX(x)), '20', String(toCadY(y)), '30', '0.0', '40', String(h || 0.28), '1', clean);
+      };
+
+      (_crq.walls || []).forEach(w => addLine('MUROS', w.x1, w.y1, w.x2, w.y2));
+      (_crq.openings || []).forEach(op => {
+        const dx = Math.cos(op.angle || 0) * (op.width / 2);
+        const dy = Math.sin(op.angle || 0) * (op.width / 2);
+        addLine('PUERTAS_VENTANAS', op.x - dx, op.y - dy, op.x + dx, op.y + dy);
+        addCircle('PUERTAS_VENTANAS', op.x, op.y, op.width / 2);
+      });
+      (_crq.nodes || []).forEach(n => {
+        const sym = CRQ_SYMBOLS[n.type] || { layer: 'telecom' };
+        const dxfLayer = sym.layer === 'electrical' ? 'ELECTRICIDAD' : (sym.layer === 'security' ? 'CCTV_ACCESO' : 'VOZ_DATOS');
+        addCircle(dxfLayer, n.x, n.y, 0.25);
+        addText('TEXTOS', n.x + 0.3, n.y - 0.15, `${n.label} (Z:${n.z || 0}m)`, 0.25);
+      });
+      (_crq.areas || []).forEach(a => addText('TEXTOS', a.x, a.y, a.text, 0.42));
+
+      lines.push('0', 'ENDSEC', '0', 'EOF');
+      const blob = new Blob([lines.join('\r\n')], { type: 'application/dxf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.download = `Plano_MiniCAD_GASO_${new Date().toISOString().slice(0, 10)}.dxf`;
+      a.href = url;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast('📐 Plano .DXF (AutoCAD R12) exportado por capas (MUROS, VOZ_DATOS, CCTV_ACCESO, ELECTRICIDAD).');
     }
 
     function sendCroquisMaterialsToQuote() {
@@ -38792,6 +39533,9 @@ function techAnalysisPdfTextToDictamen(text) {
         precisionText: document.getElementById('crq-precision-badge')?.textContent?.trim() || 'Cuadrícula exacta',
         walls: JSON.parse(JSON.stringify(_crq.walls || [])),
         nodes: JSON.parse(JSON.stringify(_crq.nodes || [])),
+        openings: JSON.parse(JSON.stringify(_crq.openings || [])),
+        areas: JSON.parse(JSON.stringify(_crq.areas || [])),
+        ucs: _crq.ucs ? { x: Number(_crq.ucs.x) || 0, y: Number(_crq.ucs.y) || 0 } : { x: 0, y: 0 },
         bom: {
           utpTotalCeil: b.utpTotalCeil || 0,
           utpBoxes: b.utpBoxes || 0,
@@ -38813,6 +39557,9 @@ function techAnalysisPdfTextToDictamen(text) {
       _crq.worldH = Math.max(3, Number(pack.worldH) || 12);
       _crq.walls = Array.isArray(pack.walls) ? JSON.parse(JSON.stringify(pack.walls)) : [];
       _crq.nodes = Array.isArray(pack.nodes) ? JSON.parse(JSON.stringify(pack.nodes)) : [];
+      _crq.openings = Array.isArray(pack.openings) ? JSON.parse(JSON.stringify(pack.openings)) : [];
+      _crq.areas = Array.isArray(pack.areas) ? JSON.parse(JSON.stringify(pack.areas)) : [];
+      _crq.ucs = (pack.ucs && typeof pack.ucs === 'object') ? { x: Number(pack.ucs.x) || 0, y: Number(pack.ucs.y) || 0 } : { x: 0, y: 0 };
       _crq.lastAiAudit = pack.aiAudit ? JSON.parse(JSON.stringify(pack.aiAudit)) : null;
       const setV = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; };
       setV('crq-w', _crq.worldW);
