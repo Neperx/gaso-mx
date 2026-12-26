@@ -4460,6 +4460,38 @@
   .inv-ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; border-radius: 10px; padding: 0.55rem 0.8rem; font-size: 0.8rem; margin-bottom: 0.8rem; }
   @media (max-width: 700px) { .inv-row { grid-template-columns: 1fr auto; } .inv-l { grid-column: 1 / -1; font-size: 0.72rem; } .inv-copy { min-height: 40px; } }
 </style>
+<style id="crq-cad-fullscreen-css">
+  body.crq-fs-active { overflow: hidden !important; }
+  body.crq-fs-active #toast-container { z-index: 10050 !important; }
+  #crq-cad-stage.crq-is-fs,
+  #crq-cad-stage:fullscreen,
+  #crq-cad-stage:-webkit-full-screen {
+    position: fixed !important;
+    inset: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    z-index: 9990 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    background: #0f172a !important;
+  }
+  #crq-cad-stage.crq-is-fs #crq-canvas,
+  #crq-cad-stage:fullscreen #crq-canvas,
+  #crq-cad-stage:-webkit-full-screen #crq-canvas {
+    height: 100% !important;
+    min-height: 0 !important;
+    flex: 1 1 auto !important;
+  }
+</style>
 </head>
 <body>
 
@@ -8948,122 +8980,238 @@ CLABE: 722969010514249300</textarea>
               </div>
             </div>
 
-            <!-- GASO MINI-CAD: Herramientas de Arquitectura, Símbolos Normados (NMX-J-136 / TIA / SIA AG-01) y Plano -->
-            <div style="display:flex; flex-direction:column; gap:0.42rem; margin-top:0.7rem; padding-top:0.65rem; border-top:1px solid #e2e8f0;">
-              <!-- Fila 1: Arquitectura + Precisión CAD + Plantillas -->
-              <div style="display:flex; flex-wrap:wrap; gap:0.3rem; align-items:center;">
-                <span style="font-size:0.68rem; font-weight:900; color:#475569; text-transform:uppercase; margin-right:0.15rem;">Arq.:</span>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-wall" onclick="setCroquisTool('wall')" style="background:#023e8a; color:#fff; font-weight:800;" title="Polilínea de muros con OSNAP (Atajo: L)">🧱 Muro (L)</button>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-rect" onclick="setCroquisTool('rect')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1;" title="Dibujar habitación/recinto de 4 muros en 2 clics (Atajo: REC)">▭ Recinto</button>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-door" onclick="setCroquisTool('door')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1;" title="Puerta con arco 90° imantada sobre muro">🚪 Puerta</button>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-window" onclick="setCroquisTool('window')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1;" title="Ventana imantada sobre muro">🪟 Ventana</button>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-area" onclick="setCroquisTool('area')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1;" title="Etiqueta de área o cuarto">🏷️ Área</button>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-move" onclick="setCroquisTool('move')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1;" title="Arrastrar/reubicar cualquier equipo">✋ Mover</button>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-ucs" onclick="setCroquisTool('ucs')" style="background:#ecfdf5; color:#065f46; font-weight:800; border:1px solid #34d399;" title="Fijar origen de coordenadas (0,0) estilo AutoCAD">⊕ Cero (0,0)</button>
-                <span style="width:1px; height:20px; background:#cbd5e1; margin:0 0.1rem;"></span>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-calibrate" onclick="setCroquisTool('calibrate')" style="background:#fef3c7; color:#92400e; font-weight:800; border:1px solid #f59e0b;">📏 Calibrar</button>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-ruler" onclick="setCroquisTool('ruler')" style="background:#f0f9ff; color:#0369a1; font-weight:800; border:1px solid #7dd3fc;">📐 Regla</button>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-erase" onclick="setCroquisTool('erase')" style="background:#fef2f2; color:#b91c1c; font-weight:700; border:1px solid #fecaca;">🗑️ Borrar</button>
-                <div style="margin-left:auto; display:flex; gap:0.3rem; flex-wrap:wrap; align-items:center;">
-                  <select id="crq-template-select" class="form-select" onchange="applyCroquisTemplate(this.value)" style="font-size:0.72rem; font-weight:700; padding:0.22rem 0.4rem; border-color:#7c3aed; color:#5b21b6; background:#f5f3ff;">
-                    <option value="">⚡ Plantilla rápida...</option>
-                    <option value="bodega">🏭 Bodega 20×12m</option>
-                    <option value="local">🏪 Local 10×7m</option>
-                    <option value="oficina">🏢 Oficina 16×10m</option>
-                    <option value="casa">🏠 Casa 12×8m</option>
-                  </select>
-                  <label class="btn btn-outline btn-sm" style="font-size:0.72rem; font-weight:800; border-color:#0284c7; color:#0369a1; cursor:pointer; margin:0;" title="Solo planos 2D cenitales o capturas satelitales a 90°">
-                    🗺️ Plano
-                    <input type="file" id="crq-bg-file" accept="image/*" onchange="loadCroquisBgImage(event)" style="display:none;">
-                  </label>
-                  <button type="button" id="crq-vision-btn" class="btn btn-outline btn-sm" onclick="runCroquisVisionFromBg()" style="font-size:0.72rem; font-weight:800; border-color:#0f766e; color:#0f766e; background:#f0fdfa;">👁️ Leer Plano IA</button>
-                  <input type="file" id="crq-vision-file" accept="image/*" onchange="analyzeCroquisPlanWithVisionAI(event)" style="display:none;">
-                  <button type="button" id="crq-bg-clear-btn" class="btn btn-outline btn-sm" onclick="clearCroquisBgImage()" style="display:none; font-size:0.71rem; border-color:#ef4444; color:#b91c1c;">× Quitar plano</button>
-                  <button type="button" class="btn btn-outline btn-sm" onclick="undoCroquisAction()" style="font-size:0.72rem; font-weight:700;">↩️</button>
-                  <button type="button" class="btn btn-outline btn-sm" onclick="clearCroquisAll()" style="font-size:0.72rem; font-weight:700; color:#b91c1c; border-color:#fecaca;">🧹</button>
-                </div>
-              </div>
-
-              <!-- Fila 2: Símbolos Normados (TIA/BICSI · SIA AG-01 · NMX-J-136-ANCE) -->
-              <div style="display:flex; flex-wrap:wrap; gap:0.28rem; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.35rem 0.45rem;">
-                <span style="font-size:0.66rem; font-weight:900; color:#0369a1; text-transform:uppercase;">Voz/Datos:</span>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-rack" onclick="setCroquisTool('rack')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">🖥️ Rack/MDF</button>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-data_outlet" onclick="setCroquisTool('data_outlet')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">▲ Nodo Datos</button>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-voice_data" onclick="setCroquisTool('voice_data')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">◩ Voz+Datos</button>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-ap" onclick="setCroquisTool('ap')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">📶 AP Wi-Fi</button>
-                <span style="width:1px; height:18px; background:#cbd5e1; margin:0 0.1rem;"></span>
-                <span style="font-size:0.66rem; font-weight:900; color:#0f766e; text-transform:uppercase;">SIA AG-01:</span>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-cam" onclick="setCroquisTool('cam')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">📹 Bullet</button>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-cam_dome" onclick="setCroquisTool('cam_dome')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">🎥 Domo</button>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-cam_ptz" onclick="setCroquisTool('cam_ptz')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">🔄 PTZ</button>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-access_reader" onclick="setCroquisTool('access_reader')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">🪪 Lector</button>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-maglock" onclick="setCroquisTool('maglock')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">🧲 Chapa/REX</button>
-                <span style="width:1px; height:18px; background:#cbd5e1; margin:0 0.1rem;"></span>
-                <span style="font-size:0.66rem; font-weight:900; color:#b45309; text-transform:uppercase;">NMX-J-136:</span>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-panel" onclick="setCroquisTool('panel')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">⚡ Tablero</button>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-outlet_dup" onclick="setCroquisTool('outlet_dup')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">🔌 Contacto</button>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-outlet_reg" onclick="setCroquisTool('outlet_reg')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">🔋 Regulado</button>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-ups" onclick="setCroquisTool('ups')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">🛡️ UPS</button>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-ground" onclick="setCroquisTool('ground')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">⏚ Tierra</button>
-                <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-load" onclick="setCroquisTool('load')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem;">⚙️ Carga</button>
-              </div>
-
-              <!-- Fila 3: Controles CAD (OSNAP, Polilínea, Orto, Capas) -->
-              <div style="display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center; font-size:0.72rem; color:#334155;">
-                <label style="display:inline-flex; align-items:center; gap:0.25rem; font-weight:800; cursor:pointer; color:#065f46;"><input type="checkbox" id="crq-osnap-lock" checked> 🧲 OSNAP (F3)</label>
-                <label style="display:inline-flex; align-items:center; gap:0.25rem; font-weight:800; cursor:pointer; color:#023e8a;"><input type="checkbox" id="crq-chain-lock" checked> 🔗 Polilínea continua</label>
-                <label style="display:inline-flex; align-items:center; gap:0.25rem; font-weight:800; cursor:pointer;"><input type="checkbox" id="crq-ortho-lock" checked> 📐 Orto 90° (F8)</label>
-                <span style="color:#cbd5e1;">|</span>
-                <strong style="font-size:0.69rem; text-transform:uppercase; color:#64748b;">Capas:</strong>
-                <label style="display:inline-flex; align-items:center; gap:0.2rem; cursor:pointer;"><input type="checkbox" id="crq-layer-arch" checked onchange="toggleCroquisLayer('arch', this.checked)"> Arquitectura</label>
-                <label style="display:inline-flex; align-items:center; gap:0.2rem; cursor:pointer;"><input type="checkbox" id="crq-layer-telecom" checked onchange="toggleCroquisLayer('telecom', this.checked)"> Voz/Datos</label>
-                <label style="display:inline-flex; align-items:center; gap:0.2rem; cursor:pointer;"><input type="checkbox" id="crq-layer-security" checked onchange="toggleCroquisLayer('security', this.checked)"> CCTV/Acceso</label>
-                <label style="display:inline-flex; align-items:center; gap:0.2rem; cursor:pointer;"><input type="checkbox" id="crq-layer-electrical" checked onchange="toggleCroquisLayer('electrical', this.checked)"> Electricidad</label>
-              </div>
-            </div>
-            <div id="crq-status-hint" style="margin-top:0.5rem; font-size:0.74rem; font-weight:700; color:#0369a1; background:#f0f9ff; border:1px solid #bae6fd; border-radius:7px; padding:0.4rem 0.65rem;">
-              🧱 Modo Muro (Polilínea + OSNAP): haz clic para iniciar; escribe una distancia (ej. 4.5) o coordenada (@4,0 / @5&lt;90) en la barra inferior y presiona Enter. Esc o clic derecho suelta el trazo.
-            </div>
           </div>
 
-          <!-- Lienzo Mini-CAD (con soporte Fullscreen) / Unifilar + Panel de Mediciones y Materiales -->
-          <div style="display:grid; grid-template-columns:minmax(320px, 2fr) minmax(290px, 1fr); gap:0.85rem; align-items:start;">
-            <div id="crq-cad-stage" style="background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:0.65rem; position:relative; display:flex; flex-direction:column;">
-              <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.72rem; color:#475569; margin-bottom:0.45rem; flex-wrap:wrap; gap:0.4rem;">
-                <div style="display:inline-flex; gap:0.25rem; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:8px; padding:2px;">
-                  <button type="button" id="crq-view-plan-btn" class="btn btn-sm" onclick="setCroquisViewMode('plan')" style="background:#023e8a; color:#fff; font-weight:800; font-size:0.72rem; padding:0.22rem 0.6rem; border:none;">📐 Vista Planta</button>
-                  <button type="button" id="crq-view-uni-btn" class="btn btn-sm" onclick="setCroquisViewMode('unifilar')" style="background:transparent; color:#334155; font-weight:700; font-size:0.72rem; padding:0.22rem 0.6rem; border:none;">⚡ Diagrama Unifilar (SVG)</button>
+          <!-- Lienzo Mini-CAD (Menú clásico + Barra Lateral + Fullscreen 100% funcional) / Unifilar + Panel de Mediciones -->
+          <div style="display:grid; grid-template-columns:minmax(360px, 2.25fr) minmax(280px, 1fr); gap:0.85rem; align-items:start;">
+            <div id="crq-cad-stage" style="background:#0f172a; border:1px solid #334155; border-radius:12px; position:relative; display:flex; flex-direction:column; overflow:visible;">
+              <!-- Barra de Menú Clásica Mini-CAD (Archivo / Editar / Símbolos / Capas-Ver / Vista / Coordenadas / Fullscreen) -->
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; flex-wrap:wrap; padding:0.32rem 0.5rem; background:#0f172a; color:#f8fafc; border-bottom:1px solid #334155; border-radius:12px 12px 0 0; font-size:0.74rem;">
+                <div style="display:flex; align-items:center; gap:0.2rem; flex-wrap:wrap;">
+                  <!-- Menú Archivo -->
+                  <div class="crq-menu-wrap" style="position:relative;">
+                    <button type="button" class="btn btn-sm" onclick="toggleCroquisCadMenu('crq-menu-file', event)" style="background:transparent; color:#f8fafc; border:1px solid transparent; padding:0.22rem 0.55rem; font-size:0.74rem; font-weight:700;">Archivo ▾</button>
+                    <div id="crq-menu-file" class="crq-cad-dropdown" style="display:none; position:absolute; top:100%; left:0; margin-top:4px; min-width:240px; background:#ffffff; color:#0f172a; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 12px 28px rgba(15,23,42,0.28); padding:0.45rem; z-index:1200;">
+                      <div style="font-size:0.65rem; font-weight:900; text-transform:uppercase; color:#64748b; padding:0.15rem 0.3rem;">Plantilla rápida</div>
+                      <select id="crq-template-select" class="form-select" onchange="applyCroquisTemplate(this.value); closeCroquisCadMenus();" style="width:100%; font-size:0.74rem; font-weight:700; padding:0.25rem 0.4rem; border-color:#7c3aed; color:#5b21b6; background:#f5f3ff; margin-bottom:0.4rem;">
+                        <option value="">⚡ Seleccionar plantilla...</option>
+                        <option value="bodega">🏭 Bodega 20×12m</option>
+                        <option value="local">🏪 Local 10×7m</option>
+                        <option value="oficina">🏢 Oficina 16×10m</option>
+                        <option value="casa">🏠 Casa 12×8m</option>
+                      </select>
+                      <div style="height:1px; background:#e2e8f0; margin:0.3rem 0;"></div>
+                      <label style="display:flex; align-items:center; gap:0.45rem; width:100%; padding:0.35rem 0.45rem; border-radius:6px; cursor:pointer; font-size:0.75rem; font-weight:700; color:#0369a1; margin:0;" title="Solo planos 2D cenitales o capturas satelitales a 90°">
+                        🗺️ Cargar plano de fondo...
+                        <input type="file" id="crq-bg-file" accept="image/*" onchange="loadCroquisBgImage(event); closeCroquisCadMenus();" style="display:none;">
+                      </label>
+                      <button type="button" id="crq-vision-btn" onclick="closeCroquisCadMenus(); runCroquisVisionFromBg();" style="display:flex; align-items:center; gap:0.45rem; width:100%; text-align:left; background:transparent; border:none; padding:0.35rem 0.45rem; border-radius:6px; cursor:pointer; font-size:0.75rem; font-weight:700; color:#0f766e;">👁️ Leer Plano con IA (Vision)</button>
+                      <input type="file" id="crq-vision-file" accept="image/*" onchange="analyzeCroquisPlanWithVisionAI(event)" style="display:none;">
+                      <button type="button" id="crq-bg-clear-btn" onclick="clearCroquisBgImage(); closeCroquisCadMenus();" style="display:none; align-items:center; gap:0.45rem; width:100%; text-align:left; background:#fef2f2; border:none; padding:0.35rem 0.45rem; border-radius:6px; cursor:pointer; font-size:0.75rem; font-weight:700; color:#b91c1c;">× Quitar plano de fondo</button>
+                      <div style="height:1px; background:#e2e8f0; margin:0.3rem 0;"></div>
+                      <button type="button" onclick="closeCroquisCadMenus(); exportCroquisPNG();" style="display:flex; align-items:center; gap:0.45rem; width:100%; text-align:left; background:transparent; border:none; padding:0.35rem 0.45rem; border-radius:6px; cursor:pointer; font-size:0.75rem; font-weight:700; color:#0f172a;">🖼️ Exportar PNG (con Leyenda)</button>
+                      <button type="button" onclick="closeCroquisCadMenus(); exportCroquisDXF();" style="display:flex; align-items:center; gap:0.45rem; width:100%; text-align:left; background:transparent; border:none; padding:0.35rem 0.45rem; border-radius:6px; cursor:pointer; font-size:0.75rem; font-weight:700; color:#0f172a;">📐 Exportar DXF (AutoCAD)</button>
+                      <button type="button" onclick="closeCroquisCadMenus(); attachCroquisPackToCurrentQuote();" style="display:flex; align-items:center; gap:0.45rem; width:100%; text-align:left; background:transparent; border:none; padding:0.35rem 0.45rem; border-radius:6px; cursor:pointer; font-size:0.75rem; font-weight:700; color:#023e8a;">💾 Vincular a Cotización</button>
+                    </div>
+                  </div>
+
+                  <!-- Menú Editar -->
+                  <div class="crq-menu-wrap" style="position:relative;">
+                    <button type="button" class="btn btn-sm" onclick="toggleCroquisCadMenu('crq-menu-edit', event)" style="background:transparent; color:#f8fafc; border:1px solid transparent; padding:0.22rem 0.55rem; font-size:0.74rem; font-weight:700;">Editar ▾</button>
+                    <div id="crq-menu-edit" class="crq-cad-dropdown" style="display:none; position:absolute; top:100%; left:0; margin-top:4px; min-width:220px; background:#ffffff; color:#0f172a; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 12px 28px rgba(15,23,42,0.28); padding:0.4rem; z-index:1200;">
+                      <button type="button" onclick="undoCroquisAction(); closeCroquisCadMenus();" style="display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left; background:transparent; border:none; padding:0.35rem 0.45rem; border-radius:6px; cursor:pointer; font-size:0.75rem; font-weight:700; color:#0f172a;"><span>↩️ Deshacer</span><span style="font-size:0.68rem; color:#64748b;">Ctrl+Z</span></button>
+                      <div style="height:1px; background:#e2e8f0; margin:0.25rem 0;"></div>
+                      <button type="button" class="crq-tool-btn" id="crq-btn-calibrate" onclick="setCroquisTool('calibrate')" style="display:flex; align-items:center; gap:0.45rem; width:100%; text-align:left; background:#fef3c7; border:1px solid #f59e0b; padding:0.35rem 0.45rem; border-radius:6px; cursor:pointer; font-size:0.75rem; font-weight:800; color:#92400e; margin-bottom:0.25rem;">📏 Calibrar escala</button>
+                      <button type="button" class="crq-tool-btn" id="crq-btn-ruler" onclick="setCroquisTool('ruler')" style="display:flex; align-items:center; gap:0.45rem; width:100%; text-align:left; background:#f0f9ff; border:1px solid #7dd3fc; padding:0.35rem 0.45rem; border-radius:6px; cursor:pointer; font-size:0.75rem; font-weight:800; color:#0369a1; margin-bottom:0.25rem;">📐 Regla 2.ª Cota</button>
+                      <button type="button" onclick="setCroquisTool('ucs')" style="display:flex; align-items:center; gap:0.45rem; width:100%; text-align:left; background:#ecfdf5; border:1px solid #34d399; padding:0.35rem 0.45rem; border-radius:6px; cursor:pointer; font-size:0.75rem; font-weight:800; color:#065f46;">⊕ Fijar Cero (0,0)</button>
+                      <div style="height:1px; background:#e2e8f0; margin:0.3rem 0;"></div>
+                      <button type="button" onclick="closeCroquisCadMenus(); clearCroquisAll();" style="display:flex; align-items:center; gap:0.45rem; width:100%; text-align:left; background:#fef2f2; border:none; padding:0.35rem 0.45rem; border-radius:6px; cursor:pointer; font-size:0.75rem; font-weight:800; color:#b91c1c;">🧹 Limpiar todo el plano</button>
+                    </div>
+                  </div>
+
+                  <!-- Menú Símbolos Normados (TIA/BICSI · SIA AG-01 · NMX-J-136-ANCE) -->
+                  <div class="crq-menu-wrap" style="position:relative;">
+                    <button type="button" class="btn btn-sm" onclick="toggleCroquisCadMenu('crq-menu-symbols', event)" style="background:transparent; color:#38bdf8; border:1px solid transparent; padding:0.22rem 0.55rem; font-size:0.74rem; font-weight:800;">Símbolos ▾</button>
+                    <div id="crq-menu-symbols" class="crq-cad-dropdown" style="display:none; position:absolute; top:100%; left:0; margin-top:4px; min-width:450px; max-width:92vw; background:#ffffff; color:#0f172a; border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 14px 32px rgba(15,23,42,0.32); padding:0.65rem; z-index:1200;">
+                      <div style="display:grid; grid-template-columns:repeat(3, minmax(125px, 1fr)); gap:0.55rem;">
+                        <div style="display:flex; flex-direction:column; gap:0.28rem;">
+                          <div style="font-size:0.65rem; font-weight:900; color:#0369a1; text-transform:uppercase; border-bottom:1px solid #e2e8f0; padding-bottom:0.2rem;">Voz/Datos (TIA-568)</div>
+                          <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-rack" onclick="setCroquisTool('rack')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem; text-align:left;">🖥️ Rack/MDF</button>
+                          <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-data_outlet" onclick="setCroquisTool('data_outlet')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem; text-align:left;">▲ Nodo Datos</button>
+                          <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-voice_data" onclick="setCroquisTool('voice_data')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem; text-align:left;">◩ Voz+Datos</button>
+                          <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-ap" onclick="setCroquisTool('ap')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem; text-align:left;">📶 AP Wi-Fi</button>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:0.28rem;">
+                          <div style="font-size:0.65rem; font-weight:900; color:#0f766e; text-transform:uppercase; border-bottom:1px solid #e2e8f0; padding-bottom:0.2rem;">CCTV / Acceso (SIA)</div>
+                          <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-cam" onclick="setCroquisTool('cam')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem; text-align:left;">📹 Bullet</button>
+                          <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-cam_dome" onclick="setCroquisTool('cam_dome')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem; text-align:left;">🎥 Domo</button>
+                          <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-cam_ptz" onclick="setCroquisTool('cam_ptz')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem; text-align:left;">🔄 PTZ</button>
+                          <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-access_reader" onclick="setCroquisTool('access_reader')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem; text-align:left;">🪪 Lector</button>
+                          <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-maglock" onclick="setCroquisTool('maglock')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem; text-align:left;">🧲 Chapa/REX</button>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:0.28rem;">
+                          <div style="font-size:0.65rem; font-weight:900; color:#b45309; text-transform:uppercase; border-bottom:1px solid #e2e8f0; padding-bottom:0.2rem;">Eléctrico (NMX-J-136)</div>
+                          <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-panel" onclick="setCroquisTool('panel')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem; text-align:left;">⚡ Tablero</button>
+                          <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-outlet_dup" onclick="setCroquisTool('outlet_dup')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem; text-align:left;">🔌 Contacto</button>
+                          <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-outlet_reg" onclick="setCroquisTool('outlet_reg')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem; text-align:left;">🔋 Regulado</button>
+                          <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-ups" onclick="setCroquisTool('ups')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem; text-align:left;">🛡️ UPS</button>
+                          <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-ground" onclick="setCroquisTool('ground')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem; text-align:left;">⏚ Tierra</button>
+                          <button type="button" class="btn btn-sm crq-tool-btn" id="crq-btn-load" onclick="setCroquisTool('load')" style="background:#f1f5f9; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; font-size:0.72rem; text-align:left;">⚙️ Carga</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Menú Capas / Ver -->
+                  <div class="crq-menu-wrap" style="position:relative;">
+                    <button type="button" class="btn btn-sm" onclick="toggleCroquisCadMenu('crq-menu-view', event)" style="background:transparent; color:#f8fafc; border:1px solid transparent; padding:0.22rem 0.55rem; font-size:0.74rem; font-weight:700;">Capas / Ver ▾</button>
+                    <div id="crq-menu-view" class="crq-cad-dropdown" style="display:none; position:absolute; top:100%; left:0; margin-top:4px; min-width:225px; background:#ffffff; color:#0f172a; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 12px 28px rgba(15,23,42,0.28); padding:0.55rem; z-index:1200; font-size:0.75rem;">
+                      <div style="font-size:0.65rem; font-weight:900; text-transform:uppercase; color:#64748b; margin-bottom:0.25rem;">Precisión CAD</div>
+                      <label style="display:flex; align-items:center; gap:0.35rem; font-weight:800; cursor:pointer; color:#065f46; padding:0.18rem 0;"><input type="checkbox" id="crq-osnap-lock" checked> 🧲 OSNAP (F3)</label>
+                      <label style="display:flex; align-items:center; gap:0.35rem; font-weight:800; cursor:pointer; color:#023e8a; padding:0.18rem 0;"><input type="checkbox" id="crq-chain-lock" checked> 🔗 Polilínea continua</label>
+                      <label style="display:flex; align-items:center; gap:0.35rem; font-weight:800; cursor:pointer; color:#334155; padding:0.18rem 0;"><input type="checkbox" id="crq-ortho-lock" checked> 📐 Orto 90° (F8)</label>
+                      <div style="height:1px; background:#e2e8f0; margin:0.35rem 0;"></div>
+                      <div style="font-size:0.65rem; font-weight:900; text-transform:uppercase; color:#64748b; margin-bottom:0.25rem;">Capas visibles</div>
+                      <label style="display:flex; align-items:center; gap:0.35rem; cursor:pointer; padding:0.16rem 0;"><input type="checkbox" id="crq-layer-arch" checked onchange="toggleCroquisLayer('arch', this.checked)"> Arquitectura</label>
+                      <label style="display:flex; align-items:center; gap:0.35rem; cursor:pointer; padding:0.16rem 0;"><input type="checkbox" id="crq-layer-telecom" checked onchange="toggleCroquisLayer('telecom', this.checked)"> Voz/Datos</label>
+                      <label style="display:flex; align-items:center; gap:0.35rem; cursor:pointer; padding:0.16rem 0;"><input type="checkbox" id="crq-layer-security" checked onchange="toggleCroquisLayer('security', this.checked)"> CCTV/Acceso</label>
+                      <label style="display:flex; align-items:center; gap:0.35rem; cursor:pointer; padding:0.16rem 0;"><input type="checkbox" id="crq-layer-electrical" checked onchange="toggleCroquisLayer('electrical', this.checked)"> Electricidad</label>
+                    </div>
+                  </div>
+
+                  <!-- Botón Barra Rápida de Propiedades -->
+                  <button type="button" id="crq-props-toggle-btn" class="btn btn-sm" onclick="toggleCroquisPropsBar()" title="Mostrar/Ocultar barra rápida de propiedades (Techo Z, Cable, Ángulo Cám)" style="background:transparent; color:#fbbf24; border:1px solid transparent; padding:0.22rem 0.52rem; font-size:0.73rem; font-weight:800;">⚙️ Props</button>
+
+                  <span style="width:1px; height:18px; background:#334155; margin:0 0.2rem;"></span>
+
+                  <!-- Switch Planta / Unifilar -->
+                  <div style="display:inline-flex; gap:0.15rem; background:#1e293b; border:1px solid #334155; border-radius:6px; padding:2px;">
+                    <button type="button" id="crq-view-plan-btn" class="btn btn-sm" onclick="setCroquisViewMode('plan')" style="background:#0284c7; color:#fff; font-weight:800; font-size:0.71rem; padding:0.16rem 0.5rem; border:none;">📐 Planta</button>
+                    <button type="button" id="crq-view-uni-btn" class="btn btn-sm" onclick="setCroquisViewMode('unifilar')" style="background:transparent; color:#cbd5e1; font-weight:700; font-size:0.71rem; padding:0.16rem 0.5rem; border:none;">⚡ Unifilar</button>
+                  </div>
                 </div>
-                <div style="display:flex; gap:0.35rem; align-items:center; flex-wrap:wrap;">
-                  <span id="crq-cursor-coords" style="font-weight:800; font-family:monospace; background:#f8fafc; border:1px solid #e2e8f0; padding:0.15rem 0.45rem; border-radius:5px;">X: 0.00 m · Y: 0.00 m</span>
-                  <span id="crq-ruler-readout" style="font-weight:800; color:#0369a1;"></span>
-                  <button type="button" class="btn btn-outline btn-sm" onclick="zoomCroquisBy(1.2)" title="Acercar (Rueda arriba)" style="padding:0.15rem 0.45rem; font-size:0.75rem; font-weight:900;">＋</button>
-                  <button type="button" class="btn btn-outline btn-sm" onclick="zoomCroquisBy(0.83)" title="Alejar (Rueda abajo)" style="padding:0.15rem 0.45rem; font-size:0.75rem; font-weight:900;">－</button>
-                  <button type="button" class="btn btn-outline btn-sm" onclick="resetCroquisView()" title="Encuadrar todo (Zoom Extents · Atajo: Z)" style="padding:0.15rem 0.45rem; font-size:0.71rem; font-weight:800;">🎯 100%</button>
-                  <button type="button" id="crq-fs-btn" class="btn btn-primary btn-sm" onclick="toggleCroquisFullscreen()" title="Abrir/Salir de Pantalla Completa Mini-CAD" style="padding:0.18rem 0.55rem; font-size:0.72rem; font-weight:800; background:#0f172a; border-color:#0f172a;">⛶ Fullscreen</button>
+
+                <!-- Coordenadas, Zoom y Fullscreen -->
+                <div style="display:flex; gap:0.3rem; align-items:center; flex-wrap:wrap;">
+                  <span id="crq-cursor-coords" style="font-weight:800; font-family:monospace; background:#1e293b; color:#38bdf8; border:1px solid #334155; padding:0.16rem 0.45rem; border-radius:5px; font-size:0.71rem;">X: 0.00 m · Y: 0.00 m</span>
+                  <span id="crq-ruler-readout" style="font-weight:800; color:#fbbf24; font-size:0.71rem;"></span>
+                  <button type="button" class="btn btn-sm" onclick="zoomCroquisBy(1.2)" title="Acercar (Rueda arriba)" style="background:#1e293b; color:#f8fafc; border:1px solid #334155; padding:0.15rem 0.42rem; font-size:0.74rem; font-weight:900;">＋</button>
+                  <button type="button" class="btn btn-sm" onclick="zoomCroquisBy(0.83)" title="Alejar (Rueda abajo)" style="background:#1e293b; color:#f8fafc; border:1px solid #334155; padding:0.15rem 0.42rem; font-size:0.74rem; font-weight:900;">－</button>
+                  <button type="button" class="btn btn-sm" onclick="resetCroquisView()" title="Encuadrar todo (Zoom Extents · Atajo: Z)" style="background:#1e293b; color:#f8fafc; border:1px solid #334155; padding:0.15rem 0.42rem; font-size:0.71rem; font-weight:800;">🎯</button>
+                  <button type="button" id="crq-fs-btn" class="btn btn-sm" onclick="toggleCroquisFullscreen()" title="Abrir/Salir de Pantalla Completa Mini-CAD" style="background:#0284c7; color:#ffffff; border:1px solid #38bdf8; padding:0.18rem 0.55rem; font-size:0.72rem; font-weight:800;">⛶ Fullscreen</button>
                 </div>
               </div>
-              <div id="crq-plan-wrap" style="flex:1; display:flex; flex-direction:column;">
-                <canvas id="crq-canvas" style="width:100%; height:490px; display:block; border:1.5px solid #94a3b8; border-radius:8px; background:#f8fafc; cursor:crosshair; touch-action:none;"></canvas>
-                <!-- Barra de Comandos / Coordenadas estilo AutoCAD -->
-                <div style="display:flex; gap:0.35rem; align-items:center; margin-top:0.45rem; background:#0f172a; color:#e2e8f0; border-radius:7px; padding:0.35rem 0.55rem; font-family:monospace;">
-                  <span style="font-size:0.72rem; font-weight:900; color:#38bdf8; white-space:nowrap;">CAD &gt;</span>
-                  <input type="text" id="crq-cmd-input" placeholder="Coordenada o comando: 5,3 · @4.5,0 · @6<90 · 4.5 (dist. directa) · L · REC · CERO · Z · DXF" onkeydown="if(event.key==='Enter'){event.preventDefault();executeCroquisCommand();}" style="flex:1; background:transparent; border:none; outline:none; color:#f8fafc; font-family:monospace; font-size:0.76rem;">
-                  <button type="button" class="btn btn-sm" onclick="executeCroquisCommand()" style="background:#0284c7; color:#fff; border:none; font-size:0.7rem; font-weight:800; padding:0.18rem 0.55rem;">Enter ↵</button>
-                </div>
-                <div style="font-size:0.69rem; color:#64748b; margin-top:0.3rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.3rem;">
-                  <span>💡 Rueda = Zoom · <strong>Espacio + Arrastrar</strong> = Mover vista · <strong>Clic derecho / Esc</strong> = Soltar muro</span>
-                  <span>Normas: <strong>NMX-J-136-ANCE-2019</strong> · <strong>ANSI/TIA-568</strong> · <strong>SIA AG-01</strong></span>
-                </div>
+
+              <!-- Barra Rápida de Propiedades (se activa automáticamente en Fullscreen o con ⚙️ Props) -->
+              <div id="crq-props-bar" style="display:none; align-items:center; flex-wrap:wrap; gap:0.5rem; padding:0.28rem 0.55rem; background:#1e293b; color:#e2e8f0; border-bottom:1px solid #334155; font-size:0.71rem;">
+                <label style="display:inline-flex; align-items:center; gap:0.25rem; font-weight:700; color:#93c5fd;">
+                  <span>Techo Z:</span>
+                  <input type="number" id="crq-fs-ceil" min="2" max="25" step="0.2" value="4.5" oninput="applyCroquisQuickProp('crq-ceil', this.value, true)" style="width:52px; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:4px; padding:0.12rem 0.25rem; font-weight:800; font-size:0.71rem;">
+                  <span style="color:#94a3b8;">m</span>
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:0.25rem; font-weight:700; color:#cbd5e1;">
+                  <span>Equipo Z:</span>
+                  <input type="number" id="crq-fs-node-z" min="0.2" max="20" step="0.2" value="3.2" oninput="applyCroquisQuickProp('crq-node-z', this.value, false)" style="width:50px; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:4px; padding:0.12rem 0.25rem; font-weight:800; font-size:0.71rem;">
+                  <span style="color:#94a3b8;">m</span>
+                </label>
+                <span style="width:1px; height:16px; background:#334155;"></span>
+                <label style="display:inline-flex; align-items:center; gap:0.25rem; font-weight:700; color:#fcd34d;">
+                  <span>Cable / Calibre:</span>
+                  <select id="crq-cable-spec" onchange="recalcCroquisBOM()" style="background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:4px; padding:0.14rem 0.3rem; font-weight:700; font-size:0.71rem;">
+                    <option value="Cat6 UTP (23 AWG)" selected>Cat6 UTP (23 AWG)</option>
+                    <option value="Cat6A F/UTP Blindado">Cat6A F/UTP Blindado</option>
+                    <option value="Cat5e Exterior CMX">Cat5e Exterior CMX</option>
+                    <option value="THHW-LS 12 AWG (20A)">THHW-LS 12 AWG (20A)</option>
+                    <option value="THHW-LS 10 AWG (30A)">THHW-LS 10 AWG (30A)</option>
+                    <option value="Fibra Óptica OM3/OS2">Fibra Óptica OM3/OS2</option>
+                  </select>
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:0.25rem; font-weight:700; color:#cbd5e1;">
+                  <span>Ruta:</span>
+                  <select id="crq-fs-route" onchange="applyCroquisQuickProp('crq-route', this.value, true)" style="background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:4px; padding:0.14rem 0.28rem; font-weight:700; font-size:0.71rem;">
+                    <option value="ortho" selected>Ortogonal</option>
+                    <option value="direct">Directa</option>
+                  </select>
+                </label>
+                <span style="width:1px; height:16px; background:#334155;"></span>
+                <label style="display:inline-flex; align-items:center; gap:0.25rem; font-weight:700; color:#6ee7b7;">
+                  <span>Lente:</span>
+                  <select id="crq-fs-cam-fov" onchange="applyCroquisQuickProp('crq-cam-fov', this.value, false)" style="background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:4px; padding:0.14rem 0.28rem; font-weight:700; font-size:0.71rem;">
+                    <option value="103" selected>2.8mm (103°)</option>
+                    <option value="82">3.6mm (82°)</option>
+                    <option value="52">6mm (52°)</option>
+                    <option value="27">12mm (27°)</option>
+                  </select>
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:0.22rem; font-weight:700; color:#6ee7b7;">
+                  <span>Áng. Cám:</span>
+                  <input type="number" id="crq-fs-cam-angle" min="0" max="359" step="15" value="45" oninput="applyCroquisQuickProp('crq-cam-angle', this.value, false)" style="width:48px; background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:4px; padding:0.12rem 0.25rem; font-weight:800; font-size:0.71rem;">
+                  <button type="button" onclick="rotateCroquisCamAngle(45)" title="Rotar ángulo cámara +45°" style="background:#0f172a; color:#6ee7b7; border:1px solid #047857; border-radius:4px; padding:0.1rem 0.32rem; font-size:0.7rem; font-weight:800; cursor:pointer;">↻ +45°</button>
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:0.25rem; font-weight:700; color:#cbd5e1;">
+                  <span>Snap:</span>
+                  <select id="crq-fs-snap" onchange="applyCroquisQuickProp('crq-snap', this.value, false)" style="background:#0f172a; color:#f8fafc; border:1px solid #475569; border-radius:4px; padding:0.14rem 0.28rem; font-weight:700; font-size:0.71rem;">
+                    <option value="0.25" selected>0.25m</option>
+                    <option value="0.5">0.50m</option>
+                    <option value="0.1">0.10m</option>
+                    <option value="0">Libre</option>
+                  </select>
+                </label>
               </div>
-              <div id="crq-unifilar-wrap" style="display:none;">
-                <div id="crq-unifilar-svg-box" style="width:100%; min-height:470px; max-height:560px; overflow:auto; border:1.5px solid #94a3b8; border-radius:8px; background:#ffffff; padding:0.35rem;"></div>
-                <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:0.5rem;">
-                  <button type="button" class="btn btn-outline btn-sm" onclick="exportCroquisUnifilarSVG()" style="flex:1; font-weight:800; border-color:#4338ca; color:#4338ca;">⬇️ Descargar Unifilar SVG (Vectorial)</button>
-                  <button type="button" class="btn btn-outline btn-sm" onclick="exportCroquisUnifilarPNG()" style="flex:1; font-weight:800; border-color:#0284c7; color:#0369a1;">🖼️ Descargar Unifilar PNG (Alta Res.)</button>
+
+              <!-- Cuerpo Mini-CAD: Barra Lateral de Herramientas + Área de Dibujo -->
+              <div style="display:flex; flex:1; min-height:0; background:#f8fafc; border-radius:0 0 12px 12px; overflow:hidden;">
+                <!-- Barra Lateral Izquierda (siempre visible en Normal y Fullscreen) -->
+                <div id="crq-left-dock" style="width:64px; flex-shrink:0; background:#0f172a; border-right:1px solid #334155; padding:0.35rem 0.25rem; display:flex; flex-direction:column; gap:0.22rem; overflow-y:auto; align-items:stretch;">
+                  <button type="button" class="crq-tool-btn crq-dock-btn" id="crq-btn-wall" onclick="setCroquisTool('wall')" title="Muro / Polilínea con OSNAP (Atajo: L)" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0.3rem 0.15rem; border-radius:6px; border:1px solid #38bdf8; background:#0284c7; color:#ffffff; cursor:pointer; font-size:0.62rem; font-weight:800; line-height:1.1;"><span style="font-size:0.95rem;">🧱</span><span>Muro</span></button>
+                  <button type="button" class="crq-tool-btn crq-dock-btn" id="crq-btn-rect" onclick="setCroquisTool('rect')" title="Recinto / Habitación 4 muros (Atajo: REC)" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0.3rem 0.15rem; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#e2e8f0; cursor:pointer; font-size:0.62rem; font-weight:700; line-height:1.1;"><span style="font-size:0.95rem;">▭</span><span>Recinto</span></button>
+                  <button type="button" class="crq-tool-btn crq-dock-btn" id="crq-btn-door" onclick="setCroquisTool('door')" title="Puerta con arco 90° sobre muro" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0.3rem 0.15rem; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#e2e8f0; cursor:pointer; font-size:0.62rem; font-weight:700; line-height:1.1;"><span style="font-size:0.95rem;">🚪</span><span>Puerta</span></button>
+                  <button type="button" class="crq-tool-btn crq-dock-btn" id="crq-btn-window" onclick="setCroquisTool('window')" title="Ventana imantada sobre muro" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0.3rem 0.15rem; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#e2e8f0; cursor:pointer; font-size:0.62rem; font-weight:700; line-height:1.1;"><span style="font-size:0.95rem;">🪟</span><span>Vent.</span></button>
+                  <button type="button" class="crq-tool-btn crq-dock-btn" id="crq-btn-area" onclick="setCroquisTool('area')" title="Etiqueta de área o cuarto" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0.3rem 0.15rem; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#e2e8f0; cursor:pointer; font-size:0.62rem; font-weight:700; line-height:1.1;"><span style="font-size:0.95rem;">🏷️</span><span>Área</span></button>
+                  <button type="button" class="crq-tool-btn crq-dock-btn" id="crq-btn-move" onclick="setCroquisTool('move')" title="Arrastrar/reubicar equipos" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0.3rem 0.15rem; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#e2e8f0; cursor:pointer; font-size:0.62rem; font-weight:700; line-height:1.1;"><span style="font-size:0.95rem;">✋</span><span>Mover</span></button>
+                  <button type="button" class="crq-tool-btn crq-dock-btn" id="crq-btn-ucs" onclick="setCroquisTool('ucs')" title="Fijar origen de coordenadas (0,0)" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0.3rem 0.15rem; border-radius:6px; border:1px solid #047857; background:#064e3b; color:#6ee7b7; cursor:pointer; font-size:0.62rem; font-weight:800; line-height:1.1;"><span style="font-size:0.95rem;">⊕</span><span>0,0</span></button>
+                  <button type="button" class="crq-tool-btn crq-dock-btn" id="crq-btn-erase" onclick="setCroquisTool('erase')" title="Borrar elemento" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0.3rem 0.15rem; border-radius:6px; border:1px solid #7f1d1d; background:#450a0a; color:#fca5a5; cursor:pointer; font-size:0.62rem; font-weight:800; line-height:1.1;"><span style="font-size:0.95rem;">🗑️</span><span>Borrar</span></button>
+
+                  <div style="height:1px; background:#334155; margin:0.18rem 0.15rem;"></div>
+
+                  <!-- Accesos rápidos a los 6 símbolos más usados -->
+                  <button type="button" class="crq-tool-btn crq-dock-btn" data-crq-tool="rack" onclick="setCroquisTool('rack')" title="Rack / MDF (ANSI/TIA-568)" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0.28rem 0.15rem; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#e2e8f0; cursor:pointer; font-size:0.61rem; font-weight:700; line-height:1.1;"><span style="font-size:0.9rem;">🖥️</span><span>Rack</span></button>
+                  <button type="button" class="crq-tool-btn crq-dock-btn" data-crq-tool="data_outlet" onclick="setCroquisTool('data_outlet')" title="Nodo Datos (ANSI/TIA-568)" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0.28rem 0.15rem; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#e2e8f0; cursor:pointer; font-size:0.61rem; font-weight:700; line-height:1.1;"><span style="font-size:0.9rem;">▲</span><span>Datos</span></button>
+                  <button type="button" class="crq-tool-btn crq-dock-btn" data-crq-tool="cam" onclick="setCroquisTool('cam')" title="Cámara Bullet (SIA AG-01)" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0.28rem 0.15rem; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#e2e8f0; cursor:pointer; font-size:0.61rem; font-weight:700; line-height:1.1;"><span style="font-size:0.9rem;">📹</span><span>Cám.</span></button>
+                  <button type="button" class="crq-tool-btn crq-dock-btn" data-crq-tool="ap" onclick="setCroquisTool('ap')" title="AP Wi-Fi (ANSI/TIA-568)" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0.28rem 0.15rem; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#e2e8f0; cursor:pointer; font-size:0.61rem; font-weight:700; line-height:1.1;"><span style="font-size:0.9rem;">📶</span><span>AP</span></button>
+                  <button type="button" class="crq-tool-btn crq-dock-btn" data-crq-tool="panel" onclick="setCroquisTool('panel')" title="Tablero Eléctrico (NMX-J-136)" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0.28rem 0.15rem; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#e2e8f0; cursor:pointer; font-size:0.61rem; font-weight:700; line-height:1.1;"><span style="font-size:0.9rem;">⚡</span><span>Tabl.</span></button>
+                  <button type="button" class="crq-tool-btn crq-dock-btn" data-crq-tool="outlet_dup" onclick="setCroquisTool('outlet_dup')" title="Contacto Dúplex (NMX-J-136)" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0.28rem 0.15rem; border-radius:6px; border:1px solid #334155; background:#1e293b; color:#e2e8f0; cursor:pointer; font-size:0.61rem; font-weight:700; line-height:1.1;"><span style="font-size:0.9rem;">🔌</span><span>Cont.</span></button>
+                  <button type="button" id="crq-dock-more-btn" onclick="toggleCroquisCadMenu('crq-menu-symbols', event)" title="Ver los 15 símbolos normados (TIA / SIA / NMX-J-136)" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0.28rem 0.15rem; border-radius:6px; border:1px dashed #38bdf8; background:#0c4a6e; color:#bae6fd; cursor:pointer; font-size:0.61rem; font-weight:800; line-height:1.1;"><span style="font-size:0.85rem;">＋</span><span>Más</span></button>
                 </div>
-                <div style="font-size:0.69rem; color:#64748b; margin-top:0.35rem;">
-                  ⚡ Generado automáticamente desde las distancias y equipos del Croquis (criterio NOM-001-SEDE preliminar / memoria técnica comercial).
+
+                <!-- Área Principal: Hint + Canvas / Unifilar + Barra de Comandos -->
+                <div style="flex:1; min-width:0; display:flex; flex-direction:column; padding:0.4rem; background:#ffffff;">
+                  <div id="crq-status-hint" style="margin-bottom:0.35rem; font-size:0.72rem; font-weight:700; color:#0369a1; background:#f0f9ff; border:1px solid #bae6fd; border-radius:6px; padding:0.28rem 0.55rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                    🧱 Modo Muro (Polilínea + OSNAP): haz clic para iniciar; escribe una distancia (ej. 4.5) o coordenada (@4,0 / @5&lt;90) en la barra inferior y presiona Enter. Esc o clic derecho suelta el trazo.
+                  </div>
+                  <div id="crq-plan-wrap" style="flex:1; min-height:0; display:flex; flex-direction:column;">
+                    <canvas id="crq-canvas" style="width:100%; height:520px; flex:1; min-height:0; display:block; border:1.5px solid #94a3b8; border-radius:7px; background:#f8fafc; cursor:crosshair; touch-action:none;"></canvas>
+                    <!-- Barra de Comandos / Coordenadas estilo AutoCAD -->
+                    <div style="display:flex; gap:0.35rem; align-items:center; margin-top:0.38rem; background:#0f172a; color:#e2e8f0; border-radius:7px; padding:0.32rem 0.5rem; font-family:monospace;">
+                      <span style="font-size:0.72rem; font-weight:900; color:#38bdf8; white-space:nowrap;">CAD &gt;</span>
+                      <input type="text" id="crq-cmd-input" placeholder="Coordenada o comando: 5,3 · @4.5,0 · @6<90 · 4.5 (dist. directa) · L · REC · CERO · Z · DXF" onkeydown="if(event.key==='Enter'){event.preventDefault();executeCroquisCommand();}" style="flex:1; background:transparent; border:none; outline:none; color:#f8fafc; font-family:monospace; font-size:0.75rem;">
+                      <button type="button" class="btn btn-sm" onclick="executeCroquisCommand()" style="background:#0284c7; color:#fff; border:none; font-size:0.7rem; font-weight:800; padding:0.16rem 0.52rem;">Enter ↵</button>
+                    </div>
+                    <div style="font-size:0.68rem; color:#64748b; margin-top:0.25rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.3rem;">
+                      <span>💡 Rueda = Zoom · <strong>Espacio + Arrastrar</strong> = Mover vista · <strong>Clic derecho / Esc</strong> = Soltar muro</span>
+                      <span>Normas: <strong>NMX-J-136-ANCE-2019</strong> · <strong>ANSI/TIA-568</strong> · <strong>SIA AG-01</strong></span>
+                    </div>
+                  </div>
+                  <div id="crq-unifilar-wrap" style="display:none; flex:1; min-height:0; flex-direction:column;">
+                    <div id="crq-unifilar-svg-box" style="width:100%; min-height:470px; flex:1; overflow:auto; border:1.5px solid #94a3b8; border-radius:8px; background:#ffffff; padding:0.35rem;"></div>
+                    <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:0.45rem;">
+                      <button type="button" class="btn btn-outline btn-sm" onclick="exportCroquisUnifilarSVG()" style="flex:1; font-weight:800; border-color:#4338ca; color:#4338ca;">⬇️ Descargar Unifilar SVG (Vectorial)</button>
+                      <button type="button" class="btn btn-outline btn-sm" onclick="exportCroquisUnifilarPNG()" style="flex:1; font-weight:800; border-color:#0284c7; color:#0369a1;">🖼️ Descargar Unifilar PNG (Alta Res.)</button>
+                    </div>
+                    <div style="font-size:0.68rem; color:#64748b; margin-top:0.3rem;">
+                      ⚡ Generado automáticamente desde las distancias y equipos del Croquis (criterio NOM-001-SEDE preliminar / memoria técnica comercial).
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -37673,9 +37821,17 @@ function techAnalysisPdfTextToDictamen(text) {
         canvas.addEventListener('wheel', onCroquisWheel, { passive: false });
         window.addEventListener('keydown', onCroquisKeyDown);
         window.addEventListener('keyup', ev => { if (ev.code === 'Space') _crq.spaceDown = false; });
-        document.addEventListener('fullscreenchange', () => {
-          if (!document.fullscreenElement && _crq.fullscreen) _exitCroquisFullscreenStyle();
-        });
+        const _onCrqFsChange = () => {
+          const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+          if (!fsEl && _crq.fullscreen) {
+            _exitCroquisFullscreenStyle();
+          } else if (fsEl && _crq.fullscreen) {
+            setTimeout(renderCroquisCanvas, 60);
+            setTimeout(renderCroquisCanvas, 220);
+          }
+        };
+        document.addEventListener('fullscreenchange', _onCrqFsChange);
+        document.addEventListener('webkitfullscreenchange', _onCrqFsChange);
         window.addEventListener('resize', () => {
           const p = document.getElementById('gaso-tool-croquis');
           if (p && p.style.display !== 'none') renderCroquisCanvas();
@@ -37721,12 +37877,87 @@ function techAnalysisPdfTextToDictamen(text) {
       if (ev.key.toLowerCase() === 'z') { resetCroquisView(); return; }
     }
 
+    function closeCroquisCadMenus() {
+      document.querySelectorAll('.crq-cad-dropdown').forEach(m => { m.style.display = 'none'; });
+    }
+
+    function toggleCroquisCadMenu(menuId, ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      const target = document.getElementById(menuId);
+      if (!target) return;
+      const wasOpen = target.style.display === 'block';
+      closeCroquisCadMenus();
+      if (!wasOpen) target.style.display = 'block';
+    }
+
+    if (!window._crqCadMenusBound) {
+      window._crqCadMenusBound = true;
+      document.addEventListener('click', (ev) => {
+        if (!ev.target.closest('.crq-menu-wrap') && !ev.target.closest('#crq-dock-more-btn')) {
+          closeCroquisCadMenus();
+        }
+      });
+    }
+
+    function syncCroquisPropsBar() {
+      const pairs = [
+        ['crq-ceil', 'crq-fs-ceil'],
+        ['crq-node-z', 'crq-fs-node-z'],
+        ['crq-route', 'crq-fs-route'],
+        ['crq-cam-fov', 'crq-fs-cam-fov'],
+        ['crq-cam-angle', 'crq-fs-cam-angle'],
+        ['crq-snap', 'crq-fs-snap']
+      ];
+      pairs.forEach(([srcId, dstId]) => {
+        const src = document.getElementById(srcId);
+        const dst = document.getElementById(dstId);
+        if (src && dst && dst.value !== src.value) dst.value = src.value;
+      });
+    }
+
+    function applyCroquisQuickProp(targetId, val, triggerRecalc) {
+      const el = document.getElementById(targetId);
+      if (el) el.value = val;
+      if (triggerRecalc) {
+        recalcCroquisBOM();
+        renderCroquisCanvas();
+      }
+    }
+
+    function rotateCroquisCamAngle(delta) {
+      const mainEl = document.getElementById('crq-cam-angle');
+      const cur = parseFloat(mainEl?.value) || 0;
+      const next = ((cur + delta) % 360 + 360) % 360;
+      if (mainEl) mainEl.value = next;
+      const fsEl = document.getElementById('crq-fs-cam-angle');
+      if (fsEl) fsEl.value = next;
+      showToast(`📹 Ángulo cámara: ${next}°`);
+    }
+
+    function toggleCroquisPropsBar(forceState) {
+      const bar = document.getElementById('crq-props-bar');
+      const btn = document.getElementById('crq-props-toggle-btn');
+      if (!bar) return;
+      const show = (typeof forceState === 'boolean') ? forceState : (bar.style.display === 'none' || !bar.style.display);
+      bar.style.display = show ? 'flex' : 'none';
+      if (btn) {
+        btn.style.background = show ? '#0284c7' : 'transparent';
+        btn.style.color = show ? '#ffffff' : '#fbbf24';
+        btn.style.borderColor = show ? '#38bdf8' : 'transparent';
+      }
+      if (show) syncCroquisPropsBar();
+      setTimeout(renderCroquisCanvas, 40);
+    }
+
     function _exitCroquisFullscreenStyle() {
       const stage = document.getElementById('crq-cad-stage');
       const canvas = document.getElementById('crq-canvas');
       const btn = document.getElementById('crq-fs-btn');
       _crq.fullscreen = false;
+      closeCroquisCadMenus();
+      document.body.classList.remove('crq-fs-active');
       if (stage) {
+        stage.classList.remove('crq-is-fs');
         stage.style.position = 'relative';
         stage.style.inset = '';
         stage.style.zIndex = '';
@@ -37734,9 +37965,11 @@ function techAnalysisPdfTextToDictamen(text) {
         stage.style.height = '';
         stage.style.borderRadius = '12px';
       }
-      if (canvas) canvas.style.height = '490px';
+      if (canvas) canvas.style.height = '520px';
       if (btn) btn.textContent = '⛶ Fullscreen';
+      toggleCroquisPropsBar(false);
       setTimeout(renderCroquisCanvas, 60);
+      setTimeout(renderCroquisCanvas, 200);
     }
 
     function toggleCroquisFullscreen(forceState) {
@@ -37744,24 +37977,48 @@ function techAnalysisPdfTextToDictamen(text) {
       const canvas = document.getElementById('crq-canvas');
       const btn = document.getElementById('crq-fs-btn');
       if (!stage) return;
+      closeCroquisCadMenus();
+      const nativeFsEl = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
       const wantFs = (typeof forceState === 'boolean') ? forceState : !_crq.fullscreen;
       if (wantFs) {
-        _crq.fullscreen = true;
-        stage.style.position = 'fixed';
-        stage.style.inset = '0';
-        stage.style.zIndex = '9999';
-        stage.style.width = '100vw';
-        stage.style.height = '100vh';
-        stage.style.borderRadius = '0';
-        if (canvas) canvas.style.height = 'calc(100vh - 115px)';
-        if (btn) btn.textContent = '✕ Salir Fullscreen';
-        if (stage.requestFullscreen) {
-          stage.requestFullscreen().catch(() => {});
+        // 1. Solicitar pantalla completa NATIVA del monitor primero (dentro del gesto de clic)
+        const rootEl = document.documentElement;
+        const reqNative = (el) => {
+          if (!el) return null;
+          if (el.requestFullscreen) {
+            try { return el.requestFullscreen({ navigationUI: 'hide' }); } catch (_) { return el.requestFullscreen(); }
+          }
+          if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); return Promise.resolve(); }
+          if (el.msRequestFullscreen) { el.msRequestFullscreen(); return Promise.resolve(); }
+          return null;
+        };
+        if (!nativeFsEl) {
+          const p = reqNative(rootEl);
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              const p2 = reqNative(stage);
+              if (p2 && typeof p2.catch === 'function') {
+                p2.catch(() => {
+                  if (typeof showToast === 'function') showToast('Pantalla completa de ventana activa (pulsa F11 para pantalla completa del monitor).');
+                });
+              }
+            });
+          }
         }
+        // 2. Expandir #crq-cad-stage al 100% del monitor
+        _crq.fullscreen = true;
+        document.body.classList.add('crq-fs-active');
+        stage.classList.add('crq-is-fs');
+        if (canvas) canvas.style.height = '100%';
+        if (btn) btn.textContent = '✕ Salir Fullscreen';
+        toggleCroquisPropsBar(true);
         setTimeout(renderCroquisCanvas, 80);
+        setTimeout(renderCroquisCanvas, 260);
       } else {
-        if (document.fullscreenElement && document.exitFullscreen) {
-          document.exitFullscreen().catch(() => {});
+        if (nativeFsEl) {
+          if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          else if (document.msExitFullscreen) document.msExitFullscreen();
         }
         _exitCroquisFullscreenStyle();
       }
@@ -37911,15 +38168,25 @@ function techAnalysisPdfTextToDictamen(text) {
         hintEl.textContent = hints[t] || (sym ? `📍 Símbolo ${sym.label} (${sym.norm}): haz clic en el plano o escribe X,Y en la barra CAD para ubicarlo.` : '');
       }
       document.querySelectorAll('.crq-tool-btn').forEach(b => {
-        const key = b.id.replace('crq-btn-', '');
+        const key = b.dataset.crqTool || b.id.replace('crq-btn-', '');
         const isAct = key === t;
-        b.style.outline = isAct ? '2px solid #0284c7' : 'none';
-        b.style.boxShadow = isAct ? '0 0 0 2px rgba(2,132,199,0.25)' : 'none';
-        if (key === 'wall' || key === 'rect' || key === 'door' || key === 'window' || key === 'area' || key === 'move' || CRQ_SYMBOLS[key]) {
-          b.style.background = isAct ? '#023e8a' : '#f1f5f9';
-          b.style.color = isAct ? '#ffffff' : '#0f172a';
+        const isDock = b.classList.contains('crq-dock-btn');
+        if (isDock) {
+          b.style.outline = isAct ? '2px solid #38bdf8' : 'none';
+          b.style.boxShadow = isAct ? '0 0 0 2px rgba(56,189,248,0.28)' : 'none';
+          b.style.background = isAct ? '#0284c7' : (key === 'erase' ? '#450a0a' : (key === 'ucs' ? '#064e3b' : '#1e293b'));
+          b.style.color = isAct ? '#ffffff' : (key === 'erase' ? '#fca5a5' : (key === 'ucs' ? '#6ee7b7' : '#e2e8f0'));
+          b.style.borderColor = isAct ? '#38bdf8' : (key === 'erase' ? '#7f1d1d' : (key === 'ucs' ? '#047857' : '#334155'));
+        } else {
+          b.style.outline = isAct ? '2px solid #0284c7' : 'none';
+          b.style.boxShadow = isAct ? '0 0 0 2px rgba(2,132,199,0.25)' : 'none';
+          if (key === 'wall' || key === 'rect' || key === 'door' || key === 'window' || key === 'area' || key === 'move' || CRQ_SYMBOLS[key]) {
+            b.style.background = isAct ? '#023e8a' : '#f1f5f9';
+            b.style.color = isAct ? '#ffffff' : '#0f172a';
+          }
         }
       });
+      if (typeof closeCroquisCadMenus === 'function') closeCroquisCadMenus();
       const canvas = document.getElementById('crq-canvas');
       if (canvas) canvas.style.cursor = t === 'move' ? 'grab' : 'crosshair';
       renderCroquisCanvas();
@@ -38415,15 +38682,18 @@ function techAnalysisPdfTextToDictamen(text) {
       const conduitTotalM = Math.ceil((totalUtpM * 0.75) + (totalElecRunM * 0.85));
       const conduitTubes3m = conduitTotalM > 0 ? Math.ceil(conduitTotalM / 3) : 0;
 
-      _crq.lastBom = { runs, utpTotalCeil, utpBoxes, elecRunM: Math.ceil(totalElecRunM), elecWire3M, conduitTubes3m, over90Count, ceilH, slack, dataCount: dataNodes.length, elecCount: elecNodes.length };
+      const cableSpec = document.getElementById('crq-cable-spec')?.value || _crq.cableSpec || 'Cat6 UTP (23 AWG)';
+      _crq.cableSpec = cableSpec;
+      _crq.lastBom = { runs, utpTotalCeil, utpBoxes, elecRunM: Math.ceil(totalElecRunM), elecWire3M, conduitTubes3m, over90Count, ceilH, slack, cableSpec, dataCount: dataNodes.length, elecCount: elecNodes.length };
 
       const hero = document.getElementById('crq-bom-hero');
       if (hero) {
         hero.innerHTML = `
           <div style="font-size:0.72rem; font-weight:800; color:#0369a1; text-transform:uppercase;">Cuantificación Real del Croquis (Z=${ceilH}m · +${slack}%)</div>
+          <div style="font-size:0.69rem; font-weight:700; color:#475569; margin-top:0.15rem;">Cable especificado: <strong style="color:#0f172a;">${cableSpec}</strong></div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.45rem; margin-top:0.45rem;">
             <div style="background:#fff; border:1px solid #bae6fd; border-radius:7px; padding:0.45rem 0.55rem;">
-              <div style="font-size:0.68rem; color:#64748b; font-weight:700;">Cable UTP Cat6</div>
+              <div style="font-size:0.68rem; color:#64748b; font-weight:700;">Cable Datos / Red</div>
               <div style="font-size:1.15rem; font-weight:900; color:#023e8a;">${utpTotalCeil} m</div>
               <div style="font-size:0.7rem; color:#475569;">${utpBoxes} bobina(s) 305m</div>
             </div>
