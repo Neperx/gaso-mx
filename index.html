@@ -23044,15 +23044,15 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       ctx.textAlign = "left";
 
       curY += thH;
-      // Perfil Ejecutivo: tipografía fija de alta legibilidad (~10 pt partidas / ~8.5 pt descripciones)
+      // Perfil Ejecutivo equilibrado: ~9.0 pt títulos / ~7.8 pt descripciones
       // Sin reducción agresiva de compactScale; pagina automáticamente cuando se requieran más hojas.
       const maxTableBottomY = H - PAGE_FOOT_H - 16;
       const compactScale = 1.0;
-      const titleFont = "700 27px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
-      const descFont = "400 23px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
-      const numFont = "700 26px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
-      const lineHTitle = 34;
-      const lineHDesc = 29;
+      const titleFont = "700 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+      const descFont = "400 21px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+      const numFont = "700 23.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+      const lineHTitle = 30;
+      const lineHDesc = 26;
 
       function drawItemsTableHeader() {
         roundRect(M, curY, contentW, thH, 8, "#023e8a", null);
@@ -23191,24 +23191,24 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
               ctx.textAlign = "center";
               ctx.font = numFont;
               ctx.fillStyle = "#0f172a";
-              ctx.fillText(fmtQty(it.qty), xCant + wCant / 2, curY + 38);
+              ctx.fillText(fmtQty(it.qty), xCant + wCant / 2, curY + 34);
               const _us = UNIT_SHORT[String(it.unit || '').split(' - ')[0]];
               if (_us) {
-                ctx.font = "600 17px -apple-system, sans-serif";
+                ctx.font = "600 16px -apple-system, sans-serif";
                 ctx.fillStyle = "#64748b";
-                ctx.fillText(_us, xCant + wCant / 2, curY + 60);
+                ctx.fillText(_us, xCant + wCant / 2, curY + 54);
               }
               ctx.textAlign = "right";
-              ctx.font = "600 25px -apple-system, sans-serif";
+              ctx.font = "600 22.5px -apple-system, sans-serif";
               ctx.fillStyle = "#1e293b";
-              ctx.fillText(formatCurrency(it.price), xUnit + wUnit - 16, curY + 38);
+              ctx.fillText(formatCurrency(it.price), xUnit + wUnit - 16, curY + 34);
               ctx.font = numFont;
               ctx.fillStyle = "#0f172a";
-              ctx.fillText(formatCurrency(it.total), xTot + wTot - 16, curY + 38);
+              ctx.fillText(formatCurrency(it.total), xTot + wTot - 16, curY + 34);
             }
 
             ctx.textAlign = "left";
-            let textY = curY + 35;
+            let textY = curY + 32;
             ctx.font = titleFont;
             ctx.fillStyle = "#0f172a";
             takeC.forEach(ln => { fillTextClipped(ln, xDesc + 16, textY, descTextMaxW); textY += lineHTitle; });
@@ -23259,29 +23259,45 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
           const gNet = isSinFactura ? gT.subtotalAfterDiscount : gT.grand;
           const gRetTot = r2((gT.retIsr || 0) + (gT.retIva || 0));
           ctx.fillStyle = g.color || "#023e8a";
-          ctx.fillRect(M + 16, py - 18, 12, 22);
-          ctx.font = "700 19.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
-          ctx.fillStyle = "#0f172a";
-          ctx.textAlign = "left";
-          fillTextClipped(`${g.title} (${g.items.length} part.)`, M + 36, py, contentW - (isSinFactura ? 450 : 790));
-          ctx.textAlign = "right";
+          ctx.fillRect(M + 16, py - 16, 11, 20);
+          const rightEdge = M + contentW - 16;
           if (isSinFactura) {
-            ctx.font = "800 20px -apple-system, sans-serif";
+            const netStr = `Subtotal (antes de IVA): ${formatCurrency(gNet)}`;
+            ctx.font = "800 19px -apple-system, sans-serif";
+            const netW = ctx.measureText(netStr).width;
             ctx.fillStyle = g.color || "#023e8a";
-            ctx.fillText(`Subtotal (antes de IVA): ${formatCurrency(gNet)}`, M + contentW - 16, py);
+            ctx.textAlign = "right";
+            ctx.fillText(netStr, rightEdge, py);
+            ctx.font = "700 18.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+            ctx.fillStyle = "#0f172a";
+            ctx.textAlign = "left";
+            fillTextClipped(`${g.title} (${g.items.length} part.)`, M + 36, py, Math.max(160, rightEdge - netW - 24 - (M + 36)));
           } else {
-            ctx.font = "600 18px -apple-system, sans-serif";
-            ctx.fillStyle = "#475569";
+            const totalStr = `Total c/IVA: ${formatCurrency(gNet)}`;
+            ctx.font = "800 18.5px -apple-system, sans-serif";
+            const totalW = ctx.measureText(totalStr).width;
+            ctx.fillStyle = g.color || "#023e8a";
+            ctx.textAlign = "right";
+            ctx.fillText(totalStr, rightEdge, py);
+
             const midStr = gRetTot > 0
               ? `Antes IVA: ${formatCurrency(gT.subtotalAfterDiscount)} · +IVA: ${formatCurrency(gT.iva)} · -Ret: ${formatCurrency(gRetTot)}`
               : `Antes IVA: ${formatCurrency(gT.subtotalAfterDiscount)} · +IVA (${taxRate}%): ${formatCurrency(gT.iva)}`;
-            ctx.fillText(midStr, M + contentW - 305, py);
-            ctx.font = "800 20px -apple-system, sans-serif";
-            ctx.fillStyle = g.color || "#023e8a";
-            ctx.fillText(`Total c/IVA: ${formatCurrency(gNet)}`, M + contentW - 16, py);
+            ctx.font = "600 16.5px -apple-system, sans-serif";
+            const midW = ctx.measureText(midStr).width;
+            const midRightX = rightEdge - totalW - 26;
+            ctx.fillStyle = "#475569";
+            ctx.textAlign = "right";
+            ctx.fillText(midStr, midRightX, py);
+
+            ctx.font = "700 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+            ctx.fillStyle = "#0f172a";
+            ctx.textAlign = "left";
+            const titleMaxW = Math.max(140, (midRightX - midW - 20) - (M + 36));
+            fillTextClipped(`${g.title} (${g.items.length} part.)`, M + 36, py, titleMaxW);
           }
           ctx.textAlign = "left";
-          py += 42;
+          py += 40;
         });
         curY += sumBoxH + 10;
       }
@@ -23612,10 +23628,27 @@ RESPONDE EXCLUSIVAMENTE UN OBJETO JSON VÁLIDO:
       ctx.fillText(`Folio: ${qFolio}   |   Fecha: ${qDate}`, sealX, curY + 60);
       const rawHash = (document.getElementById("seal-hash-string").textContent || "").trim();
       roundRect(sealX, curY + 74, sealW, 56, 6, "#ffffff", "#cbd5e1", 1.2);
-      ctx.font = "600 13.5px monospace";
+      ctx.font = "600 13px monospace";
       ctx.fillStyle = "#334155";
-      ctx.fillText(rawHash.substring(0, 68), sealX + 12, curY + 98);
-      if (rawHash.length > 68) ctx.fillText(rawHash.substring(68, 136), sealX + 12, curY + 118);
+      const hashMaxW = sealW - 24;
+      let hashLine1 = rawHash, hashLine2 = "";
+      if (ctx.measureText(rawHash).width > hashMaxW) {
+        let cutIdx = -1;
+        for (let i = 1; i < rawHash.length; i++) {
+          if (rawHash[i] === "|" && ctx.measureText(rawHash.substring(0, i + 1)).width <= hashMaxW) {
+            cutIdx = i + 1;
+          }
+        }
+        if (cutIdx > 10 && cutIdx < rawHash.length) {
+          hashLine1 = rawHash.substring(0, cutIdx);
+          hashLine2 = rawHash.substring(cutIdx);
+        } else {
+          hashLine1 = rawHash.substring(0, 64);
+          hashLine2 = rawHash.substring(64, 128);
+        }
+      }
+      fillTextClipped(hashLine1, sealX + 12, curY + 97, hashMaxW);
+      if (hashLine2) fillTextClipped(hashLine2, sealX + 12, curY + 117, hashMaxW);
       ctx.font = "500 14px -apple-system, sans-serif";
       ctx.fillStyle = "#64748b";
       const legalTxt = isSalesNote
