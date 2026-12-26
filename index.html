@@ -4462,7 +4462,10 @@
 </style>
 <style id="crq-cad-fullscreen-css">
   body.crq-fs-active { overflow: hidden !important; }
-  body.crq-fs-active #toast-container { z-index: 10050 !important; }
+  body.crq-fs-active #toast-container { z-index: 100050 !important; }
+  #crq-cad-stage::backdrop {
+    background: #0f172a !important;
+  }
   #crq-cad-stage.crq-is-fs,
   #crq-cad-stage:fullscreen,
   #crq-cad-stage:-webkit-full-screen {
@@ -4477,7 +4480,7 @@
     max-width: none !important;
     max-height: none !important;
     margin: 0 !important;
-    z-index: 9990 !important;
+    z-index: 99990 !important;
     border-radius: 0 !important;
     border: none !important;
     display: flex !important;
@@ -6452,6 +6455,13 @@ CLABE: 722969010514249300</textarea>
               <div>
                 <label style="font-size:0.75rem; font-weight:700; color:var(--gray-600); display:block; margin-bottom:0.2rem;">Fecha del Estado de Cuenta:</label>
                 <input type="date" id="prj-det-date" class="form-input" onchange="onProjectMetaChanged()" style="width:100%;">
+              </div>
+              <div class="hide-for-tecnico">
+                <label style="font-size:0.75rem; font-weight:700; color:#b91c1c; display:block; margin-bottom:0.2rem;">Fecha Límite de Pago (Mora 3%/mes):</label>
+                <input type="date" id="prj-det-due-date" class="form-input" onchange="onProjectMetaChanged()" style="width:100%; border-color:#fca5a5;">
+                <label style="display:inline-flex; align-items:center; gap:0.28rem; font-size:0.71rem; color:#475569; margin-top:0.25rem; cursor:pointer; font-weight:700;">
+                  <input type="checkbox" id="prj-det-mora-exempt" onchange="onProjectMetaChanged()"> Exentar mora y bloqueo en portal
+                </label>
               </div>
               <div>
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:0.35rem; flex-wrap:wrap; margin-bottom:0.2rem;">
@@ -32446,6 +32456,10 @@ function techAnalysisPdfTextToDictamen(text) {
       document.getElementById('prj-det-folio-pill').textContent = getProjectDisplayFolio(p);
       document.getElementById('prj-det-folio').value = p.folioNum;
       document.getElementById('prj-det-date').value = p.date || new Date().toISOString().slice(0, 10);
+      const dueEl = document.getElementById('prj-det-due-date');
+      if (dueEl) dueEl.value = p.dueDate || '';
+      const exEl = document.getElementById('prj-det-mora-exempt');
+      if (exEl) exEl.checked = !!p.moraExempt;
       document.getElementById('prj-det-client').value = p.clientName || '';
       document.getElementById('prj-det-phone').value = p.clientPhone || (matched.cli ? matched.cli.phone || '' : '');
       document.getElementById('prj-det-concept').value = p.concept || '';
@@ -32635,6 +32649,10 @@ function techAnalysisPdfTextToDictamen(text) {
       p.isRecurring = !!document.getElementById('prj-det-is-recurring')?.checked;
       p.recurringPeriod = document.getElementById('prj-det-recurring-period')?.value || 'Mensual';
       p.recurringDay = Math.min(28, Math.max(1, parseInt(document.getElementById('prj-det-recurring-day')?.value || '1', 10) || 1));
+      const dueEl = document.getElementById('prj-det-due-date');
+      if (dueEl) p.dueDate = (dueEl.value || '').trim();
+      const exEl = document.getElementById('prj-det-mora-exempt');
+      if (exEl) p.moraExempt = !!exEl.checked;
       const recOpts = document.getElementById('prj-det-recurring-opts');
       if (recOpts) recOpts.style.display = p.isRecurring ? 'inline-flex' : 'none';
       p._u = Date.now();
@@ -37982,6 +38000,16 @@ function techAnalysisPdfTextToDictamen(text) {
       setTimeout(renderCroquisCanvas, 40);
     }
 
+    let _crqStageAnchor = null;
+
+    function _restoreCroquisStageAnchor(stage) {
+      if (_crqStageAnchor && _crqStageAnchor.parentNode && stage) {
+        _crqStageAnchor.parentNode.insertBefore(stage, _crqStageAnchor);
+        _crqStageAnchor.remove();
+      }
+      _crqStageAnchor = null;
+    }
+
     function _exitCroquisFullscreenStyle() {
       const stage = document.getElementById('crq-cad-stage');
       const canvas = document.getElementById('crq-canvas');
@@ -37991,6 +38019,7 @@ function techAnalysisPdfTextToDictamen(text) {
       document.body.classList.remove('crq-fs-active');
       if (stage) {
         stage.classList.remove('crq-is-fs');
+        _restoreCroquisStageAnchor(stage);
         stage.style.position = 'relative';
         stage.style.inset = '';
         stage.style.zIndex = '';
@@ -38014,31 +38043,34 @@ function techAnalysisPdfTextToDictamen(text) {
       const nativeFsEl = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
       const wantFs = (typeof forceState === 'boolean') ? forceState : !_crq.fullscreen;
       if (wantFs) {
-        // 1. Solicitar pantalla completa NATIVA del monitor primero (dentro del gesto de clic)
-        const rootEl = document.documentElement;
-        const reqNative = (el) => {
-          if (!el) return null;
-          if (el.requestFullscreen) {
-            try { return el.requestFullscreen({ navigationUI: 'hide' }); } catch (_) { return el.requestFullscreen(); }
+        const promoteToBodyFallback = () => {
+          if (stage.parentNode && stage.parentNode !== document.body && !_crqStageAnchor) {
+            _crqStageAnchor = document.createComment('crq-stage-anchor');
+            stage.parentNode.insertBefore(_crqStageAnchor, stage);
+            document.body.appendChild(stage);
           }
-          if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); return Promise.resolve(); }
-          if (el.msRequestFullscreen) { el.msRequestFullscreen(); return Promise.resolve(); }
+        };
+        // 1. Solicitar pantalla completa NATIVA únicamente sobre el módulo de dibujo (#crq-cad-stage)
+        const reqNativeStage = () => {
+          if (stage.requestFullscreen) {
+            try { return stage.requestFullscreen({ navigationUI: 'hide' }); } catch (_) { return stage.requestFullscreen(); }
+          }
+          if (stage.webkitRequestFullscreen) { stage.webkitRequestFullscreen(); return Promise.resolve(); }
+          if (stage.msRequestFullscreen) { stage.msRequestFullscreen(); return Promise.resolve(); }
           return null;
         };
-        if (!nativeFsEl) {
-          const p = reqNative(rootEl);
-          if (p && typeof p.catch === 'function') {
+        if (nativeFsEl !== stage) {
+          const p = reqNativeStage();
+          if (!p) {
+            promoteToBodyFallback();
+          } else if (typeof p.catch === 'function') {
             p.catch(() => {
-              const p2 = reqNative(stage);
-              if (p2 && typeof p2.catch === 'function') {
-                p2.catch(() => {
-                  if (typeof showToast === 'function') showToast('Pantalla completa de ventana activa (pulsa F11 para pantalla completa del monitor).');
-                });
-              }
+              promoteToBodyFallback();
+              setTimeout(renderCroquisCanvas, 80);
             });
           }
         }
-        // 2. Expandir #crq-cad-stage al 100% del monitor
+        // 2. Activar estilos de pantalla completa del módulo de dibujo (#crq-cad-stage)
         _crq.fullscreen = true;
         document.body.classList.add('crq-fs-active');
         stage.classList.add('crq-is-fs');

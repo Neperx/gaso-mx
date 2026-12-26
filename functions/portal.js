@@ -7,6 +7,102 @@ const pinAttempts = new Map();
 const MAX_PIN_FAILS = 5;
 const PIN_WINDOW_MS = 15 * 60 * 1000;
 
+const TERMS_VERSION = "2026.1";
+const TERMS_DEFAULT_GRACE_DAYS = 5;
+const TERMS_MONTHLY_RATE_PCT = 3;
+
+const GASO_PORTAL_TERMS_DOC = {
+  title: "Términos y Condiciones Comerciales, Plazos de Pago y Política de Mora",
+  subtitle: "GASO Ingeniería (Ing. José Miguel Gamboa Torres · RFC GATM851209T92) · Versión 2026.1",
+  clauses: [
+    {
+      id: "1",
+      heading: "1. Independencia de órdenes y prohibición de retención de pagos",
+      body: "Cada cotización aprobada, fase, suministro o servicio técnico concluido constituye una obligación de pago independiente. La solicitud de trabajos adicionales, ampliaciones, ajustes posteriores o nuevos requerimientos no autoriza al Cliente a retener, condicionar ni diferir el pago de trabajos ya concluidos o entregados."
+    },
+    {
+      id: "2",
+      heading: "2. Plazo máximo de liquidación",
+      body: "Salvo convenio expreso por escrito, el pago de equipo se liquida previo a pedido/suministro y el saldo de mano de obra o finiquito deberá cubrirse en una sola exhibición contra entrega o a más tardar dentro de los 5 (cinco) días naturales siguientes a la conclusión del servicio o fecha límite indicada en el estado de cuenta."
+    },
+    {
+      id: "3",
+      heading: "3. Política contra abonos parciales no pactados (Art. 2094 CCF)",
+      body: "GASO Ingeniería no otorga esquemas de abonos parciales ni pagos diferidos sin convenio escrito previo. Cualquier pago parcial realizado sin convenio expreso se aplicará primero a intereses moratorios devengados y posteriormente a capital, sin suspender la mora sobre el saldo insoluto restante ni reactivar servicios pausados."
+    },
+    {
+      id: "4",
+      heading: "4. Interés moratorio pactado (Art. 362 Código de Comercio)",
+      body: "Vencida la fecha límite de pago sin liquidación total, el saldo insoluto vencido generará un interés moratorio convencional del 3% (tres por ciento) mensual (36% anual, calculado proporcionalmente por día de atraso a partir del día siguiente al vencimiento), sin cobro simultáneo de comisiones duplicadas por pago tardío."
+    },
+    {
+      id: "5",
+      heading: "5. Suspensión automática de servicios y entregas por mora",
+      body: "Mientras exista cualquier saldo vencido, GASO Ingeniería suspenderá automáticamente la atención de nuevos requerimientos, soporte técnico, visitas de garantía en sitio, liberación de documentación técnica (Memorias As-Built) y acceso a credenciales administrativas en el portal, reanudándolos una vez liquidado el adeudo total."
+    },
+    {
+      id: "6",
+      heading: "6. Validez del consentimiento electrónico (Arts. 89 bis, 90 bis y 93 CCom)",
+      body: "Al marcar la casilla de aceptación, ingresar su nombre completo y estampar su firma digital en este portal (gaso-mx.pages.dev/cuenta), el Cliente manifiesta su consentimiento expreso y vinculante mediante Mensaje de Datos, generando un acuse con sello criptográfico SHA-256, fecha, hora e IP de conexión."
+    },
+    {
+      id: "7",
+      heading: "7. Jurisdicción y legislación aplicable",
+      body: "Para la interpretación y cumplimiento de las presentes condiciones, las partes se someten a las leyes mercantiles y civiles aplicables en México y a la jurisdicción de los tribunales competentes de Puebla, Puebla, renunciando a cualquier otro fuero que pudiera corresponderles."
+    }
+  ]
+};
+
+function computeProjectMoraInfo(p) {
+  const balance = Number(p && p.balanceAmount) || 0;
+  const status = String((p && p.status) || "");
+  const dueDate = String((p && p.dueDate) || "").trim();
+  const moraExempt = !!(p && p.moraExempt);
+  const ratePct = (p && p.moraRateMonthly !== undefined && p.moraRateMonthly !== null && p.moraRateMonthly !== "")
+    ? Math.max(0, Math.min(5, Number(p.moraRateMonthly) || 0))
+    : TERMS_MONTHLY_RATE_PCT;
+
+  if (moraExempt || status === "Corte Cerrado" || status === "Cancelado" || balance <= 0.01 || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
+    return {
+      dueDate,
+      moraExempt,
+      monthlyRatePct: ratePct,
+      overdueDays: 0,
+      isOverdue: false,
+      accruedMora: 0,
+      totalWithMora: Math.round(balance * 100) / 100
+    };
+  }
+  const todayYmd = getMexicoCityTodayYmd();
+  const dueMs = Date.parse(dueDate + "T00:00:00Z");
+  const todMs = Date.parse(todayYmd + "T00:00:00Z");
+  const diffDays = (Number.isFinite(dueMs) && Number.isFinite(todMs)) ? Math.round((todMs - dueMs) / 86400000) : 0;
+  if (diffDays <= 0) {
+    return {
+      dueDate,
+      moraExempt: false,
+      monthlyRatePct: ratePct,
+      overdueDays: 0,
+      daysUntilDue: Math.abs(diffDays),
+      isOverdue: false,
+      accruedMora: 0,
+      totalWithMora: Math.round(balance * 100) / 100
+    };
+  }
+  const dailyRate = (ratePct / 100) / 30;
+  const accruedMora = Math.round(balance * dailyRate * diffDays * 100) / 100;
+  return {
+    dueDate,
+    moraExempt: false,
+    monthlyRatePct: ratePct,
+    overdueDays: diffDays,
+    daysUntilDue: 0,
+    isOverdue: true,
+    accruedMora,
+    totalWithMora: Math.round((balance + accruedMora) * 100) / 100
+  };
+}
+
 async function sha256Hex(str) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(str)));
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -21,6 +117,7 @@ async function constantTimeEqHex(a, b) {
 
 function sanitizeProjectForClient(p) {
   if (!p || p.status === "Cancelado") return null;
+  const moraInfo = computeProjectMoraInfo(p);
   const items = (Array.isArray(p.items) ? p.items : []).map((it, idx) => ({
     n: idx + 1,
     title: String(it.title || ""),
@@ -42,6 +139,8 @@ function sanitizeProjectForClient(p) {
     refCotFolio: String(p.refCotFolio || ""),
     source: String(p.source || ""),
     date: String(p.date || ""),
+    dueDate: moraInfo.dueDate,
+    moraInfo,
     clientName: String(p.clientName || ""),
     concept: String(p.concept || ""),
     status: String(p.status || ""),
@@ -86,7 +185,7 @@ function sanitizeProjectForClient(p) {
           nextMaintenanceDate: String(p.deliveryHandover.nextMaintenanceDate || "")
         }
       : null,
-    engineeringSummary: p.engineeringPack && typeof p.engineeringPack === "object"
+    engineeringSummary: (p.engineeringPack && typeof p.engineeringPack === "object" && !moraInfo.isOverdue)
       ? {
           worldW: Number(p.engineeringPack.worldW) || 0,
           worldH: Number(p.engineeringPack.worldH) || 0,
@@ -352,8 +451,97 @@ async function ensurePortalTables(db) {
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       expires_at INTEGER NOT NULL DEFAULT 0
     )`),
-    db.prepare(`CREATE INDEX IF NOT EXISTS idx_gaso_portal_client ON gaso_portal_links (client_key)`)
+    db.prepare(`CREATE INDEX IF NOT EXISTS idx_gaso_portal_client ON gaso_portal_links (client_key)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS gaso_client_terms_acceptances (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      client_key TEXT NOT NULL,
+      client_name TEXT NOT NULL DEFAULT '',
+      terms_version TEXT NOT NULL,
+      terms_hash TEXT NOT NULL,
+      signer_name TEXT NOT NULL,
+      signature_data_url TEXT NOT NULL DEFAULT '',
+      accepted_at TEXT NOT NULL,
+      ip_address TEXT NOT NULL DEFAULT '',
+      user_agent TEXT NOT NULL DEFAULT '',
+      cf_country TEXT NOT NULL DEFAULT '',
+      receipt_hash TEXT NOT NULL,
+      auth_mode TEXT NOT NULL DEFAULT 'session'
+    )`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS idx_gaso_terms_client_ver ON gaso_client_terms_acceptances (client_key, terms_version)`)
   ]);
+}
+
+async function getCanonicalTermsHash() {
+  const canonical = `${TERMS_VERSION}|${GASO_PORTAL_TERMS_DOC.title}|${GASO_PORTAL_TERMS_DOC.clauses.map(c => c.id + ':' + c.body).join('|')}`;
+  return sha256Hex(canonical);
+}
+
+async function getClientTermsAcceptance(db, clientKey) {
+  if (!clientKey) return null;
+  const row = await db.prepare(
+    `SELECT terms_version, terms_hash, signer_name, accepted_at, receipt_hash, auth_mode
+     FROM gaso_client_terms_acceptances
+     WHERE client_key = ?1 AND terms_version = ?2
+     ORDER BY id DESC LIMIT 1`
+  ).bind(clientKey, TERMS_VERSION).first().catch(() => null);
+  if (!row) return null;
+  return {
+    version: String(row.terms_version || TERMS_VERSION),
+    termsHash: String(row.terms_hash || ""),
+    signerName: String(row.signer_name || ""),
+    acceptedAt: String(row.accepted_at || ""),
+    receiptHash: String(row.receipt_hash || ""),
+    authMode: String(row.auth_mode || "session")
+  };
+}
+
+async function buildTermsGatePayload(clientName, mode) {
+  const textHash = await getCanonicalTermsHash();
+  return {
+    ok: true,
+    locked: true,
+    requiresPin: false,
+    requiresTermsAcceptance: true,
+    mode: mode || "session",
+    clientName: String(clientName || "Cliente"),
+    terms: {
+      version: TERMS_VERSION,
+      title: GASO_PORTAL_TERMS_DOC.title,
+      subtitle: GASO_PORTAL_TERMS_DOC.subtitle,
+      graceDays: TERMS_DEFAULT_GRACE_DAYS,
+      monthlyRatePct: TERMS_MONTHLY_RATE_PCT,
+      textHash,
+      clauses: GASO_PORTAL_TERMS_DOC.clauses
+    }
+  };
+}
+
+function computeAccountStanding(projects) {
+  const list = Array.isArray(projects) ? projects : [];
+  let overdueCount = 0;
+  let overduePrincipal = 0;
+  let overdueMora = 0;
+  let maxOverdueDays = 0;
+  for (const p of list) {
+    if (p && p.moraInfo && p.moraInfo.isOverdue) {
+      overdueCount++;
+      overduePrincipal += Number(p.balanceAmount) || 0;
+      overdueMora += Number(p.moraInfo.accruedMora) || 0;
+      if (p.moraInfo.overdueDays > maxOverdueDays) maxOverdueDays = p.moraInfo.overdueDays;
+    }
+  }
+  overduePrincipal = Math.round(overduePrincipal * 100) / 100;
+  overdueMora = Math.round(overdueMora * 100) / 100;
+  return {
+    hasOverdueBalance: overdueCount > 0,
+    overdueCount,
+    maxOverdueDays,
+    overduePrincipal,
+    overdueMora,
+    overdueTotal: Math.round((overduePrincipal + overdueMora) * 100) / 100,
+    monthlyRatePct: TERMS_MONTHLY_RATE_PCT,
+    graceDays: TERMS_DEFAULT_GRACE_DAYS
+  };
 }
 
 async function loadClientProjects(db, clientKey) {
@@ -413,6 +601,11 @@ export async function onRequestGet(context) {
       if (!sess) {
         return resp(401, { ok: false, requiresAuth: true, message: "Inicia sesión en tu cuenta o abre tu enlace único." });
       }
+      const existingTerms = await getClientTermsAcceptance(db, sess.clientKey);
+      if (!existingTerms) {
+        const gatePayload = await buildTermsGatePayload(sess.clientName, "session");
+        return resp(200, gatePayload);
+      }
       const [projects, quotes, client, vaultShares, invoices] = await Promise.all([
         loadClientProjects(db, sess.clientKey),
         loadClientQuotes(db, sess.clientKey),
@@ -420,6 +613,7 @@ export async function onRequestGet(context) {
         loadClientVaultShares(db, sess.clientKey, true),
         loadClientInvoices(db, sess.clientKey, context.env)
       ]);
+      const accountStanding = computeAccountStanding(projects);
       return resp(200, {
         ok: true,
         locked: false,
@@ -429,8 +623,11 @@ export async function onRequestGet(context) {
         client,
         projects,
         quotes,
-        vaultShares,
-        invoices
+        vaultShares: accountStanding.hasOverdueBalance ? [] : vaultShares,
+        vaultLockedByOverdue: accountStanding.hasOverdueBalance && vaultShares.length > 0,
+        invoices,
+        termsAcceptance: existingTerms,
+        accountStanding
       });
     }
 
@@ -451,6 +648,12 @@ export async function onRequestGet(context) {
       });
     }
 
+    const existingTokenTerms = await getClientTermsAcceptance(db, link.client_key);
+    if (!existingTokenTerms) {
+      const gatePayload = await buildTermsGatePayload(link.client_name, hasMatchingSession ? "session" : "token");
+      return resp(200, gatePayload);
+    }
+
     // Enlaces abiertos sin NIP nunca exponen contraseñas compartidas (solo sesión Mi Cuenta o enlace con NIP verificado)
     const [projects, quotes, client, vaultShares, invoices] = await Promise.all([
       loadClientProjects(db, link.client_key),
@@ -459,6 +662,7 @@ export async function onRequestGet(context) {
       loadClientVaultShares(db, link.client_key, hasMatchingSession),
       loadClientInvoices(db, link.client_key, context.env)
     ]);
+    const accountStanding = computeAccountStanding(projects);
     return resp(200, {
       ok: true,
       locked: false,
@@ -468,8 +672,11 @@ export async function onRequestGet(context) {
       client,
       projects,
       quotes,
-      vaultShares,
-      invoices
+      vaultShares: accountStanding.hasOverdueBalance ? [] : vaultShares,
+      vaultLockedByOverdue: accountStanding.hasOverdueBalance && vaultShares.length > 0,
+      invoices,
+      termsAcceptance: existingTokenTerms,
+      accountStanding
     });
   } catch (e) {
     return resp(500, { ok: false, message: "Error al consultar estado de cuenta." });
@@ -546,15 +753,84 @@ export async function onRequestPost(context) {
     }
 
     const loadAllForAuth = async () => {
-      const [projects, quotes, client, vaultShares, invoices] = await Promise.all([
+      const [projects, quotes, client, vaultShares, invoices, termsAcceptance] = await Promise.all([
         loadClientProjects(db, authKey),
         loadClientQuotes(db, authKey),
         loadClientAccountSafe(db, authKey),
         loadClientVaultShares(db, authKey, hasStrongAuth),
-        loadClientInvoices(db, authKey, context.env)
+        loadClientInvoices(db, authKey, context.env),
+        getClientTermsAcceptance(db, authKey)
       ]);
-      return { projects, quotes, client, vaultShares, invoices, mode: authMode, clientName: (client && client.name) || authName };
+      const accountStanding = computeAccountStanding(projects);
+      return {
+        projects,
+        quotes,
+        client,
+        vaultShares: accountStanding.hasOverdueBalance ? [] : vaultShares,
+        vaultLockedByOverdue: accountStanding.hasOverdueBalance && vaultShares.length > 0,
+        invoices,
+        termsAcceptance,
+        accountStanding,
+        mode: authMode,
+        clientName: (client && client.name) || authName
+      };
     };
+
+    if (action === "accept_terms") {
+      const acceptedCheckbox = body.accepted === true;
+      const signerName = String(body.signerName || "").trim().slice(0, 120);
+      const rawSig = typeof body.signatureDataUrl === "string" ? body.signatureDataUrl.trim() : "";
+      const signatureDataUrl = (rawSig.startsWith("data:image/png;base64,") && rawSig.length <= 120000) ? rawSig : "";
+      if (!acceptedCheckbox) {
+        return resp(400, { ok: false, message: "Debes marcar la casilla de aceptación de los Términos y Condiciones." });
+      }
+      if (signerName.length < 3) {
+        return resp(400, { ok: false, message: "Escribe tu nombre completo para registrar tu aceptación legal." });
+      }
+      if (!signatureDataUrl) {
+        return resp(400, { ok: false, message: "Dibuja tu firma autógrafa digital para validar el acuse de aceptación." });
+      }
+      const termsHash = await getCanonicalTermsHash();
+      const acceptedAt = new Date().toISOString();
+      const userAgent = String(headers["user-agent"] || "").slice(0, 240);
+      const cfCountry = String(headers["cf-ipcountry"] || "").slice(0, 16);
+      const receiptHash = await sha256Hex(`${authKey}|${TERMS_VERSION}|${termsHash}|${signerName}|${acceptedAt}|${reqIp}`);
+      await db.prepare(
+        `INSERT INTO gaso_client_terms_acceptances
+          (client_key, client_name, terms_version, terms_hash, signer_name, signature_data_url, accepted_at, ip_address, user_agent, cf_country, receipt_hash, auth_mode)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)`
+      ).bind(
+        authKey,
+        authName || signerName,
+        TERMS_VERSION,
+        termsHash,
+        signerName,
+        signatureDataUrl,
+        acceptedAt,
+        reqIp,
+        userAgent,
+        cfCountry,
+        receiptHash,
+        authMode
+      ).run();
+
+      const pack = await loadAllForAuth();
+      return resp(200, Object.assign({ ok: true, termsAccepted: true, locked: false }, pack));
+    }
+
+    // Hard Gate en servidor: ninguna acción ni dato del portal se libera sin aceptación vigente de Términos
+    const existingTerms = await getClientTermsAcceptance(db, authKey);
+    if (!existingTerms) {
+      if (action === "view" || !action) {
+        const gatePayload = await buildTermsGatePayload(authName, authMode);
+        return resp(200, gatePayload);
+      }
+      return resp(403, {
+        ok: false,
+        requiresTermsAcceptance: true,
+        message: "Debes aceptar los Términos y Condiciones vigentes de GASO Ingeniería antes de realizar esta acción."
+      });
+    }
 
     if (action === "download_invoice") {
       const invoiceId = String(body.invoiceId || "").trim();
@@ -588,6 +864,15 @@ export async function onRequestPost(context) {
     if (action === "reveal_vault_share") {
       if (!hasStrongAuth) {
         return resp(403, { ok: false, message: "Por seguridad, inicia sesión con tu NIP en Mi Cuenta o usa un enlace protegido con NIP para revelar contraseñas." });
+      }
+      const curProjects = await loadClientProjects(db, authKey);
+      const standing = computeAccountStanding(curProjects);
+      if (standing.hasOverdueBalance) {
+        return resp(402, {
+          ok: false,
+          overdueBlocked: true,
+          message: "Acceso a credenciales pausado temporalmente por saldo vencido. Liquida tu adeudo en una sola exhibición para reactivar accesos y soporte."
+        });
       }
       const shareId = String(body.shareId || "").trim();
       if (!shareId) return resp(400, { ok: false, message: "Falta identificar el acceso a revelar." });

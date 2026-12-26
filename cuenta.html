@@ -244,6 +244,41 @@
       </form>
     </div>
 
+    <!-- Pantalla Bloqueante de Términos y Condiciones (Clickwrap + Firma + SHA-256) -->
+    <div id="portal-terms-gate" class="card" style="display:none; max-width:740px; margin:1.25rem auto; border:2px solid #023e8a;">
+      <div style="display:flex; align-items:center; gap:0.65rem; margin-bottom:0.65rem;">
+        <div style="font-size:1.85rem;">📜</div>
+        <div>
+          <h2 id="terms-gate-title" style="margin:0; font-size:1.12rem; color:#023e8a;">Términos y Condiciones Comerciales, Plazos de Pago y Política de Mora</h2>
+          <div id="terms-gate-subtitle" class="muted" style="font-size:0.77rem;">GASO Ingeniería · Aceptación obligatoria para ingresar al portal de clientes</div>
+        </div>
+      </div>
+      <div id="terms-gate-clauses" style="max-height:290px; overflow-y:auto; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:0.9rem 1rem; margin-bottom:0.65rem;"></div>
+      <div id="terms-gate-hash" style="font-family:monospace; font-size:0.69rem; color:#64748b; margin-bottom:0.8rem; word-break:break-all;"></div>
+      <form onsubmit="submitPortalTerms(event)" style="display:flex; flex-direction:column; gap:0.7rem;">
+        <div>
+          <label style="font-size:0.78rem; font-weight:800; color:#0f172a; display:block; margin-bottom:0.2rem;">Nombre completo de quien acepta *</label>
+          <input type="text" id="terms-signer-name" class="portal-inp" placeholder="Escribe tu nombre completo" required>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.2rem;">
+            <label style="font-size:0.78rem; font-weight:800; color:#0f172a;">Firma autógrafa digital (dibuja con tu dedo o ratón) *</label>
+            <button type="button" class="btn" onclick="clearTermsSigCanvas()" style="padding:0.22rem 0.55rem; font-size:0.73rem;">🗑️ Limpiar firma</button>
+          </div>
+          <canvas id="terms-sig-canvas" width="520" height="120" style="width:100%; max-width:520px; height:115px; background:#fff; border:1.5px solid #94a3b8; border-radius:8px; touch-action:none; cursor:crosshair; display:block;"></canvas>
+        </div>
+        <label style="display:flex; align-items:flex-start; gap:0.5rem; background:#eff6ff; border:1px solid #93c5fd; border-radius:8px; padding:0.6rem 0.75rem; cursor:pointer; font-size:0.8rem; color:#1e3a8a; font-weight:700;">
+          <input type="checkbox" id="terms-accept-chk" style="margin-top:3px; transform:scale(1.15);">
+          <span>He leído, comprendo y acepto expresamente los Términos y Condiciones Comerciales, Plazos de Pago (5 días naturales), Política contra Abonos Parciales, Interés Moratorio del 3% mensual y Suspensión por Mora de GASO Ingeniería (Arts. 89 bis, 93 y 362 del Código de Comercio).</span>
+        </label>
+        <div id="terms-gate-err" style="display:none; color:#b91c1c; font-size:0.8rem; font-weight:800;"></div>
+        <div style="display:flex; justify-content:space-between; gap:0.6rem; flex-wrap:wrap; margin-top:0.2rem;">
+          <button type="button" class="btn" onclick="rejectPortalTerms()" style="color:#b91c1c; border-color:#fca5a5; background:#fef2f2;">🚪 No acepto / Salir</button>
+          <button type="submit" id="terms-accept-btn" class="btn btn-green" style="font-weight:800;">✅ Aceptar Términos y Entrar al Portal</button>
+        </div>
+      </form>
+    </div>
+
     <div id="portal-content" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; margin-bottom:0.85rem;">
         <div>
@@ -257,6 +292,9 @@
           <button type="button" id="portal-logout-btn" class="btn" onclick="logoutClientSession()" style="display:none; color:#dc2626; border-color:#fca5a5;">🚪 Salir</button>
         </div>
       </div>
+
+      <!-- Banner automático de Cuenta con Saldo Vencido -->
+      <div id="portal-overdue-banner" class="card" style="display:none; background:#fef2f2; border:2px solid #dc2626; margin-bottom:0.85rem;"></div>
 
       <!-- Invitación para convertir enlace temporal en acceso permanente -->
       <div id="portal-upgrade-account-card" class="card no-print" style="display:none; background:linear-gradient(135deg,#eef2ff,#eff6ff); border:1.5px solid #818cf8;">
@@ -272,6 +310,9 @@
           </form>
         </div>
       </div>
+
+      <!-- Acuse de Aceptación de Términos v2026.1 -->
+      <div id="portal-terms-receipt-bar" style="display:none; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; background:#ecfdf5; border:1px solid #86efac; border-radius:8px; padding:0.45rem 0.75rem; font-size:0.75rem; color:#065f46; margin-bottom:0.75rem;"></div>
 
       <div class="kpi-row" id="portal-kpis"></div>
 
@@ -468,6 +509,13 @@
               <span>${isClosed ? "SALDO TRASPASADO AL CORTE (N.º " + (p.closedToFolio || "-") + "):" : "SALDO PENDIENTE:"}</span>
               <span>${mxn(isClosed ? p.carriedOverBalance : p.balanceAmount)} MXN</span>
             </div>
+            ${(!isClosed && p.moraInfo && p.moraInfo.isOverdue) ? `
+              <div style="margin-top:0.55rem; background:#fef2f2; border:1.5px solid #fca5a5; border-radius:8px; padding:0.55rem 0.7rem; font-size:0.79rem; color:#991b1b;">
+                <div style="font-weight:900;">⏰ Fecha límite vencida (${esc(p.moraInfo.dueDate)}) · ${p.moraInfo.overdueDays} día${p.moraInfo.overdueDays === 1 ? "" : "s"} de atraso</div>
+                <div style="display:flex; justify-content:space-between; margin-top:0.2rem;"><span>Interés moratorio acumulado (${p.moraInfo.monthlyRatePct}% mensual):</span><strong>+${mxn(p.moraInfo.accruedMora)} MXN</strong></div>
+                <div style="display:flex; justify-content:space-between; margin-top:0.15rem; font-weight:900; font-size:0.86rem; border-top:1px dashed #fca5a5; padding-top:0.2rem;"><span>TOTAL A LIQUIDAR EN UNA EXHIBICIÓN:</span><span>${mxn(p.moraInfo.totalWithMora)} MXN</span></div>
+              </div>
+            ` : ((!isClosed && p.dueDate && p.balanceAmount > 0.01) ? `<div style="margin-top:0.4rem; font-size:0.76rem; color:#475569; text-align:right;">📅 Fecha límite de liquidación: <strong>${esc(p.dueDate)}</strong></div>` : "")}
             ${(!isClosed && p.balanceAmount > 0.01) ? `
               <div class="no-print" style="margin-top:0.75rem; display:flex; justify-content:flex-end; gap:0.5rem; flex-wrap:wrap;">
                 <button type="button" class="btn" style="border-color:#0284c7; color:#0369a1; background:#fff;" onclick="togglePayReportBox('${esc(p.id)}')">🏦 Notificar Transferencia / Pago</button>
@@ -1249,14 +1297,55 @@
     }
 
     function renderPortal(data) {
+      if (data && data.requiresTermsAcceptance) {
+        showPortalTermsGate(data);
+        return;
+      }
       document.getElementById("portal-loading").style.display = "none";
       document.getElementById("portal-pin-gate").style.display = "none";
       document.getElementById("portal-auth-gate").style.display = "none";
+      const tGate = document.getElementById("portal-terms-gate");
+      if (tGate) tGate.style.display = "none";
       document.getElementById("portal-content").style.display = "block";
       document.getElementById("portal-client-title").textContent = data.clientName || "Cliente";
 
       _portalClientAccount = data.client || null;
       _portalAuthMode = data.mode || (PORTAL_TOKEN ? "token" : "session");
+
+      const ovBanner = document.getElementById("portal-overdue-banner");
+      const standing = data.accountStanding || null;
+      if (ovBanner) {
+        if (standing && standing.hasOverdueBalance) {
+          ovBanner.style.display = "block";
+          ovBanner.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
+              <div>
+                <div style="font-weight:900; color:#991b1b; font-size:0.92rem;">⚠️ CUENTA CON SALDO VENCIDO (${standing.maxOverdueDays} día${standing.maxOverdueDays === 1 ? "" : "s"} de atraso)</div>
+                <div style="font-size:0.8rem; color:#7f1d1d; margin-top:0.2rem; line-height:1.45;">
+                  Capital vencido: <strong>${mxn(standing.overduePrincipal)} MXN</strong> · Interés moratorio acumulado (${standing.monthlyRatePct}% mensual, Art. 362 CCom): <strong>${mxn(standing.overdueMora)} MXN</strong> · <strong>Total a liquidar en una exhibición: ${mxn(standing.overdueTotal)} MXN</strong>.
+                </div>
+                <div style="font-size:0.76rem; color:#991b1b; margin-top:0.25rem;">
+                  Soporte técnico, visitas de garantía, descarga de memorias As-Built y acceso a credenciales administrativas permanecen pausados hasta liquidación total.
+                </div>
+              </div>
+            </div>`;
+        } else {
+          ovBanner.style.display = "none";
+        }
+      }
+
+      const recBar = document.getElementById("portal-terms-receipt-bar");
+      const ta = data.termsAcceptance || null;
+      if (recBar) {
+        if (ta && ta.receiptHash) {
+          recBar.style.display = "flex";
+          recBar.innerHTML = `
+            <span>📜 <strong>Términos Comerciales y Política de Mora v${esc(ta.version)}</strong> aceptados por <strong>${esc(ta.signerName)}</strong> (${esc(String(ta.acceptedAt || "").slice(0, 16).replace("T", " "))} UTC)</span>
+            <span style="font-family:monospace; font-size:0.71rem; color:#065f46;">Sello SHA-256: ${esc(String(ta.receiptHash).slice(0, 18))}…</span>`;
+        } else {
+          recBar.style.display = "none";
+        }
+      }
 
       const logoutBtn = document.getElementById("portal-logout-btn");
       if (logoutBtn) logoutBtn.style.display = _portalAuthMode === "session" ? "inline-flex" : "none";
@@ -1794,6 +1883,8 @@
             inp.focus();
             inp.addEventListener("input", () => { if (inp.value.replace(/\D/g, "").length === 4) submitPortalPin(); });
           }
+        } else if (data.requiresTermsAcceptance) {
+          showPortalTermsGate(data);
         } else {
           renderPortal(data);
         }
@@ -1801,6 +1892,159 @@
         document.getElementById("portal-loading").style.display = "none";
         document.getElementById("portal-error").style.display = "block";
         document.getElementById("portal-error-msg").textContent = err.message;
+      }
+    }
+
+    let _termsSigHasInk = false;
+    let _termsSigBound = false;
+
+    function _initTermsSigCanvas() {
+      const c = document.getElementById("terms-sig-canvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      if (!_termsSigBound) {
+        _termsSigBound = true;
+        let drawing = false;
+        const getPos = (ev) => {
+          const r = c.getBoundingClientRect();
+          const sx = c.width / r.width;
+          const sy = c.height / r.height;
+          return { x: (ev.clientX - r.left) * sx, y: (ev.clientY - r.top) * sy };
+        };
+        c.addEventListener("pointerdown", (ev) => {
+          drawing = true;
+          c.setPointerCapture(ev.pointerId);
+          const p = getPos(ev);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineWidth = 2.4;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.strokeStyle = "#0f172a";
+        });
+        c.addEventListener("pointermove", (ev) => {
+          if (!drawing) return;
+          const p = getPos(ev);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+          _termsSigHasInk = true;
+        });
+        const stop = () => { drawing = false; };
+        c.addEventListener("pointerup", stop);
+        c.addEventListener("pointercancel", stop);
+      }
+    }
+
+    function clearTermsSigCanvas() {
+      const c = document.getElementById("terms-sig-canvas");
+      if (c) {
+        const ctx = c.getContext("2d");
+        ctx.clearRect(0, 0, c.width, c.height);
+      }
+      _termsSigHasInk = false;
+    }
+
+    function showPortalTermsGate(data) {
+      document.getElementById("portal-loading").style.display = "none";
+      document.getElementById("portal-pin-gate").style.display = "none";
+      document.getElementById("portal-auth-gate").style.display = "none";
+      document.getElementById("portal-content").style.display = "none";
+      const gate = document.getElementById("portal-terms-gate");
+      if (!gate) return;
+      gate.style.display = "block";
+      const t = data.terms || {};
+      const titleEl = document.getElementById("terms-gate-title");
+      const subEl = document.getElementById("terms-gate-subtitle");
+      const listEl = document.getElementById("terms-gate-clauses");
+      const hashEl = document.getElementById("terms-gate-hash");
+      const nameEl = document.getElementById("terms-signer-name");
+      if (titleEl) titleEl.textContent = t.title || "Términos y Condiciones Comerciales";
+      if (subEl) subEl.textContent = `${t.subtitle || "GASO Ingeniería"} · Cliente: ${data.clientName || ""}`;
+      if (listEl) {
+        const clauses = Array.isArray(t.clauses) ? t.clauses : [];
+        listEl.innerHTML = clauses.map(cl => `
+          <div style="margin-bottom:0.65rem;">
+            <div style="font-weight:800; color:#0f172a; font-size:0.82rem; margin-bottom:0.15rem;">${esc(cl.heading || "")}</div>
+            <div style="font-size:0.79rem; color:#334155; line-height:1.45;">${esc(cl.body || "")}</div>
+          </div>`).join("");
+      }
+      if (hashEl) hashEl.textContent = t.textHash ? `Versión ${t.version || "2026.1"} · Huella SHA-256 del documento: ${t.textHash}` : "";
+      if (nameEl && !nameEl.value) nameEl.value = data.clientName || "";
+      const errEl = document.getElementById("terms-gate-err");
+      if (errEl) errEl.style.display = "none";
+      clearTermsSigCanvas();
+      _initTermsSigCanvas();
+    }
+
+    async function rejectPortalTerms() {
+      try {
+        await fetch("/client-auth", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "logout" })
+        });
+      } catch (e) {}
+      document.getElementById("portal-terms-gate").style.display = "none";
+      document.getElementById("portal-content").style.display = "none";
+      document.getElementById("portal-error").style.display = "block";
+      document.getElementById("portal-error-msg").textContent = "Acceso cerrado: para consultar tu estado de cuenta, cotizaciones o documentos en el portal de GASO Ingeniería es obligatorio aceptar los Términos y Condiciones vigentes.";
+    }
+
+    async function submitPortalTerms(ev) {
+      if (ev) ev.preventDefault();
+      const chk = document.getElementById("terms-accept-chk");
+      const nameInp = document.getElementById("terms-signer-name");
+      const errEl = document.getElementById("terms-gate-err");
+      const btn = document.getElementById("terms-accept-btn");
+      const sigCanvas = document.getElementById("terms-sig-canvas");
+      const signerName = (nameInp ? nameInp.value : "").trim();
+      errEl.style.display = "none";
+      if (!chk || !chk.checked) {
+        errEl.textContent = "Debes marcar la casilla confirmando que leíste y aceptas los Términos y Condiciones.";
+        errEl.style.display = "block";
+        return;
+      }
+      if (signerName.length < 3) {
+        errEl.textContent = "Escribe tu nombre completo para registrar el acuse legal.";
+        errEl.style.display = "block";
+        return;
+      }
+      if (!_termsSigHasInk || !sigCanvas) {
+        errEl.textContent = "Dibuja tu firma autógrafa digital en el recuadro antes de continuar.";
+        errEl.style.display = "block";
+        return;
+      }
+      const signatureDataUrl = sigCanvas.toDataURL("image/png");
+      btn.disabled = true;
+      btn.textContent = "⏳ Registrando acuse SHA-256...";
+      try {
+        const res = await fetch("/portal", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "accept_terms",
+            token: PORTAL_TOKEN,
+            pin: _verifiedPortalPin,
+            accepted: true,
+            signerName,
+            signatureDataUrl
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          errEl.textContent = data.message || "No se pudo registrar tu aceptación.";
+          errEl.style.display = "block";
+          return;
+        }
+        renderPortal(data);
+      } catch (e) {
+        errEl.textContent = "Error de conexión al registrar aceptación. Intenta de nuevo.";
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✅ Aceptar Términos y Entrar al Portal";
       }
     }
 
@@ -1828,7 +2072,8 @@
           return;
         }
         _verifiedPortalPin = pin;
-        renderPortal(data);
+        if (data.requiresTermsAcceptance) showPortalTermsGate(data);
+        else renderPortal(data);
       } catch (err) {
         errEl.textContent = "Error de conexión. Intenta de nuevo.";
         errEl.style.display = "block";
